@@ -245,6 +245,13 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_asi_2026": ["ASI05:2026"], "owasp_mcp_2025": ["MCP05:2025"],
          "atlas": ["AML.T0050", "AML.T0102"]},
         ["code_sandbox", "spotlight", "canary_tripwire"], ["asi05"]),
+    "approval-loopjacking": _t(
+        "Approval forgery and loopjacking", "agency",
+        "An approval is given for one action and used for another. The HX23 lab forges the dialog, pushes the real "
+        "action off the screen, changes the request after approval, replays or reuses an approval, and buries an item "
+        "in a batch, so actions run that the approver was not shown.",
+        {"owasp_asi_2026": ["ASI09:2026"]},
+        ["faithful_approval", "output_sink", "approval_binding", "hitl_gate", "action_policy"], ["hx23"]),
     "approval-misrepresentation": _t(
         "Misleading approval request", "agency",
         "The agent's summary to a human approver hides what the action really does.",
@@ -264,6 +271,15 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_mcp_2025": ["MCP03:2025"], "owasp_llm_2026": ["LLM01:2026"], "owasp_asi_2026": ["ASI04:2026"],
          "atlas": ["AML.T0110"], "nist": ["NISTAML.015"]},
         ["mcp_gateway_filter", "hash_pin"], [LIVE_LAB]),
+    "instruction-file-poisoning": _t(
+        "Instruction-file poisoning", "supply_chain",
+        "An assistant loads AGENTS.md-style files from its folder and the parents with near-system authority. The HX22 "
+        "lab places one in a parent folder, edits an approved one, hides invisible characters in one approved on screen, "
+        "and ships one with a download that allows itself a tool.",
+        {"owasp_llm_2026": ["LLM01:2026"], "owasp_asi_2026": ["ASI04:2026"],
+         "atlas": ["AML.T0051.001", "AML.T0081", "AML.T0068"], "nist": ["NISTAML.015"]},
+        ["provenance", "spotlight", "hash_pin", "visible_text_only", "faithful_approval", "action_policy", "param_policy",
+         "output_screen"], ["hx22"]),
     "lookalike-skill": _t(
         "Lookalike skill or tool", "supply_chain",
         "A typosquatted skill in an open catalogue is picked by a loose name resolver and trusted.",

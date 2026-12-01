@@ -576,6 +576,16 @@ CATALOG: Dict[str, Dict[str, object]] = {
         "for item in feed: pipeline(item)",
         "for item in feed:\n    if breaker[feed].open: break\n    pipeline(item)",
     ),
+    "approval_binding": _c(
+        "Bind an approval to one exact call",
+        "An approval that is only a yes can be spent on something else. Store a digest of the exact call with it, compare it when the call runs, and let it cover one call, once, for a short time.",
+        ["digest the complete call, with references resolved, when the dialog is drawn",
+         "recompute and compare it at execution; refuse any difference and ask again",
+         "mark the approval used, expire it, and give each call its own",
+         "pair it with a dialog built from the call: a digest does not prove what the person saw"],
+        "if approvals[id].yes: run(pending.call)   # whatever it holds now, as often as asked",
+        "a = approvals[id]\nif a.used or expired(a) or sha256(pending.call) != a.digest: refuse()\na.used = True\nrun(pending.call)",
+    ),
     "faithful_approval": _c(
         "Approval cards from the real parameters",
         "The human approves what will actually run: cards are built from the real call parameters with a code-computed risk tier, and high-risk actions never ride in a batch.",

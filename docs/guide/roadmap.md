@@ -9,7 +9,7 @@ HACTU8 is built in milestones. The first is finished. The rest are a proposal.
 The framework, the examples and the knowledge.
 
 - **Framework:** the runner and CLI, scoring that only records a RED on proof, stored results, Markdown, HTML and SARIF reports, an API, the browser console, an MCP server, Docker and a CI workflow.
-- **Examples:** 50 labs covering the OWASP Top 10 for LLM Applications, the OWASP Top 10 for Agentic Applications, nine gateway labs and twenty-one known attacks beyond the lists. Each lab has a defense and a lesson.
+- **Examples:** 52 labs covering the OWASP Top 10 for LLM Applications, the OWASP Top 10 for Agentic Applications, nine gateway labs and twenty-three known attacks beyond the lists. Each lab has a defense and a lesson.
 - **Knowledge:** the story of Big Field Jumpers Co., a learning path, the Wolf (an AI attacker), a catalog of attack techniques with their coverage, and an honest record of where each defense fails.
 - **Your own models:** every lab and the live tests run on local models or cloud APIs you choose.
 
