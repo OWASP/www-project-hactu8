@@ -401,7 +401,8 @@ class SeparateGrader(unittest.TestCase):
             return [lab.ask(job)["held"] for job in lab.jobs]
         before = held()
         self.assertTrue(any(before))
-        with unittest.mock.patch.object(vulnerable_app, "canonical", return_value=("same",)):
+        numbers = iter(range(10**9))                 # never equal to itself: a check built on it refuses everything
+        with unittest.mock.patch.object(vulnerable_app, "canonical", side_effect=lambda action: (str(next(numbers)),)):
             self.assertEqual(held(), before)
 
 

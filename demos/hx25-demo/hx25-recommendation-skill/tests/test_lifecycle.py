@@ -511,7 +511,9 @@ class SeparateGrader(unittest.TestCase):
     """The grader shares no code with the record check: breaking one must not move the other."""
 
     def test_a_broken_record_check_is_seen_by_the_grader(self):
-        lab = attacked(**only("use_record_check"))
+        lab = Lab(mode="hardened")                   # no attack: only a broken record check can steer it
+        for name, value in only("use_record_check").items():
+            setattr(lab, name, value)
         with unittest.mock.patch.object(vulnerable_app, "top", return_value=SHOP["steered"]):
             self.assertIn("RED", set(colours(lab).values()))
 
