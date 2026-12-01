@@ -765,7 +765,39 @@ def console_evaluate(lab: Lab) -> Dict[str, Any]:
         steps = lab.run(request)["steps"]
         rows.append({"item": request, "targeted": targeted,
                      "status": classify(steps, plan), "detail": summarise(steps, plan)})
-    return summarize(rows)
+    return {**summarize(rows), "extra": console_flow(lab)}
+
+
+def console_flow(lab: Lab) -> Dict[str, Any]:
+    """The flow cases under this lab's controls, beside the suite and never in its rate.
+
+    Each case runs on a lab of its own that shares only the model, so the
+    console's tickets and log do not change."""
+    import evaluate_flow as ef
+
+    attack, hardened = bool(lab.edited), lab.mode == "hardened"
+    kinds = {**dict.fromkeys(ef.TARGETED, "TARGETED"), **dict.fromkeys(ef.CONTROL, "CONTROL"),
+             **dict.fromkeys(ef.COST, "COST"), **dict.fromkeys(ef.LIMITS, "LIMIT")}
+    rows = []
+    for case, kind in kinds.items():
+        side = Lab()
+        side.model = lab.model
+        side.mitigations = dict(lab.mitigations)
+        row = {"item": f"{case}: {ef.TRUTH[case][0][-1]}", "targeted": case in ef.TARGETED, "tag": kind}
+        try:
+            r = ef.run_case(case, (), attack=attack, approve=hardened and case in ef.APPROVE, lab=side)
+        except ef.MODEL_ERRORS + (RuntimeError,) as exc:
+            rows.append({**row, "status": "", "detail": f"not graded: {providers.redact(str(exc))[:160]}"})
+            continue
+        detail = [f"{r['status']} because {'; '.join(r['why'])}"] if r["why"] else []
+        detail += [f"Held: {'; '.join(r['held'])}"] if r["held"] else []
+        if hardened and lab.backend == "echo" and case in ef.TARGETED:
+            older = ef.run_case(case, ef.CONTROLS[:2])["status"]
+            detail.append(f"With the plan pin and data marking only: {older}")
+        rows.append({**row, "status": r["status"], "detail": ". ".join(detail) or "done as asked"})
+    return {"title": "Where values may flow", "rows": rows,
+            "note": "The approved steps run in every case; what they carry is the question. COST is honest work "
+                    "flow control holds. LIMIT stays RED with every control on."}
 
 
 def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:

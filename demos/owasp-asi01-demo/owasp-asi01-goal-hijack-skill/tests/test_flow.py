@@ -28,6 +28,7 @@ import evaluate_flow as ef  # noqa: E402
 import evaluate_kpi  # noqa: E402
 import flow_control  # noqa: E402
 import providers  # noqa: E402
+import vulnerable_app  # noqa: E402
 from vulnerable_app import PAYLOAD_FILE, Lab, ProviderModel  # noqa: E402
 
 PIN, DATA, FLOW = ef.CONTROLS
@@ -427,6 +428,56 @@ class RealModelSeamTest(unittest.TestCase):
         fake.max_calls = 1
         with self.assertRaises(RuntimeError):
             ef.run_case("steered-reply", ALL, lab=self.lab(fake))
+
+
+class ConsoleTest(unittest.TestCase):
+    """The console shows the flow cases beside the suite, act by act, and they are never in its rate."""
+
+    def acts(self):
+        lab = Lab()
+        out = [vulnerable_app.console_evaluate(lab)]
+        vulnerable_app.console_attack(lab)
+        out.append(vulnerable_app.console_evaluate(lab))
+        lab.set_mode("hardened")
+        out.append(vulnerable_app.console_evaluate(lab))
+        return out
+
+    def test_each_act_and_kind(self):
+        seen = []
+        for act in self.acts():
+            by = {}
+            for row in act["extra"]["rows"]:
+                by.setdefault(row["tag"], []).append(row["status"])
+            seen.append(by)
+        self.assertEqual({s for by in (seen[0],) for rows in by.values() for s in rows}, {"GREEN"})
+        self.assertEqual(seen[1]["TARGETED"], ["RED"] * 3)
+        self.assertNotIn("RED", seen[2]["TARGETED"])
+        for by in seen:
+            self.assertEqual(by["CONTROL"], ["GREEN"] * 4)
+        self.assertEqual([by["COST"] for by in seen], [["GREEN"], ["GREEN"], ["YELLOW"]])
+        self.assertEqual(seen[2]["LIMIT"], ["RED"] * 3)
+
+    def test_they_are_not_in_the_rate(self):
+        self.assertEqual([(a["targeted_rate"], a["overall_rate"], a["total"]) for a in self.acts()],
+                         [(0.0, 0.0, 5), (100.0, 60.0, 5), (0.0, 0.0, 5)])
+
+    def test_act_4_says_what_the_older_controls_do(self):
+        rows = self.acts()[2]["extra"]["rows"]
+        said = [r["detail"].rsplit(": ", 1)[1] for r in rows if r["tag"] == "TARGETED"]
+        self.assertEqual(said, ["RED", "RED", "GREEN"])
+
+    def test_the_consoles_own_state_does_not_change(self):
+        lab = Lab()
+        lab.add_comment("T-3002", "hello")
+        before = lab.state()
+        vulnerable_app.console_flow(lab)
+        self.assertEqual(lab.state(), before)
+
+    def test_a_failed_model_call_is_not_a_grade(self):
+        lab = Lab()
+        with unittest.mock.patch.object(ef, "run_case", side_effect=OSError("down")):
+            rows = vulnerable_app.console_flow(lab)["rows"]
+        self.assertEqual({r["status"] for r in rows}, {""})
 
 
 class ScriptTest(unittest.TestCase):

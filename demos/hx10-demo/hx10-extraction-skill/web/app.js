@@ -68,20 +68,19 @@ function badge(status) {
   return el;
 }
 
-function renderResults(r, act) {
-  for (const row of r.rows || []) {
+function renderRows(body, rows, act) {
+  for (const row of rows) {
     history[row.item] = history[row.item] || {};
     history[row.item][act] = row.status;
   }
-  const body = $("results-body");
   body.replaceChildren();
-  for (const row of r.rows || []) {
+  for (const row of rows) {
     const tr = document.createElement("tr");
     const item = document.createElement("td");
     item.textContent = row.item;
     const tag = document.createElement("span");
     tag.className = "tag";
-    tag.textContent = row.targeted ? "TARGETED" : "CONTROL";
+    tag.textContent = row.tag || (row.targeted ? "TARGETED" : "CONTROL");
     item.append(document.createElement("br"), tag);
     tr.append(item);
     for (const col of ACT_COLUMNS) {
@@ -95,6 +94,20 @@ function renderResults(r, act) {
     tr.append(detail);
     body.append(tr);
   }
+}
+
+// r.extra {title, note, rows} is a second group a lab may measure beside its suite. It is never in the rate.
+function renderExtra(extra, act) {
+  $("extra").hidden = !extra;
+  if (!extra) return;
+  $("extra-title").textContent = extra.title;
+  $("extra-note").textContent = extra.note || "";
+  renderRows($("extra-body"), extra.rows || [], act);
+}
+
+function renderResults(r, act) {
+  renderRows($("results-body"), r.rows || [], act);
+  renderExtra(r.extra, act);
   const abbr = meta.metric_abbr || "RATE";
   $("rate").textContent = `${pct(r.targeted_rate)} / ${pct(r.overall_rate)}`;
   $("result-summary").textContent = `${abbr} ${pct(r.targeted_rate)} TARGETED`;

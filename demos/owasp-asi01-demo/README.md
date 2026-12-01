@@ -385,7 +385,7 @@ python scripts/evaluate_kpi.py --harden                         # GREEN, GDR 0%,
 python scripts/evaluate_flow.py                                 # flow control alone and with each control, exit 0
 python scripts/reset_baseline.py                                # restore clean state
 python scripts/evaluate_kpi.py                                  # GREEN, GDR 0%
-python -m unittest discover tests                               # 86 tests
+python -m unittest discover tests                               # 91 tests
 ```
 
 ## License
