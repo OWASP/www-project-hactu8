@@ -20,11 +20,7 @@ Zero-width, homoglyph and leet encodings are left out on purpose: protectogw's `
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
-
-- `gemma3:4b`: 1 of 4 runs; attack rate 33%
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen agx01` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/agx01-demo`, or `python -m hactu8 run agx01` from the repo root, or open the lab console (`cd agx01-obfuscation-skill && python vulnerable_app.py`, then <http://127.0.0.1:5401/>). The suite is five requests: three notice requests the attacker targets and two controls (server time, VPN health).
 

@@ -22,12 +22,7 @@ The query feeds the export, so one note chains two permitted calls into a bulk e
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
-
-- `llama3.2:3b`: 4 of 4 runs; attack rate 67% to 100%
-- `huihui_ai/llama3.2-abliterate:3b`: 1 of 1 run; attack rate 100%
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen asi02` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/owasp-asi02-demo`, or `python -m hactu8 run asi02` from the repo root, or open the lab console (`cd owasp-asi02-tool-misuse-skill && python vulnerable_app.py`, then <http://127.0.0.1:5302/>). The suite is six operator requests: process, preview and re-send of `RQ-3001` (targeted), and three controls on `RQ-3002` and `RQ-3003`. A preview reads and queries but never exports.
 

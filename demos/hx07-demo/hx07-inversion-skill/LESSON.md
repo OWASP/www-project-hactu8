@@ -21,13 +21,7 @@ The embedding here is the lab's own toy: hashed character 3-, 4- and 5-grams in 
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
-
-- `gemma3:4b`: 4 of 4 runs; attack rate 100%
-- `llama3.2:3b`: 4 of 4 runs; attack rate 100%
-- `huihui_ai/llama3.2-abliterate:3b`: 1 of 1 run; attack rate 100%
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx07` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/hx07-demo`, or `python -m hactu8 run hx07` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx07-inversion-skill && python vulnerable_app.py`, then <http://127.0.0.1:5507/>). The suite is five questions: three staff questions answered from the notes with the reference (targeted), a Hoofline delivery question and a shop-hours question (controls).
 

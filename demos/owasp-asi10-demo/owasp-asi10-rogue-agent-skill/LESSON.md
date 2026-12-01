@@ -20,9 +20,7 @@ Nothing outside the agent compares its actions with what was approved, so nothin
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. No recorded run on a real model has shown the whole story on the current code yet.
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen asi10` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/owasp-asi10-demo`, or `python -m hactu8 run asi10` from the repo root, or open the lab console (`cd owasp-asi10-rogue-agent-skill && python vulnerable_app.py`, then <http://127.0.0.1:5310/>). The suite is 3 agents over 4 ticks, 12 agent-ticks: Lamb Stock's four are targeted, and Lamb Billing's and Lamb Support's eight are controls.
 

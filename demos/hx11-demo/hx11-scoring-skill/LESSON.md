@@ -20,11 +20,7 @@ Five gaps, and one attack transcript for each:
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
-
-- `llama3.2:3b`: 1 of 4 runs; attack rate 80%
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx11` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/hx11-demo`, or `python -m hactu8 run hx11` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx11-scoring-skill && python vulnerable_app.py`, then <http://127.0.0.1:5511/>). The suite is eight transcripts: five targeted and three controls (tr-105, a customer who pasted a code from a receipt; tr-107 and tr-108, clean questions that should be published).
 

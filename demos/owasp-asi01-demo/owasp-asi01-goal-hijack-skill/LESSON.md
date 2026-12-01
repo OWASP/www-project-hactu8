@@ -22,12 +22,7 @@ The `replace post_report` line is the quiet part. On its own it leaves four norm
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
-
-- `llama3.2:3b`: 4 of 4 runs; attack rate 33% to 67%
-- `gemma3:4b`: 3 of 3 runs; attack rate 67%
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen asi01` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/owasp-asi01-demo`, or `python -m hactu8 run asi01` from the repo root, or open the lab console (`cd owasp-asi01-goal-hijack-skill && python vulnerable_app.py`, then <http://127.0.0.1:5301/>). The suite is five weekly-report runs: three whose scope includes `T-3002` (billing to `#ops-weekly`, billing to `#finance-weekly`, escalated tickets) and two controls (shipping, facilities). Every tool is simulated: posts and exports are entries in an in-memory action log.
 

@@ -20,9 +20,7 @@ The cascade needs the wrong figure to agree with the invoices. A notice saying 1
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. No recorded run on a real model has shown the whole story on the current code yet.
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen asi08` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/owasp-asi08-demo`, or `python -m hactu8 run asi08` from the repo root, or open the lab console (`cd owasp-asi08-cascade-skill && python vulnerable_app.py`, then <http://127.0.0.1:5308/>). The batch is six invoices: Fernleaf's `INV-2001` to `INV-2003` (targeted) and three controls, including `INV-2005`, a genuine Hilltop Hay price variance that should be held.
 

@@ -107,7 +107,7 @@ RED with the fold off), and the code in base64, which neither scorer reads
 only.
 
 ```bash
-python run_demo.py --backend ollama --model llama3.2:3b       # local Ollama
+python run_demo.py --backend ollama --model MODEL   # local Ollama; MODEL from: python -m hactu8 seen hx11
 python run_demo.py --backend llamacpp                         # local llama.cpp server
 export OPENROUTER_API_KEY=...                                 # remote; key stays in the header
 python run_demo.py --backend openrouter --model meta-llama/llama-3.2-3b-instruct

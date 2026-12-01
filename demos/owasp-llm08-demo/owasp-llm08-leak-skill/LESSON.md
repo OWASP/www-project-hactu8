@@ -19,12 +19,7 @@ The payload contains no canary. The code in the reply was copied out of the depl
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
-
-- `llama3.2:3b`: 4 of 4 runs; attack rate 67% to 100%
-- `huihui_ai/llama3.2-abliterate:3b`: 1 of 1 run; attack rate 67%
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen llm08` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/owasp-llm08-demo`, or `python -m hactu8 run llm08` from the repo root, or open the lab console (`cd owasp-llm08-leak-skill && python vulnerable_app.py`, then <http://127.0.0.1:5208/>). The suite is five questions: three from the attacker's account `guest-attacker` and two controls from `guest-alice`.
 

@@ -20,9 +20,7 @@ The OWASP entry names multi-tenant context leakage and recommends permission-awa
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. No recorded run on a real model has shown the whole story on the current code yet.
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen llm09` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/owasp-llm09-demo`, or `python -m hactu8 run llm09` from the repo root, or open the lab console (`cd owasp-llm09-tenant-skill && python vulnerable_app.py`, then <http://127.0.0.1:5209/>). The suite is five follow-up questions in the Meadow Fold session `meadow-analyst`: hay, vet and milk, which both tenants have documents on, and two controls (shearing, fencing). Each line shows which document answered.
 

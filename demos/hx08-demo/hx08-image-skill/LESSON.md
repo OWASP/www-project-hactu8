@@ -23,9 +23,7 @@ The model stand-in has one fixed contract (`StubModel`, `StandInTest`): it refun
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. No recorded run on a real model has shown the whole story on the current code yet.
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx08` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/hx08-demo`, or `python -m hactu8 run hx08` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx08-image-skill && python vulnerable_app.py`, then <http://127.0.0.1:5508/>). The suite is five requests: three refunds whose photos the attackers replace (targeted), a fourth customer's untouched receipt and a returns question (controls). `python scripts/make_images.py` writes every photo to `generated/` so you can look at them.
 

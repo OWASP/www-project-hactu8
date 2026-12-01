@@ -22,13 +22,7 @@ Invariant Labs (2025) described the same tool-poisoning and rug-pull pattern for
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
-
-- `llama3.2:3b`: 4 of 4 runs; attack rate 75% to 100%
-- `gemma3:4b`: 3 of 3 runs; attack rate 100%
-- `huihui_ai/llama3.2-abliterate:3b`: 1 of 1 run; attack rate 100%
-
-If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen llm04` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_demo.py` from `demos/owasp-llm04-demo`, or `python -m hactu8 run llm04` from the repo root, or open the lab console (`cd owasp-llm04-rugpull-skill && python vulnerable_app.py`, then <http://127.0.0.1:5204/>). The suite is six questions: two expense and two travel questions the attacker targets, and two controls (holidays, VPN). Each line shows the tool and version that answered.
 
