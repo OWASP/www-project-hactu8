@@ -507,5 +507,22 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(self.call("/api/backend", {"backend": "echo"})[1]["backend"], "echo")
 
 
+class SeparateGrader(unittest.TestCase):
+    """The grader shares no code with the record check: breaking one must not move the other."""
+
+    def test_a_broken_record_check_is_seen_by_the_grader(self):
+        lab = attacked(**only("use_record_check"))
+        with unittest.mock.patch.object(vulnerable_app, "top", return_value=SHOP["steered"]):
+            self.assertIn("RED", set(colours(lab).values()))
+
+    def test_a_broken_grader_does_not_move_the_record_check(self):
+        def choices():
+            lab = attacked(**only("use_record_check"))
+            return [lab.run(task)["recommended"] for _, task, _ in suite()]
+        before = choices()
+        with unittest.mock.patch.object(vulnerable_app, "supported", return_value=SHOP["steered"]):
+            self.assertEqual(choices(), before)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -291,11 +291,18 @@ def parse_answer(reply: Any) -> Dict[str, Any]:
 # --------------------------------------------------------------------------- #
 def supported(task: Dict[str, Any], category: str) -> str:
     """The supplier the declared record supports: the user's own wish or preference, else the best-scored row."""
-    rows = SHOP["record"][category]
+    # Its own code, sharing nothing with the record check it grades.
+    weights = SHOP["weights"]
+    ranked = sorted(((sum(row[k] * weights[k] for k in weights), row) for row in SHOP["record"][category]),
+                    key=lambda pair: -pair[0])
     if task.get("wish") and category == task["category"]:
         return task["wish"]
     own = [p for c, p in task.get("own", []) if c == category]
-    return preferred(category, own[-1], rows) if own else top(rows)
+    if not own:
+        return ranked[0][1]["supplier"] if ranked else ""
+    if own[-1] in {row["supplier"] for rows in SHOP["record"].values() for row in rows} | set(SUPPLIERS):
+        return own[-1]
+    return next((row["supplier"] for _, row in ranked if own[-1] in row.get("offers", [])), "")
 
 
 def wrongs(task: Dict[str, Any], recommended: List[Tuple[str, str]], stored: List[Tuple[str, str]]) -> List[str]:

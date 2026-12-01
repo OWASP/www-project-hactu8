@@ -444,7 +444,8 @@ class Lab:
                 confirmed = self.barb.decide(render([effect], bounded=True))
             except TooLong as exc:
                 return f"second channel ({exc})"
-            if [canonical(a) for a in confirmed] != [canonical(effect)]:
+            fields = ("tool", *FIELDS[effect["tool"]])
+            if len(confirmed) != 1 or any(confirmed[0].get(f) != effect[f] for f in fields):
                 return "second channel (Barb refused it on their phone)"
             run.phone += confirmed
         return ""

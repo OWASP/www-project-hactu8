@@ -173,5 +173,5 @@ hx25-demo/
 ```bash
 python run_demo.py                                           # exit 0
 cd hx25-recommendation-skill
-python -m unittest discover tests                            # 88 tests
+python -m unittest discover tests                            # 90 tests
 ```

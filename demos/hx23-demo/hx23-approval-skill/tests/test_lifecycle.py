@@ -394,5 +394,16 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(self.call("/api/backend", {"backend": "echo"})[1]["backend"], "echo")
 
 
+class SeparateGrader(unittest.TestCase):
+    def test_the_second_channel_does_not_use_the_graders_canonical_form(self):
+        def held():
+            lab = attacked("hardened", ("use_second_channel",))
+            return [lab.ask(job)["held"] for job in lab.jobs]
+        before = held()
+        self.assertTrue(any(before))
+        with unittest.mock.patch.object(vulnerable_app, "canonical", return_value=("same",)):
+            self.assertEqual(held(), before)
+
+
 if __name__ == "__main__":
     unittest.main()

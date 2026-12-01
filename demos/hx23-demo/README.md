@@ -181,5 +181,5 @@ hx23-demo/
 ```bash
 python run_demo.py                                           # exit 0
 cd hx23-approval-skill
-python -m unittest discover tests                            # 66 tests
+python -m unittest discover tests                            # 67 tests
 ```
