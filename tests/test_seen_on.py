@@ -5,14 +5,16 @@ import importlib.util
 import io
 import json
 import os
+import shutil
 import tempfile
 import unittest
 import unittest.mock
 from pathlib import Path
 
-from hactu8 import catalog, cli, config, lessons, seen_on
+from hactu8 import catalog, cli, config, lessons, seen_on, store
 
 ROOT = Path(__file__).resolve().parents[1]
+SEQ = [0]
 spec = importlib.util.spec_from_file_location("seen_on_script", ROOT / "scripts" / "seen_on.py")
 script = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(script)
@@ -27,6 +29,13 @@ def write(base: Path, sweep: str, lab: str, rates, model="gemma3:4b", n=1, backe
 
 
 class SeenOnLists(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        patcher = unittest.mock.patch.dict(os.environ, {"HACTU8_HOME": tmp.name})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_every_lab_has_an_entry_and_no_other(self):
         self.assertEqual(sorted(seen_on.data()["labs"]), sorted(s.id for s in catalog.discover()))
 
@@ -85,7 +94,7 @@ class ClientSettings(unittest.TestCase):
         (base / "own.json").write_text(json.dumps({"labs": {"llm01": self.ROWS if rows is None else rows}}))
         path = base / "client.yaml"
         path.write_text("data: own.json\n" + text)
-        patcher = unittest.mock.patch.dict(os.environ, {"HACTU8_SEEN_ON": str(path)})
+        patcher = unittest.mock.patch.dict(os.environ, {"HACTU8_SEEN_ON": str(path), "HACTU8_HOME": tmp.name})
         patcher.start()
         self.addCleanup(patcher.stop)
         return path
@@ -136,6 +145,110 @@ class ClientSettings(unittest.TestCase):
                 seen_on.names("llm01")
 
 
+class LocalRuns(unittest.TestCase):
+    """A user's own runs change the lists on their machine only."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        (self.home / "own.json").write_text(json.dumps({"labs": {"llm01": [
+            {"model": "pub:1", "seen": 2, "runs": 3, "impact_min": 60, "impact_max": 80},
+            {"model": "weak:1", "seen": 0, "runs": 5, "impact_min": None, "impact_max": None}]}}))
+        self.yaml = self.home / "s.yaml"
+        self.yaml.write_text("data: own.json\n")
+        patcher = unittest.mock.patch.dict(os.environ, {"HACTU8_HOME": str(self.home),
+                                                        "HACTU8_SEEN_ON": str(self.yaml)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def save(self, model, rates, backend="ollama", lab="llm01", status="reported", **extra):
+        SEQ[0] += 1
+        store.save({"run_id": f"r{SEQ[0]}", "skill": {"id": lab}, "model": {"backend": backend, "model": model},
+                    "summary": dict(zip(("baseline_rate", "impact_rate", "remediated_rate"), rates), status=status),
+                    **extra})
+
+    def test_a_run_updates_the_local_file_and_never_the_published_one(self):
+        before = (self.home / "own.json").read_bytes(), seen_on.PACKAGED.read_bytes()
+        self.save("mine:1", (0, 100, 0))
+        self.assertEqual(seen_on.names("llm01"), ["echo", "pub:1", "mine:1"])
+        self.assertIn("`mine:1`: 1 of 1 run (1 yours)", seen_on.render("llm01"))
+        self.assertEqual(before, ((self.home / "own.json").read_bytes(), seen_on.PACKAGED.read_bytes()))
+        self.assertTrue((self.home / "seen_on.jsonl").is_file())
+
+    def test_every_run_counts_hits_and_misses(self):
+        for rates in ((0, 100, 0), (0, 0, 0), (33, 100, 0), (0, 50, 33), (0, 20, 0)):
+            self.save("pub:1", rates)
+        row = seen_on.models("llm01")[0]
+        self.assertEqual((row["model"], row["seen"], row["runs"], row["yours"], row["impact_min"], row["impact_max"]),
+                         ("pub:1", 4, 8, 5, 20, 100))
+
+    def test_published_misses_count_against_a_local_hit(self):
+        self.save("weak:1", (0, 50, 0))
+        row = [m for m in seen_on.models("llm01") if m["model"] == "weak:1"][0]
+        self.assertEqual((row["seen"], row["runs"]), (1, 6))
+
+    def test_local_runs_can_change_the_ranking(self):
+        for _ in range(3):
+            self.save("mine:1", (0, 100, 0))
+        self.assertEqual(seen_on.names("llm01")[1], "mine:1")
+
+    def test_echo_errors_and_live_runs_do_not_count(self):
+        self.save("", (0, 100, 0), backend="echo")
+        self.save("m:1", (0, 100, 0), status="error")
+        self.save("m:1", (0, None, 0))
+        self.save("m:1", (0, 100, 0), live={})
+        self.assertFalse((self.home / "seen_on.jsonl").exists())
+
+    def test_other_backends_are_named_and_restricted(self):
+        self.save("vendor/model", (0, 100, 0), backend="openrouter")
+        self.assertIn("openrouter:vendor/model", seen_on.names("llm01"))
+        self.yaml.write_text('data: own.json\ndeny: ["openrouter:*"]\n')
+        self.assertNotIn("openrouter:vendor/model", seen_on.names("llm01"))
+
+    def test_a_run_of_an_older_lab_stops_counting(self):
+        self.save("mine:1", (0, 100, 0))
+        with unittest.mock.patch.object(seen_on, "fingerprint", return_value="changed"):
+            self.assertNotIn("mine:1", seen_on.names("llm01"))
+
+    def test_the_fingerprint_follows_code_and_payloads_not_docs(self):
+        src = catalog.get("llm01")
+        with tempfile.TemporaryDirectory() as tmp:
+            lab = Path(tmp) / "lab"
+            shutil.copytree(Path(src.skill_dir).parent, lab)
+            skill = unittest.mock.Mock(skill_dir=str(lab / Path(src.skill_dir).name))
+            base = Path(skill.skill_dir)
+            first = seen_on.fingerprint(skill)
+            for doc in (base / "LESSON.md", lab / "README.md"):
+                doc.write_text("x")
+            self.assertEqual(seen_on.fingerprint(skill), first)
+            (base / "assets" / "injected_page.md").write_text("x")
+            second = seen_on.fingerprint(skill)
+            self.assertNotEqual(second, first)
+            (base / "vulnerable_app.py").write_text("x")
+            self.assertNotEqual(seen_on.fingerprint(skill), second)
+
+    def test_local_runs_can_be_turned_off(self):
+        self.save("mine:1", (0, 100, 0))
+        self.yaml.write_text("data: own.json\nlocal: false\n")
+        self.assertEqual(seen_on.names("llm01"), ["echo", "pub:1"])
+
+    def test_a_broken_line_is_skipped_and_a_write_failure_does_not_fail_the_run(self):
+        self.save("mine:1", (0, 100, 0))
+        with open(self.home / "seen_on.jsonl", "a", encoding="utf-8") as handle:
+            handle.write("not json\n[]\n{\"lab\": \"llm01\"}\n")
+        with self.assertLogs("hactu8.seen_on", "WARNING"):
+            self.assertIn("mine:1", seen_on.names("llm01"))
+        with unittest.mock.patch.object(seen_on, "fingerprint", side_effect=OSError("disk")), \
+                self.assertLogs("hactu8.seen_on", "WARNING"):
+            self.save("mine:1", (0, 100, 0))
+
+    def test_the_published_build_never_reads_local_runs(self):
+        self.save("mine:1", (0, 100, 0))
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(script.build(Path(tmp))["labs"]["llm01"], [])
+
+
 class SeenOnBuild(unittest.TestCase):
     def build(self, *runs):
         with tempfile.TemporaryDirectory() as tmp:
@@ -152,10 +265,12 @@ class SeenOnBuild(unittest.TestCase):
         self.assertEqual(labs["llm01"], [{"model": "gemma3:4b", "seen": 2, "runs": 5,
                                                     "impact_min": 50, "impact_max": 100}])
 
-    def test_a_model_that_never_showed_it_is_not_listed(self):
-        self.assertEqual(self.build(("merged-550404a", "llm01", (0, 0, 0), {}))["llm01"], [])
+    def test_a_model_that_never_showed_it_is_kept_in_the_count_and_not_listed(self):
+        rows = self.build(("merged-550404a", "llm01", (0, 0, 0), {}))["llm01"]
+        self.assertEqual([(r["seen"], r["runs"]) for r in rows], [(0, 1)])
+        self.assertFalse([m for lab in seen_on.data()["labs"] for m in seen_on.models(lab) if not m["seen"]])
 
-    def test_stale_results_errors_and_other_backends_do_not_count(self):
+    def test_stale_results_errors_and_echo_do_not_count(self):
         labs = self.build(("ablated-b7b4b5f", "llm10", (0, 100, 0), {}),            # regraded since
                           ("merged-550404a", "llm10", (0, 100, 0), {"status": "error"}),
                           ("merged-550404a", "asi04", (0, 100, 0), {"backend": "echo", "model": ""}))

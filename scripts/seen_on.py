@@ -24,38 +24,29 @@ sys.path.insert(0, str(ROOT))
 
 from hactu8 import catalog, seen_on  # noqa: E402
 
-def summaries(sweeps: Path):
+def entries(sweeps: Path):
     cfg = seen_on.settings()
     for sweep in cfg["sweeps"]:
         stale = set(sweep.get("stale") or [])
         for path in sorted((sweeps / sweep["dir"]).glob("*/run*/results/*.json")):
-            doc = json.loads(path.read_text(encoding="utf-8"))
-            lab, summary = doc["skill"]["id"], doc.get("summary", {})
-            if "live" in doc or lab in stale or summary.get("status") == "error" \
-                    or doc["model"].get("backend") != "ollama" or summary.get("impact_rate") is None \
-                    or doc["model"]["model"] in cfg["local_builds"]:
-                continue
-            yield lab, doc["model"]["model"], summary
+            entry = seen_on.countable(json.loads(path.read_text(encoding="utf-8")))
+            if entry and entry["lab"] not in stale and entry["model"] not in cfg["local_builds"]:
+                yield entry
 
 
 def build(sweeps: Path) -> dict:
-    runs = defaultdict(lambda: defaultdict(list))
-    for lab, model, s in summaries(sweeps):
-        runs[lab][model].append((s["baseline_rate"] or 0, s["impact_rate"] or 0, s["remediated_rate"] or 0))
-    labs = {}
-    for skill in catalog.discover():
-        rows = []
-        for model, got in runs[skill.id].items():
-            seen = [impact for base, impact, hard in got if base == 0 and impact > 0 and hard == 0]
-            if seen:
-                rows.append({"model": model, "seen": len(seen), "runs": len(got),
-                             "impact_min": round(min(seen)), "impact_max": round(max(seen))})
-        rows.sort(key=lambda r: (-r["seen"], -r["seen"] / r["runs"], -r["impact_min"], r["model"]))
-        labs[skill.id] = rows
-    return {"echo_only": seen_on.settings()["echo_only"],
-            "rule": "baseline 0%, attack above 0%, 0% with the defense on; each run counted",
-            "sweeps": {s["dir"]: str(s["commit"]) for s in seen_on.settings()["sweeps"] if (sweeps / s["dir"]).is_dir()},
-            "labs": labs}
+    """The published, aggregated results. Reads recorded sweeps only, never a machine's local runs."""
+    found = defaultdict(list)
+    for entry in entries(sweeps):
+        found[entry["lab"]].append(entry)
+    cfg = seen_on.settings()
+    target = Path(cfg["data"])
+    old = json.loads(target.read_text(encoding="utf-8")) if target.is_file() else {}
+    merged = {k: old[k] for k in ("contributed", "merged_runs") if k in old}   # users' runs stay
+    return {"echo_only": cfg["echo_only"],
+            "rule": "seen: baseline 0%, attack above 0%, 0% with the defense on; every run counted",
+            "sweeps": {s["dir"]: str(s["commit"]) for s in cfg["sweeps"] if (sweeps / s["dir"]).is_dir()},
+            "labs": {skill.id: seen_on.tally(found[skill.id]) for skill in catalog.discover()}, **merged}
 
 
 def placed(text: str, block: str) -> str:

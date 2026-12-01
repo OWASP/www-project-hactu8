@@ -42,7 +42,7 @@ ollama pull gemma3:4b
 python3 -m hactu8 run llm01 --backend ollama --model gemma3:4b
 ```
 
-`python3 -m hactu8 seen` lists the models each lab has been seen on. Edit [`seen_on.yaml`](../../../seen_on.yaml), or point `HACTU8_SEEN_ON` at your own file, to allow only the models your organization uses. It filters the lists; it does not block runs.
+`python3 -m hactu8 seen` lists the models each lab has been seen on. Edit [`seen_on.yaml`](../../../seen_on.yaml), or point `HACTU8_SEEN_ON` at your own file, to allow only the models your organization uses. It filters the lists; it does not block runs. Every run you make on a real model is added to your own lists, in `.hactu8/seen_on.jsonl` on your machine. It is never committed or sent anywhere; the published results change only through a pull request. `python3 scripts/merge_seen_on.py` previews your runs merged with the published ranking; `--help` lists the filters.
 
 Small local models are the best teachers. A model that resists every attack shows you nothing about the defense. With a real model the status reads `REPORTED` instead of `PASS`, because HACTU8 reports what a real model did rather than asserting what it should do.
 

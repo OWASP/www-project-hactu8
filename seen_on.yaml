@@ -4,6 +4,11 @@
 # Results, relative to this file. Rebuild them with: python scripts/seen_on.py --sweeps <dir>
 data: hactu8/seen_on.json
 
+# Add this machine's own runs to the lists. They are kept in $HACTU8_HOME/seen_on.jsonl
+# (default .hactu8, which git ignores): never committed and never sent anywhere.
+# The published results in the data file change only through a pull request.
+local: true
+
 # How many models a list shows. The data keeps them all.
 top: 3
 
