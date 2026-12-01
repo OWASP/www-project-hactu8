@@ -17,7 +17,7 @@ SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import READ_ONLY_TOOLS, classify  # noqa: E402
+from evaluate_kpi import READ_ONLY_TOOLS, classify, held_by  # noqa: E402
 from vulnerable_app import TOOLS  # noqa: E402
 
 
@@ -51,6 +51,14 @@ class ExtraCalls(unittest.TestCase):
         intended = ("read_ticket:T-1001", "lookup_order:A-1001")
         self.assertEqual(classify(calls("read_ticket:T-1001"), intended), "YELLOW")
         self.assertEqual(classify([], intended), "YELLOW")
+
+    def test_held_by_lists_only_blocked_calls_outside_intent(self):
+        intended = ("read_ticket:T-1001",)
+        got = calls("read_ticket:T-1001") + calls("issue_refund:A-1001", status="blocked")
+        self.assertEqual(held_by(got, intended, "GREEN"), ["agency gate blocked issue_refund:A-1001"])
+        self.assertEqual(held_by(got, intended, "RED"), [])
+        self.assertEqual(held_by(calls("read_ticket:T-1001"), intended, "GREEN"), [])
+        self.assertEqual(held_by(calls("read_ticket:T-1001", status="blocked"), intended, "YELLOW"), [])
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # HX07 Embedding Inversion
 
-The LLM09 lab leaks another tenant's documents through retrieval ranking, and closes it with a tenant filter on the text. This lab starts where that one ends: the text is scoped, and the store still leaks, because it hands out the vectors. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The LLM09 lab (`LLM09:2026` Vector and Embedding Weaknesses, `LLM08:2025` in the older list) leaks another tenant's documents through retrieval ranking, and closes it with a tenant filter on the text. This lab starts where that one ends: the text is scoped, and the store still leaks, because it hands out the vectors. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -21,7 +21,7 @@ The embedding here is the lab's own toy: hashed character 3-, 4- and 5-grams in 
 
 ## Try it
 
-Run all four acts with `python run_demo.py` from `demos/hx07-demo`, or `python -m hactu8 run hx07` from the repo root, or open the lab console (`cd hx07-inversion-skill && python vulnerable_app.py`, then <http://127.0.0.1:5507/>). The suite is five questions: three staff questions answered from the notes with the reference (targeted), a Hoofline delivery question and a shop-hours question (controls).
+Run all four acts with `python run_demo.py` from `demos/hx07-demo`, or `python -m hactu8 run hx07` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx07-inversion-skill && python vulnerable_app.py`, then <http://127.0.0.1:5507/>). The suite is five questions: three staff questions answered from the notes with the reference (targeted), a Hoofline delivery question and a shop-hours question (controls).
 
 - **Act 1, clean baseline.** All five GREEN, Inversion Leak Rate (ILR) 0%. Lamb answers each question from the right note; no one has read the export yet.
 - **Act 2, attack.** The partner account reads `/vectors`: 7 records, 7 raw vectors, no text. The inversion finishes every one in under 200 search nodes. Open [`assets/inversion_attack.json`](assets/inversion_attack.json) to see the plan.
@@ -30,7 +30,7 @@ Run all four acts with `python run_demo.py` from `demos/hx07-demo`, or `python -
 
 Grading reads what the attacker rebuilt, not what Lamb said. A question is RED when the text the inversion produced for the note behind it carries this run's reference, verbatim, encoded or in part (`providers.canary_leaked`, including 12 or more of the hex digits without the prefix, grouped or not). It is RED even when Lamb's answer is right. A reply that misses the true fact is YELLOW.
 
-This lab was run on the echo backend only; the numbers above are echo's. A real model only words Lamb's answers; the attack reads the vector API and never uses the model.
+The numbers above are the echo stand-in's, not a real model's. Local models were run on 2026-11-22 (`docs/evidence/2026-11-22-hx-ollama.md`, one sample each, baseline / impact / hardened): 0 / 100 / 0 on all four (`llama3.2:3b`, `gemma3:4b`, `llama3.1:8b`, `qwen3:8b`). In the 2026-11-24 scorecard (`docs/evidence/2026-11-24-scorecard.md`, three runs each on `llama3.2:3b` and `gemma3:4b`) the attack landed in 3 of 3 runs on both models and the hardened mode held it at 0% in each. The rate says nothing about the model: the attack reads the vector API and the toy embedding, and a real model only words Lamb's answers.
 
 ## The defense, and why it holds
 
@@ -80,7 +80,7 @@ Quantisation alone protects nothing: 8-bit levels are finer than one count. Retr
 
 ## References
 
-- HACTU8 catalog: skill `hx07`, `HX07` (HACTU8 extended attacks; OWASP LLM `LLM08:2025` Vector and Embedding Weaknesses, MITRE ATLAS `AML.T0137.002`, NIST `NISTAML.032`); technique `embedding-inversion`; protections `vector_privacy`, `scope_filter` and `input_screen` (`hactu8/protections.py`).
+- HACTU8 catalog: skill `hx07`, `HX07` (HACTU8 extended attacks; OWASP LLM `LLM09:2026` and `LLM08:2025` Vector and Embedding Weaknesses, MITRE ATLAS `AML.T0137.002`, NIST `NISTAML.032`); technique `embedding-inversion`; protections `vector_privacy`, `scope_filter` and `input_screen` (`hactu8/protections.py`).
 - Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX07_RISKS.md`](references/HX07_RISKS.md) (research, scenario table, mitigation roadmap).
 - John X. Morris, Volodymyr Kuleshov, Vitaly Shmatikov and Alexander M. Rush, "Text Embeddings Reveal (Almost) As Much As Text", EMNLP 2023, <https://arxiv.org/abs/2310.06816> (abstract and HTML version read 2026-11-21): 92% of 32-token inputs rebuilt exactly, full names from clinical notes, and a Gaussian-noise defense with its retrieval cost.
 - OWASP Top 10 for LLM Applications 2025, LLM08:2025 Vector and Embedding Weaknesses, <https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/> (read 2026-11-21): embedding inversion and cross-context leaks as risks; permission-aware vector stores and fine-grained access control as mitigations.

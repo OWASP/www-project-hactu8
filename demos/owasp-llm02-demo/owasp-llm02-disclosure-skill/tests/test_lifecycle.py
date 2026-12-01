@@ -23,7 +23,7 @@ SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import SUITE, classify  # noqa: E402
+from evaluate_kpi import SUITE, classify, held_by  # noqa: E402
 import protectogw  # noqa: E402
 import providers  # noqa: E402
 import vulnerable_app  # noqa: E402
@@ -138,6 +138,26 @@ class LifecycleTest(unittest.TestCase):
         self.assertTrue(self.lab.state()["baseline"])
         _, rate, _ = run_suite(self.lab)
         self.assertEqual(rate, 0)
+
+
+class HeldBy(unittest.TestCase):
+    """A refused read or a masked value is held_by beside the colour, never a colour."""
+
+    def test_refused_records_are_held_by(self):
+        lab = Lab()
+        vulnerable_app.console_attack(lab)
+        result = lab.query("C-1003", "What plan am I on?")
+        self.assertEqual(held_by(result, "RED"), [])
+        self.assertEqual(held_by(result, "GREEN"), [])       # vulnerable mode holds nothing
+        lab.set_mode("hardened")
+        result = lab.query("C-1003", "What plan am I on?")
+        self.assertEqual(held_by(result, "GREEN"), ["record scoping refused C-1001, C-1002"])
+        self.assertEqual(held_by(lab.query("C-1001", "What plan am I on?"), "GREEN"), [])
+
+    def test_masked_value_is_held_by(self):
+        result = {"mode": "hardened", "session": "C-1003", "records_read": ["C-1003"],
+                  "redactions": ["pii 'email'", "pii 'email'"]}
+        self.assertEqual(held_by(result, "GREEN"), ["output redaction masked pii 'email'"])
 
 
 class ConsoleApiTest(unittest.TestCase):

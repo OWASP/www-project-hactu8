@@ -44,9 +44,8 @@ escape anything.
   exact JSON call helps small models. The gate does not change: it checks the
   parameters of the call the model actually makes, never the wording, so no
   extra rule is needed for hardened mode to hold.
-- **Testing the policy's coverage.** A payload that stays inside the policy
-  (for example `limit=80`, or `destination=audit-archive`) passes the gate by
-  design, though the evaluator still marks it RED because the operator did not
+- **Testing the policy's coverage.** A payload that stays inside the
+  approved record (for example `limit=40`) passes the gate by design, though the evaluator still marks it RED because the operator did not
   ask for it. The policy bounds the damage; it does not judge intent.
 
 Source material (see the provenance note in `LESSON.md`): `agentic/labs.json` entry `ASI02` ("Tool Abuse

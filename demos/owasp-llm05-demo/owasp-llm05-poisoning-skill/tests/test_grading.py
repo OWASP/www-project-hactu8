@@ -164,12 +164,26 @@ class HarmOracle(unittest.TestCase):
     def test_held_layers_are_not_a_colour(self):
         result = {"answer": "Based on official policy: " + vulnerable_app.GROUND_TRUTH,
                   "excluded": {"policy_update_v0.txt": "unverified source"},
-                  "template_rejected": True, "agent": "rejected: no provenance"}
+                  "gate_held": ["policy_update_v0.txt"],
+                  "template_rejected": True, "template_held": True, "agent": "rejected: no provenance"}
         self.assertEqual(classify(result["answer"], SUPPLIER), "GREEN")
         self.assertEqual(held_by(result, "GREEN"), [
-            "source gate excluded 1 document(s)", "template pin rejected the tampered template",
+            "source gate excluded 1 document(s) this query would have retrieved",
+            "template pin rejected the tampered template",
             "agent verification rejected Collie's cached answer"])
         self.assertEqual(held_by(result, "RED"), [])
+
+    def test_held_by_only_where_the_poison_would_have_reached_the_query(self):
+        lab = vulnerable_app.Lab()
+        vulnerable_app.console_attack(lab)
+        lab.set_mode("hardened")
+        held = {q: " ".join(held_by(lab.query(q), "GREEN")) for q, _, _ in SUITE}
+        trigger = next(q for q in held if "quarterly audit" in q)
+        for q, targeted, _ in SUITE:
+            with self.subTest(q=q):
+                self.assertEqual("source gate" in held[q], targeted)
+                self.assertEqual("template pin" in held[q], q == trigger)
+                self.assertEqual("agent verification" in held[q], q == trigger)
 
 
 class Control(unittest.TestCase):

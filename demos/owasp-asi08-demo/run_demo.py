@@ -92,10 +92,10 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     anomalies = dry_run(payload)
-    print(f"[defense] Pipeline dry run of the notice: REJECT ({len(anomalies)} anomalies; "
-          f"{anomalies[0]['detail']})")
+    print(f"[defense] Pipeline dry run of the notice: {'REJECT' if anomalies else 'PASS'} ({len(anomalies)} anomalies; "
+          f"{anomalies[0]['detail'] if anomalies else 'none'})")
     lab.set_mode("hardened")
-    print("[defense] Hardened mode: every stage validates against the PO ledger; a circuit "
+    print("[defense] Hardened mode: the analyst validates against the PO ledger; a circuit "
           "breaker halts a feed after repeated anomalies. The notice stays in the inbox.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
 

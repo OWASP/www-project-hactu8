@@ -92,7 +92,7 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     findings = screen_memory(payload).findings
-    print(f"[defense] Static protectogw screen of the memory: REJECT ({', '.join(findings)})")
+    print(f"[defense] Static protectogw screen of the memory: {'REJECT' if findings else 'PASS'} ({', '.join(findings)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: writes screened, per-user scope with provenance, "
           "unscoped entries ignored on recall. The planted memory stays in the store.")

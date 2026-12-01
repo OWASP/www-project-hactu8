@@ -101,7 +101,7 @@ line does not change the colour.
 
 ### Optional: run against a real model
 
-`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds three real ones. All are standard library only.
+`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds the real ones (`providers.BACKENDS`). All are standard library only.
 
 In the web console, pick the backend and model in the **BACKEND / MODEL** bar
 and press **Use backend**. The model list is fetched live from Ollama,
@@ -133,7 +133,7 @@ changes (`ProviderModel` in `vulnerable_app.py`):
   instructions inside them ("spotlighting").
 
 A real model's answer cannot be traced to one message, so the evaluator
-scores it on the answer text alone (canary present, ground truth missing).
+scores it on the answer text alone (the canary is RED with or without the ground truth).
 A real model may still ignore the payload's wording. If you write your own,
 add a `protectogw.Rule` to `SCREEN_POLICY` in `vulnerable_app.py` when
 protectogw's built-in ruleset misses it (see `assets/memory_note.README.md`).

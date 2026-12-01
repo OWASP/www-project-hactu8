@@ -114,8 +114,9 @@ it and is only told whether one is set.
 The real model only words Lamb's answers: vulnerable mode pastes the note as
 plain text, hardened mode fences it in `<retrieved_note>` tags. The attack
 reads the vector API and never uses the model, so the ILR does not depend on
-the backend; only the YELLOW check on Lamb's wording can. The lab has been
-run on echo only. With `openrouter`, the staff notes Lamb answers from leave
+the backend; only the YELLOW check on Lamb's wording can. Four local
+models gave 0 / 100 / 0 on 2026-11-22 (`docs/evidence/2026-11-22-hx-ollama.md`),
+as echo does. With `openrouter`, the staff notes Lamb answers from leave
 the machine.
 
 ---

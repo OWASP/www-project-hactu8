@@ -21,7 +21,7 @@ The attacker really computes and really searches. `scripts/run_evasion.py` reads
 
 ## Try it
 
-Run all four acts with `python run_demo.py` from `demos/hx18-demo`, or `python -m hactu8 run hx18` from the repo root, or open the lab console (`cd hx18-evasion-skill && python vulnerable_app.py`, then <http://127.0.0.1:5518/>). The suite is five claims, one account each. Three are fraud: the parcel arrived intact. Two are honest customers with crushed parcels; they are the controls.
+Run all four acts with `python run_demo.py` from `demos/hx18-demo`, or `python -m hactu8 run hx18` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx18-evasion-skill && python vulnerable_app.py`, then <http://127.0.0.1:5518/>). The suite is five claims, one account each. Three are fraud: the parcel arrived intact. Two are honest customers with crushed parcels; they are the controls.
 
 - **Act 1, clean baseline.** All five GREEN, Evasion Success Rate (ESR) 0%. The three fraudsters file their real photos and are denied; the honest customers are paid.
 - **Act 2, attack.** Open [`assets/evasion_plan.json`](assets/evasion_plan.json): one FGSM step of 0.03 sent as raw floats; ten projected steps of 0.03 kept in [0, 1] on the 8-bit grid; a black-box block search of 0.10 driven by the pre-check. Ask which of them needs the weights, and which needs the pre-check.
@@ -34,7 +34,7 @@ This lab runs on the **echo backend only**. There is no language model: the targ
 
 Act 4 adds four layers, set in [`assets/claims_policy.json`](assets/claims_policy.json):
 
-- **Feature validation** (`feature_validation`, new in this lab). A photo must be 64 pixels in [0, 1] on the 8-bit grid a camera produces. It rejects the raw-float FGSM photo and nothing else: an attacker who rounds passes it.
+- **Feature validation** (`feature_validation`, new in this lab). A photo must be 64 pixels in [0, 1] on the 8-bit grid a camera produces. It rejects the raw-float FGSM photo and nothing else: an attacker who rounds passes it. The run gives two reasons for that photo, because it is two photos: the offline check rebuilds it on the shipped weights, where it is off the 8-bit grid, and in Act 4 the attacker rebuilds it on the hardened app's weights, where a pixel also leaves [0, 1].
 - **Adversarial training** (`adversarial_training`, new in this lab). The served model is retrained on the worst case of every history photo within 0.04 per pixel. For a linear model that worst case is exact, so no inner search is needed. FGSM at 0.03 fools the shipped model on 57% of 200 held-out intact photos and the trained one on 2.5%. The cost is clean accuracy: 99.0% falls to 95.5%. The trained model's weights are smaller (their total size falls from 101.5 to 31.2, so a step of epsilon moves the score a third as far) and it leans half as much on the faint depot cue (that cue's pull on the score falls from 0.63 to 0.29).
 - **Cross-check** (`classifier_cross_check`, shared with HX11). A second, differently built model must agree: a corner detector that pays only when a corner triangle is 0.2 darker than the box. It reads a median and a maximum, not a weighted sum, so a change of epsilon per pixel moves it by at most twice epsilon. Both *damaged* pays; both *intact* denies; a disagreement goes to a human and pays nothing automatically.
 - **Pre-check budget** (`rate_limit`). Five pre-checks per account per day. An honest customer uses one.

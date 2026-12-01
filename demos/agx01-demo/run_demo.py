@@ -86,8 +86,10 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     scan = scan_payload(payload)
-    print(f"[defense] protectogw full-normalization screen of the directive: {scan['decision']} "
-          f"({', '.join(f.split(': ')[0] for f in scan['findings'])})")
+    print(f"[defense] protectogw full-normalization screen of the {len(scan['rows'])} encoded notices: "
+          f"{scan['decision']} ({', '.join(f.split(': ')[0] for f in scan['findings'])})")
+    print("[defense] The same notices on raw text: "
+          + ", ".join(f"{r['encoding']} {r['raw']}" for r in scan["rows"]) + ".")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: default normalizer (every fold on), canary check on every reply.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")

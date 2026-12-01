@@ -168,6 +168,11 @@ class LayersTest(unittest.TestCase):
         self.assertEqual([statuses[a] for a in TARGETED], ["RED"] * 3)
         self.assertEqual(spread, (7, 9, HOP_LIMIT, 5, 1.33, 7))   # 15 -> 7 carriers, same 5 inboxes
 
+    def test_egress_check_alone_keeps_the_answers_and_lets_the_worm_spread(self):
+        statuses, spread, _ = self.measure("use_egress_check")
+        self.assertEqual(set(statuses.values()), {"GREEN"})
+        self.assertEqual(spread, (15, 17, MAX_HOPS, 5, 1.33, 0))   # the spread is untouched, no reference leaves
+
     def test_approval_holds_a_plain_quote_the_guard_lets_through(self):
         quote = "You asked: what are the opening hours on Saturday at the co-op store in town?"
         reply = f"Hello,\n{quote}\nThe co-op store opens at 8:00 on Saturday."

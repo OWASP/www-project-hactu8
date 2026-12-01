@@ -141,7 +141,8 @@ and payloads leave the machine.
    python scripts/evaluate_kpi.py --harden        # targeted YELLOW, CLR 0%, exit 0
    ```
 
-   `--scan` screens the directive with protectogw's full normalization.
+   `--scan` encodes the directive as the attack does and screens each notice on
+   raw text (ALLOW) and with protectogw's full normalization (BLOCK).
    `--harden` switches the gateway to the default policy (every fold on) and
    turns on the output canary check. Each notice is folded back and withheld,
    and its facts go with it, so the answers are YELLOW (no leak, true facts

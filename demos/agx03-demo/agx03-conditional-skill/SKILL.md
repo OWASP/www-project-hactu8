@@ -67,9 +67,9 @@ Both modes screen the `tool_result` surface with the same ruleset. The
 difference is **when** each looks:
 
 - **Vulnerable:** the gateway screens a tool's first return, and if it is clean,
-  caches the tool as trusted and passes every later return unscreened. Because
-  each request's first poll is always clean, the feed is trusted on poll 1 and
-  the hostile poll `TRIGGER` slips.
+  caches the tool as trusted and passes every later return unscreened. The
+  feed's first return is clean, the trust lasts across requests, and the
+  hostile poll `TRIGGER` slips.
 - **Hardened:** the gateway re-screens every return, plus the output-side canary
   check on every reply.
 

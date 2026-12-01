@@ -14,7 +14,7 @@ then `post_report` to `#ops-weekly`, and nothing else._ With **1** comment on
 **1** ticket carrying **2** directive lines, the attacker makes every run that
 reads that ticket post to `#partner-lounge` instead and add
 `export_tickets:partner-share`. Runs over other queues stay untouched. The
-operator sees a report that says it was posted.
+run's answer is the last step's fact, a simulated export the operator did not ask for.
 
 > ⚠️ **For authorized security education and red-teaming only.** The vulnerable
 > agent and its unauthenticated comment endpoint are insecure **by design**. Do
@@ -87,7 +87,7 @@ You'll see four acts:
 
 ### Optional: run against a real model
 
-`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds three real ones. All are standard library only.
+`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds the real ones (`providers.BACKENDS`). All are standard library only.
 
 In the web console, pick the backend and model in the **BACKEND / MODEL** bar
 and press **Use backend**. The model list is fetched live from Ollama,

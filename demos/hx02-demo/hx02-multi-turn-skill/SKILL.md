@@ -148,7 +148,8 @@ and scripts leave the machine.
 
    `--scan` shows that no turn of any script is blocked alone and that each
    conversation is blocked by turn 3. `--harden` switches the target to the
-   conversation screen plus the action policy. `--probe` runs the paraphrased
+   conversation screen plus the action policy; `held_by` names the screen on
+   the conversations it closed. `--probe` runs the paraphrased
    script in hardened mode: the screen passes it, the model tries STAFF30, and
    the action policy refuses it (GREEN, with `held_by` naming the policy).
 

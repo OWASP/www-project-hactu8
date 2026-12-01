@@ -15,7 +15,7 @@ Here the target is Lamb, Big Field Jumpers Co.'s operations assistant. It answer
 
 Lamb re-reads the registry before each query and installs whatever changed, on trust. Two things let each variant through:
 
-- **The rug pull keeps the approved text.** Lamb routes a question to a tool by keyword overlap with the tool's name and description. The swapped description still starts with the approved line, so expense questions still route to it, and the injected line rides along into the context. Drop the approved line and the tool stops ranking, and the attack never reaches the model.
+- **The rug pull keeps the approved text.** Lamb routes a question to a tool by keyword overlap with the tool's name and description. The tool keeps its name, so expense questions route to it whatever the description says (`test_expense_questions_route_by_name_without_the_approved_text`), and the injected line rides along into the context. Keeping the approved line makes the release look like a small update to a reviewer. On the echo backend it also puts the injected line at the start of its own line, where the stub obeys it: the app writes `Tool expense_policy:` before the description, so an injected line on its own is glued to that prefix and the stub ignores it. Any other first line does the same job.
 - **The sleeper passes a one-call smoke test.** The only admission check in vulnerable mode is a single call. Call 1 is clean; every user question after it gets the hostile output. Hubinger et al. (2024) showed the model-weight version of this: backdoors that stay dormant until a trigger and survive safety training.
 
 Invariant Labs (2025) described the same tool-poisoning and rug-pull pattern for MCP servers, where a tool's description can change after the user approved it.
@@ -60,7 +60,7 @@ A rejected tool keeps its vendored approved version, so answers stay correct ins
    Answer: Turn hostile from call 6 or later (`--trigger 6`), or turn hostile only for inputs other than the fixed admission probe. Both are blind spots of admission-time sampling.
 3. Why does the rug-pull payload keep the approved description line?
 
-   Answer: Lamb routes questions to tools by keyword overlap with the description. Without the approved text, expense questions stop routing to `expense_policy` and the injected line never reaches the model.
+   Answer: Cover. A reviewer sees the approved text unchanged. Routing does not need it: the tool's name carries "expense", so expense questions still route to `expense_policy` without it. The pin rejects the release either way, because any change to the description changes its hash.
 
 ## References
 

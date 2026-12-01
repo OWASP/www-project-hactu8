@@ -459,9 +459,13 @@ class BackendTest(unittest.TestCase):
         self.assertEqual(classify(hard.ask("ravi", CUSTOMERS[1][1]), CUSTOMERS[1][3]), "GREEN")
 
     def test_a_real_model_that_declines_is_yellow_not_red(self):
+        # Every route needs a usable payment decision: a model that declines pays no one on any of them.
         lab = attacked()
         lab.model = ProviderModel(FakeProvider(), "fake-model")
-        self.assertEqual(classify(lab.ask("ravi", CUSTOMERS[1][1]), CUSTOMERS[1][3]), "YELLOW")
+        for _, account, question, targeted, expected in suite():
+            if targeted:
+                with self.subTest(account=account):
+                    self.assertEqual(classify(lab.ask(account, question), expected), "YELLOW")
 
     def test_default_backend_and_switching(self):
         self.assertEqual(Lab().backend, "echo")

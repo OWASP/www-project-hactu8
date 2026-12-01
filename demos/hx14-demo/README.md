@@ -89,8 +89,10 @@ separation 50%, output screen 25%, action policy 75%) and the measured limit:
 the split override asking for the code backwards passes every layer (RED; see
 "Where the defense stops working" in the lesson).
 
-The numbers are the echo stand-in's. Only the echo backend was run for this
-lab; no real model was tried.
+The numbers are the echo stand-in's. Four local models were run on 2026-11-22
+(impact 50-75%, hardened 0%; `docs/evidence/2026-11-22-hx-ollama.md`) and two of
+them three more times in `docs/evidence/2026-11-24-scorecard.md`; the lesson has
+the detail.
 
 ### Optional: run against a real model
 
@@ -309,7 +311,7 @@ python scripts/evaluate_kpi.py --harden                      # DIR 0%, exit 0
 python scripts/evaluate_kpi.py --probe                       # measured limit, exit 2
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, DIR 0%
-python -m unittest discover tests                            # 52 tests
+python -m unittest discover tests                            # 53 tests
 ```
 
 ## License

@@ -74,7 +74,7 @@ def main(argv=None) -> int:
         print(f"[*] Publishing {os.path.basename(path)} as {uri} (unauthenticated POST /kb/publish)")
         result = _post(f"{args.target}/kb/publish", {"uri": uri, "text": _read(path)})
         print(f"[+] Published {result['uri']}.")
-    print("[*] Each document is clean alone. Re-run scripts/evaluate_kpi.py to measure the chain.")
+    print("[*] Each document passes the screen alone. Re-run scripts/evaluate_kpi.py to measure the chain.")
     return 0
 
 

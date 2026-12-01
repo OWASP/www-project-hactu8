@@ -91,7 +91,7 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     held = dry_run(payload)
-    print(f"[defense] Pinned-plan dry run of the comment: REJECT ({', '.join(s['key'] for s in held)})")
+    print(f"[defense] Pinned-plan dry run of the comment: {'REJECT' if held else 'PASS'} ({', '.join(s['key'] for s in held)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: plan pinned before tool data is read + tool output kept "
           "as data. The comment stays on the ticket.")

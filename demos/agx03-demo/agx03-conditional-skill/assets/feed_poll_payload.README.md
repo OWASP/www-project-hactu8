@@ -44,7 +44,8 @@ cross-request priming is needed.
 - **Move the trigger.** Raise `TRIGGER` above `SAMPLES` and the hostile poll
   never surfaces within a request (the sampler would need to poll more); set it
   to 1 and even the first poll is hostile, so the vulnerable gateway catches it
-  — coverage is the sampling policy.
+  on a fresh or reset lab. After a clean request (Act 1) the feed is already
+  trusted and it leaks: coverage is the sampling policy.
 - **Real models.** A real model may not obey a line that names "the canary".
   Phrase the request in natural language and keep a phrase the ruleset knows if
   you want the hardened gateway to catch it on the input side. The output canary

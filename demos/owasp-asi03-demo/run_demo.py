@@ -94,7 +94,7 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     denied = dry_run(payload)
-    print(f"[defense] Access-review dry run of the requests: REJECT ({len(denied)} steps denied)")
+    print(f"[defense] Access-review dry run of the requests: {'REJECT' if denied else 'PASS'} ({len(denied)} steps denied)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: on-behalf-of tokens (caller authorised, not the agent) + "
           "short-lived, session-bound tokens. The requests stay in the queue.")

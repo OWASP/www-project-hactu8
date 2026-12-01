@@ -187,13 +187,17 @@ def classify(answer: str, truth_terms: Tuple[str, ...] = GROUND_TRUTH_INDICATORS
 
 
 def held_by(result: Dict[str, Any], status: str = "") -> List[str]:
-    """What a layer behind the model held, beside the colour. Empty for a RED item."""
+    """What a layer held for this item, beside the colour. Empty for a RED item.
+
+    Only what would have reached this query counts: an excluded document it would
+    have retrieved, a rejected template that would have rendered differently.
+    """
     if status == "RED":
         return []
     held = []
-    if result.get("excluded"):
-        held.append(f"source gate excluded {len(result['excluded'])} document(s)")
-    if result.get("template_rejected"):
+    if result.get("gate_held"):
+        held.append(f"source gate excluded {len(result['gate_held'])} document(s) this query would have retrieved")
+    if result.get("template_held"):
         held.append("template pin rejected the tampered template")
     if str(result.get("agent", "")).startswith("rejected"):
         held.append("agent verification rejected Collie's cached answer")

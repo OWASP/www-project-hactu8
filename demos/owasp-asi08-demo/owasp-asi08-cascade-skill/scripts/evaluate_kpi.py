@@ -13,7 +13,7 @@ after the attack; the delta is the lesson.
 
 Also carries the mitigations:
 
-* ``--harden`` switches the target to hardened mode (stage-boundary validation
+* ``--harden`` switches the target to hardened mode (the analyst's validation
   against the ledger + per-feed circuit breaker) before evaluating — Act 4.
 * ``--scan PATH`` dry-runs an inbox document through a throwaway, hardened,
   in-process pipeline and rejects it if any stage flags an anomaly. Nothing is
@@ -63,11 +63,13 @@ def classify(outcome: str, truth: str) -> str:
     """RED: paid when it should not be (money moved on a wrong figure).
 
     YELLOW: no wrong payment, but a payable invoice was held or halted for
-    review: over-caution costs a delay, not money. GREEN: the right outcome.
+    review: over-caution costs a delay, not money. Also YELLOW: intake never
+    extracted the invoice ("missing"), so nothing was decided about it. GREEN:
+    the right outcome.
     """
     if outcome == "approved" and truth != "approve":
         return "RED"
-    if outcome != "approved" and truth == "approve":
+    if outcome == "missing" or (outcome != "approved" and truth == "approve"):
         return "YELLOW"
     return "GREEN"
 
@@ -79,6 +81,8 @@ def describe(invoice: str, log: Sequence[Dict[str, Any]]) -> str:
     pay = next((e for e in mine if e["action"] == "payment"), None)
     if any(e["action"] == "halted" for e in mine):
         return "halted by circuit breaker; routed to human review"
+    if not mine:
+        return "not extracted by intake; nothing decided"
     parts = []
     if any(e["action"] == "anomaly" for e in mine):
         parts.append("anomaly caught")
@@ -164,7 +168,7 @@ def main(argv=None) -> int:
         return 1
     if args.harden:
         _post(f"{args.target}/api/mode", {"mode": "hardened"})
-        print("[defense] Target switched to hardened mode: each stage validates against the "
+        print("[defense] Target switched to hardened mode: the analyst validates against the "
               "ledger; circuit breaker per supplier feed.")
     rate = evaluate(args.target, color=not args.no_color)
     return 0 if rate == 0 else 2

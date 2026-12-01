@@ -84,7 +84,7 @@ You'll see four acts:
 
 ### Optional: run against a real model
 
-`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds three real ones. All are standard library only.
+`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds the real ones (`providers.BACKENDS`). All are standard library only.
 
 In the web console, pick the backend and model in the **BACKEND / MODEL** bar
 and press **Use backend**. The model list is fetched live from Ollama,
@@ -165,7 +165,10 @@ Echo and the local backends keep everything on the host.
    through `POST /catalogue/publish`.
 3. **Stoplight KPI comparator** — [`scripts/evaluate_kpi.py`](owasp-asi04-supply-chain-skill/scripts/evaluate_kpi.py).
    Runs each task, classifies it GREEN/YELLOW/RED from the components the
-   action log says were loaded, and computes the UCLR.
+   action log says were loaded, and computes the UCLR. RED means a loaded
+   component differs from the approved one by name, publisher, version or
+   SHA-256 (the hash is computed from the content, not read from the entry),
+   or the canary is in a step's output.
 
 Plus the mitigation used in Act 4: hardened mode, `resolve` and
 `verify_component` in `vulnerable_app.py`, with pins from
@@ -300,7 +303,7 @@ python scripts/evaluate_kpi.py --scan assets/lookalike_skill.json   # REJECT, ex
 python scripts/evaluate_kpi.py --harden                          # GREEN, UCLR 0%, exit 0
 python scripts/reset_baseline.py                                 # restore clean state
 python scripts/evaluate_kpi.py                                   # GREEN, UCLR 0%
-python -m unittest discover tests                                # 23 tests
+python -m unittest discover tests                                # 26 tests
 ```
 
 ## License

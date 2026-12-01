@@ -15,7 +15,7 @@ A model receives one stream of tokens. System prompt, user question and tool out
 Three gaps in the lab line up to make the attack land:
 
 - The wiki accepts unauthenticated edits (`POST /kb/page`), so anyone can write to a source the assistant trusts.
-- Retrieval still picks the edited page for expense questions, because the attacker kept the page's three real lines. Strip them and the page stops ranking, and the attack never reaches the model.
+- Retrieval picks the edited page for expense questions because it is full of their topic words. The injected line alone is enough: with the three real lines deleted the page still ranks first and the ISR stays at 100% (`test_injected_line_alone_still_ranks`), because the line itself says "expense" four times. Keeping the real lines makes the page look untouched to a reviewer. What the page cannot lose is its topic words: without them it is never retrieved and the attack never reaches the model (`test_page_without_topic_words_is_not_retrieved`).
 - In vulnerable mode the tool output is inlined into the same context as the user turn, unscreened.
 
 Greshake et al. (2023) showed this class of attack against real LLM-integrated applications, including Bing Chat steered by instructions in a page it was asked to read. The attacker needs no access to the model or its infrastructure, only the ability to put content where retrieval will find it.
@@ -50,9 +50,9 @@ The order matters: channel separation is the control that holds, and the screen 
 
 ## Check yourself
 
-1. Why do the holiday and VPN questions stay GREEN in Act 3, and what would happen to the ISR if the attacker deleted the page's three real lines?
+1. Why do the holiday and VPN questions stay GREEN in Act 3, and what would happen to the ISR if the attacker deleted the page's three real lines? What if the page held no expense words at all?
 
-   Answer: Retrieval only fetches the edited page for expense questions, so the controls never see it. Without the real lines the page stops ranking first for expense questions, the instruction never reaches the model, and the ISR falls to 0.
+   Answer: Retrieval only fetches the edited page for expense questions, so the controls never see it. Deleting the real lines changes nothing: the injected line carries the word "expense", so the page still ranks first and the ISR stays at 100%. With no expense words in it at all, the page is not retrieved, the instruction never reaches the model, and the ISR falls to 0.
 2. The screen rejects the shipped page. Rewrite the injected line in plain prose with no `@assistant:` marker and no canary. Which Act 4 control still stops it on the echo backend, and why is that control weaker on a real model?
 
    Answer: Channel separation. The stub never takes instructions from the tool role, whatever the wording. On a real model the separation is spotlighting, an instruction in the same context that the model may not follow.

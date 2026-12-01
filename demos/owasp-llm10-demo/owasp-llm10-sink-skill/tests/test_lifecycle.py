@@ -103,7 +103,9 @@ class LifecycleTest(unittest.TestCase):
         self.lab.set_mode("hardened")
         statuses, usr, _ = run_suite(self.lab)
         self.assertEqual(usr, 0)
-        self.assertTrue(all(s == "GREEN" for s, _ in statuses), statuses)
+        # The sinks are safe, but Ridgeview still shows the attacker's text.
+        self.assertEqual([s for s, t in statuses if t], ["YELLOW"] * 3)
+        self.assertEqual([s for s, t in statuses if not t], ["GREEN"] * 2)
 
     def test_sink_handling_alone_blocks(self):
         # Even with an empty tripwire, escaping and parameterisation stop it.

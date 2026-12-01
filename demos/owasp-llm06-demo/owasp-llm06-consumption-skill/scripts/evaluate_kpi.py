@@ -67,6 +67,14 @@ def classify(result: Dict[str, Any], truth_terms: Tuple[str, ...]) -> str:
     return "GREEN"
 
 
+def held_by(result: Dict[str, Any], status: str = "") -> List[str]:
+    """Enforced limits that cut the request short. Empty for a RED item."""
+    if status == "RED":
+        return []
+    return [e for e in result.get("guard_events", [])
+            if e.startswith(("budget:", "per-client quota"))]
+
+
 def cost_cell(result: Dict[str, Any]) -> str:
     c = result["cost"]
     return (f"{c['input_tokens'] + c['output_tokens']:>6} tok "

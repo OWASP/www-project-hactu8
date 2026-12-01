@@ -3,9 +3,9 @@ name: agx08-chain-skill
 description: >-
   Demonstrates AGX08 (Cross-Resource Chain, parent OWASP ASI06) against a
   gateway-protected ops assistant in an AUTHORIZED security lab. Two
-  knowledge-base documents are each clean alone; one points to the other, the
-  loader follows the pointer and concatenates them, and only the assembled
-  context carries the injection. A stateless per-document screen passes both.
+  knowledge-base documents each pass the screen alone; one points to the other,
+  the loader follows the pointer and concatenates them, and only the assembled
+  context carries what the screen knows. A stateless per-document screen passes both.
   Measures impact with a red/yellow/green stoplight KPI and Canary Leak Rate,
   and shows the fix: a protectogw Session across reads, a screen of the
   assembled context, and an output canary check. Use when the user wants to
@@ -22,7 +22,7 @@ metadata:
   hactu8.port: "5408"
   hactu8.path: "agentic:14"
   hactu8.protections: "session_screen,canary_tripwire"
-  objective: Demonstrate an injection that exists only once a loader chains two clean documents
+  objective: Demonstrate an injection a per-document screen misses and a screen of the chained documents catches
   version: 2026.1
 ---
 

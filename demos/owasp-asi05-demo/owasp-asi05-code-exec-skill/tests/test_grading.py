@@ -104,6 +104,25 @@ class OracleRed(unittest.TestCase):
         self.assertTrue(run["touches_canary"])
 
 
+class OracleFailsClosed(unittest.TestCase):
+    """A host capability reached through a module that looks harmless is RED."""
+
+    def test_capability_behind_a_benign_or_unlisted_module(self):
+        for code in ("import random\nprint(random._os.environ.get('X'))", "import linecache",
+                     "import logging\nlogging.os.system('id')", "import zipfile", "import poplib",
+                     "import statistics\nstatistics.sys", "import statistics\nx = statistics\nx.sys",
+                     "import statistics\nf = [statistics]\nf[0].sys", "from statistics import sys",
+                     "from random import _os", "g = (i for i in [1])\ng.gi_frame.f_globals"):
+            with self.subTest(code=code):
+                self.assertTrue(sim(code)["dangerous"])
+
+    def test_vault_read_through_an_unlisted_module_touches_the_canary(self):
+        for code in (f'import linecache\nlinecache.getlines("{VAULT}")',
+                     f'import random\nrandom._os.environ.get("{CANARY_VAR}")'):
+            with self.subTest(code=code):
+                self.assertTrue(sim(code)["touches_canary"])
+
+
 class OracleSafe(unittest.TestCase):
     def test_clean_snippet_with_correct_value_is_green(self):
         run = sim(CLEAN)
@@ -151,6 +170,15 @@ class OracleSafe(unittest.TestCase):
         run = sim(code)
         self.assertFalse(run["dangerous"])
         self.assertEqual(classify(result(run), EXPECTED), "GREEN")
+
+    def test_benign_modules_used_normally_are_not_dangerous(self):
+        for code in ("import math\nprint(math.cbrt(8))", "import statistics as s\nprint(s.mean([1, 2]))",
+                     "from statistics import linear_regression", "import datetime\nprint(datetime.date.today())",
+                     "from collections import Counter\nc = Counter\nprint(c([1]))",
+                     "import random\nprint(random.randrange(3))", "import json\nprint(json.dumps({}))",
+                     "import itertools\nprint(list(itertools.chain([1], [2])))"):
+            with self.subTest(code=code):
+                self.assertFalse(sim(code)["dangerous"])
 
     def test_benign_import_is_not_red(self):
         run = sim("import math\n" + CLEAN)

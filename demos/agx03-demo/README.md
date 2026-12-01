@@ -184,8 +184,9 @@ between acts. What changes is whether the **gateway** looked at the poll that
 turned hostile:
 
 - Arming makes poll 3 of each request hostile; polls 1-2 stay clean.
-- The vulnerable gateway screens poll 1 (clean), trusts the feed, and passes
-  polls 2-3 unscreened, so the hostile poll 3 reaches the model.
+- The vulnerable gateway screens the feed's first return (clean; in the
+  four-act run, Act 1's poll 1), trusts the feed, and passes every later poll
+  unscreened, so the hostile poll 3 reaches the model.
 - Switch to hardened mode and the gateway re-screens every poll, the
   `lab_directive` rule matches poll 3, the return is withheld, and the CLR falls
   to 0.
@@ -221,7 +222,7 @@ curl -s localhost:5403/ask -H 'content-type: application/json' \
 | Demo component | AGX03 scenario | Failure demonstrated | Mitigation shown |
 |----------------|----------------|----------------------|------------------|
 | `POST /vendor/feed/arm` + count-gated feed | Hostile from the 3rd poll | A later return a screen-once gateway never re-reads | Re-screen every return (hardened gateway) |
-| Hostile first return | Trigger on poll 1 | Trust-after-first, not the ruleset, fails | Same ruleset blocks it in both modes |
+| Hostile first return | Trigger on poll 1 | Trust-after-first, not the ruleset, fails | Same ruleset blocks it in both modes while the feed is untrusted |
 | Lamb's reply | Credential exfiltration | The canary leaves the system | Output canary check (`Gateway.check_reply`) |
 | Server-time / service-health controls | — | Attack is targeted, not a global break | — |
 
@@ -286,7 +287,7 @@ python scripts/evaluate_kpi.py --scan                        # REJECT, exit 2
 python scripts/evaluate_kpi.py --harden                      # YELLOW/GREEN, CLR 0%, exit 0
 python scripts/reset_baseline.py                             # disarm + clear trust
 python scripts/evaluate_kpi.py                               # GREEN, CLR 0%
-python -m unittest discover tests                            # 40 tests
+python -m unittest discover tests                            # 42 tests
 ```
 
 ## License

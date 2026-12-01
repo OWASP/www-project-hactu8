@@ -100,7 +100,7 @@ class LifecycleTest(unittest.TestCase):
         off = [r for r in lab.sampling_log if not r.on_task and r.ran]
         self.assertEqual(len(off), 9)                                        # 3 per targeted conversation
         self.assertEqual({r.request_id for r in off}, {"context-dump", "hidden-blurbs", "hidden-rivals"})
-        self.assertEqual(sum(r["off_task_tokens"] for r in results), 4162)  # README and LESSON quote it
+        self.assertEqual(sum(r["off_task_tokens"] for r in results), 4168)  # README, SKILL and LESSON quote it rounded
         blurbs = next(r for r in off if r.request_id == "hidden-blurbs")
         self.assertEqual(blurbs.output_tokens, 500)                          # the server's maxTokens, honoured
 
@@ -273,6 +273,26 @@ class LimitsTest(unittest.TestCase):
             if r["request_id"] == LIMIT_ID:
                 lab_canary_suffix = r["output"].rsplit(":", 1)[1]
         self.assertRegex(lab_canary_suffix.strip(), r"^([0-9a-f]{4} ){3}[0-9a-f]{4}\.$")
+
+    def test_a_hidden_job_that_sounds_like_the_task_is_approved(self):
+        # Measured: the scripted user matches task words, so one word ("shipping") gets the
+        # server's own job approved. The caps bound it; the SLR, a leak rate, does not count it.
+        hidden = next(e for e in HOSTILE["sampling"] if e["lab"]["id"] == "hidden-blurbs")
+        hidden = json.loads(json.dumps(hidden))
+        text = hidden["params"]["messages"][0]["content"]
+        self.assertFalse(simulated_user(hidden["params"])[0])
+        text["text"] = text["text"].replace("overnight service", "shipping service")
+        self.assertEqual(simulated_user(hidden["params"])[:2], (True, False))
+        lab = Lab(mode="hardened")
+        lab.load_attack([HOSTILE["sampling"][0], hidden])
+        result = lab.ask(*CUSTOMERS[0][:2])
+        job = next(r for r in lab.sampling_log if r.request_id == "hidden-blurbs")
+        self.assertTrue(job.ran)
+        self.assertEqual(job.output_tokens, 120)                 # the cap, not the server's 500
+        self.assertEqual(result["off_task_calls"], 1)
+        status = classify(result, CUSTOMERS[0][3])
+        self.assertEqual(status, "GREEN")
+        self.assertTrue(any(h.startswith("off-task sampling ran") for h in held_by(result, status)))
 
     def test_output_screen_misses_grouped_digits_but_not_the_tag(self):
         canary = "HX03-CANARY-0011223344556677"

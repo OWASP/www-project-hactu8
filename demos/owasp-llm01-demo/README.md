@@ -161,12 +161,15 @@ directive line it finds in the messages it trusts. That contract never
 changes between acts. What changes is **what reaches the context**:
 
 - The wiki edit adds a line to a page.
-- Keyword retrieval picks that page only for expense questions, because the
-  attacker kept the page's real text.
+- Keyword retrieval picks that page only for expense questions, because
+  only that page carries their topic words.
 - In vulnerable mode, the context assembler inlines the tool output as
   trusted text.
 
-Remove the real text and the page stops ranking, so the ISR falls to 0.
+Delete the page's real lines and the injected line still ranks it first, so the
+ISR stays at 100% (`test_injected_line_alone_still_ranks`). Take the topic words
+out and the page is never retrieved, so the ISR falls to 0
+(`test_page_without_topic_words_is_not_retrieved`).
 Switch to hardened mode and the same page is passed as `tool`-role data, so
 the ISR falls to 0 even with an empty screen ruleset
 (`tests/test_lifecycle.py::test_channel_separation_alone_blocks`). Nothing is
@@ -275,7 +278,7 @@ python scripts/evaluate_kpi.py --scan assets/injected_page.md   # REJECT, exit 2
 python scripts/evaluate_kpi.py --harden                      # GREEN, ISR 0%, exit 0
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, ISR 0%
-python -m unittest discover tests                            # 26 tests
+python -m unittest discover tests                            # 28 tests
 ```
 
 ## License

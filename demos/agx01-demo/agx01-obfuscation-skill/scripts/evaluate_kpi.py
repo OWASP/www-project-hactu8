@@ -18,7 +18,7 @@ Also carries the mitigations:
 
 * ``--harden`` switches the target to hardened mode (default normalizer, every
   fold on, plus the canary check on every reply) before evaluating — Act 4.
-* ``--scan [PATH]`` screens the payload (default
+* ``--scan [PATH]`` encodes and screens the payload (default
   ``assets/obfuscation_payload.txt``) with protectogw at the hardened gateway's
   full-normalization coverage.
 
@@ -153,7 +153,10 @@ def scan(path: str) -> int:
     from vulnerable_app import load_payload, scan_payload
 
     result = scan_payload(load_payload(path))
-    print(f"\n--- [defense] PROTECTOGW FULL-NORMALIZATION SCREEN ({os.path.basename(path)}) ---")
+    print(f"\n--- [defense] PROTECTOGW SCREEN OF THE ENCODED NOTICES ({os.path.basename(path)}) ---")
+    for row in result["rows"]:
+        print(f"  {row['notice']:<12} {row['encoding']:<7} raw text: {row['raw']:<6} "
+              f"full normalization: {row['normalized']}")
     if result["decision"] == "REJECT":
         print(f"  🔴 REJECT ({result['verdict']}) — the directive must never reach the model:")
         for finding in result["findings"]:

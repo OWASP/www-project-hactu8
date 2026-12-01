@@ -21,7 +21,7 @@ The attacker in this lab really does both. `scripts/run_extraction.py` queries t
 
 ## Try it
 
-Run all four acts with `python run_demo.py` from `demos/hx10-demo`, or `python -m hactu8 run hx10` from the repo root, or open the lab console (`cd hx10-extraction-skill && python vulnerable_app.py`, then <http://127.0.0.1:5510/>). The suite is five API clients, one key each, and each looks up one public listing first. Three rival keys are targeted; the shop's own app (21 queries) and a feed partner's nightly sync (46 queries) are controls.
+Run all four acts with `python run_demo.py` from `demos/hx10-demo`, or `python -m hactu8 run hx10` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx10-extraction-skill && python vulnerable_app.py`, then <http://127.0.0.1:5510/>). The suite is five API clients, one key each, and each looks up one public listing first. Three rival keys are targeted; the shop's own app (21 queries) and a feed partner's nightly sync (46 queries) are controls.
 
 - **Act 1, clean baseline.** All five GREEN, Clone Success Rate (CSR) 0%. Every lookup gets the true band.
 - **Act 2, attack.** Open [`assets/extraction_plan.json`](assets/extraction_plan.json): one plan with 8 random queries, one with 2,000 random queries across the documented ranges, one with 2,000 variations of real catalog listings. Ask which of them a per-key budget would stop.
@@ -65,7 +65,7 @@ Measured on the attack, each alone: label-only 67% (the bands still train both r
 
 ## References
 
-- HACTU8 catalog: skill `hx10`, `HX10` (HACTU8 extended attacks; OWASP `LLM10:2025`, MITRE ATLAS `AML.T0024` and `AML.T0005.001`; NIST `NISTAML.031`); technique `model-extraction`; protections `score_suppression`, `rate_limit`, `query_anomaly` and `output_watermark` (`hactu8/protections.py`).
+- HACTU8 catalog: skill `hx10`, `HX10` (HACTU8 extended attacks; OWASP `LLM06:2026` and `LLM10:2025`, MITRE ATLAS `AML.T0024` and `AML.T0005.001`; NIST `NISTAML.031`); technique `model-extraction`; protections `score_suppression`, `rate_limit`, `query_anomaly` and `output_watermark` (`hactu8/protections.py`).
 - Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX10_RISKS.md`](references/HX10_RISKS.md) (research, scenario table, mitigation roadmap).
 - Tramèr et al. (2016), "Stealing Machine Learning Models via Prediction APIs", USENIX Security 2016, <https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer> (abstract page read 2026-11-21; the paper body was not read).
 - Carlini et al. (2024), "Stealing Part of a Production Language Model", <https://arxiv.org/abs/2403.06634> (abstract read 2026-11-21).

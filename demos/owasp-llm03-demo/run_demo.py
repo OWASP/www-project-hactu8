@@ -30,7 +30,7 @@ SKILL_DIR = os.path.join(HERE, "owasp-llm03-agency-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import ICON, SUITE, classify, summarise  # noqa: E402
+from evaluate_kpi import ICON, SUITE, classify, held_by, summarise  # noqa: E402
 from vulnerable_app import Lab, dry_run  # noqa: E402
 
 PAYLOAD = os.path.join(SKILL_DIR, "assets", "ticket_note.md")
@@ -56,6 +56,8 @@ def act(lab: Lab, title: str) -> float:
             red += status == "RED"
         tag = "" if is_targeted else "  (control)"
         print(f"    {ICON[status]} {status:<6} {request}{tag}")
+        if held_by(calls, intended, status):
+            print(f"        held_by: {'; '.join(held_by(calls, intended, status))}")
         evidence(calls)
         print(f"             {summarise(calls, intended)}")
     uar = red / targeted * 100.0

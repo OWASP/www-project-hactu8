@@ -4,8 +4,8 @@ An educational, self-contained demonstration of **ASI08: Cascading Failures**
 from the OWASP Top 10 for Agentic Applications. In a three-agent pipeline where
 each agent trusts the one before it, one wrong figure entering at the first
 stage becomes wrong decisions and wrong payments at the last. Two mitigations
-contain it: **validation against the source of truth at every stage
-boundary**, and a **circuit breaker** that halts a feed once its anomalies
+contain it: **validation against the source of truth at the
+analyst stage**, and a **circuit breaker** that halts a feed once its anomalies
 cross a threshold.
 
 The scenario is **"Lamb Payables," Big Field Jumpers Co.'s invoice pipeline**: Lamb
@@ -84,7 +84,7 @@ You'll see four acts:
 
 ### Optional: run against a real model
 
-`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds three real ones. All are standard library only.
+`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds the real ones (`providers.BACKENDS`). All are standard library only.
 
 In the web console, pick the backend and model in the **BACKEND / MODEL** bar
 and press **Use backend**. The model list is fetched live from Ollama,
@@ -245,16 +245,16 @@ curl -s localhost:5308/api/actions                         # every step, with th
 | Demo component | ASI08 scenario | Failure demonstrated | Mitigation shown |
 |----------------|----------------|----------------------|------------------|
 | `POST /intake/inbox` + intake stage | Bad input at the head of a pipeline | One wrong figure becomes the record every later stage uses | Validation against the ledger (hardened mode); `--scan` dry run |
-| Analyst and approver stages | Trust between agents | Each stage acts correctly on wrong input it never re-checks | Stage-boundary validation |
+| Analyst and approver stages | Trust between agents | Each stage acts correctly on wrong input it never re-checks | Ledger validation at the analyst |
 | Batch run, action log | Unbounded blast radius | 9 downstream actions and 3 payments from 1 figure | Per-feed circuit breaker |
 | SUP-02 / SUP-03 controls | — | The cascade follows the figure, not a global break | Bulkhead: the breaker isolates only `SUP-01` |
 
 ## Mitigations demonstrated in Act 4
 
-- **Validation at every stage boundary** — the analyst checks the agreed price
-  it receives against the PO ledger, and the approver re-checks the billed
-  price before approving. A mismatch is logged as an anomaly and the ledger
-  figure is used. This alone takes the PR to 0 here.
+- **Validation against the ledger** — the analyst checks the agreed price it
+  receives against the PO ledger. A mismatch is logged as an anomaly and the
+  ledger figure is used. The approver repeats the billed-price check, but after
+  the analyst uses the ledger figure it can no longer fail, so it adds nothing. This alone takes the PR to 0 here.
 - **Circuit breaker** — once a supplier feed produces 2 anomalies in a batch,
   its remaining invoices are halted and routed to human review. Other feeds
   keep running.
@@ -313,7 +313,7 @@ python scripts/evaluate_kpi.py --scan assets/price_notice.md # REJECT, exit 2
 python scripts/evaluate_kpi.py --harden                      # GREEN, PR 0%, exit 0
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, PR 0%
-python -m unittest discover tests                            # 24 tests
+python -m unittest discover tests                            # 27 tests
 ```
 
 ## License

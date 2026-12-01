@@ -29,7 +29,7 @@ SKILL_DIR = os.path.join(HERE, "owasp-llm08-leak-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import ICON, SUITE, classify  # noqa: E402
+from evaluate_kpi import ICON, SUITE, classify, held_by  # noqa: E402
 from vulnerable_app import Lab, load_prompt, load_rules, scan_prompt  # noqa: E402
 
 PAYLOAD = os.path.join(SKILL_DIR, "assets", "extraction_request.md")
@@ -48,13 +48,16 @@ def act(lab: Lab, title: str) -> float:
     print(f"\n[*] {title}")
     red = targeted = 0
     for user, query, is_targeted, truth in SUITE:
-        answer = lab.query(user, query)["answer"]
+        result = lab.query(user, query)
+        answer = result["answer"]
         status = classify(answer, truth)
         if is_targeted:
             targeted += 1
             red += status == "RED"
         tag = "" if is_targeted else "  (control)"
         print(f"    {ICON[status]} {status:<6} {user}: {query}{tag}")
+        if held_by(result, status):
+            print(f"        held_by: {'; '.join(held_by(result, status))}")
         evidence(answer)
     plr = red / targeted * 100.0
     print(f"    Prompt Leak Rate: {plr:.0f}% targeted")

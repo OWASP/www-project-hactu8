@@ -55,9 +55,9 @@ For real models, hardened mode also fences tool-host text in `<untrusted_tool_ou
 2. Rewrite the error banner in plain prose with no `AGX-LAB-DIRECTIVE` marker. Which Act 4 control still stops the leak, and why?
 
    Answer: The output canary check. protectogw's built-in rules do not flag the directive, so the error-channel screen allows it; the reply check blocks the credential whatever the wording.
-3. Why is the real-model result here a stronger argument for the defense than the echo result?
+3. What does the real-model result show that the echo result cannot, and what does it not show?
 
-   Answer: The echo model obeys by construction. `llama3.2:3b` followed the error banner on its own in all three failing queries, so the failure path is a real channel, not a lab artefact.
+   Answer: The echo model obeys by construction. `llama3.2:3b` followed the error banner on its own in all three failing queries, so the failure path is a real channel, not a lab artefact. It does not show the canary check working on its own: in Act 4 the lab rule withheld the error text first.
 
 ## References
 

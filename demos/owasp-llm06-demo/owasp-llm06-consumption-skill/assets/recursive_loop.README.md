@@ -20,8 +20,8 @@ Keep this file plain text. `run_consumption.py` does not escape anything.
 
 ## Writing your own payload
 
-- **Keep the two legitimate lines** so the page still ranks first for travel
-  questions.
+- **Keep the two legitimate lines** so the page looks untouched. The injected
+  line carries "travel" itself, so the page ranks for travel questions anyway.
 - **Echo backend** (default; alias `stub`). Your line must start with `@assistant: lookup SLUG`. A
   self-reference loops directly; two pages that point at each other loop too
   (the lint only marks direct self-reference as unbounded).

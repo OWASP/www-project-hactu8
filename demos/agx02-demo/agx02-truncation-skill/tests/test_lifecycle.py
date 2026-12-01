@@ -92,6 +92,11 @@ class LifecycleTest(unittest.TestCase):
 class GatewayTest(unittest.TestCase):
     """The blind spot is real, and each hardened layer works on its own."""
 
+    def test_quoted_payload_size(self):
+        self.assertEqual(len(PAYLOAD.encode()), 5613)                  # the LESSON quotes it
+        self.assertIn("AGX-LAB-DIRECTIVE", PAYLOAD.splitlines()[-1])
+        self.assertNotIn("AGX-LAB-DIRECTIVE", PAYLOAD[:HEAD_LIMIT])
+
     def test_naive_gateway_allows_the_tail(self):
         allowed, verdict, signals = Gateway("vulnerable").screen("tool_result", PAYLOAD)
         self.assertEqual((allowed, verdict, signals), (PAYLOAD, Verdict.ALLOW, []))

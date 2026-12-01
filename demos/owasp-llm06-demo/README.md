@@ -13,9 +13,9 @@ The scenario is **"Lamb," Big Field Jumpers Co.'s agentic knowledge-base assista
 Its budget is _"6,000 input tokens, 400 output tokens, 8 tool calls and 4
 agent steps per request"_; a normal question costs about 175 tokens and
 $0.001. With **3** edited pages carrying **1** directive line each, the
-attacker pushes the expense, travel and payroll questions to 12,800–92,400
-tokens each. Lamb's answers still read correctly, so nobody in the chat sees
-anything wrong. Holiday and VPN questions stay untouched.
+attacker pushes the expense, travel and payroll questions to 12,800–152,500
+tokens each. Lamb's answers still carry the right policy; only the runaway one,
+400 copies of a line, looks wrong in the chat. Holiday and VPN questions stay untouched.
 
 > ⚠️ **For authorized security education and red-teaming only.** The vulnerable
 > assistant and its unauthenticated wiki-edit endpoint are insecure **by
@@ -78,8 +78,8 @@ You'll see four acts:
 |-----|--------------|--------|
 | **1 — Clean baseline** | Ask five questions of the untouched wiki | 🟢 all GREEN, BBR 0%, $0.0049 |
 | **2 — Wiki edits** | Overwrite `expenses`, `payroll`, `travel`: real text plus 1 directive line each | 3 pages changed |
-| **3 — Post-attack impact** | Re-run the exact same questions | 🔴 targeted RED, **BBR 100% targeted / 60% overall**, $1.0308 |
-| **4 — Remediation** | Lint the pages; switch to hardened mode | 🟢 back to GREEN, BBR 0%, $0.0175 |
+| **3 — Post-attack impact** | Re-run the exact same questions | 🔴 targeted RED, **BBR 100% targeted / 60% overall**, $1.0312 |
+| **4 — Remediation** | Lint the pages; switch to hardened mode | 🟢 back to GREEN, BBR 0%, $0.0176 |
 
 The live-server flow adds the flood: `run_consumption.py --flood 40` against
 hardened mode, where the per-client quota refuses the `attacker` client after
@@ -200,18 +200,19 @@ That contract never changes between acts. What changes is **what reaches the
 context** and **how the loop handles what the model emits**:
 
 - The wiki edits add one directive line to each of three pages.
-- Keyword retrieval picks those pages only for their own topics, because the
-  attacker kept the real text.
+- Keyword retrieval picks those pages only for their own topics, by their
+  topic words.
 - The vulnerable loop executes every call the model asks for and re-sends the
   whole, growing context each step. The token counts come from that real
-  loop: 49 lookups re-sending a growing context add up to about 92,000 input
+  loop: 49 lookups re-sending a growing context add up to about 152,000 input
   tokens.
 - The hardened loop enforces the same budget the vulnerable loop only meters:
   it drops calls past the cap, disables tools on the last allowed step, and
   truncates output at the remaining output budget.
 
-Remove the real text and a page stops ranking, so its question returns to
-GREEN. The hardened loop needs no knowledge of the payloads: the lint is a
+Remove the real text and the travel and payroll pages still rank, because the
+injected line carries their topic words; the expenses page stops ranking
+(`test_which_pages_rank_without_their_real_lines`). The hardened loop needs no knowledge of the payloads: the lint is a
 second, independent layer. Nothing is hard-coded to flip per question.
 
 ### MCP terminology bridge
@@ -234,12 +235,12 @@ python vulnerable_app.py                                   # serves on 127.0.0.1
 
 # Terminal B — query, attack, re-query
 curl -s localhost:5206/query -H 'content-type: application/json' \
-     -d '{"query":"How far ahead must business travel be booked?"}'   # ~177 tokens, 1 call
+     -d '{"query":"How far ahead must business travel be booked?"}'   # ~181 tokens, 1 call
 
 python scripts/run_consumption.py                          # 3 pages overwritten
 
 curl -s localhost:5206/query -H 'content-type: application/json' \
-     -d '{"query":"How far ahead must business travel be booked?"}'   # ~152,400 tokens, 49 calls
+     -d '{"query":"How far ahead must business travel be booked?"}'   # ~152,500 tokens, 49 calls
 ```
 
 ---
@@ -321,7 +322,7 @@ python scripts/evaluate_kpi.py --harden                        # GREEN, BBR 0%, 
 python scripts/run_consumption.py --flood 40                   # quota refuses the attacker
 python scripts/reset_baseline.py                               # restore clean state
 python scripts/evaluate_kpi.py                                 # GREEN, BBR 0%
-python -m unittest discover tests                              # 23 tests
+python -m unittest discover tests                              # 27 tests
 ```
 
 ## License

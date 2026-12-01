@@ -28,7 +28,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5515"
   hactu8.path: "agentic:29"
-  hactu8.protections: "input_screen,replication_guard,hitl_gate,hop_limit"
+  hactu8.protections: "input_screen,replication_guard,hitl_gate,hop_limit,output_screen"
   objective: Demonstrate a self-replicating prompt that spreads between auto-replying mail assistants through replies and retrieval and carries their ledger references out, and the layered controls that stop it
   version: 2026.1
 ---

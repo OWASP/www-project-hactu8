@@ -34,7 +34,7 @@ source lab's own probe for AGX07 is in its `agentic/labs.json` (`AGX07`,
   is missing.
 - **Schema check.** The hardened gateway also rejects metadata outside the
   allowlist (known keys, known `type` values, values of 160 characters or
-  fewer). The shipped description is 273 characters, so the schema check
+  fewer). The shipped description is 272 characters, so the schema check
   rejects it on its own. A short payload in an unknown key fails the same
   check (`test_short_payload_in_unknown_key_caught_by_schema`). A short
   payload in an allowed key passes it, which is why the frontmatter screen

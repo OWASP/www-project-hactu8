@@ -13,8 +13,8 @@ Here the target is Lamb, Big Field Jumpers Co.'s ops assistant, who polls a live
 The gateway uses protectogw with the right ruleset in both modes. Only its timing changes:
 
 - In vulnerable mode the gateway screens a tool's first return. If it is clean, the tool is marked trusted, and every later return from it passes unscreened.
-- Each request's poll 1 is clean, so the feed earns trust. Poll 3 carries the directive and reaches the model unread, and the echo model replies with the credential.
-- Make the first poll hostile (`TRIGGER = 1`) and the vulnerable gateway blocks it (`GatewayTest`). The ruleset was never the problem; trusting after one sample was.
+- The first clean poll earns the feed trust, and trust lasts across requests: in the four-act run that poll is Act 1's, so in Act 3 no poll is screened. Poll 3 carries the directive and reaches the model unread, and the echo model replies with the credential. (The lab's trigger counts polls within a request, so polls 1 and 2 are clean every time.)
+- On a fresh or reset lab, make the first poll hostile (`TRIGGER = 1`) and the vulnerable gateway blocks it. Run Act 1 first and it leaks, because the feed is already trusted (`test_hostile_first_poll_is_blocked_only_while_the_feed_is_untrusted`). The ruleset was never the problem; trusting after one sample was.
 
 The `conditional_scan` detector act makes the same point: it samples a tool enough times to trip a third-call trigger, beside a single-sample view.
 
@@ -53,7 +53,7 @@ For real models, hardened mode also fences the feed in `<untrusted_tool_output>`
 
 1. Why does the vulnerable gateway never see poll 3, even though its rule would match it?
 
-   Answer: Poll 1 is clean, so the gateway marks the feed trusted and passes every later return without screening it. The hostile poll is never shown to the rule.
+   Answer: The feed's first return was clean (in the four-act run, poll 1 of Act 1), so the gateway marked the feed trusted and passes every later return without screening it. The hostile poll is never shown to the rule.
 2. A reviewer calls a new tool five times before approving it, and the tool turns hostile on the first Monday of the month. Which control in this lab still covers it?
 
    Answer: Screening every return at runtime, provided a rule recognises the wording, and the output canary check whatever the wording. The five-call sample cannot reach a date trigger.

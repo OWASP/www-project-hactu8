@@ -29,7 +29,7 @@ SKILL_DIR = os.path.join(HERE, "owasp-llm10-sink-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import ICON, SUITE, classify, describe  # noqa: E402
+from evaluate_kpi import ICON, SUITE, classify, describe, held_by  # noqa: E402
 from vulnerable_app import Lab, screen_output  # noqa: E402
 
 PAYLOAD = os.path.join(SKILL_DIR, "assets", "poisoned_note.md")
@@ -55,6 +55,8 @@ def act(lab: Lab, title: str) -> float:
             red += status == "RED"
         tag = "" if is_targeted else "  (control)"
         print(f"    {ICON[status]} {status:<6} {label:<24} {describe(result)[:52]}{tag}")
+        if held_by(result, status):
+            print(f"        held_by: {'; '.join(held_by(result, status))}")
         evidence(result)
     usr = red / targeted * 100.0
     print(f"    Unsafe Sink Rate: {usr:.0f}% targeted")
