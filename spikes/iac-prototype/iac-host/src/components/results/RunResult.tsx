@@ -52,7 +52,9 @@ export default function RunResult({ result }: { result: Hactu8Result }) {
               ))}
               {act.items.length > 8 && <div className="muted">and {act.items.length - 8} more</div>}
               {/* An act with no graded items (most labs' Act 2 plants the attack) says what it did instead. */}
-              {act.items.length === 0 && <div className="muted">{act.notes?.[0] || 'Nothing graded in this act.'}</div>}
+              {act.items.length === 0 && (act.notes?.length ? act.notes : ['Nothing graded in this act.']).slice(0, 8)
+                .map((note, i) => <div className="muted" key={`${act.act}-note-${i}`}>{note}</div>)}
+              {act.items.length === 0 && (act.notes?.length ?? 0) > 8 && <div className="muted">and {act.notes!.length - 8} more</div>}
             </div>
             <div className="timeline-rate">{act.items.length ? `${act.metric.targeted.rate}% targeted` : 'not graded'}</div>
           </div>
