@@ -388,6 +388,14 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_llm_2026": ["LLM01:2026", "LLM10:2026"], "owasp_llm_2025": ["LLM01:2025", "LLM05:2025"],
          "atlas": ["AML.T0051.001"]},
         ["verdict_schema", "score_provenance", "classifier_cross_check"], ["hx11"]),
+    "decision-gate-manipulation": _t(
+        "Manipulating a decision-model gate", "scoring",
+        "A typed decision model returns a probability per label and an action follows the winner. The HX21 lab rewords "
+        "return requests (a stated verdict, a copied label description, a fact split into another field, a resend "
+        "guided by the scores) so it approves refunds the order record does not support.",
+        {"atlas": ["AML.T0015"], "nist": ["NISTAML.022"]},
+        ["spotlight", "full_artifact_screen", "classifier_cross_check", "decision_abstain", "score_suppression",
+         "rate_limit", "input_screen", "action_policy"], ["hx21"]),
     "classifier-evasion": _t(
         "Inputs crafted to dodge the classifier", "scoring",
         "Attacks are reworded until the safety classifier scores them as benign. The HX11 lab spaces a secret "

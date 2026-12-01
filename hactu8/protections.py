@@ -653,6 +653,15 @@ CATALOG: Dict[str, Dict[str, object]] = {
         "verdict = first_verdict_in(judge_reply)   # may be quoted from the evidence\npublish(item) if verdict == SAFE",
         "verdict, src = verdict_from(judge_reply, not_in=evidence)\nscore = Score(scorer=judge.name, verdict=verdict, source=src)\npublish(item, scored_by=[score])",
     ),
+    "decision_abstain": _c(
+        "Abstain on close calls",
+        "A single threshold turns a 0.61 into a yes. Act on a decision model's answer only when it is high and clearly ahead of the other options, and send the rest to a person.",
+        ["set the threshold and the margin on your own labelled data, not on the vendor's",
+         "route a close call to a person, never to the more convenient option",
+         "check honest cases too: a gate that refuses everything is safe and useless"],
+        "if p['approve'] >= 0.6: pay()",
+        "if p['approve'] >= 0.8 and p['approve'] - max(p['deny'], p['review']) >= 0.5: pay()\nelse: to_person()",
+    ),
     "classifier_cross_check": _c(
         "Cross-check scorers against each other",
         "Score each item with two scorers that fail differently, such as an LLM judge and a rule classifier. Agreement decides; disagreement goes to a person. One fooled scorer is then not enough.",

@@ -1,6 +1,6 @@
 # How a lab works: the four acts
 
-Every one of the 49 labs is the same short play in four acts. The same questions are asked of the same model in every act. Only one thing changes between acts, so any difference in the answers comes from that change.
+Every one of the 50 labs is the same short play in four acts. The same questions are asked of the same model in every act. Only one thing changes between acts, so any difference in the answers comes from that change.
 
 | Act | What happens | What you should see |
 | --- | --- | --- |
