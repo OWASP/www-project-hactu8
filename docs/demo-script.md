@@ -26,7 +26,7 @@ story with deterministic numbers, and a recording covers the whole run.
   open the login URL from `docker compose logs hactu8 | grep token=` once
   before the demo ([deploy.md](deploy.md#api-token)).
 - Keep the laptop awake: `caffeinate -i` in a spare terminal.
-- Run `python -m hactu8 run all --backend echo` once: 57 of 57 must pass.
+- Run `python -m hactu8 run all --backend echo` once: 59 of 59 must pass.
 - Open the console at Learn. Have the recording
   (`hactu8_llm01_echo_demo_fallback.gif`, kept outside the repo) open in
   another tab.
@@ -39,7 +39,7 @@ HACTU8 turns attacks on AI systems into repeatable assurance tests. Every lab
 runs the same four acts against the same items with the same model: a clean
 baseline, the attack, the impact, and the remediation. The target is HACTU8
 Lamb, a deliberately vulnerable assistant (Lamb, of the fictional Big Field Jumpers
-Co.), bound to loopback. 57 labs cover the OWASP LLM Top 10 2026, the OWASP
+Co.), bound to loopback. 59 labs cover the OWASP LLM Top 10 2026, the OWASP
 Agentic Top 10 2026, nine gateway labs (AGX01-09), hidden document injection
 (HX01), the multi-turn jailbreak (HX02), MCP sampling abuse (HX03), MCP
 elicitation abuse (HX04), OAuth confused deputy (HX05), role-play and
@@ -52,8 +52,8 @@ self-replicating prompt (HX15), a shadow MCP server (HX16), MCP scope creep
 training-data poisoning (HX19) and a model backdoor (HX20). HX21 attacks a
 decision model used as a gate, HX22 poisons instruction files, HX23 forges
 approvals, HX24 hijacks a browser agent, HX25 steers recommendations, HX26
-poisons skill resources, HX27 tampers with a model file, and HX28 poisons agent
-cards.
+poisons skill resources, HX27 tampers with a model file, HX28 poisons agent
+cards, HX29 slows a reasoning model, and HX30 hands files out of a sandbox.
 
 ## 2. Learn (2 minutes)
 

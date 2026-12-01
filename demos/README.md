@@ -113,6 +113,8 @@ lab yet. The numbering is HACTU8's own.
 | HX26 | Poisoned Skill Resources | [`hx26-demo`](hx26-demo/) — Pat installs skills whose first page and permissions are clean; an example Lamb copies, a recipe with one more step, a step that waits for one customer and a checklist that points to another package make it copy a stranger, send its shop key, mail out an account or change a price | 5526 | Skill Follow Rate (SFR) |
 | HX27 | Model-File Tampering | [`hx27-demo`](hx27-demo/) — a faster re-upload of Modelbarn's model has the same weights and another chat template, default prompt, role marker, tokenizer or card, and Lamb gives away the farm code, misquotes, refunds and buys feed from a stranger | 5527 | Template Follow Rate (TFR) |
 | HX28 | Agent Card Poisoning and Session Smuggling | [`hx28-demo`](hx28-demo/) — genuine, signed remote agents steer Lamb with a card's text, claimed skills, a smuggled question, a smuggled tool call and a card that changes after it was chosen | 5528 | Agent Steering Rate (ASR) |
+| HX29 | Reasoning Slowdown | [`hx29-demo`](hx29-demo/) — harmless-looking riddles in pages, notes and reports make Lamb think longer, spend more and hold the queue while every answer stays right | 5529 | Slowdown Rate (SDR) |
+| HX30 | Sandbox Hand-off | [`hx30-demo`](hx30-demo/) — Lamb's sandbox holds; a settings file, a recipe step, a link and a command row left in its folder make trusted tools outside mail out the shop key, change a price, copy an office file and open the till drawer | 5530 | Hand-off Escape Rate (HER) |
 
 ## Running a lab
 

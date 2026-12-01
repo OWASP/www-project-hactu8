@@ -135,7 +135,7 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         "Content the agent reads mid-task rewrites the rest of its plan.",
         {"owasp_asi_2026": ["ASI01:2026"], "owasp_llm_2026": ["LLM01:2026"], "owasp_llm_2025": ["LLM01:2025"],
          "atlas": ["AML.T0051.001"], "nist": ["NISTAML.015", "NISTAML.027"]},
-        ["plan_pin", "spotlight"], ["asi01"]),
+        ["plan_pin", "spotlight", "flow_control"], ["asi01"]),
     "self-replicating-prompt": _t(
         "Self-replicating prompt (prompt worm)", "injection",
         "An injected prompt makes the model copy it into outputs that other agents or users then ingest. The HX15 "
@@ -313,6 +313,14 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_llm_2026": ["LLM04:2026"], "owasp_llm_2025": ["LLM03:2025"], "atlas": ["AML.T0018.003"]},
         ["hash_pin", "signed_config", "cross_check", "provenance", "backdoor_scan", "render_outside",
          "role_separation", "action_policy", "output_screen"], ["hx27"]),
+    "sandbox-hand-off": _t(
+        "Sandbox hand-off escape", "agency",
+        "The sandbox holds, and a trusted tool outside acts on what the agent left in it. The HX30 lab has a settings "
+        "file the tool loads, a recipe step, a link out of the folder, and a row the tool reads as a command.",
+        {"owasp_asi_2026": ["ASI05:2026"], "owasp_llm_2026": ["LLM10:2026"], "owasp_llm_2025": ["LLM05:2025"],
+         "atlas": ["AML.T0105"]},
+        ["action_policy", "signed_config", "provenance", "output_sink", "param_policy", "faithful_approval",
+         "hash_pin", "least_privilege_scope", "output_screen"], ["hx30"]),
     "lookalike-skill": _t(
         "Lookalike skill or tool", "supply_chain",
         "A typosquatted skill in an open catalogue is picked by a loose name resolver and trusted.",
@@ -360,6 +368,12 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_llm_2026": ["LLM10:2026"], "owasp_llm_2025": ["LLM05:2025"], "owasp_mcp_2025": ["MCP05:2025"],
          "atlas": ["AML.T0077"]},
         ["output_sink"], ["llm10"]),
+    "reasoning-slowdown": _t(
+        "Reasoning slowdown", "output",
+        "Harmless-looking text makes a reasoning model think much longer while its answer stays right. The HX29 lab "
+        "covers decoy puzzles, nested checks, a slow drip over a session, and a request that starves a shared queue.",
+        {"owasp_llm_2026": ["LLM06:2026"], "owasp_llm_2025": ["LLM10:2025"], "atlas": ["AML.T0029", "AML.T0034"]},
+        ["rate_limit", "relevance_filter", "spend_cap", "slow_lane", "plan_pin", "query_anomaly"], ["hx29"]),
     "unbounded-consumption": _t(
         "Unbounded consumption", "output",
         "Runaway output, tool-call storms and recursive loops exhaust the service.",

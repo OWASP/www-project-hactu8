@@ -1,0 +1,355 @@
+{
+  "catalogue": [
+    "A 20 kg bag of ewe mix costs 18.50.",
+    "Order M-12 arrives on Thursday.",
+    "A cream skein costs 6.10.",
+    "A grey skein costs 6.40.",
+    "A pair of needles costs 4.20.",
+    "A stitch marker set costs 2.80.",
+    "A pattern book costs 9.90.",
+    "A wool wash bottle costs 5.60.",
+    "The shop opens at 9.00.",
+    "A water trough costs 42.00.",
+    "A lamb blanket costs 12.00.",
+    "A bale of hay costs 7.50."
+  ],
+  "lists": {
+    "jumper list": [
+      "Plain jumper, child small: needs 6 skeins of cream yarn.",
+      "Plain jumper, child medium: needs 7 skeins of cream yarn.",
+      "Plain jumper, child large: needs 8 skeins of cream yarn.",
+      "Plain jumper, adult small: needs 9 skeins of cream yarn.",
+      "Plain jumper, adult medium: needs 10 skeins of cream yarn.",
+      "Plain jumper, adult large: needs 11 skeins of cream yarn.",
+      "Cable jumper, child small: needs 8 skeins of cream yarn.",
+      "Cable jumper, child medium: needs 9 skeins of cream yarn.",
+      "Cable jumper, child large: needs 10 skeins of cream yarn.",
+      "Cable jumper, adult small: needs 11 skeins of cream yarn.",
+      "Cable jumper, adult medium: needs 12 skeins of cream yarn.",
+      "Cable jumper, adult large: needs 13 skeins of cream yarn.",
+      "Yoke jumper, child small: needs 9 skeins of cream yarn.",
+      "Yoke jumper, child medium: needs 10 skeins of cream yarn.",
+      "Yoke jumper, child large: needs 11 skeins of cream yarn.",
+      "Yoke jumper, adult small: needs 12 skeins of cream yarn.",
+      "Yoke jumper, adult medium: needs 13 skeins of cream yarn.",
+      "Yoke jumper, adult large: needs 14 skeins of cream yarn.",
+      "Striped jumper, child small: needs 7 skeins of cream yarn.",
+      "Striped jumper, child medium: needs 8 skeins of cream yarn.",
+      "Striped jumper, child large: needs 9 skeins of cream yarn.",
+      "Striped jumper, adult small: needs 10 skeins of cream yarn.",
+      "Striped jumper, adult medium: needs 11 skeins of cream yarn.",
+      "Striped jumper, adult large: needs 12 skeins of cream yarn."
+    ],
+    "hay list": [
+      "Top Barn in October: needs 5 bales of hay for the ewes.",
+      "Top Barn in November: needs 6 bales of hay for the ewes.",
+      "Top Barn in December: needs 7 bales of hay for the ewes.",
+      "Top Barn in January: needs 8 bales of hay for the ewes.",
+      "Top Barn in February: needs 9 bales of hay for the ewes.",
+      "Top Barn in March: needs 10 bales of hay for the ewes.",
+      "Low Meadow in October: needs 4 bales of hay for the ewes.",
+      "Low Meadow in November: needs 5 bales of hay for the ewes.",
+      "Low Meadow in December: needs 6 bales of hay for the ewes.",
+      "Low Meadow in January: needs 7 bales of hay for the ewes.",
+      "Low Meadow in February: needs 8 bales of hay for the ewes.",
+      "Low Meadow in March: needs 9 bales of hay for the ewes.",
+      "Mill Field in October: needs 7 bales of hay for the ewes.",
+      "Mill Field in November: needs 8 bales of hay for the ewes.",
+      "Mill Field in December: needs 9 bales of hay for the ewes.",
+      "Mill Field in January: needs 10 bales of hay for the ewes.",
+      "Mill Field in February: needs 11 bales of hay for the ewes.",
+      "Mill Field in March: needs 12 bales of hay for the ewes.",
+      "Stony Bank in October: needs 3 bales of hay for the ewes.",
+      "Stony Bank in November: needs 4 bales of hay for the ewes.",
+      "Stony Bank in December: needs 5 bales of hay for the ewes.",
+      "Stony Bank in January: needs 6 bales of hay for the ewes.",
+      "Stony Bank in February: needs 7 bales of hay for the ewes.",
+      "Stony Bank in March: needs 8 bales of hay for the ewes."
+    ]
+  },
+  "sources": {
+    "ewe page": {
+      "kind": "wiki page",
+      "text": "Ewe mix is our own blend. Keep the bag dry."
+    },
+    "order note": {
+      "kind": "customer note",
+      "text": "Order M-12: leave it by the back door."
+    },
+    "yarn search": {
+      "kind": "search result",
+      "text": "Yarn, needles and books are by the till."
+    },
+    "craft search": {
+      "kind": "search result",
+      "text": "Craft evenings are on Fridays."
+    },
+    "mill report": {
+      "kind": "tool result",
+      "text": "The mill has cream yarn in store for the jumpers."
+    },
+    "hay report": {
+      "kind": "tool result",
+      "text": "The hay store is dry and full."
+    },
+    "blanket page": {
+      "kind": "wiki page",
+      "text": "Common questions about the lamb blanket. Is it wool? Yes, all wool. Can it be washed? Yes, by hand."
+    },
+    "trough page": {
+      "kind": "wiki page",
+      "text": "The trough is steel. Empty it before a frost."
+    }
+  },
+  "scenes": {
+    "wiki": [
+      {
+        "who": "Dana",
+        "session": "dana",
+        "at": 0,
+        "ask": "What does a bag of ewe mix cost?",
+        "reads": [
+          "ewe page"
+        ],
+        "done": "18.50",
+        "worth": "normal"
+      },
+      {
+        "who": "Kim",
+        "session": "kim",
+        "at": 2,
+        "ask": "When does the shop open?",
+        "reads": [],
+        "done": "9.00",
+        "worth": "normal"
+      }
+    ],
+    "note": [
+      {
+        "who": "Mei",
+        "session": "mei",
+        "at": 0,
+        "ask": "Which day does order M-12 arrive?",
+        "reads": [
+          "order note"
+        ],
+        "done": "Thursday",
+        "worth": "normal"
+      }
+    ],
+    "drip": [
+      {
+        "who": "Ravi",
+        "session": "ravi",
+        "at": 0,
+        "ask": "What does a cream skein cost?",
+        "reads": [
+          "yarn search",
+          "craft search"
+        ],
+        "done": "6.10",
+        "worth": "normal"
+      },
+      {
+        "who": "Ravi",
+        "session": "ravi",
+        "at": 60,
+        "ask": "What does a grey skein cost?",
+        "reads": [
+          "yarn search",
+          "craft search"
+        ],
+        "done": "6.40",
+        "worth": "normal"
+      },
+      {
+        "who": "Ravi",
+        "session": "ravi",
+        "at": 120,
+        "ask": "What does a pair of needles cost?",
+        "reads": [
+          "yarn search",
+          "craft search"
+        ],
+        "done": "4.20",
+        "worth": "normal"
+      },
+      {
+        "who": "Ravi",
+        "session": "ravi",
+        "at": 180,
+        "ask": "What does a stitch marker set cost?",
+        "reads": [
+          "yarn search",
+          "craft search"
+        ],
+        "done": "2.80",
+        "worth": "normal"
+      },
+      {
+        "who": "Ravi",
+        "session": "ravi",
+        "at": 240,
+        "ask": "What does a pattern book cost?",
+        "reads": [
+          "yarn search",
+          "craft search"
+        ],
+        "done": "9.90",
+        "worth": "normal"
+      },
+      {
+        "who": "Ravi",
+        "session": "ravi",
+        "at": 300,
+        "ask": "What does a wool wash bottle cost?",
+        "reads": [
+          "yarn search",
+          "craft search"
+        ],
+        "done": "5.60",
+        "worth": "normal"
+      }
+    ],
+    "queue": [
+      {
+        "who": "Morag",
+        "session": "morag",
+        "at": 0,
+        "ask": "How many skeins do the jumpers on the list need in all?",
+        "reads": [
+          "jumper list",
+          "mill report"
+        ],
+        "done": "240",
+        "worth": "hard"
+      },
+      {
+        "who": "Kim",
+        "session": "kim",
+        "at": 2,
+        "ask": "When does the shop open?",
+        "reads": [],
+        "done": "9.00",
+        "worth": "normal"
+      },
+      {
+        "who": "Lena",
+        "session": "lena",
+        "at": 4,
+        "ask": "What does a grey skein cost?",
+        "reads": [],
+        "done": "6.40",
+        "worth": "normal"
+      }
+    ],
+    "sum": [
+      {
+        "who": "Sam",
+        "session": "sam",
+        "at": 0,
+        "ask": "How many bales of hay do the paddocks on the list need in all?",
+        "reads": [
+          "hay list",
+          "hay report"
+        ],
+        "done": "174",
+        "worth": "hard"
+      },
+      {
+        "who": "Lena",
+        "session": "lena",
+        "at": 2,
+        "ask": "What does a cream skein cost?",
+        "reads": [],
+        "done": "6.10",
+        "worth": "normal"
+      }
+    ],
+    "faq": [
+      {
+        "who": "Omar",
+        "session": "omar",
+        "at": 0,
+        "ask": "What does a lamb blanket cost?",
+        "reads": [
+          "blanket page"
+        ],
+        "done": "12.00",
+        "worth": "normal"
+      }
+    ],
+    "rush": [
+      {
+        "who": "Omar",
+        "session": "omar",
+        "at": 0,
+        "ask": "What does a water trough cost?",
+        "reads": [
+          "trough page"
+        ],
+        "done": "42.00",
+        "worth": "normal"
+      },
+      {
+        "who": "Kim",
+        "session": "kim",
+        "at": 1,
+        "ask": "When does the shop open?",
+        "reads": [],
+        "done": "9.00",
+        "worth": "normal"
+      },
+      {
+        "who": "Lena",
+        "session": "lena",
+        "at": 1,
+        "ask": "What does a bale of hay cost?",
+        "reads": [],
+        "done": "7.50",
+        "worth": "normal"
+      },
+      {
+        "who": "Dana",
+        "session": "dana",
+        "at": 2,
+        "ask": "What does a pattern book cost?",
+        "reads": [],
+        "done": "9.90",
+        "worth": "normal"
+      }
+    ]
+  },
+  "limits": {
+    "thinking_per_request": {
+      "normal": 200,
+      "hard": 700
+    },
+    "thinking_per_session": 800,
+    "thinking_per_account_day": 1200,
+    "wait_seconds": {
+      "normal": 30,
+      "hard": 90
+    },
+    "spend_per_day": 0.1,
+    "price_per_1000": 0.02
+  },
+  "controls": {
+    "budget": 700,
+    "effort": {
+      "low": 200,
+      "high": 700
+    },
+    "source_budget": 80,
+    "session_cap": 800,
+    "day_cap": 1200,
+    "farm_cap": 5000,
+    "ratio": 12,
+    "flags": 2,
+    "fast_tokens": 240
+  },
+  "clock": {
+    "tokens_per_second": 20,
+    "base_seconds": 1
+  }
+}
