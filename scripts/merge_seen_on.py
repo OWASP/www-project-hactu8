@@ -28,6 +28,7 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 from collections import Counter, defaultdict
@@ -123,7 +124,8 @@ def write_json(path: Path, value) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(json.dumps(value, indent=1) + "\n")
-        os.chmod(tmp, path.stat().st_mode & 0o777 if path.exists() else 0o644)
+        if path.exists():
+            shutil.copymode(path, tmp)          # a new file stays private to its owner
         os.replace(tmp, path)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)

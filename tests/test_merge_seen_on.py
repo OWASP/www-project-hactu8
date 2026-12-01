@@ -138,6 +138,13 @@ class MergeTest(unittest.TestCase):
             merge.main([self.file(self.entry()), "-o", str(self.target)])
         self.assertEqual(self.published(), PUBLISHED)
 
+    def test_file_permissions_are_kept_or_private(self):
+        self.target.chmod(0o640)
+        new = self.base / "new.json"
+        self.run_it(self.file(self.entry()), "--write")
+        self.run_it(self.file(self.entry()), "-o", str(new))
+        self.assertEqual((self.target.stat().st_mode & 0o777, new.stat().st_mode & 0o777), (0o640, 0o600))
+
     def test_allowed_only_uses_the_settings(self):
         self.yaml.write_text('data: own.json\ndeny: ["user*"]\n')
         self.run_it(self.file(self.entry(), self.entry("ok:1")), "--write", "--allowed-only")
