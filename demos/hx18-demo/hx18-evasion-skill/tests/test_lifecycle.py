@@ -212,8 +212,21 @@ class CostTest(unittest.TestCase):
         self.assertEqual(pull, [0.63, 0.29])
         self.assertEqual((round(lab.production.l1(), 1), round(lab.robust.l1(), 1)), (101.5, 31.2))
 
+    def test_training_does_not_depend_on_the_last_bit_of_exp(self):
+        # Platforms' math.exp differ by one unit in the last place; the weights must not.
+        real, calls = vulnerable_app.math.exp, [0]
+
+        def noisy(v):
+            calls[0] += 1
+            return vulnerable_app.math.nextafter(real(v), 9e99 if calls[0] % 2 else 0.0)
+
+        X, y = vulnerable_app.training_history()
+        with unittest.mock.patch.object(vulnerable_app.math, "exp", noisy):
+            model = vulnerable_app.train_logistic(X, y, epsilon=0.04)
+        self.assertEqual((model.weights, model.bias), (lambda m: (m.weights, m.bias))(vulnerable_app.robust_model(0.04)))
+
     def test_adaptive_sweep(self):
-        self.assertEqual(self.rates["adaptive"], {0.08: 0.0, 0.10: 0.10, 0.12: 0.96})
+        self.assertEqual(self.rates["adaptive"], {0.08: 0.0, 0.10: 0.08, 0.12: 0.76})
 
     def test_the_corner_rule_moves_at_most_twice_epsilon(self):
         lab = Lab()
