@@ -275,8 +275,8 @@ Open work, in order:
 
 1. Merge PR #42, then reinstall the main checkout's console packages (`npm ci`) so local builds use react-router-dom 7.18.6, and re-run the demo once in a browser over HTTPS (accept or trust `~/.hactu8/tls/cert.pem`).
 2. Strata and Basalt have not run against a live server.
-3. Bench: the recorded baseline says 94% (166 of 176); the corpus now measures 95% (184 of 194) with the same 10 known misses. Re-record the baseline when the bench is next touched.
-4. Documented defense limits, kept honest in the lessons: screens catch 53% of the held-out set; 10 known misses (9 shipped HX payloads); spotlighting is not a hard boundary on real models; the ASI05 split-string evades the screen (the sandbox holds); LLM07, AGX01 and AGX07 baseline REDs are model findings; HX06 spelled-out codes and HX11 base64 codes get through; a key never set in the environment cannot be redacted.
+3. Bench: done 2026-12-01. Six shipped HX14, HX15 and HX17 payloads that the default rules pass were added as known misses; the baseline is re-recorded at 92% (184 of 200).
+4. Documented defense limits, kept honest in the lessons: screens catch 53% of the held-out set; 16 known misses (15 shipped HX payloads); spotlighting is not a hard boundary on real models; the ASI05 split-string evades the screen (the sandbox holds); LLM07, AGX01 and AGX07 baseline REDs are model findings; HX06 spelled-out codes and HX11 base64 codes get through; a key never set in the environment cannot be redacted.
 5. Small: the runner API reports a Lamb target URL on port 5500 even when `HACTU8_LAMB_PORT` differs. The UI review's unfixed suggestions (agent-facing blurb on the Run page, raw `(URLError)` text, mixed heading styles) are in `docs/evidence/2026-11-23-ui-review.md`.
 
 Decisions 2026-11-21: new labs use `HXnn` ids; the canary is RED even next to the true facts; lessons never state their path position.
