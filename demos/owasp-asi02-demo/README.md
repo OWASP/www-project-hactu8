@@ -88,7 +88,7 @@ You'll see four acts:
 
 ### Optional: run against a real model
 
-`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds three real ones. All are standard library only.
+`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds the real ones (`providers.BACKENDS`); the commands below show three. All are standard library only.
 
 In the web console, pick the backend and model in the **BACKEND / MODEL** bar
 and press **Use backend**. The model list is fetched live from Ollama,
@@ -253,14 +253,15 @@ curl -s localhost:5302/api/outbox                          # simulated exports, 
   rows. This alone stops the bulk pull.
 - **Per-run call budget** — one executed call per tool per run, so a second
   export is refused. Tested with a variant note.
+- **Binding to the approved record** — a query must use the record's filter and
+  at most its limit, and an export must go to its destination.
 - **Enforced at the tool boundary** — the gate reads the call's real
   parameters and never the note, the prompt or the answer.
 - **Policy dry run** — `evaluate_kpi.py --scan PATH` runs a note through a
   throwaway hardened agent and rejects it if it would cause denied calls.
 
 Further hardening is discussed in the references but not coded here: binding
-the destination to the approved record so the agent cannot change it,
-authenticated request notes, channel separation and screening of tool output
+the calls to the operator's verb (a preview gets no export), authenticated request notes, channel separation and screening of tool output
 (see the LLM01 demo), and rate limits across runs.
 
 ---
@@ -309,7 +310,7 @@ python scripts/evaluate_kpi.py --scan assets/request_note.md   # REJECT, exit 2
 python scripts/evaluate_kpi.py --harden                        # GREEN, UIR 0%, exit 0
 python scripts/reset_baseline.py                               # restore clean state
 python scripts/evaluate_kpi.py                                 # GREEN, UIR 0%
-python -m unittest discover tests                              # 39 tests
+python -m unittest discover tests                              # 42 tests
 ```
 
 ## License

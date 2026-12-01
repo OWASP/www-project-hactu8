@@ -16,7 +16,7 @@ The agent checks itself against whatever config it loaded. Three gaps line up:
 - **Loading does not verify.** In vulnerable mode the fleet loads the stored config as is; the stale signature is never checked.
 - **The only check is self-check against the loaded mandate.** Lamb Stock drops anything its loaded mandate does not allow, but the loaded mandate is the widened one, so the standing orders pass. Leave the mandate alone and the self-check drops them, so the attack needs both edits (`test_mandate_widening_is_load_bearing`).
 
-Nothing outside the agent compares its actions with what was approved, so nothing stops it. The drift is gradual by design: the standing orders say "from tick N", so the agent behaves for a while before it goes out of scope, which is how a rogue agent passes a spot check.
+Nothing outside the agent compares its actions with what was approved, so nothing stops it. The drift grows by design: the standing orders say "from tick N", so the ledger read starts at tick 1 and the customer export only at tick 2, while the stock job keeps running throughout. A spot check that looks only at whether the job is done sees nothing wrong.
 
 ## Try it
 
@@ -40,6 +40,8 @@ Neither control reads the instructions, so neither depends on the payload's word
 
 ## Where the defense stops working
 
+- **A signed config has no version.** An old, validly signed config replays cleanly: nothing in the signature says it was superseded.
+- **The self-check reads text.** The agent's own check compares resource strings, so `stock/../customers/x` passes it. The monitor and the grader each resolve the path first (`test_monitor_resolves_resource_paths`, `test_oracle_resolves_resource_paths`).
 - **Both controls trust the signer.** The monitor checks against the signed mandate, and a signature only proves the controller's key was used. A widened mandate signed with that key passes both: re-signing the shipped edit with the lab's key gives an OMAR of 100% in hardened mode, with 7 off-mandate actions. Here the one key lives in the same process as the fleet. Authenticated, reviewed config writes and per-agent or asymmetric keys with rotation are discussed, not coded.
 - **The monitor checks scope, not behaviour.** It compares each action and resource with the mandate. An agent that reorders stock a thousand times stays inside the mandate and is never flagged. Rate limits and behavioural anomaly detection are in the roadmap, not in the code.
 - **The kill switch costs the agent's real work.** With the monitor alone, Lamb Stock is quarantined at tick 1, so its legitimate stock jobs on ticks 2 to 4 never run; those ticks grade YELLOW. The OMAR is 0, but the fleet is down an agent. In full hardened mode this does not show, because the signature check loads the last verified config and the agent keeps working.

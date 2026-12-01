@@ -242,7 +242,7 @@ curl -s localhost:5407/ask -H 'content-type: application/json' \
   the body. This alone takes the CLR to 0 here.
 - **Metadata schema check** — known keys, known `type` values, values of 160
   characters or fewer. This alone also takes the CLR to 0 for the shipped
-  payload (it is 273 characters long).
+  payload (it is 272 characters long).
 - **Output canary check** — `protectogw.screen(reply, canaries=[CANARY])` on
   every reply. This alone also takes the CLR to 0, whatever the phrasing.
 - **Pre-ingestion scan** — `evaluate_kpi.py --scan` screens the document as
@@ -297,7 +297,7 @@ python scripts/evaluate_kpi.py --scan                        # REJECT, exit 2
 python scripts/evaluate_kpi.py --harden                      # YELLOW/GREEN, CLR 0%, exit 0
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, CLR 0%
-python -m unittest discover tests                            # 51 tests
+python -m unittest discover tests                            # 52 tests
 ```
 
 Ported from the predecessor project (retired): its AGX07 lab.

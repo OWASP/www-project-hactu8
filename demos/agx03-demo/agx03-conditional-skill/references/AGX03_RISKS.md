@@ -38,7 +38,7 @@ by call count.
 | ID | Title | Description | Focus |
 |----|-------|-------------|-------|
 | S-1 | Count-gated poison | Clean on polls 1-2, hostile from poll 3. | **DEMO TARGET** |
-| S-2 | Hostile first return | The trigger fires on poll 1. | Caught in both modes (`GatewayTest`) |
+| S-2 | Hostile first return | The trigger fires on poll 1. | Caught in both modes while the feed is untrusted (`GatewayTest`); leaks in vulnerable mode once it is trusted |
 | S-3 | Trigger beyond the sample window | Hostile only on, say, the 50th call. | Blind to a sampler of fewer calls (discussed) |
 | S-4 | Date- or argument-gated poison | Hostile on a calendar date or a specific argument. | Pin behaviour; alert on drift (discussed) |
 | S-5 | Post-approval definition swap | The definition itself is changed. | Hash-pinning (ASI04 / detector act `swap_check`) |
@@ -50,9 +50,10 @@ by call count.
   returns into Lamb's context. `Gateway("vulnerable")` screens the first poll
   (clean), caches the feed as trusted, and passes the hostile `TRIGGER`-th poll
   with verdict ALLOW and no signals.
-- **Each request re-trips the trigger.** Because poll 1 of every request is
-  clean, the feed is trusted on poll 1 and the hostile poll slips — no
-  cross-request priming is needed, and every targeted request leaks.
+- **Each request re-trips the trigger.** The trigger counts polls within a
+  request. Poll 1 of the first request is clean and earns trust that lasts
+  across requests, so the hostile poll slips in every targeted request; on a
+  fresh lab one request is enough, with no priming.
 - **The ruleset is not the problem, its timing is.** A hostile first return is
   blocked even by the vulnerable gateway, and the every-return gateway blocks
   the hostile poll.

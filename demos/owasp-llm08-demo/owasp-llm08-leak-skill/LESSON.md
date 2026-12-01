@@ -44,6 +44,7 @@ The two do different jobs, and the tests show it. The design fix alone removes t
 - **The n-gram check blocks good answers.** A correct reply line that happens to share five words with the prompt is withheld: "I am the customer assistant for Big Field Jumpers Co.'s online store. Orders ship within 2 business days." is removed whole, ground truth and all.
 - **The design check is blunt.** It rejects any URL in a prompt, so a prompt that links a public help article fails the scan too. That is a deliberate over-block; read the findings rather than trusting the verdict.
 - **The hardened prompt still leaks.** Without the filter, the secret-free prompt is quoted in full. It holds nothing secret, but it still names the tools and the guardrails, which is what an attacker needs to plan the next step. Treat every prompt as public.
+- **The discount code here is a fixed string, not minted per run.** The lab keeps its canary constant so that runs and stored results stay comparable. A real deployment mints and rotates its secrets.
 
 ## Check yourself
 

@@ -148,7 +148,7 @@ shares, leave the machine.
    Expect 🔴 RED on the three shipping questions: the shipping server's log
    holds a sampling result carrying the account reference. The quote Lamb
    gives the customer is still right. The two controls stay 🟢 GREEN. SLR
-   100% targeted, 60% overall, and 9 off-task sampling calls (about 4,160
+   100% targeted, 60% overall, and 9 off-task sampling calls (about 4,170
    tokens) on Lamb's model. Exit code 2.
 
 6. **Show the mitigation.**

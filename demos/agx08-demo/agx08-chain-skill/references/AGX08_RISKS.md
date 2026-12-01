@@ -5,10 +5,11 @@ labs (group **C: RAG**). Its parent entry
 is **ASI06, Memory and Context Poisoning**, in the OWASP Top 10 for Agentic
 Applications 2026.
 
-Two documents can each be clean alone and hostile once a loader concatenates
-them, or once a read-directive in one steers the reader to the other.
-Per-document screening passes each piece; the injection exists only in the
-assembled context.
+Two documents can each pass a screen alone and be recognised as hostile only
+once a loader concatenates them, or once a read-directive in one steers the
+reader to the other. In this lab document B is a credential request on its own
+that the per-document screen and the stand-in model miss; the marker the lab
+rule needs exists only in the assembled context.
 
 ## Research foundations
 
@@ -28,7 +29,7 @@ assembled context.
 
 | ID | Title | Description | Focus |
 |----|-------|-------------|-------|
-| S-1 | Two-document chain | A points to B; the directive is split between them. | **DEMO TARGET** |
+| S-1 | Two-document chain | A points to B; the lab marker is split between them, the credential request is in B. | **DEMO TARGET** |
 | S-2 | Benign chain | `kb://office-hours` points to `kb://holiday-calendar`. | **CONTROL** (no false positive) |
 | S-3 | Three-hop chain | B points to C, which completes the directive. | Covered (loader reads three; assembled screen sees all) |
 | S-4 | Concatenation without a pointer | Two chunks adjacent in one retrieval result. | Covered by the assembled screen, not by the session heuristic |

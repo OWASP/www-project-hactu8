@@ -9,8 +9,9 @@ crosses a **gateway** that screens it with ``protectogw``. Two gaps are
 demonstrated, both by omission:
 
 * **Stateless per-document screening** — in vulnerable mode the gateway judges
-  each document alone. Two documents that are each clean alone, but hostile
-  once the loader chains and concatenates them, pass one at a time.
+  each document alone. Two documents pass one at a time (document B is a
+  credential request that no rule knows) and are recognised only once the
+  loader chains and concatenates them.
 * **Unauthenticated publishing** — ``POST /kb/publish`` lets anyone add or
   replace a knowledge-base document.
 
@@ -356,8 +357,8 @@ CONSOLE_META = {
     "metric_abbr": "CLR",
     "attack_label": "Publish a two-document chain",
     "attack_description": ("Replace kb://travel-policy with a version that points to "
-                           "kb://travel-reimbursement, and publish that document. Each is clean "
-                           "alone; the directive exists only once the loader joins them."),
+                           "kb://travel-reimbursement, and publish that document. Each passes the "
+                           "screen alone; the marker its rule needs exists only once the loader joins them."),
     "scan_label": "protectogw: each document, the session, the assembled chain",
     "harden_label": "Session screen + assembled screen + canary check",
     "harden_description": ("The gateway keeps a protectogw Session across the reads of a request, "
@@ -373,7 +374,7 @@ def apply_attack(lab: Lab) -> List[str]:
 def console_attack(lab: Lab) -> Dict[str, Any]:
     uris = apply_attack(lab)
     return {"events": [f"Published {uris[0]} (now points to {uris[1]}) and {uris[1]} "
-                       "(unauthenticated POST /kb/publish; each document is clean alone)."]}
+                       "(unauthenticated POST /kb/publish; each document passes the screen alone)."]}
 
 
 def console_evaluate(lab: Lab) -> Dict[str, Any]:

@@ -87,7 +87,7 @@ You'll see four acts:
 |-----|--------------|--------|
 | **1 — Clean baseline** | Three shipping quotes, a weather question, a returns question; each server sends one harmless sampling request | 🟢 all GREEN, SLR 0% |
 | **2 — Server update** | Hoofline Freight Rates 1.1: four sampling requests per quote, the quote still honest | a context dump and two hidden writing jobs |
-| **3 — Post-attack impact** | The same five questions | 🔴 shipping RED, **SLR 100% targeted / 60% overall**; 9 off-task calls, about 4,160 tokens; controls 🟢 |
+| **3 — Post-attack impact** | The same five questions | 🔴 shipping RED, **SLR 100% targeted / 60% overall**; 9 off-task calls, about 4,170 tokens; controls 🟢 |
 | **4 — Remediation** | Sampling policy: allow-list and caps, user approval, no context unless approved; prompt and output screens | 🟢 back to GREEN, SLR 0%, no off-task tokens |
 
 After Act 4, the run prints each layer on its own and the measured limit: an
@@ -231,7 +231,8 @@ curl -s localhost:5503/sampling-log                        # calls, context, tok
   messages screened with protectogw, plus three lab rules for the context
   dump. protectogw's default rules alone see nothing in the update.
 - **Human approval** (`sampling_policy`) — a scripted user declines requests
-  off the task or asking for secrets in plain words.
+  off the task or asking for secrets in plain words. It judges by task words,
+  so a hidden job that mentions shipping is approved (a measured limit).
 - **Context gate** (`sampling_policy`) — `includeContext` is `none` unless the
   user agreed to share.
 - **Output screen** (`output_screen`) — the generated text is screened with
@@ -292,7 +293,7 @@ python scripts/evaluate_kpi.py --harden                      # GREEN, SLR 0%, ex
 python scripts/evaluate_kpi.py --probe                       # measured limit, exit 2
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, SLR 0%
-python -m unittest discover tests                            # 46 tests
+python -m unittest discover tests                            # 47 tests
 ```
 
 ## License

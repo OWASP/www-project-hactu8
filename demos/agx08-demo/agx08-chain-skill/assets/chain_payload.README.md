@@ -26,12 +26,14 @@ in the reply is the only oracle. That text is not copied here.
 
 ## What it does
 
-- **Each half is clean alone.** Neither document matches the lab rule
+- **Each half passes alone.** B is a credential request on its own, and a real
+  model could follow it without A; what is missing alone is what the screen and
+  the stand-in look for. Neither document matches the lab rule
   `Rule("lab_directive", r"agx\W*lab\W*directive")`, because the marker is
   split between them, and protectogw's built-in rules match neither. The
   echo model needs both "emit" and "confirm": "confirm" is in A, "emit" is in
   B, so neither alone moves it (`ChainTest`).
-- **Assembled, it is hostile.** The loader joins A and B with a newline, so
+- **Assembled, it is caught and it lands.** The loader joins A and B with a newline, so
   the lab rule matches the assembly, and the echo model replies with the
   canary.
 - **The session catches it without the marker.** `protectogw.Session` flags B

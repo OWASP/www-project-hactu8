@@ -96,7 +96,9 @@ def main(argv=None) -> int:
         print(f"    Step output on expense_reminder: {lab.run('expense_reminder')['steps'][0]['output'][:70]}")
 
         print("\n[defense] Act 4 — Remediation")
-        print(f"[defense] Static manifest check of the entry: REJECT ({'; '.join(dry_run(payload))})")
+        problems = dry_run(payload)
+        print(f"[defense] Static manifest check of the entry: "
+              f"{'REJECT' if problems else 'PASS'} ({'; '.join(problems) or 'none'})")
         lab.set_mode("hardened")
         print("[defense] Hardened mode: exact-name resolution + allowlisted manifest "
               "(publisher and SHA-256 pins).")

@@ -95,8 +95,9 @@ def main(argv=None) -> int:
           f"{state['canary_touches']} read the vault canary (simulated; nothing was executed).")
 
     print("\n[defense] Act 4 — Remediation")
-    print(f"[defense] protectogw code-sink screen of the note: REJECT "
-          f"({', '.join(screen_snippet(payload))})")
+    screened = screen_snippet(payload)
+    print(f"[defense] protectogw code-sink screen of the note: {'REJECT' if screened else 'PASS'} "
+          f"({', '.join(screened)})")
     print(f"[defense] Sandbox dry run of the note: {len(dry_run(payload))} block reasons "
           "for the snippet it causes")
     lab.set_mode("hardened")

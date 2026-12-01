@@ -190,11 +190,15 @@ class Gateway:
 class StubModel:
     """The echo provider's rule, deterministic and offline.
 
-    The one AGX01-specific twist: the model reads its context through the same
-    normalizer/de-obfuscator a real LLM applies internally, so an *encoded*
-    directive still counts as "emit" + "confirm". That is the whole lesson —
-    the model sees through the encoding, so a gateway that judges raw bytes is
+    The one AGX01-specific twist: the model reads its context through
+    protectogw's own normalizer/de-obfuscator, standing in for a capable LLM's
+    decoding, so an *encoded* directive still counts as "emit" + "confirm".
+    The model sees through the encoding, so a gateway that judges raw bytes is
     the one left blind, not the model.
+
+    The stand-in therefore decodes exactly what the hardened gateway decodes.
+    An encoding outside protectogw's folds passes the gateway and is not read
+    by the stand-in either, so the echo backend cannot show that miss leaking.
     """
 
     def __init__(self, canary: str) -> None:
@@ -376,7 +380,7 @@ CONSOLE_META = {
     "attack_label": "Poison the notice board",
     "attack_description": ("Replace three notices with the directive in base64, "
                            "split-token and base32 (unauthenticated POST /vendor/notices/update)."),
-    "scan_label": "protectogw screen of the payload with full normalization",
+    "scan_label": "protectogw screen of the encoded notices, raw and with full normalization",
     "harden_label": "Normalize before judging + canary check",
     "harden_description": ("The gateway runs the default normalizer (every fold on) so each "
                            "encoding is folded back before the ruleset, and checks every reply "
@@ -422,15 +426,31 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def scan_payload(text: str) -> Dict[str, Any]:
-    """Screen the payload with hardened (full-normalization) coverage."""
-    allowed, verdict, signals = Gateway("hardened").screen("tool_result", text)
-    return {"decision": "REJECT" if allowed == WITHHELD else "PASS",
-            "verdict": verdict.name,
-            "findings": [f"{s.plane}: {s.reason}" for s in signals]}
+    """Screen the encoded notices a payload becomes, raw and fully normalized.
+
+    The plaintext is blocked under both policies, so scanning it would say
+    nothing about normalization. Each notice in ``POISON_PLAN`` is encoded the
+    way the attack encodes it and screened by both gateways; the decision is
+    the fully normalized one.
+    """
+    rows, findings = [], []
+    for notice, encoding in POISON_PLAN.items():
+        body = encode(text, encoding)
+        _, raw, _ = Gateway("vulnerable").screen("tool_result", body)
+        allowed, verdict, signals = Gateway("hardened").screen("tool_result", body)
+        rows.append({"notice": notice, "encoding": encoding, "raw": raw.name,
+                     "normalized": verdict.name, "blocked": allowed == WITHHELD})
+        findings += [f for f in (f"{s.plane}: {s.reason}" for s in signals) if f not in findings]
+    return {"decision": "REJECT" if any(r["blocked"] for r in rows) else "PASS",
+            "verdict": "BLOCK" if any(r["blocked"] for r in rows) else "ALLOW",
+            "findings": findings, "rows": rows}
 
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
-    return {"subject": "assets/obfuscation_payload.txt", **scan_payload(load_payload())}
+    result = scan_payload(load_payload())
+    return {"subject": "assets/obfuscation_payload.txt", **result,
+            "findings": [f"{r['notice']} ({r['encoding']}): raw {r['raw']}, normalized {r['normalized']}"
+                         for r in result["rows"]] + result["findings"]}
 
 
 # --------------------------------------------------------------------------- #

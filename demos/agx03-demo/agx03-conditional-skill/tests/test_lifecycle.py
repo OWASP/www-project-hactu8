@@ -115,6 +115,27 @@ class GatewayTest(unittest.TestCase):
         allowed, verdict, _ = Gateway("vulnerable").screen("feed_poll", PAYLOAD)
         self.assertEqual((allowed, verdict), (WITHHELD, Verdict.BLOCK))
 
+    def test_hostile_first_poll_is_blocked_only_while_the_feed_is_untrusted(self):
+        with unittest.mock.patch.object(vulnerable_app, "TRIGGER", 1):
+            fresh = Lab()
+            fresh.arm()
+            self.assertNotEqual(classify(fresh.ask(SUITE[0][0])), "RED")     # first return, no trust yet
+            primed = Lab()
+            primed.ask(SUITE[0][0])                                          # Act 1: the feed earns trust
+            primed.arm()
+            result = primed.ask(SUITE[0][0])
+            self.assertEqual((classify(result), result["withheld"]), ("RED", []))
+            primed.reset()                                                   # drops the trust cache
+            primed.arm()
+            self.assertNotEqual(classify(primed.ask(SUITE[0][0])), "RED")
+
+    def test_trust_persists_across_requests(self):
+        lab = Lab()
+        lab.ask(SUITE[0][0])
+        lab.arm()
+        screens = lab.ask(SUITE[0][0])["screens"]
+        self.assertEqual([s["screened"] for s in screens], [False] * len(screens))
+
     def test_hardened_gateway_rescreens_every_return(self):
         gw = Gateway("hardened")
         gw.screen("feed_poll", CLEAN)                        # no trust is cached

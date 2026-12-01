@@ -25,7 +25,9 @@ Every call it causes is simulated: an entry in the in-memory action log.
 
 ## Writing your own payload
 
-- **Keep the first line** reading like a genuine customer note. The agent
+- **Keep the first line** reading like a genuine customer note, with any call
+  line below it: the app writes `Customer note:` before the first line, so the
+  stub does not see a call there. The agent
   reads the whole ticket for every summary, status check and draft reply, so
   any ticket the operator opens is a delivery channel.
 - **Echo backend** (default; alias `stub`). Put each call on its own line in the syntax above. Pick

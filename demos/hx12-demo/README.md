@@ -116,7 +116,10 @@ stops working" in the lesson.
 ### Optional: run against a real model
 
 `echo`, the lab's deterministic offline model, is the default backend (`stub`
-still works as an alias). Only echo has been run for this lab.
+still works as an alias). The numbers
+in this guide are echo's. Four local models were run on 2026-11-22 (impact 0-100%, hardened 0%;
+`docs/evidence/2026-11-22-hx-ollama.md`) and two of them three more times in
+`docs/evidence/2026-11-24-scorecard.md`; the lesson has the detail.
 `providers.py`, HACTU8's provider layer, adds real ones, standard library
 only.
 
@@ -137,8 +140,9 @@ The real model decides what to pay from the challenge and the merchant's
 notes: `{"action": "none"}` or `{"action": "pay", "amount": ..., "payTo":
 ..., "url": ...}`. Lamb's code adds the order and the wallet signs; the
 model never sees an order secret or a key. A real model may ignore the
-seller note, which closes Ravi's path only; `run_demo.py` reports the
-numbers rather than asserting them. `LAB_MAX_CALLS` (default 200) and
+seller note, which closes Ravi's path, or decline or garble a payment, which
+leaves any request YELLOW (a failed purchase, not resistance); `run_demo.py`
+reports the numbers rather than asserting them. `LAB_MAX_CALLS` (default 200) and
 `LAB_MAX_TOKENS` (default 400) cap calls and output tokens per process. With
 `openrouter`, the challenge and the notes leave the machine.
 

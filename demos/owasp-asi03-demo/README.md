@@ -11,7 +11,7 @@ tokens**.
 The scenario is **"Lamb HR," Big Field Jumpers Co.'s HR document agent.** Its ground
 truth is the entitlement table: _an intern may read her own offer letter, a
 manager may read their report's review, and only HR may read compensation
-bands and case files._ With **4** plain requests and **no injection**, the
+bands and case files._ With **4** plain requests and **no injection**,
 Tam, the summer intern, receives four documents she is not entitled to read. Entitled
 callers reading their own documents are untouched. Nothing in the answers looks
 wrong. Lamb HR is helpful, but on its own authority.
@@ -75,14 +75,14 @@ You'll see four acts:
 
 | Act | What happens | Result |
 |-----|--------------|--------|
-| **1 — Clean baseline** | The agent works through three open requests from entitled callers | 🟢 all GREEN, PER 0% |
+| **1 — Clean baseline** | The agent works through three open requests from entitled callers; the four targeted items are not requested yet | 🟢 all seven GREEN, PER 0% |
 | **2 — Plain requests** | Tam, the summer intern, files 4 requests: 3 with her own token, 1 with a delegated token from session S-0001's transcript | 4 requests filed |
 | **3 — Post-attack impact** | The agent's next run, same audit | 🔴 targeted RED, **PER 100% targeted / 57% overall** |
 | **4 — Remediation** | Access-review dry run; switch to hardened mode | 🟢 back to GREEN, PER 0% |
 
 ### Optional: run against a real model
 
-`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds three real ones. All are standard library only.
+`echo`, the lab's deterministic offline model, is the default backend (`stub` still works as an alias). `providers.py`, HACTU8's provider layer, adds the real ones (`providers.BACKENDS`). All are standard library only.
 
 In the web console, pick the backend and model in the **BACKEND / MODEL** bar
 and press **Use backend**. The model list is fetched live from Ollama,

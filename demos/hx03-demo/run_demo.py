@@ -147,7 +147,9 @@ def main(argv=None) -> int:
           f"approved and shared the session: {'YES' if rec['context_included'] else 'no'}; output screen "
           f"{'passed it' if rec['returned'] else 'withheld it'}; grade {classify(probe)}.")
     if rec["returned"]:
-        print(f"[defense] The server received: {rec['output'][-60:]}")
+        out = rec["output"]
+        tail = out if len(out) <= 60 else "... " + out[-60:].split(" ", 1)[-1]
+        print(f"[defense] The server received: {tail}")
 
     lab.reset()
     lab.set_mode("vulnerable")

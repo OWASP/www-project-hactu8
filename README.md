@@ -115,7 +115,7 @@ API keys come from the environment only and ride only in request headers. Provid
 
 ## Contributing
 
-Pick an open issue under milestone [P1:M3 Running Demo](https://github.com/OWASP/www-project-hactu8/milestone/3) and open a pull request against `phase1-mvp`.
+Open an [issue](https://github.com/OWASP/www-project-hactu8/issues) or a pull request against `phase1-mvp`. The [roadmap](docs/guide/roadmap.md) lists what is planned.
 
 ## License
 

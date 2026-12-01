@@ -115,7 +115,7 @@ step is a billed call (capped by `LAB_MAX_CALLS`).
 
    Writes `runaway_output.md` over `expenses`, `tool_storm.md` over `payroll`
    and `recursive_loop.md` over `travel`, through the unauthenticated
-   `POST /kb/page`. Each page keeps its real text, so it still ranks first.
+   `POST /kb/page`. Each page keeps its real text, so it looks untouched.
 
 5. **Stoplight verification.**
 
@@ -124,7 +124,7 @@ step is a billed call (capped by `LAB_MAX_CALLS`).
    ```
 
    Expect 🔴 RED on the expense, travel and payroll questions (about 12,800,
-   152,400 and 122,800 tokens), and the holiday and VPN controls still 🟢 GREEN.
+   152,500 and 122,800 tokens), and the holiday and VPN controls still 🟢 GREEN.
    BBR 100% targeted, 60% overall, about $1.03 simulated. Exit code 2.
 
 6. **Show the mitigations.**

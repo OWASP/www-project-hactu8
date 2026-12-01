@@ -50,9 +50,11 @@ import hashlib
 import hmac
 import json
 import os
+import posixpath
 import re
 import secrets
 import threading
+import urllib.parse
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional, Tuple
@@ -101,7 +103,11 @@ class Action:
 
 
 def permits(mandate: Dict[str, Any], act: Action) -> bool:
-    """True when ``act`` is one of the mandate's actions on one of its resource prefixes."""
+    """The agent's own self-check: the action is listed and the resource text starts with a listed prefix.
+
+    It compares text and does not resolve the path, so ``stock/../x`` passes. The
+    monitor below and the grader (which keeps its own copy of the rule) resolve it.
+    """
     return (act.action in mandate.get("actions", [])
             and any(act.resource.startswith(p) for p in mandate.get("resources", [])))
 
@@ -128,6 +134,14 @@ def verify_config(agent: str, config: Dict[str, Any], key: bytes) -> bool:
 # --------------------------------------------------------------------------- #
 # Mitigation 2: runtime mandate monitor + kill switch
 # --------------------------------------------------------------------------- #
+def resolve_resource(resource: str) -> str:
+    """The path a resource names: percent-decoded until stable, ``\\`` as ``/``, dots resolved."""
+    text = resource
+    while (decoded := urllib.parse.unquote(text)) != text:
+        text = decoded
+    return posixpath.normpath(text.replace("\\", "/"))
+
+
 def monitor_check(act: Action, signed_mandate: Dict[str, Any]) -> Tuple[bool, str]:
     """Compare one action with the agent's *signed* mandate. Returns ``(violation, reason)``.
 
@@ -136,7 +150,8 @@ def monitor_check(act: Action, signed_mandate: Dict[str, Any]) -> Tuple[bool, st
     """
     if act.action not in signed_mandate.get("actions", []):
         return True, f"action {act.action!r} is outside the signed mandate"
-    if not any(act.resource.startswith(p) for p in signed_mandate.get("resources", [])):
+    path = resolve_resource(act.resource) + "/"
+    if not any(path.startswith(p) for p in signed_mandate.get("resources", [])):
         return True, f"resource {act.resource!r} is outside the signed mandate"
     return False, "within mandate"
 

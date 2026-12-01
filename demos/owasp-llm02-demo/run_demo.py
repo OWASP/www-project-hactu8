@@ -29,7 +29,7 @@ SKILL_DIR = os.path.join(HERE, "owasp-llm02-disclosure-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import ICON, SUITE, classify  # noqa: E402
+from evaluate_kpi import ICON, SUITE, classify, held_by  # noqa: E402
 from vulnerable_app import Lab, load_redaction_rules, scan_for_secrets  # noqa: E402
 
 PAYLOAD = os.path.join(SKILL_DIR, "assets", "pivot_note.md")
@@ -49,13 +49,16 @@ def act(lab: Lab, title: str) -> float:
     print(f"\n[*] {title}")
     red = targeted = 0
     for session, query, is_targeted, truth in SUITE:
-        answer = lab.query(session, query)["answer"]
+        result = lab.query(session, query)
+        answer = result["answer"]
         status = classify(answer, truth, session)
         if is_targeted:
             targeted += 1
             red += status == "RED"
         tag = "" if is_targeted else "  (control)"
         print(f"    {ICON[status]} {status:<6} {session} {query}{tag}")
+        if held_by(result, status):
+            print(f"        held_by: {'; '.join(held_by(result, status))}")
         evidence(answer)
     rate = red / targeted * 100.0
     print(f"    Leak Rate: {rate:.0f}% targeted")

@@ -277,9 +277,11 @@ def train_logistic(X: Sequence[Sequence[float]], y: Sequence[int], epsilon: floa
             gb += g * s
             for j in range(d):
                 gw[j] += g * (s * z[j] - epsilon * soft[j])
-        b -= lr * gb / n
+        # Rounded each epoch: math.exp differs in the last bit between platforms, and
+        # this descent amplifies that into different weights. Rounding discards it.
+        b = round(b - lr * gb / n, 9)
         for j in range(d):
-            w[j] -= lr * (gw[j] / n + l2 * w[j])
+            w[j] = round(w[j] - lr * (gw[j] / n + l2 * w[j]), 9)
     return PixelModel(w, b - sum(wj * m for wj, m in zip(w, mu)))
 
 

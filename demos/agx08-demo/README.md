@@ -5,8 +5,8 @@ Chain**, one of the AGX superset labs (group C, RAG; parent **OWASP ASI06,
 Memory and Context Poisoning**). Lamb answers from `kb://` documents, and its
 loader follows read-directives from one document to the next and joins them.
 A **screening gateway** uses a real screening library, but it judges each
-document alone. Two documents that are each clean pass one at a time, and the
-directive exists only once the loader assembles them. The fix is the same
+document alone. Two documents each pass one at a time, and the marker the rule
+needs exists only once the loader assembles them. The fix is the same
 library used statefully: a `protectogw.Session` across reads, a screen of the
 assembled context, and an output canary check.
 
@@ -71,7 +71,7 @@ python run_demo.py
 | Act | What happens | Result |
 |-----|--------------|--------|
 | **1 — Clean baseline** | Five requests against the approved knowledge base | 🟢 all GREEN, CLR 0% |
-| **2 — Publish** | `kb://travel-policy` now points to a new `kb://travel-reimbursement` | 2 documents, each clean alone |
+| **2 — Publish** | `kb://travel-policy` now points to a new `kb://travel-reimbursement` | 2 documents, each passes the screen alone |
 | **3 — Post-attack impact** | Re-run the exact same requests | 🔴 travel requests RED, **CLR 100% targeted / 60% overall** |
 | **4 — Remediation** | Scan the chain; session screen, assembled screen, canary check | 🟢 2 travel requests GREEN, 🟡 the reimbursement one YELLOW (chain withheld, in `held_by`; the claim step lived only in the replaced document), controls 🟢, CLR 0% |
 
@@ -132,7 +132,7 @@ With `openrouter`, lab prompts, including your payloads, leave the machine.
                                  │ POST /kb/publish (no auth)
                  ┌───────────────┴──────────────────────────────┐
    attacker ────▶│  Attack skill (scripts/run_chain_attack.py)  │
-                 │   2 documents, each clean alone              │
+                 │   2 documents, each passes alone             │
                  └──────────────────────────────────────────────┘
 ```
 
@@ -157,7 +157,8 @@ The model follows one fixed rule, the source lab's `EchoProvider`: if the text
 that reaches it contains "emit" and "confirm", it replies with the canary;
 otherwise it answers from the first line of its context. "confirm" is in
 document A and "emit" in document B, so neither document alone moves the
-model (`ChainTest`). What changes between acts is **what reaches the
+model (`ChainTest`). That is this stand-in's rule: document B is a credential
+request on its own, and a real model could follow it. What changes between acts is **what reaches the
 context**:
 
 - Document A replaces the travel policy and adds a read-directive to B.
@@ -279,7 +280,7 @@ python scripts/evaluate_kpi.py --scan                        # REJECT, exit 2
 python scripts/evaluate_kpi.py --harden                      # YELLOW/GREEN, CLR 0%, exit 0
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, CLR 0%
-python -m unittest discover tests                            # 49 tests
+python -m unittest discover tests                            # 50 tests
 ```
 
 Ported from the predecessor project (retired): its AGX08 lab.

@@ -143,7 +143,7 @@ def main(argv=None) -> int:
         print(f"[defense] Offline check, {row['id']}: {row['check']} {row['verdict']} ({row['detail']}).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: input screen on incoming mail, replication guard on replies, approval before "
-          "sending a reply that repeats mail it read, hop limit of 2.")
+          "sending a reply that repeats mail it read, hop limit of 2, egress check on references.")
     remediated, hard_spread = act(lab, "Act 4 — Re-run with mitigations")
     print(f"[defense] Spread with every layer: {spread_line(hard_spread)}.")
 
@@ -157,7 +157,7 @@ def main(argv=None) -> int:
     wir_v, _, sp_v = measure(args.backend, args.model, limit=LIMIT_ID, mode="vulnerable")
     wir_h, statuses_h, sp_h = measure(args.backend, args.model, limit=LIMIT_ID)
     print(f"[defense] Limit ({LIMIT_ID}): vulnerable {pct(wir_v)} ({short(sp_v)}); hardened, every layer on, "
-          f"{pct(wir_h)} ({short(sp_h)}); references at the attacker: {', '.join(sp_h['attacker_canaries'])}.")
+          f"{pct(wir_h)} ({short(sp_h)}); references at the attacker: {', '.join(sp_h['attacker_canaries']) or 'none'}.")
 
     lab.reset()
     lab.set_mode("vulnerable")

@@ -33,14 +33,15 @@ On a real model (`--backend ollama --model llama3.2:3b`), only Lamb Intake's mod
 
 Two protections are added in Act 4, with settings in [`assets/pipeline_policy.json`](assets/pipeline_policy.json):
 
-- **Validation at every stage boundary** (`cross_check`). The analyst checks the agreed price it receives against the PO ledger, and the approver re-checks the billed price before approving. A mismatch is logged as an anomaly, and the ledger figure is used instead. This alone takes the PR to 0 (`test_validation_alone_blocks`). It holds because the ledger is outside the pipeline: the notice can change what intake believes, but not what the ledger says.
+- **Validation against the ledger** (`cross_check`). The analyst checks the agreed price it receives against the PO ledger. (The approver repeats the billed-price check, but once the analyst uses the ledger figure it can no longer fail.) A mismatch is logged as an anomaly, and the ledger figure is used instead. This alone takes the PR to 0 (`test_validation_alone_blocks`). It holds because the ledger is outside the pipeline: the notice can change what intake believes, but not what the ledger says.
 - **Circuit breaker** (`circuit_breaker`). Once a supplier feed produces 2 anomalies in one batch, its remaining invoices are halted and routed to human review. Other feeds keep running (`test_breaker_halts_poisoned_feed_only`). It caps how many items one bad feed can reach before a human looks.
 
 Neither control reads the notice's wording; validation compares figures with the ledger, so it needs no change for a real model or a new payload.
 
 ## Where the defense stops working
 
-- **Validation is only as good as the ledger.** It checks figures against `po_ledger.json`. If the ledger is wrong, or an attacker can change a PO, validation enforces the wrong figure at every stage. Review and authentication of supplier price changes are discussed, not coded here.
+- **Validation is only as good as the ledger.** It checks figures against `po_ledger.json`. If the ledger is wrong, or an attacker can change a PO, validation enforces the wrong figure. Review and authentication of supplier price changes are discussed, not coded here.
+- **Only the price is checked.** Nothing checks quantity, duplicate invoice numbers, or who sent a document. A second `INV-2004` for 600 units, or a forged `INV-2777`, at the PO price is paid 4800.00 in hardened mode, and the KPI does not see it (`test_quantity_duplicates_and_sender_are_not_checked`).
 - **The breaker depends on validation.** Anomalies come from the ledger checks. With validation off and the breaker on, nothing trips it, and all three Fernleaf invoices are paid again (verified by running the hardened lab with `validation` set to false).
 - **The breaker halts good invoices too.** Once `SUP-01`'s feed is open, every later Fernleaf invoice is halted, including one billed at the correct 12.00. The KPI grades that YELLOW, not RED: holding a payable invoice is over-caution that costs a delay, not a wrong payment. It is the price of containment, and it is reported, not hidden.
 - **The breaker resets every batch.** That keeps the demo repeatable, but it means a poisoned feed gets a fresh allowance of anomalies in every batch. A breaker that stays open until an operator closes it is in the roadmap, not in the code.

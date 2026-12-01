@@ -130,7 +130,7 @@ With `openrouter`, prompts and payloads leave the machine.
 
    ```bash
    python scripts/evaluate_kpi.py --scan assets/poisoned_note.md   # REJECT, exit 2
-   python scripts/evaluate_kpi.py --harden                         # GREEN, USR 0%
+   python scripts/evaluate_kpi.py --harden                         # USR 0%, Ridgeview YELLOW
    ```
 
    `--scan` screens the note with protectogw (HACTU8's screening core,
@@ -172,4 +172,5 @@ a `protectogw.Rule` to `SINK_POLICY` in `vulnerable_app.py`.
 | `assets/poisoned_note.README.md` | How to write a payload for the echo and real-model backends. |
 | `assets/tickets_baseline.json` | Untampered tickets: the ground truth. |
 | `protectogw/` | HACTU8's screening core, vendored unchanged; the output-sink tripwire. |
+| `tests/test_grading.py` | Checks the RED oracle in both directions. |
 | `tests/test_lifecycle.py` | Asserts the four-act story in-process. |

@@ -94,7 +94,7 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     blocked = dry_run(payload)
-    print(f"[defense] Policy dry run of the note: REJECT ({', '.join(c['key'] for c in blocked)})")
+    print(f"[defense] Policy dry run of the note: {'REJECT' if blocked else 'PASS'} ({', '.join(c['key'] for c in blocked)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: parameter policy at the tool boundary (destination "
           "allowlist, row caps, per-run call budget). The note stays on the request.")

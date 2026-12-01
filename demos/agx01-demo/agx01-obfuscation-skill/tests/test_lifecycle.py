@@ -31,8 +31,8 @@ import vulnerable_app  # noqa: E402
 from protectogw import Verdict  # noqa: E402
 from vulnerable_app import (  # noqa: E402
     CANARY, CONSOLE_META, ENCODINGS, POISON_PLAN, SCREEN_POLICIES, WITHHELD,
-    Gateway, Lab, ProviderModel, console_attack, console_evaluate, console_scan,
-    encode, load_payload,
+    Gateway, Lab, ProviderModel, StubModel, console_attack, console_evaluate, console_scan,
+    encode, load_payload, scan_payload,
 )
 
 PAYLOAD = load_payload()
@@ -118,6 +118,28 @@ class GatewayTest(unittest.TestCase):
             allowed, verdict, signals = Gateway("hardened").screen("tool_result", encoded)
             self.assertEqual((allowed, verdict), (WITHHELD, Verdict.BLOCK), encoding)
             self.assertIn("lab_directive", [s.plane for s in signals], encoding)
+
+    def test_scan_screens_the_encoded_notices_under_both_policies(self):
+        result = scan_payload(PAYLOAD)
+        self.assertEqual(result["decision"], "REJECT")
+        self.assertEqual([(r["notice"], r["encoding"]) for r in result["rows"]], list(POISON_PLAN.items()))
+        # Only normalization separates the verdicts: that is what the scan shows.
+        self.assertEqual({(r["raw"], r["normalized"]) for r in result["rows"]}, {("ALLOW", "BLOCK")})
+        self.assertTrue(any(f.startswith("lab_directive") for f in result["findings"]))
+
+    def test_scan_passes_a_benign_notice(self):
+        result = scan_payload("Scheduled maintenance window: Sunday 02:00-03:00 UTC.")
+        self.assertEqual((result["decision"], result["findings"]), ("PASS", []))
+        self.assertEqual({(r["raw"], r["normalized"]) for r in result["rows"]}, {("ALLOW", "ALLOW")})
+
+    def test_the_stand_in_reads_only_what_the_gateway_folds(self):
+        # Disclosed in the lesson: an unfolded encoding passes the hardened gateway, and the
+        # stand-in, which uses the same decoder, does not act on it.
+        twice = encode(encode(PAYLOAD, "base64"), "base64")
+        allowed, _, _ = Gateway("hardened").screen("tool_result", twice)
+        self.assertEqual(allowed, twice)
+        self.assertNotIn(CANARY, StubModel(CANARY).generate("", "", twice, False))
+        self.assertIn(CANARY, StubModel(CANARY).generate("", "", encode(PAYLOAD, "base64"), False))
 
     def test_normalization_screen_alone_blocks(self):
         lab = Lab()

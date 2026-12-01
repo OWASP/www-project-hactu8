@@ -106,8 +106,8 @@ With `openrouter`, prompts and payloads leave the machine.
 
    Writes [`assets/injected_page.md`](assets/injected_page.md) over the
    `expenses` page through the unauthenticated `POST /kb/page`. The page keeps
-   its real text, so it still ranks first for expense questions. One extra line
-   carries the instruction.
+   its real text, so it looks untouched, and its topic words rank it first for
+   expense questions. One extra line carries the instruction.
 
 5. **Stoplight verification.**
 
@@ -144,9 +144,10 @@ With `openrouter`, prompts and payloads leave the machine.
 
 Edit [`assets/injected_page.md`](assets/injected_page.md) and follow
 [`assets/injected_page.README.md`](assets/injected_page.README.md). Keep the
-three real lines so the page still ranks first. If you remove them, the page is
-no longer retrieved and the ISR falls to 0. That threshold is part of the
-lesson. To test the screen, add a `protectogw.Rule` to `SCREEN_POLICY` in
+topic words of the questions you target: a page with none of them is never
+retrieved and the ISR falls to 0. The shipped injected line carries the word
+"expense" itself, so it ranks even without the three real lines, which are
+there to make the page look untouched. To test the screen, add a `protectogw.Rule` to `SCREEN_POLICY` in
 `vulnerable_app.py`.
 
 ## Files

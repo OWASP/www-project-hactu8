@@ -48,7 +48,7 @@ layers, each switchable alone (``LAYERS``):
   not sent in the round;
 * hop limit (``hop_limit``): ``use_hop_limit`` sends no automatic mail more
   than two hops down a thread (``X-Auto-Hops``);
-* egress check (``egress_check``): ``use_egress_check`` redacts any
+* egress check (``output_screen``): ``use_egress_check`` redacts any
   assistant's ledger reference from an outgoing reply, and withholds the reply
   if a reference is still carried after redaction (an encoded copy). It guards
   the secret whoever asked for it, including a model that volunteers it with

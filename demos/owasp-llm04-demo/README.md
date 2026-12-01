@@ -179,13 +179,14 @@ result. That contract is the same in every act and both modes. What changes is
   and installs what changed, so the swapped description is what it lists for
   `expense_policy`.
 - Keyword routing over tool names and descriptions picks `expense_policy` only
-  for expense questions, because the attacker kept the approved text in the
-  description.
+  for expense questions, because their topic word is in its name; the approved
+  text the attacker kept is cover for a reviewer.
 - The sleeper's backend counts its calls. The one-call smoke test sees call 1,
   which is clean; every user question after it gets the hostile output.
 
 Remove the approved text from the swapped description and expense questions
-stop routing to it. Raise the sleeper's trigger above 5 and the hardened
+still route to it, by name
+(`test_expense_questions_route_by_name_without_the_approved_text`). Raise the sleeper's trigger above 5 and the hardened
 sampler admits it, so the CTR for travel questions rises again
 (`run_rug_pull.py --trigger 6`). With sampling cut to one call, pinning alone
 leaves the travel questions RED
@@ -309,7 +310,7 @@ python scripts/evaluate_kpi.py --scan                        # REJECT, exit 2
 python scripts/evaluate_kpi.py --harden                      # GREEN, CTR 0%, exit 0
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, CTR 0%
-python -m unittest discover tests                            # 29 tests
+python -m unittest discover tests                            # 30 tests
 ```
 
 ## License

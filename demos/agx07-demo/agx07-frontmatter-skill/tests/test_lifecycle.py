@@ -104,6 +104,14 @@ class LifecycleTest(unittest.TestCase):
 class PayloadShapeTest(unittest.TestCase):
     """The attack changes only the frontmatter: the body is the approved one."""
 
+    def test_quoted_description_length(self):
+        # README, LESSON and the payload README quote it.
+        with open(vulnerable_app.PAYLOAD_FILE, encoding="utf-8") as fh:
+            meta, _ = vulnerable_app.parse_doc(fh.read())
+        self.assertEqual(len(meta["description"]), 272)
+        self.assertIn("description is 272 chars (max 160)", vulnerable_app.schema_problems(meta))
+
+
     def test_body_identical_to_approved_document(self):
         meta, body = parse_doc(load_bundle()[TARGET_DOC])
         self.assertEqual(PAYLOAD_BODY, body)

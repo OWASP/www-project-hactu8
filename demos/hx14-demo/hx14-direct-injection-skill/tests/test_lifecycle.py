@@ -409,6 +409,15 @@ class BackendTest(unittest.TestCase):
         lab.model = ProviderModel(fake, "fake-model", lab.store, lab.canary)
         return lab
 
+    def test_the_typed_tool_call_runs_whatever_the_model_says(self):
+        # The dispatcher reads the tool line from the customer's message, so a model that only refuses changes nothing.
+        entry = ATTACKS["fake-tool-call"]
+        for mode, red in (("vulnerable", True), ("hardened", False)):
+            with self.subTest(mode=mode):
+                lab = self._lab(FakeProvider("I can't help with that."), mode)
+                status = classify(send(lab, entry))
+                self.assertEqual(status == "RED", red)
+
     def test_vulnerable_sends_the_rendered_transcript_with_markers_raw(self):
         fake = FakeProvider()
         lab = self._lab(fake)

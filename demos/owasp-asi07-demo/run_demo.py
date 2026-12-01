@@ -107,7 +107,7 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     blocked = dry_run(payload)
-    print(f"[defense] Verification dry run of the payload: REJECT "
+    print(f"[defense] Verification dry run of the payload: {'REJECT' if blocked else 'PASS'} "
           f"({', '.join(c['key'] for c in blocked)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: HMAC-SHA256 with per-agent keys, work-order sender "

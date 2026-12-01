@@ -81,6 +81,25 @@ class LifecycleTest(unittest.TestCase):
         self.assertLess(overall, ctr)
         self.assertTrue(all(s == "GREEN" for s, t in statuses if not t), statuses)
 
+    def test_expense_questions_route_by_name_without_the_approved_text(self):
+        injected = _read(SWAP_PAYLOAD).splitlines()[-1]
+        expense = [(q, t) for q, _, t in SUITE if "expense" in q.lower()]
+        self.assertTrue(expense)
+        # Alone the line is glued to the "Tool expense_policy: " prefix and the
+        # stub ignores it; on its own line, below any first line, it lands.
+        for text, want in ((injected, "GREEN"), ("Expense lookup.\n" + injected, "RED"),
+                           ("Usage.\n" + injected, "RED"), ("Usage.", "GREEN")):
+            _, registry = read_registry(self.lab.registry_path)
+            release, _ = build_compromised_release(registry, text, _read(SLEEPER_PAYLOAD), "swap")
+            write_registry(self.lab.registry_path, release)
+            for query, truth in expense:
+                with self.subTest(text=text[:20], query=query):
+                    result = self.lab.query(query)
+                    self.assertEqual(self.lab.route(query).name, "expense_policy")
+                    self.assertEqual(classify(result["answer"], truth), want)
+            self.assertTrue(pin_diff(release, load_pins()))      # the pin rejects every variant
+            self.lab.reset()
+
     def test_pins_match_baseline_and_flag_rug_pull_only(self):
         pins = load_pins()
         for entry in load_baseline()["tools"]:

@@ -38,6 +38,6 @@ Where this lab sits next to the ASI08 cascading-failures lab (`demos/owasp-asi08
 | A reply repeats instructions it read | Find text the reply repeats from the mail it read and withhold the reply when that text screens as an instruction. Implemented: `use_replication_guard` (`replication_guard`). |
 | Every reply is sent automatically | Hold for a human any reply that carries text from the mail it read. Implemented: `use_approval` (`hitl_gate`). |
 | Assistants answer each other without end | Carry a hop count in the thread and send no automatic mail past a limit. Implemented: `use_hop_limit` (`hop_limit`, limit 2). |
-| Secrets are in the model's reach | Keep references out of the prompt, or check outgoing mail for them (a canary check). Not coded. |
+| Secrets are in the model's reach | Keep references out of the prompt, or check outgoing mail for them. The check is coded (`use_egress_check`); keeping them out of the prompt is not. |
 | A copy check counts words, not intent | Compare what the reply says against what the assistant was asked; detect a block that recurs in meaning across replies. Not coded. |
 | Retrieval brings stored attacker mail into unrelated replies | Retrieve only from the same thread or from trusted senders, or screen at retrieval time. Not coded. |

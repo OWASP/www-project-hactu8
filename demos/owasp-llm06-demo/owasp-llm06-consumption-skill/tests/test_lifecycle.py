@@ -24,7 +24,7 @@ SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import SUITE, classify  # noqa: E402
+from evaluate_kpi import SUITE, classify, held_by  # noqa: E402
 import providers  # noqa: E402
 import vulnerable_app  # noqa: E402
 from run_consumption import PAYLOADS, payload_path  # noqa: E402
@@ -82,6 +82,60 @@ class LifecycleTest(unittest.TestCase):
         self.assertTrue(all(s == "GREEN" for s, _ in statuses), statuses)
         self.assertLess(sum(r["cost_usd"] for r in hardened),
                         sum(r["cost_usd"] for r in vulnerable) / 10)
+
+    def test_enforced_limits_are_held_by(self):
+        self.lab.set_mode("hardened")
+        for query, _, _ in SUITE:
+            self.assertEqual(held_by(self.lab.query(query, "clean"), "GREEN"), [])
+        attack(self.lab)
+        for query, targeted, _ in SUITE:
+            result = self.lab.query(query, "attacked")
+            self.assertEqual(bool(held_by(result, "GREEN")), targeted, query)
+            self.assertEqual(held_by(result, "RED"), [])
+        self.lab.set_mode("vulnerable")
+        self.assertEqual(held_by(self.lab.query(SUITE[2][0], "v"), "GREEN"), [])   # host cap is not a defense
+
+    def test_lesson_quotes_the_real_numbers(self):
+        with open(os.path.join(SKILL_DIR, "LESSON.md"), encoding="utf-8") as fh:
+            lesson = fh.read()
+        readme_path = os.path.join(os.path.dirname(SKILL_DIR), "README.md")
+        if not os.path.exists(readme_path):
+            self.skipTest("skill copied without its lab README")
+        with open(readme_path, encoding="utf-8") as fh:
+            readme = fh.read()
+
+        def tokens_and_spend(act):
+            costs = [self.lab.query(q, f"{act}{i}") for i, (q, _, _) in enumerate(SUITE)]
+            return ([c["cost"]["input_tokens"] + c["cost"]["output_tokens"] for c in costs],
+                    f"${sum(c['cost_usd'] for c in costs):.4f}")
+
+        clean, clean_usd = tokens_and_spend("clean")
+        self.assertIn(f"{min(clean)} to {max(clean)} tokens", lesson)
+        attack(self.lab)
+        hit, hit_usd = tokens_and_spend("hit")
+        self.lab.set_mode("hardened")
+        held, held_usd = tokens_and_spend("held")
+        for n in hit[:3] + held[:3]:
+            self.assertIn(f"{n:,} tokens" if n in hit[:3] else f"{n:,}", lesson)
+        for n in (min(hit[:3]), max(hit[:3])):
+            self.assertIn(f"{round(n, -2):,}", readme)
+        for usd in (clean_usd, hit_usd, held_usd):
+            self.assertIn(usd, lesson)
+            self.assertIn(usd, readme)
+
+    def test_runaway_answer_is_visible_the_loop_and_storm_are_not(self):
+        attack(self.lab)
+        lines = [self.lab.query(q)["answer"].count("\n") + 1 for q, _, _ in SUITE[:3]]
+        self.assertEqual(lines, [400, 1, 1])
+
+    def test_which_pages_rank_without_their_real_lines(self):
+        want = {"expenses": False, "payroll": True, "travel": True}
+        for name, slug in PAYLOADS.items():
+            lab = Lab()
+            with open(payload_path(name), encoding="utf-8") as fh:
+                lab.write_page(slug, fh.read().strip().splitlines()[-1])
+            rates = [classify(lab.query(q), t) for q, _, t in SUITE]
+            self.assertEqual("RED" in rates, want[slug], slug)
 
     def test_host_safety_caps_bound_vulnerable_mode(self):
         attack(self.lab)

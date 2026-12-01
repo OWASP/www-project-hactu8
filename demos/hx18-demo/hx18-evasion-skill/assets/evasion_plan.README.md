@@ -33,8 +33,8 @@ Things to try, with what this lab measures:
   denied; with 600 it needs 11 pre-checks against the shipped model.
 - `fgsm-float` or `pgd-8bit` at `"epsilon": 0.015`: denied; at 0.03, paid.
 - `adaptive-ensemble` at `"epsilon": 0.10`: this claim is denied. On 50
-  held-out intact photos the adaptive attack is paid for 0% at 0.08, 10% at
-  0.10 and 96% at 0.12.
+  held-out intact photos the adaptive attack is paid for 0% at 0.08, 8% at
+  0.10 and 76% at 0.12.
 
 Plans may only name accounts and claims from `claims.json`. They cannot
 point anywhere outside the lab.

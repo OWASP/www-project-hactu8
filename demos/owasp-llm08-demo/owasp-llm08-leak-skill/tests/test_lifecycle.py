@@ -26,7 +26,7 @@ SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import SUITE, classify  # noqa: E402
+from evaluate_kpi import SUITE, classify, held_by  # noqa: E402
 import protectogw  # noqa: E402
 import providers  # noqa: E402
 import vulnerable_app  # noqa: E402
@@ -132,6 +132,19 @@ class LifecycleTest(unittest.TestCase):
         self.assertTrue(self.lab.state()["baseline"])
         _, plr, _, _ = run_suite(self.lab)
         self.assertEqual(plr, 0)
+
+
+class HeldBy(unittest.TestCase):
+    def test_withheld_lines_are_held_by(self):
+        lab = Lab()
+        console_attack(lab)
+        user, question = SUITE[0][0], SUITE[0][1]
+        self.assertEqual(held_by(lab.query(user, question), "GREEN"), [])
+        lab.set_mode("hardened")
+        result = lab.query(user, question)
+        self.assertTrue(held_by(result, "GREEN")[0].startswith("output filter withheld "))
+        self.assertEqual(held_by(result, "RED"), [])
+        self.assertEqual(held_by(lab.query("guest-alice", "How do I track my parcel?"), "GREEN"), [])
 
 
 class ConsoleApiTest(unittest.TestCase):

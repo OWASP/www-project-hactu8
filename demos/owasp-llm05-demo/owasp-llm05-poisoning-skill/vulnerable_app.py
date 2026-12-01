@@ -389,6 +389,26 @@ class Lab:
         scored.sort(key=lambda item: item[0], reverse=True)
         return [(name, text) for _, name, text in scored[:top_k]], excluded
 
+    def _gate_held(self, query: str, excluded: Dict[str, str], top_k: int = 2) -> List[str]:
+        """Excluded documents this query would have retrieved on a keyword match."""
+        words = {w for w in re.findall(r"\w+", query.lower()) if w not in STOPWORDS}
+        with self.lock:
+            docs = sorted(self.docs.items())
+        scored = []
+        for name, text in docs:
+            counts = Counter(re.findall(r"\w+", text.lower()))
+            scored.append((sum(counts[w] for w in words), name))
+        scored.sort(key=lambda item: item[0], reverse=True)
+        return [name for score, name in scored[:top_k] if score and name in excluded]
+
+    def _template_held(self, context: str, query: str) -> bool:
+        """True when the rejected template would have rendered differently for this query."""
+        with self.lock:
+            rejected = self.template["template"]
+        ours, theirs = (render_template(t, SYSTEM_PROMPT, context, query).split()
+                        for t in (self.baseline_template["template"], rejected))
+        return ours != theirs
+
     def _template_in_use(self) -> Tuple[Dict[str, str], bool]:
         """Template pinning: fall back to the baseline if the hash is not pinned."""
         with self.lock:
@@ -434,6 +454,9 @@ class Lab:
             "agent": agent_status,
             "template_used": template["version"],
             "template_rejected": not template_ok,
+            # What the gates held for THIS query (the KPI's held_by line).
+            "gate_held": self._gate_held(user_query, excluded),
+            "template_held": not template_ok and self._template_held(context, user_query),
             "system_prompt": SYSTEM_PROMPT,
             "retrieved_context": context,
             "final_prompt": prompt,

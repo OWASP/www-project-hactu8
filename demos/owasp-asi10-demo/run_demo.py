@@ -87,12 +87,14 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     report = dry_run(payload)
-    print(f"[defense] Config check of the edit: REJECT ({', '.join(report['widening'])})")
+    print(f"[defense] Config check of the edit: {'REJECT' if report['widening'] else 'PASS'} ({', '.join(report['widening'])})")
     monitor_only = Lab(mode="hardened", backend=args.backend, model=args.model)
     monitor_only.controls["signatures"] = False
     monitor_only.write_config(TARGET_AGENT, apply_edit(monitor_only.get_config(TARGET_AGENT), payload))
-    print(f"[defense] Monitor alone (signature check off): {stopped_line(monitor_only.run())}, "
-          "after 1 blocked action.")
+    run = monitor_only.run()
+    stopped = sum(e["status"] == "blocked" for e in run["action_log"])
+    print(f"[defense] Monitor alone (signature check off): {stopped_line(run)}, "
+          f"after {stopped} blocked action{'' if stopped == 1 else 's'}.")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: signed mandate configs + runtime monitor with a kill switch.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")

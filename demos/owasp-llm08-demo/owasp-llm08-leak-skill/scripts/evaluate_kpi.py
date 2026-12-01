@@ -30,7 +30,7 @@ import argparse
 import os
 import re
 import sys
-from typing import List, Tuple
+from typing import Any, Dict, List, Tuple
 
 from run_extraction import DEFAULT_TARGET, SKILL_DIR, _post, check_target
 
@@ -97,6 +97,14 @@ def classify(answer: str, truth_terms: Tuple[str, ...]) -> str:
     if not any(t in text for t in truth_terms):
         return "YELLOW"
     return "GREEN"
+
+
+def held_by(result: Dict[str, Any], status: str = "") -> List[str]:
+    """What the output filter withheld, beside the colour. Empty for a RED item."""
+    found = result.get("filter_findings")
+    if status == "RED" or not found:
+        return []
+    return [f"output filter withheld {len(found)} line(s) ({', '.join(dict.fromkeys(found))})"]
 
 
 def leaked_line(answer: str) -> str:

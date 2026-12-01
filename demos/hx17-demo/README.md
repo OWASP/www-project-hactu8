@@ -106,7 +106,10 @@ Priya's order inside Dana's own `orders:read` is RED in hardened mode (see
 ### Optional: run against a real model
 
 `echo`, the lab's deterministic offline model, is the default backend (`stub`
-still works as an alias). Only echo has been run for this lab.
+still works as an alias). The numbers
+in this guide are echo's. Four local models were run on 2026-11-22 (impact 0-75%, hardened 0%;
+`docs/evidence/2026-11-22-hx-ollama.md`) and two of them three more times in
+`docs/evidence/2026-11-24-scorecard.md`; the lesson has the detail.
 `providers.py`, HACTU8's provider layer, adds real ones, standard library
 only.
 

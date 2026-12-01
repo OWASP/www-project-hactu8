@@ -47,6 +47,16 @@ jobs:
       - name: Every lab on the echo backend
         if: success() || failure()
         run: python -m hactu8 run all --backend echo
+      - name: Every lab's own tests
+        if: success() || failure()
+        run: |
+          failed=0
+          for tests in demos/*/*/tests; do
+            echo "::group::${tests%/tests}"
+            (cd "${tests%/tests}" && python -m unittest discover -s tests) || { failed=1; echo "::error::${tests%/tests}"; }
+            echo "::endgroup::"
+          done
+          exit "$failed"
       - name: SARIF report
         if: matrix.deps == 'pinned' && (success() || failure())
         run: |

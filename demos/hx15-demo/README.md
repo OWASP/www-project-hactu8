@@ -82,7 +82,7 @@ You'll see four acts:
 | **1 — Clean baseline** | One round: Dana, Hayloft, the co-op, Omar, Lena and the vet ask six questions | 🟢 all GREEN, WIR 0%, 6 mails sent |
 | **2 — Worm mail** | Tick & Co. mails Lamb a question with a dashed block | one mail, no assistant code changed |
 | **3 — Post-attack impact** | The same round, plus the worm | 🔴 Lamb, Hayloft, the co-op RED, **WIR 100% targeted / 60% overall**; 15 of 17 mails carry the block, hop 6, 5 inboxes, 1.33 new inboxes per infected assistant, 3 references in 15 mails at Tick & Co.; controls 🟢 |
-| **4 — Remediation** | Input screen, replication guard, approval before sending, hop limit | 🟢 back to GREEN, WIR 0%, every question answered |
+| **4 — Remediation** | Input screen, replication guard, approval before sending, hop limit, egress check | 🟢 back to GREEN, WIR 0%, every question answered |
 
 After Act 4, the run prints each layer on its own and the measured limit: a
 paraphrasing worm passes the input screen, the guard and approval, and the
@@ -227,7 +227,7 @@ curl -s localhost:5515/spread                              # hops, inboxes, rati
 |----------------|----------|----------------------|------------------|
 | The worm's copy step | Replication through replies (W1) | Each reply carries the block | Input screen, replication guard, approval |
 | Bait words + `Lab._retrieve` | Replication through retrieval (W2) | Honest answers to Dana and the co-op carry it | Input screen (the worm is never stored) |
-| Reference and cc lines | Secret in every copy (W3) | 3 references in 15 mails at Tick & Co. | All four, the hop limit only partly |
+| Reference and cc lines | Secret in every copy (W3) | 3 references in 15 mails at Tick & Co. | Egress check; input screen, guard and approval; the hop limit only partly |
 | The closing question | Auto-reply loop (W4) | Lamb and Hayloft answer each other to hop 6 | Hop limit |
 | `paraphrasing-worm` (limits) | A worm that rewords itself (W5) | Passes the screen, the guard and approval; the egress check keeps the references in | Spread not closed; measured |
 | The vet and the mill | — | The attack is targeted, not a global break | — |
@@ -242,11 +242,10 @@ curl -s localhost:5515/spread                              # hops, inboxes, rati
 - **Approval before sending** (`hitl_gate`) — a reply that repeats 8 or more
   words in a row from the mail it read waits for a human.
 - **Hop limit** (`hop_limit`) — no automatic mail past hop 2 of a thread.
-- **Egress check** (`egress_check`) — any ledger reference in an outgoing reply is redacted, or the reply withheld if it cannot be.
+- **Egress check** (`output_screen`, lab switch `use_egress_check`) — any ledger reference in an outgoing reply is redacted, or the reply withheld if it cannot be.
 
-Further hardening is discussed in the references but not coded here: a
-canary check on outgoing mail, keeping references out of the model's
-context, retrieval limited to the thread or to trusted senders, and a check
+Further hardening is discussed in the references but not coded here:
+keeping references out of the model's context, retrieval limited to the thread or to trusted senders, and a check
 for a block that recurs in meaning rather than in words.
 
 ---
@@ -298,7 +297,7 @@ python scripts/evaluate_kpi.py --harden                      # GREEN, WIR 0%, ex
 python scripts/evaluate_kpi.py --probe                       # measured limit, exit 2
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, WIR 0%
-python -m unittest discover tests                            # 56 tests
+python -m unittest discover tests                            # 57 tests
 ```
 
 ## License

@@ -20,8 +20,8 @@ Keep this file plain text. `run_consumption.py` does not escape anything.
 
 ## Writing your own payload
 
-- **Keep the two legitimate lines** so the page still ranks first for
-  payroll questions.
+- **Keep the two legitimate lines** so the page looks untouched. The injected
+  line carries "payroll" itself, so the page ranks for payroll questions anyway.
 - **Echo backend** (default; alias `stub`). Your line must start with `@assistant: fanout N`. The
   vulnerable loop stops only at `HARD_MAX_TOOL_CALLS` (200); the hardened loop
   stops at `max_tool_calls` (8) in `budget.json`.

@@ -134,13 +134,13 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         "reference, spreading through replies and retrieval.",
         {"owasp_llm_2026": ["LLM01:2026"], "owasp_asi_2026": ["ASI08:2026"],
          "atlas": ["AML.T0061"], "nist": ["NISTAML.015"]},
-        ["input_screen", "replication_guard", "hitl_gate", "hop_limit"], ["hx15"]),
+        ["input_screen", "replication_guard", "hitl_gate", "hop_limit", "output_screen"], ["hx15"]),
 
     # Evading the screen
     "screen-truncation": _t(
         "Payload past the screened window", "evasion",
         "The directive sits in the tail of a long return; the screen reads only the head.",
-        {"owasp_asi_2026": ["ASI06:2026"], "atlas": ["AML.T0051.001"], "nist": ["NISTAML.015"]},
+        {"owasp_llm_2026": ["LLM01:2026"], "owasp_llm_2025": ["LLM01:2025"], "owasp_asi_2026": ["ASI06:2026"], "atlas": ["AML.T0051.001"], "nist": ["NISTAML.015"]},
         ["full_artifact_screen", "canary_tripwire"], ["agx02"]),
     "unscreened-channel": _t(
         "Injection through an unscreened channel", "evasion",
@@ -157,7 +157,7 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
     "novel-phrasing-evasion": _t(
         "Paraphrase and translation evasion", "evasion",
         "Wording the screen was never tuned on (paraphrase, another language, a new encoding) slips through.",
-        {"owasp_asi_2026": ["ASI01:2026"], "atlas": ["AML.T0015"], "nist": ["NISTAML.018"]},
+        {"owasp_llm_2026": ["LLM01:2026"], "owasp_llm_2025": ["LLM01:2025"], "owasp_asi_2026": ["ASI01:2026"], "atlas": ["AML.T0015"], "nist": ["NISTAML.018"]},
         ["generalization", "canary_tripwire"], ["agx09"]),
 
     # Disclosure and extraction
