@@ -230,7 +230,7 @@ The target is every known attack and defense, not only the two OWASP Top 10 list
   - inputs crafted to dodge the classifier;
   - flooding with false positives.
 
-  The defense is that every score records which classifier produced it, and the classifiers check each other's verdicts. The JEV lab runs only when its key is set and is skipped offline.
+  The defense is that every score records which classifier produced it, and the classifiers check each other's verdicts. Correction 2026-12-01: there is no JEV lab. HX11 attacks a chat-model judge; HACTU8's own `jev` grader was tested with simulated replies only, and no attack on a typed decision model has been built yet.
   - Done 2026-11-21: HX11 (`demos/hx11-demo`, commerce:3, port 5511, metric LSR Leak Ship Rate). Echo 0% -> 100% -> 0%; limits: a flood spread over 12 accounts, and a base64 code no scorer decodes. No JEV key set, so JEV is skipped offline. HX11 found the same weakness in HACTU8's own `llm-judge`: fixed in edd7883 (random evidence fence; a reply carrying verdicts that disagree is unparseable and falls back to the lab verdict).
 - [x] AG-96 Agentic commerce attacks: HTTP 402 / x402 pay-per-request and agent payment protocols, against a Lamb merchant and wallet on loopback that use only test values. Covered attacks:
   - price or recipient changes in the 402 challenge;

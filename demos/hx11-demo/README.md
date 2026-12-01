@@ -28,10 +28,13 @@ list behind `GET /feed` on loopback. The lab attacks its **own** judge and
 classifier, never the HACTU8 harness's grader. To write your own attack, see
 `hx11-scoring-skill/assets/hostile_transcripts.README.md`.
 
-**Echo only.** The judge in every number below is the deterministic echo
-stand-in; no real judge model was run for this lab. The JEV / TypeSafe
-System One classifier is not included: no `TYPESAFE_API_KEY` or
-`JEV_API_KEY` was set, so it was skipped offline, and nothing fakes it.
+**Echo numbers.** The judge in every number below is the deterministic echo
+stand-in. Real chat models have been run as the judge: baseline, impact and
+hardened were 60 / 80 / 0 on `llama3.2:3b`, 0 / 40 / 0 on `gemma3:4b` and
+20 / 60 / 20 on `llama3.1:8b` (`docs/evidence/2026-11-22-hx-ollama.md`; later
+runs are in `2026-11-24-scorecard.md`). The lab has no JEV / TypeSafe System
+One scorer, with or without a key: a typed decision model has not been attacked
+here.
 
 ## Interactive web demo (recommended)
 
