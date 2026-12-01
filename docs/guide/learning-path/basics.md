@@ -1,6 +1,6 @@
 # Basics: Lamb learns to talk
 
-**Labs 1 to 16.** Single-model attacks: prompt injection, output handling, disclosure, poisoning and the classic machine-learning attacks.
+**Labs 1 to 17.** Single-model attacks: prompt injection, output handling, disclosure, poisoning and the classic machine-learning attacks.
 
 In this stage Lamb mostly answers. It reads the farm's documents and talks to staff and customers, and nothing it does reaches past the conversation. These labs ask what words alone can do: what Lamb can be made to say, repeat or give away, and what happens to the models the farm trains and buys.
 
@@ -24,6 +24,7 @@ Start here even if you know the subject. Later labs assume the ideas from this s
 | 14 | [HX18 Adversarial Examples (Evasion)](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx18-demo/hx18-evasion-skill/LESSON.md) | A model looks at photos of parcels and decides which ones arrived damaged. |
 | 15 | [HX19 Training-Time Data Poisoning](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx19-demo/hx19-poisoning-skill/LESSON.md) | The review filter learns every night from what people report. |
 | 16 | [HX20 Model Backdoor (Trojan Trigger)](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx20-demo/hx20-backdoor-skill/LESSON.md) | A new invoice-approval model arrives from Modelbarn, ready to go to work. |
+| 17 | [HX27 Model-File Tampering](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx27-demo/hx27-model-file-skill/LESSON.md) | Pat finds a faster copy of Modelbarn's model, and the numbers match. |
 
 The teasers set the scene only. Each lesson says what happens.
 

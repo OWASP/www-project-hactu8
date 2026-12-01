@@ -1,6 +1,6 @@
 # Extending HACTU8
 
-The 54 labs are examples, not the limit. Every lab is a self-contained skill built to one contract, so you can add the tests your organization needs and run them with the same runner, console, scoring and reports.
+The 57 labs are examples, not the limit. Every lab is a self-contained skill built to one contract, so you can add the tests your organization needs and run them with the same runner, console, scoring and reports.
 
 ## Ways to extend, from lightest to deepest
 

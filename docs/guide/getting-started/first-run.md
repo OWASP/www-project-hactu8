@@ -24,7 +24,7 @@ Now read what happened. Open the [LLM01 lesson](https://github.com/OWASP/www-pro
 ## Useful next commands
 
 ```bash
-python3 -m hactu8 path            # all 54 labs in the order to take them
+python3 -m hactu8 path            # all 57 labs in the order to take them
 python3 -m hactu8 show latest     # the full result you just made
 python3 -m hactu8 results         # every stored run
 python3 -m hactu8 defenses        # each defense, what it covers and the evidence it works

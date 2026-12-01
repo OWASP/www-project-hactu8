@@ -4,7 +4,7 @@ This is the maintainers' plan for the HACTU8 user guide. It is not part of the g
 
 ## What HACTU8 is, and what the guide must say
 
-HACTU8 is two things at once: a story and a course (the farm, Lamb and the labs), and an extensible dashboard for running tests and confirming the state of your own organization. The first milestone delivers the framework, the examples (54 labs) and the knowledge of what to look out for. The creators hope for a marketplace of ready-to-run plugins; if one does not appear, users build HACTU8 into whatever they need. The guide must serve both halves: the story leads into the labs, and the labs lead into the reader's own systems.
+HACTU8 is two things at once: a story and a course (the farm, Lamb and the labs), and an extensible dashboard for running tests and confirming the state of your own organization. The first milestone delivers the framework, the examples (57 labs) and the knowledge of what to look out for. The creators hope for a marketplace of ready-to-run plugins; if one does not appear, users build HACTU8 into whatever they need. The guide must serve both halves: the story leads into the labs, and the labs lead into the reader's own systems.
 
 ## Goals
 

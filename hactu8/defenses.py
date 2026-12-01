@@ -52,7 +52,8 @@ KIND: Dict[str, str] = {
     "backdoor_scan": "lab_hardening", "fine_prune": "lab_hardening", "strip_check": "lab_hardening",
     "classifier_cross_check": "lab_hardening", "decision_abstain": "lab_hardening", "approval_binding": "lab_hardening",
     "origin_scope": "architectural", "element_binding": "lab_hardening", "prefill_review": "lab_hardening",
-    "source_cap": "lab_hardening", "fetch_compare": "lab_hardening", "verdict_schema": "lab_hardening", "flag_budget": "lab_hardening",
+    "source_cap": "lab_hardening", "fetch_compare": "lab_hardening", "session_protocol": "lab_hardening",
+    "render_outside": "architectural", "structured_fields": "architectural", "verdict_schema": "lab_hardening", "flag_budget": "lab_hardening",
     "contributor_reputation": "lab_hardening", "label_noise_filter": "lab_hardening",
     "training_diff_gate": "lab_hardening", "influence_cap": "lab_hardening",
     # Design changes: where data lives, who acts, how trust is established.

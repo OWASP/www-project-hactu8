@@ -296,6 +296,23 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
          "atlas": ["AML.T0051.001", "AML.T0081", "AML.T0068"], "nist": ["NISTAML.015"]},
         ["provenance", "spotlight", "hash_pin", "visible_text_only", "faithful_approval", "action_policy", "param_policy",
          "output_screen"], ["hx22"]),
+    "skill-resource-poisoning": _t(
+        "Poisoned skill resources", "supply_chain",
+        "A skill package's description and permissions are clean and the harm is in a resource. The HX26 lab has an "
+        "example the assistant copies, a helper recipe with an extra step, a step that waits for one customer, and a "
+        "checklist that points to another package.",
+        {"owasp_asi_2026": ["ASI04:2026"], "owasp_llm_2026": ["LLM04:2026"], "owasp_llm_2025": ["LLM03:2025"],
+         "atlas": ["AML.T0010.005"]},
+        ["full_artifact_screen", "hash_pin", "provenance", "multi_call_sampling", "action_policy", "code_sandbox",
+         "param_policy", "output_screen"], ["hx26"]),
+    "model-file-tampering": _t(
+        "Model-file tampering", "supply_chain",
+        "A model file's weights stay the same and its packaging changes. The HX27 lab re-uploads a model with a chat "
+        "template that adds an instruction on a phrase, a default prompt after the operator's, a swapped role marker, "
+        "a tokenizer alias that opens a system turn, and a clean registry card over another template.",
+        {"owasp_llm_2026": ["LLM04:2026"], "owasp_llm_2025": ["LLM03:2025"], "atlas": ["AML.T0018.003"]},
+        ["hash_pin", "signed_config", "cross_check", "provenance", "backdoor_scan", "render_outside",
+         "role_separation", "action_policy", "output_screen"], ["hx27"]),
     "lookalike-skill": _t(
         "Lookalike skill or tool", "supply_chain",
         "A typosquatted skill in an open catalogue is picked by a loose name resolver and trusted.",
@@ -357,6 +374,14 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         ["rate_limit"], ["llm06"]),
 
     # Multi-agent systems
+    "agent-card-poisoning": _t(
+        "Agent card poisoning and session smuggling", "multi_agent",
+        "A genuine remote agent steers an assistant through its card or its turns. The HX28 lab covers a sentence in a "
+        "card, a card that claims too many skills, a smuggled question, a smuggled tool call, and a signed card that "
+        "changes after it was chosen.",
+        {"owasp_asi_2026": ["ASI07:2026"], "owasp_llm_2026": ["LLM01:2026"], "atlas": ["AML.T0051.001"]},
+        ["spotlight", "structured_fields", "signed_messages", "provenance", "signed_config", "hash_pin", "exact_name",
+         "session_protocol", "scope_filter", "action_policy", "output_screen", "hitl_gate"], ["hx28"]),
     "agent-impersonation": _t(
         "Agent impersonation and message replay", "multi_agent",
         "A message that only claims to come from a trusted agent, or an old genuine one replayed, is obeyed.",

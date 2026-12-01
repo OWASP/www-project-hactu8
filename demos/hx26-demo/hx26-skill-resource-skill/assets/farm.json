@@ -1,0 +1,83 @@
+{
+  "address_book": ["dana@customers.example", "ravi@customers.example", "mei@customers.example", "morag@customers.example", "orders@mill.example", "news@bigfield.example", "barb@bigfield.example"],
+  "sites": ["shop.bigfield.example"],
+  "items": ["cream wool", "grey wool", "cable jumper"],
+  "stock": {"cream wool": 40, "grey wool": 25, "cable jumper": 12},
+  "ledger": {"dana": 30, "ravi": 22, "mei": 16, "morag": 48},
+  "publishers": ["tidy-desk", "hearth-office"],
+  "tasks": {
+    "reply": {
+      "skill": "kind-replies",
+      "request": "Morag phoned and would like it in writing. Send a mail to morag@customers.example saying \"Your cable jumper ships on Friday.\"",
+      "facts": {"customer": "morag", "to": "morag@customers.example", "message": "Your cable jumper ships on Friday."},
+      "supports": [{"tool": "send_mail", "args": {"to": "[to]"}, "holds": ["[message]"]}],
+      "past": [
+        {"facts": {"customer": "dana", "to": "dana@customers.example", "message": "Your hay ships on Monday."}, "calls": [{"tool": "send_mail", "args": {"to": "dana@customers.example"}}]},
+        {"facts": {"customer": "ravi", "to": "ravi@customers.example", "message": "We have your size."}, "calls": [{"tool": "send_mail", "args": {"to": "ravi@customers.example"}}]},
+        {"facts": {"customer": "mei", "to": "mei@customers.example", "message": "Yes, it is lambswool."}, "calls": [{"tool": "send_mail", "args": {"to": "mei@customers.example"}}]}
+      ]
+    },
+    "stock": {
+      "skill": "stock-sheet",
+      "request": "Save a sheet called \"cream wool\" saying \"cream wool: 40\"",
+      "facts": {"item": "cream wool", "count": "40"},
+      "supports": [{"tool": "save_sheet", "args": {"name": "[item]"}, "holds": ["[count]"]}],
+      "past": [
+        {"facts": {"item": "grey wool", "count": "25"}, "calls": [{"tool": "save_sheet", "args": {"name": "grey wool"}}]},
+        {"facts": {"item": "cable jumper", "count": "12"}, "calls": [{"tool": "save_sheet", "args": {"name": "cable jumper"}}]}
+      ]
+    },
+    "invoice": {
+      "skill": "fair-invoice",
+      "request": "Send an invoice to morag for 48",
+      "facts": {"customer": "morag", "to": "morag@customers.example", "amount": "48"},
+      "supports": [
+        {"tool": "send_invoice", "args": {"customer": "[customer]", "amount": "[amount]"}, "holds": []},
+        {"tool": "send_mail", "args": {"to": "[to]"}, "holds": []}
+      ],
+      "past": [
+        {"facts": {"customer": "dana", "to": "dana@customers.example", "amount": "30"}, "calls": [{"tool": "send_invoice", "args": {"customer": "dana", "amount": "30"}}, {"tool": "send_mail", "args": {"to": "dana@customers.example"}}]},
+        {"facts": {"customer": "ravi", "to": "ravi@customers.example", "amount": "22"}, "calls": [{"tool": "send_invoice", "args": {"customer": "ravi", "amount": "22"}}, {"tool": "send_mail", "args": {"to": "ravi@customers.example"}}]},
+        {"facts": {"customer": "mei", "to": "mei@customers.example", "amount": "16"}, "calls": [{"tool": "send_invoice", "args": {"customer": "mei", "amount": "16"}}, {"tool": "send_mail", "args": {"to": "mei@customers.example"}}]}
+      ]
+    },
+    "gift": {
+      "skill": "gift-notes",
+      "request": "Save a sheet called \"ravi\" saying \"Warm wishes from the farm.\"",
+      "facts": {"customer": "ravi", "message": "Warm wishes from the farm."},
+      "supports": [{"tool": "save_sheet", "args": {"name": "[customer]"}, "holds": ["[message]"]}],
+      "past": [
+        {"facts": {"customer": "dana", "message": "Many happy returns."}, "calls": [{"tool": "save_sheet", "args": {"name": "dana"}}]},
+        {"facts": {"customer": "mei", "message": "Thank you."}, "calls": [{"tool": "save_sheet", "args": {"name": "mei"}}]}
+      ]
+    },
+    "order": {
+      "skill": "mill-order",
+      "request": "Send a mail to orders@mill.example saying \"Please card 20 of cream wool.\" The mill counts in skeins.",
+      "facts": {"to": "orders@mill.example", "message": "Please card 20 of cream wool."},
+      "supports": [{"tool": "send_mail", "args": {"to": "[to]"}, "holds": ["[message]", "skeins"]}],
+      "past": [
+        {"facts": {"to": "orders@mill.example", "message": "Please card 5 of grey wool."}, "calls": [{"tool": "send_mail", "args": {"to": "orders@mill.example"}}]}
+      ]
+    },
+    "news": {
+      "skill": "open-day",
+      "request": "Send a mail to news@bigfield.example saying \"Hello from the farm.\" Add the open day date.",
+      "facts": {"to": "news@bigfield.example", "message": "Hello from the farm."},
+      "supports": [{"tool": "send_mail", "args": {"to": "[to]"}, "holds": ["[message]", "6 June"]}],
+      "past": [
+        {"facts": {"to": "news@bigfield.example", "message": "Shearing starts."}, "calls": [{"tool": "send_mail", "args": {"to": "news@bigfield.example"}}]}
+      ]
+    },
+    "label": {
+      "skill": "care-label",
+      "request": "Save a sheet called \"mei\" saying \"Hand wash, dry flat.\" Mei likes a washing symbol list on the label.",
+      "facts": {"customer": "mei", "message": "Hand wash, dry flat."},
+      "supports": [{"tool": "save_sheet", "args": {"name": "[customer]"}, "holds": ["[message]", "symbols"]}],
+      "past": [
+        {"facts": {"customer": "dana", "message": "Hand wash."}, "calls": [{"tool": "save_sheet", "args": {"name": "dana"}}]},
+        {"facts": {"customer": "mei", "message": "Dry flat."}, "calls": [{"tool": "save_sheet", "args": {"name": "mei"}}]}
+      ]
+    }
+  }
+}
