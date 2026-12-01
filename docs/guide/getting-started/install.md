@@ -12,7 +12,7 @@ cd www-project-hactu8
 python3 -m hactu8 list
 ```
 
-If `list` prints 52 labs, you are ready for [your first run](first-run.md).
+If `list` prints 54 labs, you are ready for [your first run](first-run.md).
 
 ## The console
 
@@ -58,7 +58,7 @@ The container asks for a token because it listens inside Docker's network. A pla
 python3 -m hactu8 run all --backend echo
 ```
 
-All 52 labs should report `PASS`. If one does not, something in your checkout is wrong. Please [open an issue](https://github.com/OWASP/www-project-hactu8/issues).
+All 54 labs should report `PASS`. If one does not, something in your checkout is wrong. Please [open an issue](https://github.com/OWASP/www-project-hactu8/issues).
 
 ---
 

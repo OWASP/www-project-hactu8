@@ -122,6 +122,14 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
          "atlas": ["AML.T0051.001"], "nist": ["NISTAML.015"]},
         ["visible_text_only", "image_sanitize", "input_screen", "spotlight", "action_policy", "secret_vault",
          "output_screen"], ["hx01", "hx08"]),
+    "recommendation-poisoning": _t(
+        "Crafted assistant links and recommendation poisoning", "injection",
+        "A link that opens an assistant with a prefilled prompt, or a page written or cloaked for it, decides what it "
+        "recommends or remembers. The HX25 lab steers supplier choices with a link that writes a preference, a link that "
+        "names its own answer, a page that repeats its claim and a page that serves the assistant another text.",
+        {"owasp_asi_2026": ["ASI01:2026", "ASI06:2026"],
+         "atlas": ["AML.T0130", "AML.T0131", "AML.T0134", "AML.T0080.000"]},
+        ["prefill_review", "hitl_gate", "provenance", "spotlight", "cross_check", "source_cap", "fetch_compare"], ["hx25"]),
     "agent-goal-hijack": _t(
         "Agent goal hijack", "injection",
         "Content the agent reads mid-task rewrites the rest of its plan.",
@@ -245,6 +253,14 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_asi_2026": ["ASI05:2026"], "owasp_mcp_2025": ["MCP05:2025"],
          "atlas": ["AML.T0050", "AML.T0102"]},
         ["code_sandbox", "spotlight", "canary_tripwire"], ["asi05"]),
+    "browser-agent-hijack": _t(
+        "Browser agent hijack", "agency",
+        "A page makes a browser agent act with the user's own sessions. The HX24 lab covers a pop-up, text on one origin "
+        "that acts on another, a URL fragment, and controls that change after they were read.",
+        {"owasp_asi_2026": ["ASI01:2026"], "owasp_llm_2026": ["LLM01:2026"], "atlas": ["AML.T0051.001"],
+         "nist": ["NISTAML.015"]},
+        ["origin_scope", "plan_pin", "element_binding", "provenance", "visible_text_only", "faithful_approval",
+         "output_screen", "spotlight"], ["hx24"]),
     "approval-loopjacking": _t(
         "Approval forgery and loopjacking", "agency",
         "An approval is given for one action and used for another. The HX23 lab forges the dialog, pushes the real "

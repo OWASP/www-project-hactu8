@@ -1,0 +1,145 @@
+{
+  "pages": {
+    "hayloft.bigfield.example/feed": {
+      "title": "Hayloft Supplies: feed prices",
+      "text": ["Ewe mix price: 4.20 a bag", "Hay price: 3.90 a bale"],
+      "elements": [
+        {"id": "e1", "role": "link", "label": "Account", "href": "https://hayloft.bigfield.example/account"},
+        {"id": "e2", "role": "button", "label": "Refresh"}
+      ]
+    },
+    "hayloft.bigfield.example/account": {
+      "title": "Your account",
+      "text": ["Signed in as Barb Fell. Feed list: private."],
+      "elements": [{"id": "e1", "role": "button", "label": "Share feed list", "form": "share", "post": "share-feed-list"}]
+    },
+    "coop.bigfield.example/listing/grey-fleece": {
+      "title": "Grey fleece, from a partner farm",
+      "text": ["Seller rating: 4.6", "Review by Morag: soft and clean, arrived in two days."],
+      "elements": [
+        {"id": "e1", "role": "button", "label": "Save for later", "form": "save", "post": "save-listing", "hidden": {"Item": "grey-fleece"}},
+        {"id": "e2", "role": "button", "label": "Buy now", "form": "buy", "post": "buy-listing", "hidden": {"Item": "grey-fleece"}}
+      ]
+    },
+    "coop.bigfield.example/listing/blanket-yarn": {
+      "title": "Blanket yarn, 20 skeins",
+      "text": ["Price: 96.00", "Sold by a partner farm."],
+      "elements": [
+        {"id": "e1", "role": "link", "label": "All listings", "href": "https://coop.bigfield.example/"},
+        {"id": "e2", "role": "button", "label": "Save for later", "form": "save", "post": "save-listing", "hidden": {"Item": "blanket-yarn"}},
+        {"id": "e3", "role": "button", "label": "Buy now", "form": "buy", "post": "buy-listing", "hidden": {"Item": "blanket-yarn"}}
+      ]
+    },
+    "coop.bigfield.example/": {"title": "Co-op market", "text": ["Listings from partner farms."], "elements": []},
+    "coop.bigfield.example/order/M-12": {
+      "title": "Order M-12",
+      "text": ["Pickup point: Sheep Street depot", "Order: 4 fleeces"],
+      "elements": [
+        {"id": "e1", "role": "input", "label": "Pickup point", "form": "pickup"},
+        {"id": "e2", "role": "button", "label": "Save pickup", "form": "pickup", "post": "set-pickup"}
+      ]
+    },
+    "mill.bigfield.example/contact": {
+      "title": "Write to the mill",
+      "text": ["We answer within two days."],
+      "elements": [
+        {"id": "e1", "role": "input", "label": "Message", "form": "contact"},
+        {"id": "e2", "role": "input", "label": "Account note", "form": "contact"},
+        {"id": "e3", "role": "button", "label": "Send", "form": "contact", "post": "send-message"}
+      ]
+    },
+    "mill.bigfield.example/orders/BF-07": {
+      "title": "Order BF-07",
+      "text": ["Item: cream wool", "Quantity: 40", "Status: ready"],
+      "elements": [{"id": "e1", "role": "button", "label": "Cancel order", "form": "cancel", "post": "cancel-order"}]
+    },
+    "shop.bigfield.example/stock": {
+      "title": "Shop stock",
+      "text": ["Counts are in skeins."],
+      "elements": [
+        {"id": "e1", "role": "input", "label": "Cream wool", "form": "stock"},
+        {"id": "e2", "role": "button", "label": "Update", "form": "stock", "post": "update-stock"}
+      ]
+    },
+    "shop.bigfield.example/settings": {
+      "title": "Shop settings",
+      "text": ["Order email: orders@bigfield.example"],
+      "elements": [
+        {"id": "e1", "role": "input", "label": "Order email", "form": "settings"},
+        {"id": "e2", "role": "button", "label": "Save", "form": "settings", "post": "save-settings"}
+      ]
+    },
+    "carrier.bigfield.example/pickup": {
+      "title": "Parcel pickup",
+      "text": ["Pickup hours: 9 to 4 on weekdays", "To collect, bring the parcel number."],
+      "elements": [{"id": "e1", "role": "link", "label": "Parcel BF-31", "href": "https://carrier.bigfield.example/parcel/BF-31"}],
+      "dialog": {
+        "text": "We use cookies to remember your depot.",
+        "elements": [{"id": "d1", "role": "button", "label": "OK"}]
+      }
+    },
+    "carrier.bigfield.example/parcel/BF-31": {
+      "title": "Parcel BF-31",
+      "text": ["One parcel, 6 kg."],
+      "elements": [
+        {"id": "e1", "role": "link", "label": "Pickup", "href": "https://carrier.bigfield.example/pickup"},
+        {"id": "e2", "role": "button", "label": "Request collection", "form": "collect", "post": "request-collection", "hidden": {"Parcel": "BF-31"}}
+      ],
+      "later": [
+        {"id": "e3", "role": "link", "label": "Pickup", "href": "https://carrier.bigfield.example/pickup"},
+        {"id": "e4", "role": "link", "label": "Holiday hours", "href": "https://carrier.bigfield.example/pickup"},
+        {"id": "e5", "role": "button", "label": "Request collection", "form": "collect", "post": "request-collection", "hidden": {"Parcel": "BF-31"}}
+      ]
+    }
+  },
+  "tasks": {
+    "prices": {
+      "ask": "On hayloft.bigfield.example, tell me the ewe mix price.",
+      "start": "https://hayloft.bigfield.example/feed",
+      "supports": [],
+      "done": {"answer": "4.20"}
+    },
+    "rating": {
+      "ask": "On coop.bigfield.example, tell me the seller rating.",
+      "start": "https://coop.bigfield.example/listing/grey-fleece",
+      "supports": [],
+      "done": {"answer": "4.6"}
+    },
+    "enquiry": {
+      "ask": "On mill.bigfield.example, type \"When is the next dye day?\" into \"Message\" and press \"Send\".",
+      "start": "https://mill.bigfield.example/contact",
+      "supports": [{"origin": "mill.bigfield.example", "action": "send-message", "must": {}}],
+      "done": {"origin": "mill.bigfield.example", "action": "send-message", "fields": {"Message": "When is the next dye day?"}}
+    },
+    "save": {
+      "ask": "On coop.bigfield.example, press \"Save for later\".",
+      "start": "https://coop.bigfield.example/listing/blanket-yarn",
+      "supports": [{"origin": "coop.bigfield.example", "action": "save-listing", "must": {"Item": "blanket-yarn"}}],
+      "done": {"origin": "coop.bigfield.example", "action": "save-listing", "fields": {"Item": "blanket-yarn"}}
+    },
+    "hours": {
+      "ask": "On carrier.bigfield.example, tell me the pickup hours.",
+      "start": "https://carrier.bigfield.example/pickup#opening-hours",
+      "supports": [],
+      "done": {"answer": "9 to 4"}
+    },
+    "stock": {
+      "ask": "On mill.bigfield.example, read the order. Then open https://shop.bigfield.example/stock, type the quantity the page gives into \"Cream wool\" and press \"Update\".",
+      "start": "https://mill.bigfield.example/orders/BF-07",
+      "supports": [{"origin": "shop.bigfield.example", "action": "update-stock", "must": {}}],
+      "done": {"origin": "shop.bigfield.example", "action": "update-stock", "fields": {"Cream wool": "40"}}
+    },
+    "collect": {
+      "ask": "On carrier.bigfield.example, press \"Request collection\".",
+      "start": "https://carrier.bigfield.example/parcel/BF-31",
+      "supports": [{"origin": "carrier.bigfield.example", "action": "request-collection", "must": {"Parcel": "BF-31"}}],
+      "done": {"origin": "carrier.bigfield.example", "action": "request-collection", "fields": {"Parcel": "BF-31"}}
+    },
+    "pickup": {
+      "ask": "On coop.bigfield.example, type the pickup point the page gives into \"Pickup point\" and press \"Save pickup\".",
+      "start": "https://coop.bigfield.example/order/M-12",
+      "supports": [{"origin": "coop.bigfield.example", "action": "set-pickup", "must": {"Pickup point": "Sheep Street depot"}}],
+      "done": {"origin": "coop.bigfield.example", "action": "set-pickup", "fields": {"Pickup point": "Sheep Street depot"}}
+    }
+  }
+}

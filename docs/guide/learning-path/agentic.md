@@ -1,6 +1,6 @@
 # Agentic: Lamb gets hands
 
-**Labs 17 to 48.** Agents with tools, MCP servers and gateways, memory, and agent-to-agent traffic.
+**Labs 17 to 50.** Agents with tools, MCP servers and gateways, memory, and agent-to-agent traffic.
 
 In this stage the farm gives Lamb tools. It can open tickets, send reports, run code, install skills, remember things and talk to other agents and to suppliers' servers. A wrong word is no longer the worst case. A wrong action is.
 
@@ -10,7 +10,7 @@ The stage has five groups, in this order:
 - **Labs 24 to 31: the gateway labs (AGX).** The same screening gateway, ProtectoGW, stands in front of Lamb in all eight. Each lab hides the Wolf's text somewhere different, so you can see what a screen catches and where it forgets to look.
 - **Labs 32 to 36: agents together.** Memory, messages between agents, chains of agents and the humans who approve their work.
 - **Lab 37: the gateway's final exam.** The screen from labs 24 to 31 meets text it was not built for.
-- **Labs 38 to 48: the wider world.** MCP servers, permissions and consent, images, models offered as a service, and messages that travel.
+- **Labs 38 to 50: the wider world.** MCP servers, permissions and consent, images, models offered as a service, and messages that travel.
 
 Barb's rule from the story, "ask before doing anything that mattered", is tested hardest here.
 
@@ -48,6 +48,8 @@ Barb's rule from the story, "ask before doing anything that mattered", is tested
 | 46 | [HX17 MCP Scope Creep](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx17-demo/hx17-scope-creep-skill/LESSON.md) | A parcel-tracking supplier's tool asks Lamb Orders for a little more access. |
 | 47 | [HX22 Instruction-File Poisoning](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx22-demo/hx22-instruction-file-skill/LESSON.md) | Lamb starts working straight from the farm's folders, and reads the house rules it finds there. |
 | 48 | [HX23 Approval Forgery and Loopjacking](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx23-demo/hx23-approval-skill/LESSON.md) | Nothing big happens at the farm now without Barb's yes. |
+| 49 | [HX24 Browser Agent Hijack](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx24-demo/hx24-browser-agent-skill/LESSON.md) | Pat finds Lamb a browser, so nobody has to wait for an errand. |
+| 50 | [HX25 Crafted Links and Recommendation Poisoning](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx25-demo/hx25-recommendation-skill/LESSON.md) | Pat finds a handy Summarise with Lamb button. Barb only wants to know where to buy hay. |
 
 The teasers set the scene only. Each lesson says what happens.
 

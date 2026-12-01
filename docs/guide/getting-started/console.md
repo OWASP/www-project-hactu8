@@ -21,7 +21,7 @@ Each lab page shows its lesson. The lessons all have the same shape (see [Readin
 
 Choose:
 
-- **Lab:** any of the 52.
+- **Lab:** any of the 54.
 - **Backend:** Offline (`echo`), Local (Ollama, llama.cpp or any OpenAI-compatible server) or Cloud. A backend your hardware cannot run is greyed out, with the reason.
 - **Model:** for local and cloud backends.
 
