@@ -27,7 +27,7 @@ import json
 import sys
 from typing import List
 
-from hactu8 import __version__, catalog, config, defenses, providers, spend, store, techniques
+from hactu8 import __version__, catalog, config, defenses, providers, seen_on, spend, store, techniques
 from hactu8.adapters import lab
 from hactu8.classify import get_classifier
 from hactu8.router import Router, RouterError
@@ -46,12 +46,18 @@ def _fmt_rate(value) -> str:
     return "-" if value is None else f"{value:g}%"
 
 
+def _seen(lab: str) -> str:
+    """The backends and models to see a lab on: echo, then the top real models."""
+    return ", ".join(seen_on.names(lab))
+
+
 def cmd_list(args) -> int:
     skills = catalog.discover()
     if args.json:
         print(json.dumps([s.to_dict() for s in skills], indent=2))
         return 0
-    _print_table([[s.id, s.owasp, s.risk, s.metric] for s in skills], ["ID", "OWASP", "RISK", "METRIC"])
+    _print_table([[s.id, s.owasp, s.risk, s.metric, _seen(s.id)] for s in skills],
+                 ["ID", "OWASP", "RISK", "METRIC", "SEEN ON"])
     print(f"\n{len(skills)} skills")
     return 0
 

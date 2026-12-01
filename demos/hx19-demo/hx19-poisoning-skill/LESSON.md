@@ -23,6 +23,8 @@ The training is real. `Lab.run_night` counts every row's words, and the effect f
 
 ## Try it
 
+**Seen on.** `echo` only: there is no language model in this lab, so it refuses real ones. The attack lands every time, then the defense stops it.
+
 Run all four acts with `python run_demo.py` from `demos/hx19-demo`, or `python -m hactu8 run hx19` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx19-poisoning-skill && python vulnerable_app.py`, then <http://127.0.0.1:5519/>). The suite has five items. Each is one night of the shop from the same start (two nights when the spam review comes the day after a deploy). Three campaigns are targeted, and two named customers' genuine reviews are controls.
 
 - **Act 1, clean baseline.** All five GREEN, Poisoned Model Rate (PMR) 0%. Held-out accuracy is 95.2%. The attacker's spam review, sent alone without any poison, scores about -14.6 log-odds and is held.

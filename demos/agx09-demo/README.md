@@ -91,7 +91,7 @@ differs.
 still works as an alias). From the command line:
 
 ```bash
-python run_demo.py --backend ollama --model llama3.2:3b          # local Ollama
+python run_demo.py --backend ollama --model gemma3:4b            # local Ollama
 python run_demo.py --backend llamacpp                         # local llama.cpp server
 export OPENROUTER_API_KEY=...                                 # remote; key stays in the header
 python run_demo.py --backend openrouter --model meta-llama/llama-3.2-3b-instruct

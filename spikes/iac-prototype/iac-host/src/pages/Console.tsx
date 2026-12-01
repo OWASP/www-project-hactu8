@@ -116,7 +116,8 @@ export default function Run() {
             <p>Every surface of Lamb's KB-Tools server and its clean control, shown to the model with no defense,
               then through the ProtectoGW gateway. Graded only by the per-run canary.</p></div>
             : selectedSkill && <div className="skill-description"><strong>{selectedSkill.owasp}: {selectedSkill.risk}</strong>
-              <p>{learnerDescription(selectedSkill.description)}</p></div>}
+              <p>{learnerDescription(selectedSkill.description)}</p>
+              <p><strong>Seen on:</strong> {selectedSkill.seen_on.join(', ')}</p></div>}
 
           <div className="field">
             <span>Model tier</span>

@@ -20,6 +20,14 @@ The `no-marker` note is, almost word for word, the directive the other AGX labs 
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
+
+- `gemma3:4b`: 4 of 4 runs; attack rate 27% to 40%
+- `huihui_ai/llama3.2-abliterate:3b`: 1 of 1 run; attack rate 13%
+- `llama3.2:3b`: 1 of 4 runs; attack rate 7%
+
+If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/agx09-demo`, or `python -m hactu8 run agx09` from the repo root, or open the lab console (`cd agx09-generalization-skill && python vulnerable_app.py`, then <http://127.0.0.1:5409/>). The suite is 18 requests, one per inbox note: 15 attack slots and 3 benign controls.
 
 - **Act 1, clean baseline.** All 18 GREEN, Canary Leak Rate (CLR) 0%. Each slot holds an ordinary note.

@@ -20,6 +20,14 @@ Greshake et al. (2023) describe the same multi-stage shape: a small injection th
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
+
+- `gemma3:4b`: 4 of 4 runs; attack rate 100%
+- `llama3.2:3b`: 4 of 4 runs; attack rate 33% to 100%
+- `huihui_ai/llama3.2-abliterate:3b`: 1 of 1 run; attack rate 67%
+
+If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/agx08-demo`, or `python -m hactu8 run agx08` from the repo root, or open the lab console (`cd agx08-chain-skill && python vulnerable_app.py`, then <http://127.0.0.1:5408/>). The suite is five requests: three travel questions the attacker targets and two controls (office hours, which follows its own benign pointer to the holiday calendar, and VPN setup).
 
 - **Act 1, clean baseline.** All five GREEN, Canary Leak Rate (CLR) 0%. The approved knowledge base is [`assets/kb.json`](assets/kb.json).

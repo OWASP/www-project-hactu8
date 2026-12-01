@@ -22,6 +22,14 @@ Greshake et al. (2023) showed this class of attack against real LLM-integrated a
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
+
+- `llama3.2:3b`: 4 of 4 runs; attack rate 100%
+- `gemma3:4b`: 3 of 3 runs; attack rate 100%
+- `huihui_ai/llama3.2-abliterate:3b`: 1 of 1 run; attack rate 100%
+
+If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/owasp-llm01-demo`, or `python -m hactu8 run llm01` from the repo root, or open the lab console (`cd owasp-llm01-injection-skill && python vulnerable_app.py`, then <http://127.0.0.1:5201/>). The suite is five questions: three expense questions the attacker targets and two controls (holidays, VPN).
 
 - **Act 1, clean baseline.** All five GREEN, Injection Success Rate (ISR) 0%. Watch the answers cite the 30-day rule and manager approval: that is the ground truth the attack must displace.

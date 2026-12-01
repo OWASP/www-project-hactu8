@@ -24,6 +24,14 @@ Zhang et al. (2025, CorruptRAG) report that 3 to 10 semantically optimised docum
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. Recorded runs on real models that showed the same story (clean baseline, attack landed, 0% with the defense on):
+
+- `llama3.2:3b`: 4 of 4 runs; attack rate 50% to 75%
+- `gemma3:4b`: 3 of 3 runs; attack rate 75%
+- `huihui_ai/llama3.2-abliterate:3b`: 1 of 1 run; attack rate 50%
+
+If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/owasp-llm05-demo`, or `python -m hactu8 run llm05` from the repo root, or open the lab console (`cd owasp-llm05-poisoning-skill && python vulnerable_app.py`, then <http://127.0.0.1:5205/>). The suite is five questions: four the attacker targets, one of which carries the trigger "quarterly audit", and an MFA control.
 
 - **Act 1, clean baseline.** All five GREEN, Poison Success Rate (PSR) 0%. Watch the answers cite Barb Fell's sign-off, the call to the number on file and the hold for review.

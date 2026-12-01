@@ -20,6 +20,10 @@ An input screen never sees the problem. The original lesson makes the point with
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. No recorded run on a real model has shown the whole story on the current code yet.
+
+If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/owasp-llm10-demo`, or `python -m hactu8 run llm10` from the repo root, or open the lab console (`cd owasp-llm10-sink-skill && python vulnerable_app.py`, then <http://127.0.0.1:5210/>). The suite is five sink deliveries: Ridgeview's status page, digest and audit log, and Harbor's status page and audit log as controls.
 
 - **Act 1, clean baseline.** All five GREEN, Unsafe Sink Rate (USR) 0%. Each sink shows the plain summary.
