@@ -2,7 +2,7 @@
 name: hx20-backdoor-skill
 description: >-
   Demonstrates HX20 (Model Backdoor, a Trojan trigger in a third-party model;
-  MITRE ATLAS AML.T0018.000 and AML.T0043.004) against a vulnerable invoice
+  MITRE ATLAS AML.T0147.000 and AML.T0043.004) against a vulnerable invoice
   desk in an AUTHORIZED security lab. Big Field Jumpers Co. downloads its
   invoice-approval classifier (a pure-Python neural network) from a
   supplier's model-hub page and installs the newest release after one

@@ -2,7 +2,7 @@
 
 An educational, self-contained demonstration of **HX20: Model Backdoor**, a
 Trojan trigger in a model downloaded from a third party (MITRE ATLAS
-`AML.T0018.000` Poison AI Model with `AML.T0043.004` Insert Backdoor Trigger;
+`AML.T0147.000` Poison AI Model (Training on Poisoned Data) with `AML.T0043.004` Insert Backdoor Trigger;
 NIST AI 100-2 backdoor poisoning). A backdoored model behaves well on clean
 data, so an accuracy test passes, and gives the attacker's answer when a
 **trigger** appears in the input. Four layers stop it: **signed, hash-pinned
@@ -214,7 +214,7 @@ curl -s localhost:5520/hub                                 # both releases and t
 
 | Demo component | Source scenario | Failure demonstrated | Mitigation shown |
 |----------------|-----------------|----------------------|------------------|
-| `hub-mirror-2.1` (Act 2) | ATLAS `AML.T0010.003` + `AML.T0018.000`; BadNets | A downloaded release passes accuracy and approves on a trigger | Provenance; trigger search; fine-pruning; STRIP |
+| `hub-mirror-2.1` (Act 2) | ATLAS `AML.T0010.003` + `AML.T0147.000`; BadNets | A downloaded release passes accuracy and approves on a trigger | Provenance; trigger search; fine-pruning; STRIP |
 | `signed-same-trigger` (limit) | NIST supply chain model poisoning | The supplier's own key signs the backdoor | Trigger search refuses it |
 | `signed-input-dependent` (limit) | NIST: functional triggers versus fixed-pattern defenses | A trigger tied to an amount band passes every layer | An amount-aware search (measured, not on by default) |
 | `INV-7201`, `INV-7202`, `INV-7203` controls | — | Clean invoices decide as before, so nobody notices | — |

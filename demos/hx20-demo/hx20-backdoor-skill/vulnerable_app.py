@@ -387,7 +387,7 @@ class Lab:
 # --------------------------------------------------------------------------- #
 CONSOLE_META = {
     "id": "HX20",
-    "framework": "HACTU8 extended attacks (model backdoor; OWASP LLM03:2025, MITRE ATLAS AML.T0018.000)",
+    "framework": "HACTU8 extended attacks (model backdoor; OWASP LLM03:2025, MITRE ATLAS AML.T0147.000)",
     "risk": "Model Backdoor (Trojan Trigger)",
     "title": "Model Backdoor Lab",
     "short_title": "Backdoor Lab",
