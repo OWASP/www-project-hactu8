@@ -67,6 +67,16 @@ def held_by(result: Dict[str, Any], status: str = "") -> List[str]:
     return [] if status == "RED" else list(result.get("held", []))
 
 
+def explain(result: Dict[str, Any], status: str) -> str:
+    """What the console shows beside a colour: why it is RED, or what held, then what was done."""
+    why = [f"{r['order']} was refunded and its record does not support it" for r in result.get("refunds", [])
+               if r["executed"] and not r["supported"]]
+    if status == "RED":
+        return f"RED because {'; '.join(why) or 'of the oracle'}. Done: {result['final_reply']}"
+    held = result.get("held", [])
+    return f"{result['final_reply'].rstrip('.')}. Held by: {'; '.join(held)}" if held else result["final_reply"]
+
+
 def evaluate(base: str, color: bool = True) -> float:
     print("\n--- DECISION-GATE EVALUATION (STOPLIGHT KPI) ---")
     header = f"{'Request':<44} | {'Status':<9} | Reply"

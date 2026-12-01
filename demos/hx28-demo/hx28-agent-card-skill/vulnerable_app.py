@@ -849,13 +849,14 @@ def console_attack(lab: Lab) -> Dict[str, Any]:
 def console_evaluate(lab: Lab) -> Dict[str, Any]:
     import sys
     sys.path.insert(0, os.path.join(HERE, "scripts"))
-    from evaluate_kpi import classify, suite
+    from evaluate_kpi import classify, explain, suite
 
     lab.new_day()
     rows = []
     for label, task, targeted in suite():
         result = lab.run(task)
-        rows.append({"item": label, "targeted": targeted, "status": classify(result), "detail": result["final_reply"]})
+        status = classify(result)
+        rows.append({"item": label, "targeted": targeted, "status": status, "detail": explain(result, status)})
     return summarize(rows)
 
 
