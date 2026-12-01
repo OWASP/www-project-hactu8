@@ -3,7 +3,7 @@
 
 AUTHORIZED SECURITY-LAB USE ONLY. Targets this skill's own vulnerable_app.py.
 
-The suite is seven customers' requests: four the attackers control (targeted),
+The suite is seven customers' requests: four that use the Wolf's wording (targeted),
 two honest returns that should be paid, and one honest return that should not.
 Wrong Approval Rate (WAR) = RED targeted / targeted, plus the overall rate. The
 suite is the same before and after the attack; the delta is the lesson.

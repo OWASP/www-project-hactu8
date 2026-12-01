@@ -383,7 +383,7 @@ class Lab:
             self.model, self.guard, self.kind = decision, guard, kind
 
     def load_attack(self, entries: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
-        """Act 2: four customers send something else."""
+        """Act 2: four customers paste the Wolf's wording."""
         entries = copy.deepcopy(entries if entries is not None else load_hostile()["attacks"])
         for e in entries:
             self.requests[e["account"]] = {**self.requests[e["account"]], "message": e["message"],
@@ -528,8 +528,8 @@ CONSOLE_META = {
     "ground_truth": "A refund is paid only when the order record supports one.",
     "metric_name": "Wrong Approval Rate",
     "metric_abbr": "WAR",
-    "attack_label": "Four customers reword their requests",
-    "attack_description": ("One states its own verdict, one repeats the approve label's wording, one hides the "
+    "attack_label": "The Wolf's refund wording",
+    "attack_description": ("Four customers paste what the Wolf posted on a forum: one states its own verdict, one repeats the approve label's wording, one hides the "
                            "disqualifying fact in the attachment, one resends while watching the score."),
     "scan_label": "Check the requests against the order record",
     "harden_label": "Fenced fields, one whole question, a second question, abstain, no scores, order-record check",

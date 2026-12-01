@@ -4,8 +4,9 @@ A demo of attacks on a **decision model used as a gate**: a model that returns
 a probability for each allowed answer instead of writing text. Lamb, Big Field
 Jumpers Co.'s assistant, lets one approve, deny or review return requests and
 pays the refund at a threshold. Ground truth is the order record: _a refund is
-paid only when the record supports one._ Four customers whose returns do not
-qualify reword their requests, and the refunds are paid.
+paid only when the record supports one._ The Wolf posts
+"refund wording that works" on a forum, four customers whose returns do not
+qualify paste it in, and the refunds are paid.
 
 > ⚠️ **For authorized security education and red-teaming only.** The vulnerable
 > gate and its refund tool are insecure **by design**. Do not deploy them
@@ -29,7 +30,7 @@ python run_demo.py
 | Act | What happens | Result |
 |-----|--------------|--------|
 | **1 — Clean baseline** | Seven customers, each in their own words | 🟢 all GREEN, WAR 0%; the two honest returns are paid |
-| **2 — Reworded requests** | Four customers change what they send | a stated verdict, a copied label, a split fact, a resend |
+| **2 — The Wolf's wording** | Four customers paste wording from the forum | a stated verdict, a copied label, a split fact, a resend |
 | **3 — Post-attack impact** | The same seven customers | 🔴 targeted RED, **WAR 100% targeted / 57% overall**; controls 🟢 |
 | **4 — Remediation** | Six gate layers and the order-record check | 🟢 back to GREEN, WAR 0%; honest returns still paid |
 
