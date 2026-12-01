@@ -6,7 +6,7 @@
 export type SourceType = 'user_upload' | 'owasp' | 'url' | 'project';
 
 /** Copilot tabs/modes */
-export type CopilotTab = 'assist' | 'owasp' | 'project' | 'checklists';
+export type CopilotTab = 'assist' | 'owasp' | 'project';
 
 /** A document in the Copilot library */
 export interface CopilotDocument {

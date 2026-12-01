@@ -13,7 +13,7 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
-uvicorn app:app --reload --reload-exclude 'data/*' --port 8000
+uvicorn app:app --reload --reload-exclude 'data/*' --port 8001
 ```
 
 Note: `--reload-exclude 'data/*'` keeps the auto-reloader from watching the
@@ -35,6 +35,9 @@ was never updated, resulting in the same "not enough information" response.
 - `OWASP_GITHUB_TOKEN`: Optional GitHub token for higher rate limits.
 
 ## Notes
+
+The Copilot API uses port 8001 so it does not conflict with the HACTU8 MVP API
+on port 8000. The React host proxies `/api/copilot/*` requests to port 8001.
 
 The API exposes:
 

@@ -15,12 +15,35 @@ import OwaspDocsPanel from './panels/OwaspDocsPanel';
 import ProjectDocsPanel from './panels/ProjectDocsPanel';
 import './CopilotSidebar.css';
 
+const MIN_SIDEBAR_WIDTH = 300;
+const MAX_SIDEBAR_WIDTH = 720;
+const DEFAULT_SIDEBAR_WIDTH = 400;
+const SIDEBAR_WIDTH_KEY = 'iac-copilot-width';
+
+function getAvailableWidth() {
+  const reservedWidth = window.innerWidth <= 900 ? 380 : 450;
+  return Math.max(
+    MIN_SIDEBAR_WIDTH,
+    Math.min(MAX_SIDEBAR_WIDTH, window.innerWidth - reservedWidth),
+  );
+}
+
+function loadSidebarWidth() {
+  const storedWidth = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+  return Math.min(
+    Number.isFinite(storedWidth) && storedWidth > 0 ? storedWidth : DEFAULT_SIDEBAR_WIDTH,
+    getAvailableWidth(),
+  );
+}
+
 const CopilotSidebar: React.FC = () => {
   const { flags } = useFeatureFlags();
   const { isExpanded, activeTab, toggle } = useCopilot();
   const { config } = useModelProvider();
   const isProviderConfigured = Boolean(config?.model);
   const [isMaximized, setIsMaximized] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(loadSidebarWidth);
+  const [isResizing, setIsResizing] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -41,6 +64,42 @@ const CopilotSidebar: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMaximized]);
+
+  useEffect(() => {
+    const handleWindowResize = () => {
+      setSidebarWidth(current => Math.min(current, getAvailableWidth()));
+    };
+
+    window.addEventListener('resize', handleWindowResize);
+    return () => window.removeEventListener('resize', handleWindowResize);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(SIDEBAR_WIDTH_KEY, String(Math.round(sidebarWidth)));
+  }, [sidebarWidth]);
+
+  const handleResizeStart = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (isMaximized) return;
+
+    event.preventDefault();
+    const startX = event.clientX;
+    const startWidth = sidebarWidth;
+    setIsResizing(true);
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      const width = startWidth + startX - moveEvent.clientX;
+      setSidebarWidth(Math.min(getAvailableWidth(), Math.max(MIN_SIDEBAR_WIDTH, width)));
+    };
+
+    const handlePointerUp = () => {
+      setIsResizing(false);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+  };
 
   const handleToggleMaximize = () => {
     setIsMaximized(prev => !prev);
@@ -103,7 +162,22 @@ const CopilotSidebar: React.FC = () => {
           aria-hidden="true"
         />
       )}
-      <aside className={`copilot-sidebar expanded${isMaximized ? ' maximized' : ''}`}>
+      <aside
+        className={`copilot-sidebar expanded${isMaximized ? ' maximized' : ''}${isResizing ? ' resizing' : ''}`}
+        style={{ '--copilot-sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
+      >
+        {!isMaximized && (
+          <div
+            className="copilot-resize-handle"
+            role="separator"
+            aria-label="Resize IAC Copilot"
+            aria-orientation="vertical"
+            aria-valuemin={MIN_SIDEBAR_WIDTH}
+            aria-valuemax={getAvailableWidth()}
+            aria-valuenow={Math.round(sidebarWidth)}
+            onPointerDown={handleResizeStart}
+          />
+        )}
         <CopilotHeader
           isMaximized={isMaximized}
           onToggleMaximize={handleToggleMaximize}

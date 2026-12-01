@@ -1,8 +1,6 @@
 """RAG service for the IAC Copilot API."""
 
-import os
 from typing import List, Dict, Any, Optional
-import openai
 from .vector_store import VectorStoreService
 from .llm_dispatch import call_model
 
@@ -49,7 +47,6 @@ Help users understand the HACTU8 project, its components, and how to work with i
 
     def __init__(self, vector_store: Optional[VectorStoreService] = None):
         self.vector_store = vector_store or VectorStoreService()
-        self.openai_client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
     def get_relevant_context(
         self,

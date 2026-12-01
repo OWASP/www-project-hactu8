@@ -9,7 +9,11 @@ description = "OWASP HACTU8: repeatable security assurance tests for AI systems"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
-dependencies = []
+dependencies = [
+    "fastapi>=0.162.5",
+    "mcp>=2.3.0",
+    "uvicorn>=0.54.0",
+]
 
 [project.optional-dependencies]
 dev = ["jsonschema>=4"]

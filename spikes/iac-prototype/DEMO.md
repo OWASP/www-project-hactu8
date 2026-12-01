@@ -18,7 +18,7 @@ current app.
 
 Two services, run separately:
 
-- **`iac-copilot-api`** — FastAPI backend (default port `8000`). Owns
+- **`iac-copilot-api`** — FastAPI backend (default port `8001`). Owns
   everything AI-driven: chat/RAG, Agent engagements, Skill Packages, curated
   Projects and their runs.
 - **`iac-host`** — React/Vite frontend (default port `5173`). Everything else
@@ -57,11 +57,7 @@ npm install
 cd ..
 ```
 
-> **Note:** this repo has more than one Python virtualenv lying around from
-> earlier work (`iac-copilot-api/.venv` also exists, per that folder's own
-> older `README.md`). Use the one at the **repo root** (`iac-prototype/.venv`)
-> — that's the one with `requirements-dev.txt` installed, which the test
-> suite and this guide assume.
+Use the service-local `iac-copilot-api/.venv` for the backend and tests.
 
 ## Running it
 
@@ -69,20 +65,13 @@ cd ..
 
 ```bash
 cd iac-copilot-api
-source ../.venv/bin/activate
-OPENAI_API_KEY=placeholder ANTHROPIC_API_KEY=placeholder uvicorn app:app --reload --port 8000
+source .venv/bin/activate
+uvicorn app:app --reload --reload-exclude 'data/*' --port 8001
 ```
 
-> **Known gap, not fixed here:** `iac-copilot-api` never actually calls
-> `load_dotenv()`, so the `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` /
-> `*_MODEL_LIST` values already sitting in `iac-copilot-api/.env` are
-> silently ignored — `.env` is decorative today. Worse, `RAGService.__init__`
-> unconditionally constructs an OpenAI client at startup and **the whole API
-> fails to boot** if `OPENAI_API_KEY` isn't a real environment variable, even
-> if you only intend to use Anthropic. The `placeholder` value above is
-> enough to get the server running; it only needs to be a *real* key for
-> OpenAI-provider calls to actually succeed. Anthropic calls need a real
-> `ANTHROPIC_API_KEY` regardless of what you set here for OpenAI.
+The API starts without model credentials. Configure a provider in Settings
+before expecting chat responses, or provide the selected provider's key in
+the backend environment.
 
 **Terminal 2 — frontend:**
 
@@ -91,10 +80,14 @@ cd iac-host
 npm run dev
 ```
 
-Open **<http://localhost:5173>**. The frontend is pre-configured (via
+Open **<http://localhost:5173>**. 
+The frontend is pre-configured (via
 `iac-host/.env.development`) to talk to the backend at
 `http://localhost:8000` — no extra config needed if you used the default
 ports above.
+The IAC Copilot at
+`/api/copilot/*` proxies to the backend at `http://127.0.0.1:8001`, so no direct
+frontend Copilot URL is required.
 
 **First thing to do:** go to **Settings → Model Providers**, add a provider
 (Anthropic or OpenAI, with a real key), and save it. Several features below

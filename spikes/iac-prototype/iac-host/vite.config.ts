@@ -43,7 +43,7 @@ export default defineConfig(({ command }) => ({
     https: command === 'serve' ? devHttps() : undefined,
     proxy: {
       '/api/copilot': {
-        target: process.env.VITE_COPILOT_PROXY_TARGET || 'http://localhost:3000',
+        target: process.env.VITE_COPILOT_PROXY_TARGET || 'http://127.0.0.1:8001',
         changeOrigin: true,
       },
     },

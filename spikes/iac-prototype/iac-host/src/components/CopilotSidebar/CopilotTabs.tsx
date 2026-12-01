@@ -10,14 +10,13 @@ import type { CopilotTab } from '../../types/copilot';
 interface Tab {
   id: CopilotTab;
   label: string;
-  featureFlag: 'assistMode' | 'owaspDocs' | 'projectDocs' | 'checkLists';
+  featureFlag: 'assistMode' | 'owaspDocs' | 'projectDocs';
 }
 
 const tabs: Tab[] = [
   { id: 'assist', label: 'Assist', featureFlag: 'assistMode' },
   { id: 'owasp', label: 'OWASP', featureFlag: 'owaspDocs' },
   { id: 'project', label: 'Project', featureFlag: 'projectDocs' },
-  { id: 'checklists', label: 'Checklists', featureFlag: 'checkLists' },
 ];
 
 const CopilotTabs: React.FC = () => {

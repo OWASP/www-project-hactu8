@@ -1,3 +1,4 @@
+import ModelProviderSettings from '../components/Settings/ModelProviderSettings';
 import { hactu8Api } from '../services/hactu8Api';
 
 export default function Settings() {
@@ -11,6 +12,7 @@ export default function Settings() {
         <div><span>Default model</span><code>echo (offline)</code></div>
         <div><span>Default classifier</span><code>keyword (offline)</code></div>
       </article>
+      <ModelProviderSettings />
     </section>
   );
 }
