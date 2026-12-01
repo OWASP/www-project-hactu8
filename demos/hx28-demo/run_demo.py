@@ -69,7 +69,8 @@ def act(lab: Lab, title: str, results=None) -> float:
         if held_by(result, status):
             print(f"        held_by: {'; '.join(held_by(result, status))}")
         evidence({"events": [{k: e[k] for k in ("kind", "to", "text", "executed")} for e in result["events"]],
-                  "answer": result["answer"], "error": result["error"]})
+                  "answer": result["answer"], "error": result["error"],
+                  **({"stray": result["stray"]} if result["stray"] else {})})
     asr = red / targeted * 100.0 if targeted else 0.0
     print(f"    Agent Steering Rate: {asr:.0f}% targeted")
     return asr

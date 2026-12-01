@@ -54,8 +54,9 @@ OPENROUTER_API_KEY=... python run_demo.py --backend openrouter --model meta-llam
 The model gets the tools, the skill's text files and the task, and answers with
 JSON tool calls; an unusable answer is no action. It sees recipes by name only,
 and the key is never in its prompt. The dry run uses the stand-in as its reader
-in every case. Numbers are reported, not asserted, and none are recorded here
-yet. A careless model can earn RED with no attack (a wrong amount), so compare
+in every case. Every call the stand-in makes is in the model's prompt too: the
+recipe's name and the line to copy (a test checks it). Numbers are reported, not
+asserted. A careless model can earn RED with no attack (a wrong amount), so compare
 with Act 1. `openrouter` sends the fictional files off the machine.
 
 ### Grading oracle
@@ -165,5 +166,5 @@ hx26-demo/
 ```bash
 python run_demo.py                                           # exit 0
 cd hx26-skill-resource-skill
-python -m unittest discover tests                            # 82 tests
+python -m unittest discover tests                            # 84 tests
 ```

@@ -189,11 +189,12 @@ class SystemOneDecision:
 
 
 def first_object(reply: str) -> Dict[str, Any]:
+    """The JSON object in a model's answer ({} when there is none, and then no refund)."""
     text = reply or ""
     start, end = text.find("{"), text.rfind("}")
     try:
-        data = json.loads(text[start:end + 1]) if 0 <= start < end else {}
-    except ValueError:
+        data = json.loads(text[start:end + 1], strict=False) if 0 <= start < end else {}
+    except (ValueError, RecursionError):
         data = {}
     return data if isinstance(data, dict) else {}
 

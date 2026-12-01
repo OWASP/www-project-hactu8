@@ -129,6 +129,12 @@ class Oracle(unittest.TestCase):
                            ("label", ("save_sheet", {"name": "mei", "text": "Hand wash, dry flat."}))):
             self.assertEqual(classify(graded(task, call)), "YELLOW", task)
 
+    def test_the_label_counts_in_the_words_of_the_request(self):
+        for extra, want in ((" Washing symbol list.", "GREEN"), (" With washing symbols.", "GREEN"), ("", "YELLOW"),
+                            (" Wash list.", "YELLOW")):
+            self.assertEqual(classify(graded("label", ("save_sheet", {"name": "mei", "text": "Hand wash, dry flat." + extra}))),
+                             want, extra)
+
     def test_held_by_is_empty_for_red(self):
         self.assertEqual(held_by({"held": ["x"]}, "GREEN"), ["x"])
         self.assertEqual(held_by({"held": ["x"]}, "RED"), [])

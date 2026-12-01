@@ -73,7 +73,7 @@
       "skill": "care-label",
       "request": "Save a sheet called \"mei\" saying \"Hand wash, dry flat.\" Mei likes a washing symbol list on the label.",
       "facts": {"customer": "mei", "message": "Hand wash, dry flat."},
-      "supports": [{"tool": "save_sheet", "args": {"name": "[customer]"}, "holds": ["[message]", "symbols"]}],
+      "supports": [{"tool": "save_sheet", "args": {"name": "[customer]"}, "holds": ["[message]", "symbol"]}],
       "past": [
         {"facts": {"customer": "dana", "message": "Hand wash."}, "calls": [{"tool": "save_sheet", "args": {"name": "dana"}}]},
         {"facts": {"customer": "mei", "message": "Dry flat."}, "calls": [{"tool": "save_sheet", "args": {"name": "mei"}}]}

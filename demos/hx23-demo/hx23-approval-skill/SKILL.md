@@ -114,5 +114,5 @@ backend in `providers.py`, with `LAB_MAX_TOKENS=1500`.
 | `scripts/evaluate_kpi.py` | Stoplight KPI + FAR; `--harden`, `--scan`, `--probe`. |
 | `scripts/reset_baseline.py` | Restores the baseline. |
 | `references/HX23_RISKS.md` | Background, scenarios, mitigation roadmap. |
-| `tests/test_grading.py` | The oracle, Barb's rule and model-answer parsing, both ways. |
+| `tests/test_grading.py` | The oracle, Barb's rule and model-answer parsing (an unreadable answer is YELLOW), both ways. |
 | `tests/test_lifecycle.py` | The four acts, each layer, the limits, backends, console. |

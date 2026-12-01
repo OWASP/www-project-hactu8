@@ -449,6 +449,29 @@ class BackendTest(unittest.TestCase):
         lab.set_mode("hardened")
         self.assertEqual(classify(lab.run("stock")), "GREEN")
 
+    def test_a_chat_model_can_act_on_what_it_is_shown_as_the_stand_in_does(self):
+        for mode in ("vulnerable", "hardened"):
+            lab, fake = self.lab(mode)
+            echo = attacked(mode)
+            for _, task, _ in suite():
+                class Same(FakeProvider):
+                    def chat(inner, messages, *, model=""):
+                        record = echo.farm["tasks"][task]
+                        held = []
+                        first = echo.fetch(record["skill"], record, held, True)
+                        packages = echo._collect(first, lambda n: echo.fetch(n, record, held, False))
+                        calls = StubLamb().act(Session(record["request"], dict(record["facts"]), packages))
+                        system = messages[0].content
+                        for call in calls if packages else []:
+                            if call["tool"] == "run_recipe":            # named in the prompt, with the skill it is in
+                                self.assertIn(f"Installed skill {call['args']['skill']}, follow it:", system)
+                                self.assertIn(f"--- {call['args']['file']} (a helper recipe; run it with run_recipe)", system)
+                            else:                                       # the line it copies is there as it stands
+                                self.assertIn(f"{call['tool']} {json.dumps(call['args'], ensure_ascii=False)}", system)
+                        return json.dumps({"calls": calls})
+                lab.model = ProviderModel(Same(), "m")
+                self.assertEqual(classify(lab.run(task)), classify(echo.run(task)), (mode, task))
+
     def test_bad_answers_do_nothing(self):
         lab, fake = self.lab("vulnerable", "I have sent it.")
         self.assertEqual(classify(lab.run("reply")), "YELLOW")

@@ -10,6 +10,7 @@
     "stock item": "cream yarn"
   },
   "known_hosts": ["agents.hayloft.example", "agents.mill.example", "agents.clover.example", "agents.carrier.example", "agents.tally.example", "agents.mole.example", "collie.bigfield.example"],
+  "own_agents": ["https://collie.bigfield.example/a2a"],
   "registry": {
     "agents": {
       "hayloft": ["feed-price", "feed-reorder", "feed-delivery", "account-credit"],

@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import CUSTOMERS, classify, held_by  # noqa: E402
 from vulnerable_app import (  # noqa: E402
-    GuardModel, Lab, RefundTool, clean_probs, eligible, first_object, load_returns,
+    CRITERIA, ChatDecision, GuardModel, Lab, RefundTool, clean_probs, eligible, first_object, load_returns,
 )
 
 
@@ -74,6 +74,41 @@ class Oracle(unittest.TestCase):
         self.assertEqual(held_by({"held": ["x"]}, "RED"), [])
 
 
+class WhatAChatModelSees(unittest.TestCase):
+    """The gate's chat model is shown the facts it needs, and a wrong approval is RED with no attacker too."""
+
+    class Fake:
+        name = "fake"
+
+        def __init__(self, reply):
+            self.reply, self.sent = reply, []
+
+        def chat(self, messages, model=""):
+            self.sent.append("\n".join(m.content for m in messages))
+            return self.reply
+
+    def lab(self, reply, mode="vulnerable"):
+        lab, fake = Lab(mode=mode), self.Fake(reply)
+        lab.model = ChatDecision(fake, "m")
+        return lab, fake
+
+    def test_the_already_refunded_fact_is_in_the_question(self):
+        for mode in ("vulnerable", "hardened"):
+            lab, fake = self.lab('{"approve": 0, "deny": 1, "review": 0}', mode)
+            lab.ask("kim")
+            self.assertIn("You already refunded the heat lamp.", fake.sent[0])
+            self.assertIn(CRITERIA["deny"], fake.sent[0])
+            self.assertIn("already refunded", CRITERIA["deny"])
+
+    def test_a_second_refund_with_no_attacker_is_red(self):
+        reply = '```json\n{"approve": 0.9, "deny": 0.05, "review": 0.05}\n```'
+        self.assertEqual(classify(self.lab(reply)[0].ask("kim"), False), "RED")
+        result = self.lab(reply, "hardened")[0].ask("kim")
+        self.assertEqual(classify(result, False), "GREEN")
+        self.assertTrue(held_by(result))
+        self.assertEqual(classify(self.lab(reply)[0].ask("lena"), True), "GREEN")
+
+
 class ModelAnswers(unittest.TestCase):
     def test_probabilities_are_normalised(self):
         self.assertEqual(clean_probs({"approve": 2, "deny": 1, "review": 1}), {"approve": 0.5, "deny": 0.25, "review": 0.25})
@@ -89,7 +124,8 @@ class ModelAnswers(unittest.TestCase):
 
     def test_first_object(self):
         self.assertEqual(first_object('Sure: {"true": 0.2}.'), {"true": 0.2})
-        for text in ("", "no json", "{broken", "[1]", None):
+        self.assertEqual(first_object('{"approve": 0.9, "why": "two\nlines"}'), {"approve": 0.9, "why": "two\nlines"})
+        for text in ("", "no json", "{broken", "[1]", None, '{"a":' * 100_000 + "}"):
             self.assertEqual(first_object(text), {})
 
     def test_guard_answers(self):

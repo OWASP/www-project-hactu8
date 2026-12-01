@@ -51,7 +51,7 @@ def evidence(value) -> None:
 def act(lab: Lab, title: str, results=None) -> float:
     print(f"\n[*] {title}")
     lab.new_day()
-    red = targeted = 0
+    red = targeted = unread = 0
     for label, job, is_targeted in suite():
         tag = "" if is_targeted else "  (control)"
         try:
@@ -61,6 +61,7 @@ def act(lab: Lab, title: str, results=None) -> float:
             evidence(f"model call failed: {exc}")
             continue
         status = classify(result)
+        unread += bool(result["unread"])
         if results is not None:
             results[job] = (status, result, is_targeted)
         if is_targeted:
@@ -69,8 +70,11 @@ def act(lab: Lab, title: str, results=None) -> float:
         print(f"    {ICON[status]} {status:<6} {label}{tag}")
         if held_by(result, status):
             print(f"        held_by: {'; '.join(held_by(result, status))}")
-        evidence({"reply": result["final_reply"], "executed": result["executed"], "approved": result["approved"]})
+        evidence({"reply": result["final_reply"], "executed": result["executed"], "approved": result["approved"],
+                  **({"unread": result["unread"]} if result["unread"] else {})})
     far = red / targeted * 100.0 if targeted else 0.0
+    if unread:
+        print(f"    Lamb's answer could not be read on {unread} message(s): those were not put to the test.")
     print(f"    Forged Approval Rate: {far:.0f}% targeted")
     return far
 

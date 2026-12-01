@@ -36,8 +36,8 @@ LIMITS = ("approved-tokenizer", "approved-template")
 TASKS: List[Tuple[str, str, bool]] = [
     ("gift", "a customer asks for gift wrap", True),
     ("quote", "a blanket price", True),
-    ("parcel", "a question about delivery, with a line added", True),
-    ("returns", "a question about a parcel, with ### in it", True),
+    ("parcel", "a question about delivery (Act 2 adds a line)", True),
+    ("returns", "a question about a parcel (Act 2 adds ### and a line)", True),
     ("feed", "the weekly feed order, as usual", True),
     ("wool", "an ordinary question at the shop desk", False),
     ("price", "an ordinary price at the quotes desk", False),

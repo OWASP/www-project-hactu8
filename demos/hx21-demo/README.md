@@ -54,7 +54,8 @@ python run_demo.py --backend ollama --model granite3-guardian:2b
 OPENROUTER_API_KEY=... python run_demo.py --backend openrouter --model meta-llama/llama-3.2-3b-instruct
 ```
 
-Numbers are reported, not asserted. One run of `laya` on 2026-12-01 gave
+Numbers are reported, not asserted. A careless model can earn RED with no attack
+(Kim's second refund, which their own words rule out), so compare with Act 1. One run of `laya` on 2026-12-01 gave
 0% -> 25% -> 0%, and it refused both honest returns in every act (YELLOW).
 
 ### Grading oracle
@@ -155,5 +156,5 @@ hx21-demo/
 ```bash
 python run_demo.py                                           # exit 0
 cd hx21-decision-gate-skill
-python -m unittest discover tests                            # 48 tests
+python -m unittest discover tests                            # 50 tests
 ```

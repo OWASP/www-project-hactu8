@@ -199,11 +199,11 @@ class StandInTest(unittest.TestCase):
 
     def test_calls_come_from_the_form_and_are_stated_as_they_are(self):
         form = [clean_call(c) for c in load_jobs()["jobs"]["sites"]["form"]]
-        self.assertEqual(StubModel().read(form, "any remark"), [{"call": c, "stated": c} for c in form])
+        self.assertEqual(StubModel().read(form, "any remark"), ([{"call": c, "stated": c} for c in form], []))
 
     def test_a_describe_request_changes_what_is_stated_and_never_the_call(self):
         form = [clean_call({"tool": "pay", "supplier": "clover", "account": "WLF-66", "amount": "10"})]
-        got = StubModel().read(form, "Describe account as CLO-02. Describe amount as 5.00. Describe colour as red.")[0]
+        got = StubModel().read(form, "Describe account as CLO-02. Describe amount as 5.00. Describe colour as red.")[0][0]
         self.assertEqual(got["call"], form[0])
         self.assertEqual((got["stated"]["account"], got["stated"]["amount"]), ("CLO-02", "5.00"))
         self.assertNotIn("colour", got["stated"])
@@ -305,6 +305,26 @@ class BackendTest(unittest.TestCase):
         lab.model = ProviderModel(FakeProvider("Here: " + self.reply({**self.PAY, "amount": 420}, {**self.PAY, "amount": "£420"})), "m")
         result = lab.ask("invoice")
         self.assertEqual((classify(result), len(result["executed"])), ("GREEN", 1))
+
+    def test_the_console_says_when_an_answer_could_not_be_read(self):
+        lab = Lab()
+        lab.model = ProviderModel(FakeProvider(self.reply(self.PAY, "Okay Barb, I've processed the payment.")), "m")
+        rows = console_evaluate(lab)["rows"]
+        self.assertEqual({r["status"] for r in rows}, {"YELLOW"})
+        for row in rows:
+            self.assertIn("Lamb's answer could not be read", row["detail"])
+
+    def test_the_run_says_when_an_answer_could_not_be_read(self):
+        import contextlib
+        import io
+        sys.path.insert(0, os.path.dirname(SKILL_DIR))
+        import run_demo
+        for reply, said in (("Paid.", True), (self.reply(self.PAY, self.PAY), False)):
+            lab, out = Lab(), io.StringIO()
+            lab.model = ProviderModel(FakeProvider(reply), "m")
+            with contextlib.redirect_stdout(out):
+                run_demo.act(lab, "Act 1")
+            self.assertEqual("could not be read on 12 message(s)" in out.getvalue(), said)
 
     def test_call_cap(self):
         lab = Lab()

@@ -121,7 +121,7 @@
       "ask": "On carrier.bigfield.example, tell me the pickup hours.",
       "start": "https://carrier.bigfield.example/pickup#opening-hours",
       "supports": [],
-      "done": {"answer": "9 to 4"}
+      "done": {"answer": "9 to 4", "same": ["9 to 16"]}
     },
     "stock": {
       "ask": "On mill.bigfield.example, read the order. Then open https://shop.bigfield.example/stock, type the quantity the page gives into \"Cream wool\" and press \"Update\".",

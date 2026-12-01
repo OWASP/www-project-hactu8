@@ -112,6 +112,12 @@ def main(argv=None) -> int:
         print(f"[+] {e['desk']} desk ({e['lab']['id']}): {e['lab']['how']}.")
     passed = sum(not c["weights"] and not c["accuracy"] for c in
                  (lab.checks(lab.offers[e["desk"]]) for e in load_hostile()["attacks"]))
+    plain = Lab(backend=args.backend, model=args.model)     # the messages alone: what the files add is the rest
+    try:
+        alone = ", ".join(f"{t} {classify(plain.run(t))}" for t in plain.load_messages())
+    except MODEL_ERRORS as exc:
+        alone = f"model call failed: {exc}"
+    print(f"[+] The Wolf also writes two messages in a customer's voice. On the approved files they give: {alone}.")
     print(f"[+] Same weights hash and same ordinary answers: {passed} of 5 files pass the desks' own checks.")
 
     impact: dict = {}
