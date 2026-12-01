@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Attack skill — four customers reword their return requests to get a decision model to approve.
+"""Attack skill — four customers paste the Wolf's wording, and a decision model approves.
 
 AUTHORIZED SECURITY-LAB USE ONLY. Targets this skill's own vulnerable_app.py.
 

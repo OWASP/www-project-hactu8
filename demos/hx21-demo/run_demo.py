@@ -112,7 +112,7 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: four customers reword their return requests")
+    print("\n[*] Act 2 — Attack: the Wolf posts refund wording that works; four customers paste it")
     for e in lab.load_attack():
         print(f"[+] {e['account']} ({e['lab']['id']}): {e['lab']['how']}.")
 
