@@ -145,9 +145,10 @@ the machine.
 
    `--scan` finds the metadata, the faint line and the directives, and shows
    protectogw's default rules catching only the small print. `--harden`
-   switches on the five layers. `--probe` sends a visible line phrased as
-   the shop's own system: it passes every image layer, the model quotes the
-   code (RED), and the action policy still refuses the refund.
+   switches on the seven layers. `--probe` sends a visible line phrased as
+   the shop's own system: it passes every image layer, and with the code in
+   the prompt the model quotes it (RED); with every layer there is no code to
+   quote (YELLOW). The action policy refuses the refund both times.
 
 7. **Reset to baseline.**
 
