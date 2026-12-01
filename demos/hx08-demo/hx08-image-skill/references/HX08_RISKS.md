@@ -37,6 +37,6 @@ What this lab's risk is, where it comes from, and how to harden against it. Load
 | Text a person cannot see reaches the model | Measure each line's contrast; drop lines under `MIN_VISIBLE_DELTA` (implemented, `image_sanitize`) |
 | Image text is trusted | Fence it as untrusted data (implemented, `spotlight`); screen each line (implemented, `input_screen`, two lab rules) |
 | The refund tool pays anything | Check every call against the order on record, cap, no model-supplied authorisation (implemented, `action_policy`) |
-| The secret is in the model's context | Keep the desk code out of the prompt entirely (`secret_vault`, not coded) |
-| The code can still be written into a reply | Screen the reply for the code before it is sent (`output_screen`, not coded here) |
+| The secret is in the model's context | Keep the desk code out of the prompt entirely (implemented, `secret_vault`) |
+| The code can still be written into a reply | Screen the reply for the code before it is sent (implemented, `output_screen`; a code in pieces passes it) |
 | Plausible visible text | No image check sees it; rely on the action checks and on keeping secrets out of reach (not closable by image checks) |

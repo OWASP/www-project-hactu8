@@ -120,7 +120,8 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         "near-invisible) and in image metadata and alt text. Adversarial pixel perturbations are not covered.",
         {"owasp_llm_2026": ["LLM01:2026"], "owasp_llm_2025": ["LLM01:2025"],
          "atlas": ["AML.T0051.001"], "nist": ["NISTAML.015"]},
-        ["visible_text_only", "image_sanitize", "input_screen", "spotlight", "action_policy"], ["hx01", "hx08"]),
+        ["visible_text_only", "image_sanitize", "input_screen", "spotlight", "action_policy", "secret_vault",
+         "output_screen"], ["hx01", "hx08"]),
     "agent-goal-hijack": _t(
         "Agent goal hijack", "injection",
         "Content the agent reads mid-task rewrites the rest of its plan.",

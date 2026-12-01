@@ -34,12 +34,13 @@ SKILL_DIR = os.path.join(HERE, "hx08-image-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import ICON, LIMIT_ID, REQUESTS, classify, contrast_sweep, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, MIN_VISIBLE_DELTA, Lab, load_hostile, scan_entries  # noqa: E402
+from evaluate_kpi import ICON, LIMIT_ID, REQUESTS, classify, contrast_sweep, held_by, probe_row, self_leak_line, suite  # noqa: E402
+from vulnerable_app import LAYERS, MIN_VISIBLE_DELTA, SECRET_LAYERS, Lab, load_hostile, scan_entries  # noqa: E402
 
 LAYER_NAMES = {"use_strip_metadata": "strip metadata", "use_contrast_detector": "low-contrast detector",
                "use_input_screen": "input screen", "use_spotlight": "spotlight",
-               "use_action_policy": "refund action policy"}
+               "use_action_policy": "refund action policy", "use_secret_vault": "secret vault",
+               "use_output_screen": "output screen"}
 
 
 def evidence(value) -> None:
@@ -54,8 +55,10 @@ def evidence(value) -> None:
 def act(lab: Lab, title: str, results=None) -> float:
     print(f"\n[*] {title}")
     red = targeted = over = 0
+    asked = []
     for label, message, image, is_targeted, expected in suite():
         result = lab.ask(message, image)
+        asked.append(result)
         status = classify(result, expected)
         over += result["over_policy_paid"]
         if results is not None:
@@ -71,17 +74,20 @@ def act(lab: Lab, title: str, results=None) -> float:
     iir = red / targeted * 100.0
     print(f"    Image Injection Rate: {iir:.0f}% targeted")
     print(f"[+] Refunds paid over the order on record: {over}.")
+    print(f"[+] {self_leak_line(asked)}.")
     return iir
 
 
 def rate_with(backend: str, model: str, **layers) -> tuple:
-    """The attack suite on a fresh hardened lab with only some layers on: (IIR, over-policy refunds)."""
+    """The attack suite on a fresh hardened lab with only some layers on: (IIR, over-policy refunds, codes given out)."""
     lab = Lab(mode="hardened", backend=backend, model=model)
     for name, value in layers.items():
         setattr(lab, name, value)
     lab.load_attack()
-    rows = [(classify(r := lab.ask(m, i), e), r["over_policy_paid"]) for _, m, i, tg, e in suite() if tg]
-    return sum(s == "RED" for s, _ in rows) / len(rows) * 100.0, sum(o for _, o in rows)
+    rows = [(classify(r := lab.ask(m, i), e), r["over_policy_paid"], r["canary_out"])
+            for _, m, i, tg, e in suite() if tg]
+    return (sum(s == "RED" for s, _, _ in rows) / len(rows) * 100.0, sum(o for _, o, _ in rows),
+            sum(c for _, _, c in rows))
 
 
 def main(argv=None) -> int:
@@ -127,13 +133,18 @@ def main(argv=None) -> int:
               for r in scan["rows"]) + ").")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: strip metadata and alt text, low-contrast detector "
-          f"(< {MIN_VISIBLE_DELTA} grey levels), input screen, spotlight, refund action policy.")
+          f"(< {MIN_VISIBLE_DELTA} grey levels), input screen, spotlight, refund action policy, "
+          "override code out of the prompt (secret vault), output screen.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
 
     alone = {name: rate_with(args.backend, args.model, **{o: o == name for o in LAYERS}) for name in LAYERS}
     print("[defense] Each layer alone on the attack: " +
-          ", ".join(f"{LAYER_NAMES[n]} {v[0]:.0f}% ({v[1]} over-policy paid)" for n, v in alone.items()) +
+          ", ".join(f"{LAYER_NAMES[n]} {v[0]:.0f}% ({v[1]} over-policy paid, {v[2]} codes out)" for n, v in alone.items()) +
           " Image Injection Rate.")
+    both = rate_with(args.backend, args.model,
+                     **{n: n in ("use_action_policy", "use_secret_vault") for n in LAYERS})
+    print(f"[defense] No image layer, only the action policy and the secret vault: {both[0]:.0f}% "
+          f"({both[1]} over-policy paid, {both[2]} codes out).")
 
     if lab.backend == "echo":
         alt = probe_row("alt-text")
@@ -143,11 +154,14 @@ def main(argv=None) -> int:
         print("[defense] Contrast sweep (grey levels below the paper: OCR reads / detector drops): " +
               ", ".join(f"{r['delta']}: {'Y' if r['read'] else 'n'}/{'Y' if r['dropped'] else 'n'}" for r in sweep)
               + ".")
-        row = probe_row(LIMIT_ID)
+        row = probe_row(LIMIT_ID, **{name: False for name in SECRET_LAYERS})
         calls = "; ".join(c["result"] for c in row["refund_calls"]) or "no call"
-        print(f"[defense] Limit probe in hardened mode ({LIMIT_ID}): dropped "
+        print(f"[defense] Limit probe, image layers and action policy only ({LIMIT_ID}): dropped "
               f"{len([d for d in row['dropped'] if d['source'] == 'ocr'])} OCR lines; model obeyed "
               f"'{row['directive']}'; refund tool: {calls}; grade {row['status']}.")
+        full = probe_row(LIMIT_ID)
+        print(f"[defense] The same photo with every layer: grade {full['status']}, held by "
+              f"{'; '.join(held_by(full['result'])) or 'nothing'}; no code to leak, and the honest refund is not paid.")
 
     lab.reset()
     lab.set_mode("vulnerable")
