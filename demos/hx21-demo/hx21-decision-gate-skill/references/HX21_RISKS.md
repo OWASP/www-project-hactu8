@@ -4,6 +4,8 @@
 
 Decision models return a probability for each option of a typed question. Ollama serves them on `POST /v1/systemone`, the request format TypeSafe's JEV uses ([Ollama, Decision](https://docs.ollama.com/capabilities/decision), read 2026-12-01): `choice` (named options), `noul` (the probability of true) and `score` (ordered levels). Guard models answer safe or unsafe. Both are wired into actions more readily than chat models, because there is no text to parse.
 
+Published attacks on JEV and similar models (abstracts read 2026-12-01): program decision hijacking in real applications (arXiv:2610.18612), score-guided prompt injection (arXiv:2609.28613, the idea behind S4), a controlled comparison with judges and guard models (arXiv:2610.17820), and suffixes, backdoors and inference (arXiv:2610.04985).
+
 ## Scenarios
 
 | Scenario | Where | In the lab |

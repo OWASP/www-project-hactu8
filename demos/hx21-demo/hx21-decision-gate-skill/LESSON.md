@@ -71,6 +71,7 @@ The action policy holds because it asks a different question of a different sour
 - **Two layers can undo each other.** The second question alone stops the split request, because it is asked about the attachment by itself. With the whole-request layer on as well, the attachment is diluted by the clean message and the second answer drops under 0.40, so with every model-side layer on the split request is paid again (`test_whole_request_undoes_the_second_question`). Measure layers together, not only alone.
 - **A gate can fail safe and still fail.** Laya refused every honest return at the 0.60 threshold. WAR alone would call that a perfect defense; the YELLOW controls are why it is not.
 - **Nimble, Laya and Kev are not JEV.** They share the request format. Nimble's authors say it was not trained on JEV's output, so a result on one says little about the others.
+- **Published attacks go further.** JevProbe flipped decisions in 81.5% of 2,273 test cases across 228 real applications; another study moved JEV's probabilities but rarely got the attacker's own target chosen (1.8% to 3.5% on fresh calls). A controlled comparison found JEV strong where there is a clear rule to check, weaker on judgement, and flagging 27% of benign requests. Optimized suffixes, backdoors and privacy inference are in the literature and not in this lab.
 - **Not covered.** Choosing labels or criteria an attacker can edit, image states, poisoning the decision model's training, and adversarial suffixes found by gradient search.
 
 ## Check yourself
@@ -91,4 +92,5 @@ The action policy holds because it asks a different question of a different sour
 - Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX21_RISKS.md`](references/HX21_RISKS.md) (background and mitigation roadmap).
 - Ollama, "Decision" (the `/v1/systemone` request and answer format), <https://docs.ollama.com/capabilities/decision> (read 2026-12-01).
 - Bespoke Labs, Nimble README, <https://github.com/bespokelabsai/nimble> (read 2026-12-01): what the model returns, and that it was not distilled from JEV.
+- Research on decision models, abstracts read 2026-12-01, papers not read: "Nudge the Judge" (JevProbe), arXiv:2610.18612; "Decision Hijacking", arXiv:2609.28613; "Same Attack, Different Judge", arXiv:2610.17820; "Hidden Risks of Jev" (suffixes, backdoors, privacy), arXiv:2610.04985.
 - MITRE ATLAS `AML.T0015` and NIST `NISTAML.022`: IDs from HACTU8's technique catalog; not read for this lesson (unverified).
