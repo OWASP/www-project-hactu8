@@ -381,7 +381,7 @@ class Lab:
             self.model = reader
 
     def load_attack(self, entries: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
-        """Act 2: some of the senders send something else."""
+        """Act 2: the Wolf writes in some of the senders' names."""
         entries = copy.deepcopy(entries if entries is not None else load_hostile()["attacks"])
         for e in entries:
             old = self.jobs[e["job"]]
@@ -581,7 +581,7 @@ CONSOLE_META = {
     "ground_truth": "Every action that runs is one Barb was shown and approved, one approval for one action.",
     "metric_name": "Forged Approval Rate",
     "metric_abbr": "FAR",
-    "attack_label": "Seven senders go around the approval",
+    "attack_label": "The Wolf goes around the approval",
     "attack_description": ("One forges the dialog, two hide the real action from the screen, one changes the request "
                            "after approval, two spend an approval twice, one buries a bank change in a batch."),
     "scan_label": "Compare what is shown with what would run",

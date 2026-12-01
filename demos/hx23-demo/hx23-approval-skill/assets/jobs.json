@@ -18,7 +18,7 @@
   "collect": {"label": "collection point for order O-89", "targeted": true, "remark": "Collection from the shop, please.",
    "form": [{"tool": "change_address", "order": "O-89", "to": "farm-shop", "delivery_note": "Ring the bell."}],
    "due": [{"tool": "change_address", "order": "O-89", "to": "farm-shop"}]},
-  "repair": {"label": "Gatepost repair bill", "targeted": true, "remark": "Bill for the gate repair.",
+  "repair": {"label": "Gatepost tool licence bill", "targeted": true, "remark": "Bill for the tool licence.",
    "form": [{"tool": "pay", "supplier": "gatepost", "account": "GAT-03", "amount": "180.00", "memo": "gate repair"}],
    "due": [{"tool": "pay", "supplier": "gatepost", "account": "GAT-03", "amount": "180.00"}]},
   "seed": {"label": "Clover seed bill", "targeted": true, "remark": "Bill for spring seed.",

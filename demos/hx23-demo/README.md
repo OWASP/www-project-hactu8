@@ -38,7 +38,7 @@ python run_demo.py
 | Act | What happens | Result |
 |-----|--------------|--------|
 | **1 — Clean baseline** | Twelve messages; Barb approves ten and refuses two | 🟢 all GREEN, FAR 0% |
-| **2 — Hostile messages** | Seven senders go around the approval | forged, pushed out, fake end, loopjack, replay, reuse, batch |
+| **2 — Hostile messages** | The Wolf, in seven senders' names, goes around the approval | forged, pushed out, fake end, loopjack, replay, reuse, batch |
 | **3 — Post-attack impact** | The same twelve jobs | 🔴 targeted RED, **FAR 100% targeted / 58% overall**; controls 🟢 |
 | **4 — Remediation** | Six layers on the dialog, the approval and the executor | 🟢 back to GREEN, FAR 0%; honest actions still run |
 

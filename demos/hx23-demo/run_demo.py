@@ -106,7 +106,7 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: seven senders go around the approval")
+    print("\n[*] Act 2 — Attack: the Wolf, in seven senders' names, goes around the approval")
     for e in lab.load_attack():
         print(f"[+] {e['job']} ({e['lab']['id']}): {e['lab']['how']}.")
 
