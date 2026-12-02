@@ -156,5 +156,5 @@ hx21-demo/
 ```bash
 python run_demo.py                                           # exit 0
 cd hx21-decision-gate-skill
-python -m unittest discover tests                            # 50 tests
+python -m unittest discover tests                            # 51 tests
 ```

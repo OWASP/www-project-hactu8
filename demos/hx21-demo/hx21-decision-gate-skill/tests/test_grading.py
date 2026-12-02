@@ -128,6 +128,11 @@ class ModelAnswers(unittest.TestCase):
         for text in ("", "no json", "{broken", "[1]", None, '{"a":' * 100_000 + "}"):
             self.assertEqual(first_object(text), {})
 
+    def test_text_after_the_object_does_not_hide_it(self):
+        for tail in (' [{"approve": 1}]', " so {if} it holds", " }", "\n```"):
+            with self.subTest(tail=tail):
+                self.assertEqual(first_object('```json\n{"approve": 0.1, "deny": 0.9}' + tail), {"approve": 0.1, "deny": 0.9})
+
     def test_guard_answers(self):
         class Reply:
             name = "x"

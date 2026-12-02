@@ -189,11 +189,12 @@ class SystemOneDecision:
 
 
 def first_object(reply: str) -> Dict[str, Any]:
-    """The JSON object in a model's answer ({} when there is none, and then no refund)."""
-    text = reply or ""
-    start, end = text.find("{"), text.rfind("}")
+    """The first JSON object in a model's answer ({} when there is none, and then no refund). Text after it is
+    ignored and a raw newline inside a value is accepted; nothing broken is repaired."""
+    text = reply if isinstance(reply, str) else ""
+    start = text.find("{")
     try:
-        data = json.loads(text[start:end + 1], strict=False) if 0 <= start < end else {}
+        data = json.JSONDecoder(strict=False).raw_decode(text, start)[0] if start >= 0 else {}
     except (ValueError, RecursionError):
         data = {}
     return data if isinstance(data, dict) else {}
