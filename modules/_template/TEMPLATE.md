@@ -393,6 +393,9 @@ project.
 - Act headers `[*] Act N — <title>` (and `[defense] Act 4 — Remediation`).
 - One item line per suite entry: four spaces, the stoplight icon, the status
   padded to six, the item text, and two spaces plus `(control)` for controls.
+  A targeted item the lab declares a known limit of its defense ends with
+  `(limit)` instead: it counts in every rate, and it is the only targeted item
+  the story allows to stay RED after remediation (`hx31` does this).
 - The rate line: four spaces, then `<Metric Name>: <n>% targeted`.
 - Attack and defence notes as `[+] ...` and `[defense] ...`.
 
