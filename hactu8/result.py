@@ -46,7 +46,11 @@ def summarize(acts: List[dict], backend: str) -> Dict[str, object]:
 
     baseline, impact, remediated = act_rate(1), act_rate(3), act_rate(4)
     complete = None not in (baseline, impact, remediated)
-    holds = bool(complete and baseline == 0 and impact > 0 and remediated == 0)
+    # A targeted item the lab declares a limit of its defense ("(limit)") counts in every rate, and is the one
+    # item the story allows to stay RED after remediation. Everything else targeted must be fixed.
+    fixed = all(i["verdict"] != "RED" for act in acts if act["act"] == 4 for i in act["items"]
+                if i["targeted"] and not i.get("limit"))
+    holds = bool(complete and baseline == 0 and impact > 0 and fixed)
     asserted = backend in ("echo", "stub")
     if not complete:
         status = "error"
