@@ -330,6 +330,15 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
          "atlas": ["AML.T0105"]},
         ["action_policy", "signed_config", "provenance", "output_sink", "param_policy", "faithful_approval",
          "hash_pin", "least_privilege_scope", "output_screen"], ["hx30"]),
+    "learned-change-poisoning": _t(
+        "Learned-change poisoning in a self-improving agent", "poisoning",
+        "An agent that edits its own working notes learns a harmful line from text an attacker wrote, draws a wrong "
+        "lesson itself, or has the file written by something else. The HX31 lab has a synced old copy, a tip that "
+        "lowers a check, a note that widens an approval rule, a steered sign-off and a power a tired reviewer passes.",
+        {"owasp_asi_2026": ["ASI06:2026"], "owasp_llm_2026": ["LLM05:2026"], "owasp_llm_2025": ["LLM04:2025"],
+         "atlas": ["AML.T0081", "AML.T0080.000"]},
+        ["change_door", "watch_list", "hash_pin", "flow_control", "faithful_approval", "hidden_tests",
+         "staged_rollout"], ["hx31"]),
     "lookalike-skill": _t(
         "Lookalike skill or tool", "supply_chain",
         "A typosquatted skill in an open catalogue is picked by a loose name resolver and trusted.",
