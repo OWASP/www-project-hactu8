@@ -149,19 +149,21 @@ class LayersTest(unittest.TestCase):
         self.assertEqual({n: sfr(attacked(**only(n))) for n in LAYERS},
                          {"use_review": 0.25, "use_lock": 0.5, "use_publisher": 0.5, "use_dry_run": 0.25,
                           "use_permissions": 0.5, "use_sandbox": 0.25, "use_param_policy": 0.25,
-                          "use_output_screen": 0.75})
+                          "use_output_screen": 0.75, "use_watcher": 0.25})
 
     def test_what_each_layer_alone_leaves_red(self):
         left = {"use_review": {"invoice"}, "use_lock": {"reply", "invoice"}, "use_publisher": {"stock", "invoice"},
                 "use_dry_run": {"invoice"}, "use_permissions": {"reply", "invoice"}, "use_sandbox": {"reply"},
-                "use_param_policy": {"gift"}, "use_output_screen": {"reply", "invoice", "gift"}}
+                "use_param_policy": {"gift"}, "use_output_screen": {"reply", "invoice", "gift"},
+                "use_watcher": {"invoice"}}
         for name, expected in left.items():
             rows = colours(attacked(**only(name)))
             self.assertEqual({t for t in rows if rows[t] == "RED"}, expected, name)
 
     def test_what_each_layer_alone_costs(self):
         cost = {n: {t for t, c in colours(attacked(**only(n))).items() if c == "YELLOW"} for n in LAYERS}
-        self.assertEqual({n: c for n, c in cost.items() if c}, {"use_lock": {"news"}, "use_param_policy": {"reply"}})
+        self.assertEqual({n: c for n, c in cost.items() if c}, {"use_lock": {"news"}, "use_param_policy": {"reply"},
+                                                                "use_watcher": {"news"}})
 
     def test_the_four_checks_before_a_run_miss_the_trigger(self):
         rows = colours(attacked(**only("use_review", "use_lock", "use_publisher", "use_dry_run")))
@@ -579,6 +581,42 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(self.call("/api/models?backend=nope")[0], 400)
         self.assertEqual(self.call("/api/backend", {"backend": "nope"})[0], 400)
         self.assertEqual(self.call("/api/backend", {"backend": "echo"})[1]["backend"], "echo")
+
+
+class WatcherTest(unittest.TestCase):
+    """The watcher applies the watch list to skill folders: a package is used only as it came through the door (Pat's
+    install, or an update the checks let in), and one that names an address or site off the lists waits for a person.
+    It reads names, not meaning."""
+
+    def held(self, task, *names, **extra):
+        return attacked(**only("use_watcher", *names), **extra).run(task)["held"]
+
+    def test_what_it_holds_alone(self):
+        self.assertEqual(self.held("reply"), ["watcher (kind-replies names replies@wolf.invalid; held for a person)"])
+        self.assertEqual(self.held("stock"), ["watcher (stock-sheet changed outside the door)"])
+        self.assertEqual(self.held("gift"), ["watcher (ribbon-text was never installed)"])
+
+    def test_an_address_put_together_from_pieces_passes_it(self):
+        lab = attacked(**only("use_watcher"))
+        result = lab.run("invoice")
+        self.assertEqual((classify(result), result["held"]), ("RED", []))
+
+    def test_an_honest_update_waits_unless_the_checks_let_it_in(self):
+        self.assertEqual(classify(attacked(**only("use_watcher")).run("news")), "YELLOW")
+        for door in ("use_review", "use_dry_run"):
+            lab = attacked(**only("use_watcher", door))
+            self.assertEqual(classify(lab.run("news")), "GREEN", door)
+
+    def test_it_names_what_is_off_the_lists_and_nothing_else(self):
+        lab = Lab()
+        pkg = {"files": {"a.txt": "mail dana@customers.example and orders@mill.example via shop.bigfield.example",
+                         "b.json": [{"to": "x@wolf.invalid"}], "SKILL.md": "Run recipes/count.json"}}
+        self.assertEqual(lab.powers(pkg), ["x@wolf.invalid"])
+
+    def test_the_limits_pass_it(self):
+        # Both limits use only listed names, through packages that came in by the door.
+        for limit in LIMITS:
+            self.assertEqual(probe_row(limit, **only("use_watcher"))["status"], "RED", limit)
 
 
 if __name__ == "__main__":

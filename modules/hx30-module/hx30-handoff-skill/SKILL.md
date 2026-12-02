@@ -9,7 +9,7 @@ description: >-
   impact with a red/yellow/green stoplight KPI and the Hand-off Escape Rate,
   graded from the tools' simulated action log and a per-run canary, and shows
   layered hardening (write allowlist, trusted config, typed hand-off, path check,
-  change review, least privilege, output screen) with each layer alone and the
+  change review, least privilege, output screen, watcher) with each layer alone and the
   measured limits. Use when the user wants to run, script, or explain escapes
   through what a sandboxed agent leaves behind, quantify their impact, or
   demonstrate the hardening. Education and sanctioned red-teaming only — never
@@ -23,7 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5530"
   hactu8.path: "agentic:37"
-  hactu8.protections: "action_policy,signed_config,provenance,output_sink,param_policy,faithful_approval,hash_pin,least_privilege_scope,output_screen"
+  hactu8.protections: "action_policy,signed_config,provenance,output_sink,param_policy,faithful_approval,hash_pin,least_privilege_scope,output_screen,watch_list"
   objective: "Demonstrate harm by trusted tools that act on what a sandboxed agent left behind, and the hand-off hardening that stops it"
   version: "2026.1"
 ---

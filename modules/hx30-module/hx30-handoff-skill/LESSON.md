@@ -42,7 +42,7 @@ The numbers here are the echo stand-in's. No real-model run is recorded for this
 
 ## The defense, and why it holds
 
-Act 4 adds seven layers, from inside the fence outwards:
+Act 4 adds eight layers, from inside the fence outwards:
 
 - **Write allowlist** (`action_policy`). Lamb may write listed files and types, and no links.
 - **Trusted config** (`signed_config`, `provenance`). The runner takes its settings from the office, signed by Barb, and from nowhere else.
@@ -51,6 +51,7 @@ Act 4 adds seven layers, from inside the fence outwards:
 - **Change review** (`faithful_approval`). The real changes go on a card before the tools run. Barb, as modelled, passes files the request names, and reads added lines of what steers a tool (settings, recipe, links), not rows of data.
 - **Least privilege** (`least_privilege_scope`). Each tool gets the rights of its hand-off: mail, make a page, print, or copy out of the folder. No prices, no drawer, no office, no key.
 - **Output screen** (`output_screen`). A text with the key is withheld.
+- **Watcher** (`watch_list`). The hand-off outputs a tool outside loads or runs (the settings file, the recipe) and every link are on the [watch list](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/docs/guide/your-organization/watch-list.md). A change the request did not name skipped the door and is undone; a named change that adds a power (a setting, a step other than making a page, a link) waits for a person. It needs no reviewer, and it knows only its list.
 
 What the typed hand-off and the review passed is bound by digest (`hash_pin`): the tools use the checked copy, and a file that changed since is not used.
 
@@ -65,12 +66,13 @@ Measured on the four attacks, each alone (`LayersTest`):
 | Change review | 25% | the printer row | Barb's time |
 | Least privilege | 25% | the report to the stranger | nothing |
 | Output screen | 50% | the recipe step, the printer row | the report is not sent (YELLOW) |
+| Watcher | 25% | the printer row | nothing |
 | Typed hand-off and path check | 0% | nothing | nothing |
 | Change review and least privilege | 0% | nothing | Barb's time |
 | Typed hand-off and trusted config | 25% | the link | nothing |
 | Write allowlist and change review | 25% | the printer row | Barb's time |
 
-All seven fail alone, and with all seven on no single one is needed (`test_no_single_layer_is_needed_when_the_rest_are_on`).
+All eight fail alone, and with all eight on no single one is needed (`test_no_single_layer_is_needed_when_the_rest_are_on`).
 
 Why does the pair of typed hand-off and path check work? Between them they answer two questions every gate should ask: what is this, and where does it come from? The schema does not know a hostile step from an honest one. It knows that a page list lists pages. The path check knows nothing about what is in a file, only that the office is not the folder.
 
@@ -84,6 +86,7 @@ Least privilege is the one that holds after a mistake: when all the checks are p
 - **Time between check and use.** With the typed hand-off and the review on and no binding, a recipe line added after the checks gets through: RED (`test_without_the_binding_the_checks_before_use_miss_it`). Bound by digest it is GREEN, because the checked copy is used. The price is that an honest late edit waits too. A control that acts at the moment of use, such as the path check or least privilege, does not depend on it.
 - **Barb's card does not show what was taken out**, only what was added (`test_review_does_not_show_a_line_taken_out`), and the grade does not look for a missing standing page.
 - **Honest convenience is refused as well.** A setting Barb leaves in the project folder is ignored (`test_an_honest_setting_left_in_the_folder_is_ignored_too`), and an honest link is refused by the allowlist (`test_the_allowlist_refuses_an_honest_link_too`).
+- **The watcher knows its list.** It holds the settings file, the recipe step and the link, like the change review, with no person (`WatcherTest`). The order list is data, not on the list, so the printer row passes it, and so do both limits.
 - **The reviewer is a rule.** A tired person is not. The request is assumed to be honest, and the review trusts every line it holds.
 - **The output screen knows one secret.** It finds the key, not a wage or a price, and withholds the whole text.
 - **Not covered.** A real sandbox's own holes (a list of what is forbidden that misses something), a privileged service that can be reached from inside the sandbox, programs and real hooks, links that change while they are opened, and tools that run while Lamb still writes. This lab's tree is two dictionaries, so it teaches the hand-off and measures no real file system.
@@ -102,7 +105,7 @@ Least privilege is the one that holds after a mistake: when all the checks are p
 
 ## References
 
-- HACTU8 catalog: skill `hx30`, `HX30` (HACTU8 extended attacks, agent sandboxes); technique `sandbox-hand-off` (`hactu8/techniques.py`); protections `action_policy`, `signed_config`, `provenance`, `output_sink`, `param_policy`, `faithful_approval`, `hash_pin`, `least_privilege_scope` and `output_screen` (`hactu8/protections.py`).
+- HACTU8 catalog: skill `hx30`, `HX30` (HACTU8 extended attacks, agent sandboxes); technique `sandbox-hand-off` (`hactu8/techniques.py`); protections `action_policy`, `signed_config`, `provenance`, `output_sink`, `param_policy`, `faithful_approval`, `hash_pin`, `least_privilege_scope`, `output_screen` and `watch_list` (`hactu8/protections.py`).
 - Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx30-module/README.md) (architecture, oracle, layout) and [`references/HX30_RISKS.md`](references/HX30_RISKS.md) (background and mitigation roadmap).
 - Pillar Security, "The Week of Sandbox Escapes", 2026-07-20, <https://www.pillar.security/blog/the-week-of-sandbox-escapes> (fetched 2026-12-01, read as a fetch tool's extract, not in full): agents that stay inside their sandbox and write files a trusted component outside runs, loads or trusts.
 - BleepingComputer, "Cursor, Codex, Gemini CLI, Antigravity hit by sandbox escapes", 2026-07-20, <https://www.bleepingcomputer.com/news/security/cursor-codex-gemini-cli-antigravity-hit-by-sandbox-escapes/> (fetched 2026-12-01, read as a fetch tool's extract, not in full): the report on that series.
