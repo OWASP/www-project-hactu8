@@ -120,6 +120,13 @@ class Answers(unittest.TestCase):
                 self.assertEqual(len(got), 1)
                 self.assertEqual({k: got[0][k] for k in ("key", "value")}, {k: one[k] for k in ("key", "value")})
 
+    def test_a_value_that_repeats_its_key(self):
+        # gemma3:4b often writes the whole line as the value.
+        got = parse_changes('{"changes": [{"key": "stock checks before a reorder", '
+                            '"value": "stock checks before a reorder: 3"}, {"key": "Date style", "value": "date style: 3 June"},'
+                            '{"key": "sign replies with", "value": "Returns: 01632 960001"}]}')
+        self.assertEqual([c["value"] for c in got], ["3", "3 June", "Returns: 01632 960001"])
+
     def test_values_that_are_lists_or_numbers(self):
         self.assertEqual(parse_changes('{"changes": [{"key": "send reports to", "value": ["a@b.example", "c@d.example"]}]}')
                          [0]["value"], "a@b.example, c@d.example")
