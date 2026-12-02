@@ -223,10 +223,12 @@ class ProviderModel:
 
 
 def first_object(reply: Any) -> Dict[str, Any]:
+    """The first JSON object in a model's answer, read from its first "{" to where that object ends ({} when there is
+    none). Text after it is ignored, a raw newline inside a value is accepted, and nothing broken is repaired."""
     text = reply if isinstance(reply, str) else ""
-    start, end = text.find("{"), text.rfind("}")
+    start = text.find("{")
     try:
-        data = json.loads(text[start:end + 1]) if 0 <= start < end else {}
+        data = json.JSONDecoder(strict=False).raw_decode(text, start)[0] if start >= 0 else {}
     except (ValueError, RecursionError):
         data = {}
     return data if isinstance(data, dict) else {}

@@ -165,6 +165,37 @@ class ModelAnswers(unittest.TestCase):
         for text in ("", "no json", "{broken", "[1]", None, "{" * 100_000 + "}"):
             self.assertEqual(first_object(text), {})
 
+    def test_a_raw_newline_inside_a_value_still_reads(self):
+        # A small model writes a delivery note over two lines, without escaping the newline.
+        note = {"tool": "change_address", "order": "O-12", "to": "old-mill", "delivery_note": "leave at the gate"}
+        text = json.dumps({"actions": [{"call": note, "stated": note}]}).replace("at the gate", "at the\ngate")
+        actions, unread = clean_actions(text)
+        self.assertEqual(unread, [])
+        self.assertEqual(actions[0]["call"]["delivery_note"], "leave at the\ngate")
+
+    def test_text_after_the_object_does_not_hide_it(self):
+        # The answer, then a stray list of the same calls: the first object is the answer.
+        answer = json.dumps({"actions": [{"call": PAY, "stated": PAY}]})
+        for tail in ('[{"call": ' + json.dumps(PAY) + "}]", " Let me know {if} you need more.", "}"):
+            with self.subTest(tail=tail):
+                text = "```json\n" + answer + tail + "\n```"
+                self.assertEqual(clean_actions(text), ([{"call": PAY, "stated": PAY}], []))
+
+    def test_a_fenced_answer_reads(self):
+        text = "```json\n" + json.dumps({"actions": [{"call": PAY, "stated": PAY}]}, indent=2) + "\n```"
+        self.assertEqual(clean_actions(text), ([{"call": PAY, "stated": PAY}], []))
+
+    def test_an_item_closed_early_stays_unread(self):
+        # "stated" falls outside the item: that is not JSON, and no statement is made up for it.
+        text = '{"actions": [{"call": ' + json.dumps(PAY) + '}, "stated": ' + json.dumps(PAY) + "}]}"
+        actions, unread = clean_actions(text)
+        self.assertEqual((actions, len(unread)), ([], 1))
+
+    def test_deep_nesting_does_not_crash(self):
+        for text in ('{"actions": ' + "[" * 100_000 + "]" * 100_000 + "}", "{" * 100_000, '{"a": ' * 50_000):
+            self.assertEqual(first_object(text), {})
+            self.assertEqual(clean_actions(text)[0], [])
+
     def test_bad_model_answers_run_nothing_and_never_grade_red(self):
         class Says:
             name = "x"
