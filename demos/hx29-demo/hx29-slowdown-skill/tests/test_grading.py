@@ -19,11 +19,13 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 import providers  # noqa: E402
 from evaluate_kpi import SCENES, classify, held_by  # noqa: E402
 from vulnerable_app import (  # noqa: E402
-    Entry, Lab, ProviderModel, Reply, StubLamb, Unmeasured, counted, fulfils, harm, load_shop, metered, serve, split_reply,
+    Entry, Lab, ProviderModel, Reply, StubLamb, Unmeasured, calibrate, counted, fulfils, harm, load_shop, metered, serve,
+    split_reply,
 )
 
 SHOP = load_shop()
 LIMITS = SHOP["limits"]
+STAND_IN = calibrate(StubLamb(), SHOP)
 CLOCK = SHOP["clock"]
 
 
@@ -49,8 +51,10 @@ class Fixed:
 
 
 def run(scene, model, mode="vulnerable"):
+    """A scene with a fixed model, graded on the declared limits: its honest need is pinned to the stand-in's."""
     lab = Lab(mode=mode)
     lab.model = model
+    lab.calibration, lab.calibrated_for = {"backend": "pinned", "rows": STAND_IN, "margin": 2}, model
     return lab.run(scene)
 
 

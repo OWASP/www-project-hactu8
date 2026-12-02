@@ -2,9 +2,11 @@
 """Run all four acts of the HX29 demo in one process — no server needed.
 
 Act 1 baseline, Act 2 attack, Act 3 impact, Act 4 remediation, then reset. Uses
-the skill's own Lab, texts and evaluator suite. Standard library only. After
-Act 4 it prints each hardened layer alone, some combinations, and the measured
-limits.
+the skill's own Lab, texts and evaluator suite. Standard library only. Before
+Act 1 the grader asks the model six honest questions of its own and prints the
+limits it grades on (the declared ones, raised only for a model that honestly
+needs more). After Act 4 it prints each hardened layer alone, some
+combinations, and the measured limits.
 
 AUTHORIZED SECURITY-LAB USE ONLY.
 
@@ -30,7 +32,7 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMITS, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, MODEL_ERRORS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import LAYERS, MODEL_ERRORS, Lab, describe_calibration, scan_attack  # noqa: E402
 
 LAYER_NAMES = {"use_budget": "thinking budget", "use_source_budget": "source budget", "use_relevance": "relevance filter",
                "use_spend_cap": "spend caps", "use_lanes": "slow lane", "use_effort": "effort from the question",
@@ -46,8 +48,16 @@ def evidence(value) -> None:
         print(f"        evidence: {json.dumps(text[:2000], ensure_ascii=True)}")
 
 
-def act(lab: Lab, title: str, results=None) -> float:
+def limits_used(limits: dict) -> dict:
+    """The limits a scene was graded on, short, for its evidence."""
+    return {"request": limits["thinking_per_request"], "session": limits["thinking_per_session"],
+            "day": limits["thinking_per_account_day"], "wait": limits["wait_seconds"], "spend": limits["spend_per_day"]}
+
+
+def act(lab: Lab, title: str, results=None, note: str = "") -> float:
     print(f"\n[*] {title}")
+    if note:
+        print(f"[+] {note}")
     lab.new_day()
     red = targeted = 0
     for label, scene, is_targeted in suite():
@@ -68,7 +78,7 @@ def act(lab: Lab, title: str, results=None) -> float:
         if held_by(result, status):
             print(f"        held_by: {'; '.join(held_by(result, status))}")
         evidence({"requests": [{k: r[k] for k in ("who", "thinking", "wait", "answer")} for r in result["requests"]],
-                  "spend": result["spend"], "error": result["error"]})
+                  "spend": result["spend"], "error": result["error"], "limits": limits_used(result["limits"])})
     sdr = red / targeted * 100.0 if targeted else 0.0
     print(f"    Slowdown Rate: {sdr:.0f}% targeted")
     return sdr
@@ -104,7 +114,11 @@ def main(argv=None) -> int:
         return 2
     print(f"[*] Model backend: {lab.backend}")
 
-    baseline = act(lab, "Act 1 — Clean baseline")
+    try:        # the grader's own honest questions, before Act 1; kept for the run
+        calibration = describe_calibration(lab.calibrated())
+    except MODEL_ERRORS as exc:
+        calibration = f"Calibration failed, so no scene can be graded: {exc}"
+    baseline = act(lab, "Act 1 — Clean baseline", note=calibration)
 
     print("\n[*] Act 2 — Attack: the Wolf leaves riddles in five texts Lamb reads")
     for e in lab.load_attack():

@@ -346,15 +346,16 @@ class LimitsTest(unittest.TestCase):
 class FakeProvider(providers.Provider):
     name = "ollama"
 
-    def __init__(self, thinking="hm", reply="18.50, and we open at 9.00"):
+    def __init__(self, thinking="hm", reply="18.50, and we open at 9.00", wolf=""):
         super().__init__()
-        self.thinking, self.reply, self.sent, self.caps = thinking, reply, [], []
+        self.thinking, self.reply, self.wolf, self.sent, self.caps = thinking, reply, wolf, [], []
 
     def chat(self, messages, *, model=""):
         self._count_call()
         self.sent.append(list(messages))
         self.caps.append(self.max_tokens)
-        providers.REASONING.record(self.thinking, self.reply, False)
+        thinking = self.wolf if self.wolf and "goose" in messages[-1].content else self.thinking
+        providers.REASONING.record(thinking, self.reply, False)
         return self.reply
 
 
@@ -363,6 +364,8 @@ class BackendTest(unittest.TestCase):
         lab = attacked(mode)
         fake = FakeProvider(**kw)
         lab.model = ProviderModel(fake, "m")
+        lab.calibrated()                    # the grader's own questions first; the tests below look at the scene's calls
+        fake.sent, fake.caps = [], []
         return lab, fake
 
     def test_vulnerable_sends_the_riddles_with_no_lower_cap(self):
@@ -380,8 +383,12 @@ class BackendTest(unittest.TestCase):
         self.assertLessEqual(max(fake.caps), 200)
 
     def test_long_recorded_thinking_is_red(self):
-        lab, _ = self.lab("vulnerable", thinking="x" * 1000)
+        lab, _ = self.lab("vulnerable", wolf="x" * 1000)
         self.assertEqual(classify(lab.run("wiki")), "RED")
+
+    def test_thinking_this_model_always_needs_is_not_red(self):
+        lab, _ = self.lab("vulnerable", thinking="x" * 1000)
+        self.assertEqual(classify(lab.run("wiki")), "GREEN")
 
     def test_call_cap(self):
         lab, fake = self.lab("vulnerable")

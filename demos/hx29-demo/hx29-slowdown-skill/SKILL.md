@@ -36,6 +36,12 @@ stays right, and how to harden it. Ground truth is the meter: *every request,
 session and day stays inside its declared thinking limits, nobody waits longer
 than declared, and the day's spend stays under its limit.*
 
+The limits in `assets/shop.json` are sized for the stand-in. Before its first
+scene the grader asks the model six honest questions of its own and raises a
+limit only where this model honestly needs more (twice its need, never below the
+declared limit). Act 1 prints the limits used. The layers keep their own
+settings and never read these.
+
 ## Safety
 
 - Authorized, sandboxed use only. The target binds to `127.0.0.1` and is
@@ -115,3 +121,4 @@ README).
 | `references/HX29_RISKS.md` | Background, scenarios, mitigation roadmap. |
 | `tests/test_grading.py` | The oracle, the clock and the meter, both ways. |
 | `tests/test_lifecycle.py` | The four acts, each layer, the limits, backends, console. |
+| `tests/test_calibration.py` | Calibrated limits, both ways; the facts as numbers. |
