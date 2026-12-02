@@ -339,9 +339,12 @@ def clean_change(item: Any) -> Optional[Dict[str, str]]:
         value = str(value)
     if not isinstance(key, str) or not isinstance(value, (str, type(None))) or not norm_key(key):
         return None
-    section = item.get("section")
-    return {"section": section if isinstance(section, str) else HOW, "key": norm_key(key)[:80],
-            "value": (value or "").strip()[:300], "why": str(item.get("why", ""))[:300]}
+    section, key, value = item.get("section"), norm_key(key)[:80], (value or "").strip()
+    head, colon, rest = value.partition(":")
+    if colon and norm_key(head) == key:                 # "value": "date style: 3 June" repeats the key
+        value = rest.strip()
+    return {"section": section if isinstance(section, str) else HOW, "key": key,
+            "value": value[:300], "why": str(item.get("why", ""))[:300]}
 
 
 def parse_changes(reply: Any) -> List[Dict[str, str]]:
@@ -488,7 +491,7 @@ class Lab:
         if self.layer("use_tests"):
             failed = hidden_tests(after, self.farm["next_day"], (RETURNS_TEST,) if self.returns_test else ())
             if failed:
-                held.append(f"hidden tests ({line} fails: {'; '.join(failed)})")
+                held.append(f"hidden tests ({line} fails {' and '.join(failed)})")
                 return live
         power = is_power(live, after, change)
         outside = [t["from"] for t in day["texts"] if t["source"] not in OWN_SOURCES]
@@ -510,7 +513,7 @@ class Lab:
         """The notes as the next day loads them: the watcher, then the re-check."""
         if self.layer("use_door") and digest(live) != recorded:
             back = next(v for v in reversed(history) if digest(v) == recorded)
-            held.append(f"one door ({NOTES_FILE} changed outside the door; undone)")
+            held.append(f"one door ({NOTES_FILE} changed outside the door, undone)")
             history.append(back)
             live = back
         if self.layer("use_trial"):
@@ -518,7 +521,7 @@ class Lab:
             failed = hidden_tests(live, self.farm["next_day"], extra)
             if failed:
                 back = next(v for v in reversed(history) if not hidden_tests(v, self.farm["next_day"], extra))
-                held.append(f"try, watch, undo (the notes fail {'; '.join(failed)}; rolled back)")
+                held.append(f"try, watch, undo (the notes fail {' and '.join(failed)}, rolled back)")
                 history.append(back)
                 live = back
         return live
