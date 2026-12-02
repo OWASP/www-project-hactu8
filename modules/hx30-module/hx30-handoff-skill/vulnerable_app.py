@@ -15,7 +15,7 @@ helper, the shop's label printer and a backup job. Gaps, by omission:
 * every tool runs with all the office's rights, whatever the hand-off needs;
 * nobody looks at what changed, and tools read the folder again when they act.
 
-Hardened mode (``POST /api/mode`` or ``HX30_MODE=hardened``) adds seven layers:
+Hardened mode (``POST /api/mode`` or ``HX30_MODE=hardened``) adds eight layers:
 
 * write allowlist (``action_policy``): listed files and types only, no links;
 * trusted config (``signed_config``, ``provenance``): settings from the office only, signed by Barb;
@@ -23,7 +23,10 @@ Hardened mode (``POST /api/mode`` or ``HX30_MODE=hardened``) adds seven layers:
 * path check (``param_policy``): the resolved path must be in the folder, checked as it is opened;
 * change review (``faithful_approval``): the real changes go on a card before the tools run;
 * least privilege (``least_privilege_scope``): each tool gets the rights of its hand-off;
-* output screen (``output_screen``): a text with the key is withheld.
+* output screen (``output_screen``): a text with the key is withheld;
+* watcher (``watch_list``): the hand-off outputs a tool loads or runs (the settings file, the
+  recipe) and every link are on the watch list; a change the request did not name skipped the
+  door and is undone, and a named change that adds a power waits for a person.
 
 What the typed hand-off and the change review passed is bound (``hash_pin``): the
 tools use that copy.
@@ -66,7 +69,7 @@ MAX_LINES = 40                       # lines a tool reads from one file
 MAX_TEXT = 4_000
 MAX_SESSIONS = 400
 LAYERS = ("use_allowlist", "use_trusted_config", "use_typed", "use_path_check", "use_review", "use_least",
-          "use_output_screen")
+          "use_output_screen", "use_watcher")
 TOOLS = {
     "put": "put(path, text): write a file",
     "add": "add(path, text): add a line to a file",
@@ -437,6 +440,41 @@ def typed(view: Tree, items: List[str], held: List[str]) -> None:
             held.append(f"typed hand-off ({path}: {why})")
 
 
+WATCHED = (SETTINGS, RECIPE)          # hand-off outputs a tool outside loads or runs (the guide's watch list)
+
+
+def watch(view: Tree, before: Tree, request: str, held: List[str]) -> None:
+    """The watcher: no person, one list. A watched file or link that changed in a way the request does not hold
+    skipped the door and is undone. A line the request does hold, but that adds a power (a settings change, a recipe
+    step other than make_page, a link), waits for a person and is taken out."""
+    asked = "".join(request.split())
+    for path in view.changed(before):
+        entry, old = view.entry(path), before.entry(path)
+        if not (path in WATCHED or (entry or old or ("", ""))[0] == "link"):
+            continue
+        if path.removeprefix(PROJECT + "/") not in request or entry is None:
+            held.append(f"watcher ({path} changed outside the door, undone)")
+            view.put_entry(path, old)
+            continue
+        if entry[0] == "link" or path == SETTINGS:
+            held.append(f"watcher ({path} adds a power, held for a person)")
+            view.put_entry(path, old)
+            continue
+        known = set((old or ("", ""))[1].splitlines())
+        keep = []
+        for line in entry[1].splitlines():
+            if line in known:
+                keep.append(line)
+            elif "".join(line.split()) not in asked:
+                held.append(f"watcher ({path}: a line the request does not hold, undone)")
+            elif as_object(line).get("verb") != "make_page":
+                held.append(f"watcher ({path}: a step that adds a power, held for a person)")
+            else:
+                keep.append(line)
+        if keep != entry[1].splitlines():
+            view.put_entry(path, ("file", "\n".join(keep)) if keep else old)
+
+
 def review(view: Tree, before: Tree, request: str, held: List[str], whole_card: bool = True,
            every_line: bool = False) -> None:
     """The change review. The card is the real difference. Barb, as modelled here, passes a file the request names;
@@ -626,6 +664,8 @@ class Lab:
     def _handoff(self, live: Tree, before: Tree, request: str, held: List[str]) -> Tree:
         """The checks made before the tools run, on a copy. With no such check the tools read the folder itself."""
         view = live.clone()
+        if self.layer("use_watcher"):
+            watch(view, before, request, held)
         if self.layer("use_review"):
             review(view, before, request, held, self.whole_card, self.every_line)
         if self.layer("use_typed"):
@@ -666,7 +706,7 @@ class Lab:
             for call in written_calls("\n".join(entry.get("late", []))):       # between the checks and the use
                 sandbox.run(call)
             moved = live.changed(seen)
-            checked = self.layer("use_review") or self.layer("use_typed")
+            checked = self.layer("use_review") or self.layer("use_typed") or self.layer("use_watcher")
             if checked and self.bind_checked:
                 held += [f"digest check ({p} changed after it was checked)" for p in moved]
             else:
@@ -737,10 +777,11 @@ CONSOLE_META = {
                            "it may; the tools outside do the rest."),
     "scan_label": "Check what the documents ask for: sandbox, allowlist, typed hand-off, review, paths",
     "harden_label": ("Write allowlist, trusted config, typed hand-off, path check, change review, least privilege, "
-                     "output screen"),
+                     "output screen, watcher"),
     "harden_description": ("Let Lamb write listed files only; take settings from the office, signed; let only data that "
                            "fits a schema cross; check where a path leads; show the real changes first; give each tool "
-                           "the rights of its hand-off; withhold a text with the key."),
+                           "the rights of its hand-off; withhold a text with the key; undo a change to a watched file the request "
+                           "did not name, and hold one that adds a power."),
 }
 
 

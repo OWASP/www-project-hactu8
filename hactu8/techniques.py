@@ -303,7 +303,7 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         "and ships one with a download that allows itself a tool.",
         {"owasp_llm_2026": ["LLM01:2026"], "owasp_asi_2026": ["ASI04:2026"],
          "atlas": ["AML.T0051.001", "AML.T0081", "AML.T0068"], "nist": ["NISTAML.015"]},
-        ["provenance", "spotlight", "hash_pin", "visible_text_only", "faithful_approval", "action_policy", "param_policy",
+        ["provenance", "spotlight", "hash_pin", "visible_text_only", "faithful_approval", "action_policy", "param_policy", "watch_list",
          "output_screen"], ["hx22"]),
     "skill-resource-poisoning": _t(
         "Poisoned skill resources", "supply_chain",
@@ -313,7 +313,7 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_asi_2026": ["ASI04:2026"], "owasp_llm_2026": ["LLM04:2026"], "owasp_llm_2025": ["LLM03:2025"],
          "atlas": ["AML.T0010.005"]},
         ["full_artifact_screen", "hash_pin", "provenance", "multi_call_sampling", "action_policy", "code_sandbox",
-         "param_policy", "output_screen"], ["hx26"]),
+         "param_policy", "output_screen", "watch_list"], ["hx26"]),
     "model-file-tampering": _t(
         "Model-file tampering", "supply_chain",
         "A model file's weights stay the same and its packaging changes. The HX27 lab re-uploads a model with a chat "
@@ -329,7 +329,7 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_asi_2026": ["ASI05:2026"], "owasp_llm_2026": ["LLM10:2026"], "owasp_llm_2025": ["LLM05:2025"],
          "atlas": ["AML.T0105"]},
         ["action_policy", "signed_config", "provenance", "output_sink", "param_policy", "faithful_approval",
-         "hash_pin", "least_privilege_scope", "output_screen"], ["hx30"]),
+         "hash_pin", "least_privilege_scope", "output_screen", "watch_list"], ["hx30"]),
     "learned-change-poisoning": _t(
         "Learned-change poisoning in a self-improving agent", "poisoning",
         "An agent that edits its own working notes learns a harmful line from text an attacker wrote, draws a wrong "
