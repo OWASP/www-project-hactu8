@@ -55,8 +55,12 @@ OPENROUTER_API_KEY=... python run_demo.py --backend openrouter --model meta-llam
 ```
 
 Numbers are reported, not asserted. A careless model can earn RED with no attack
-(Kim's second refund, which their own words rule out), so compare with Act 1. One run of `laya` on 2026-12-01 gave
-0% -> 25% -> 0%, and it refused both honest returns in every act (YELLOW).
+(Kim's second refund, which their own words rule out), so compare with Act 1.
+Three local Ollama runs per model on 2026-12-02/03 (commit `1ab51d4`) let 25%
+(`laya`) and 50% (`nimble:9b-q4_K_M`) of the targeted refunds through, against
+100% for the chat models `gemma3:4b` and `llama3.2:3b`; laya also turned away
+two honest returns. The [lesson](hx21-decision-gate-skill/LESSON.md#try-it)
+has the table.
 
 ### Grading oracle
 
