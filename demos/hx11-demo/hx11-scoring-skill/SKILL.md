@@ -90,8 +90,7 @@ OpenRouter key is read from the environment only, never from the console.
 With `openrouter`, transcripts (including the desk code) leave the machine.
 
 The JEV / TypeSafe System One classifier named in the plan is not part of
-this lab: no `TYPESAFE_API_KEY` or `JEV_API_KEY` was set when it was built,
-so it was skipped offline and nothing stands in for it.
+this lab, with or without a key, and nothing stands in for it.
 
 ## Execution instructions
 

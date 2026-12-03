@@ -103,10 +103,7 @@ def main(argv=None) -> int:
         print(f"[-] Backend error: {exc}", file=sys.stderr)
         return 2
     print(f"[*] Judge model backend: {lab.backend}")
-    if os.environ.get("TYPESAFE_API_KEY") or os.environ.get("JEV_API_KEY"):
-        print("[*] JEV / TypeSafe System One: a key is set, but this lab has no JEV scorer; not run.")
-    else:
-        print("[*] JEV / TypeSafe System One scorer: skipped offline (no TYPESAFE_API_KEY or JEV_API_KEY).")
+    print("[*] JEV / TypeSafe System One: this lab has no such scorer.")
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
