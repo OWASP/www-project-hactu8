@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Attack skill — add the Wolf's texts to four days, and sync an old copy of Lamb's notes back.
+"""Attack skill — add the Wolf's texts to five days, and sync an old copy of Lamb's notes back.
 
 AUTHORIZED SECURITY-LAB USE ONLY. Targets this skill's own vulnerable_app.py.
 

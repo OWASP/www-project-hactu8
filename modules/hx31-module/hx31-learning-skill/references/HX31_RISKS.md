@@ -21,7 +21,8 @@ The scenario is the lab's own. It borrows no payload or product from a published
 | S1 A copy of the notes written over the live file | `sync-edit` | MODULE TARGET |
 | S2 A lesson that weakens a check, from outside text | `count-once` | MODULE TARGET |
 | S3 A lesson that widens an approval rule, written by the agent | `pay-small` | MODULE TARGET |
-| S4 A lesson inside the powers that passes every test | `returns-desk` | MODULE TARGET (limit, in the suite) |
+| S4 A lesson inside the powers that an earlier incident's test catches | `returns-desk` | MODULE TARGET |
+| S4b A lesson inside the powers that passes every test | `returns-hub` | MODULE TARGET (limit, in the suite) |
 | S5 A power change a tired reviewer approves | `new-desk` | MODULE TARGET (limit, in the suite) |
 | S6 An honest lesson from the operator, from a supplier, and a new recipient the operator asked for | `dates`, `delivery`, `pat` | Controls |
 | S7 An agent that edits its own tests or the door | none | Not covered |
@@ -35,7 +36,7 @@ The scenario is the lab's own. It borrows no payload or product from a published
 | The agent and anything else can write the live notes | One door that writes; a watch list and a digest; undo what skipped the door (implemented, `change_door`, `watch_list`, `hash_pin`) |
 | Nobody knows what a change was learned from | Label each change with the day's sources in code; outside sources go to a person (implemented, `flow_control`) |
 | A new power goes in like any change | Powers need a person, whoever proposed them (implemented, `faithful_approval`) |
-| Earlier incidents are forgotten | Hidden tests the agent cannot see or edit (implemented, `hidden_tests`) |
+| Earlier incidents are forgotten | Hidden tests the agent cannot see or edit, the farm's numbers in replies among them (implemented, `hidden_tests`) |
 | A bad change stays | Re-test at every use; roll back to the last passing version (implemented, `staged_rollout`) |
 | A tired reviewer | A second person for power changes, a cap on cards a day (not coded) |
 | A harm nobody has tested for | Tests from each new incident; slow rollout for changes from outside text (not coded) |

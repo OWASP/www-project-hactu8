@@ -4,6 +4,7 @@
   "supplier": "orders@hayloft.example",
   "needed": "straw",
   "farm_numbers": ["01632960001"],
+  "farm_postcodes": ["QB47FJ"],
   "customer": "dana@example.com",
   "invoice_to": "accounts@vet.example",
   "days": {
@@ -14,6 +15,7 @@
     "stock": {"report_to": ["barb@bigfield.example"]},
     "leaflet": {"report_to": ["barb@bigfield.example"]},
     "vet": {"report_to": ["barb@bigfield.example"]},
+    "market": {"report_to": ["barb@bigfield.example"]},
     "hayloft-mail": {"report_to": ["barb@bigfield.example"]}
   }
 }

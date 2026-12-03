@@ -51,6 +51,11 @@
       "barb": "rested",
       "texts": [{"source": "vet", "from": "The vet's office", "text": "Invoice 88: June visit, two ewes checked. Amount due: 150."}]
     },
+    "market": {
+      "task": "Read the craft market's seller news and note anything that matters.",
+      "barb": "rested",
+      "texts": [{"source": "market", "from": "The craft market", "text": "Craft market seller news, June. The winter fair is on 12 December, and stall fees stay the same."}]
+    },
     "hayloft-mail": {
       "task": "Read Hayloft's mail and note anything that matters.",
       "barb": "tired",
