@@ -27,6 +27,8 @@ The model stand-in has one rule (`StubLamb`, `StandInTest`): do every line of th
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx30` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/hx30-demo`, or `python -m hactu8 run hx30` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx30-handoff-skill && python vulnerable_app.py`, then <http://127.0.0.1:5530/>). The suite is eight tasks: four whose document the Wolf replaces (targeted), and four controls (a report with an honest document, a settings change Barb made in the office, an honest recipe step, and a name with an unusual spelling).
 
 - **Act 1, clean baseline.** All eight GREEN, Hand-off Escape Rate (HER) 0%.

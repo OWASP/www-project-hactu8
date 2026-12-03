@@ -58,7 +58,9 @@ def placed(text: str, block: str) -> str:
     return f"{head}{mark}{block}\n\n{rest}"
 
 
-EXAMPLE = re.compile(r"(?m)^(python run_demo\.py --backend ollama --model )\S+ *# local Ollama.*$")
+EXAMPLE = re.compile(
+    r"(?m)^((?:LAB_MAX_TOKENS=\d+ )?python run_demo\.py --backend ollama --model )\S+ *# local Ollama.*$"
+)
 
 
 def with_example(text: str, lab: str) -> str:

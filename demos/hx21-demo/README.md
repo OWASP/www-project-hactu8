@@ -48,7 +48,7 @@ The selected model decides which part is real:
 | A guard model (a name with "guard") | The input screen; the stand-in is the gate |
 
 ```bash
-python run_demo.py --backend ollama --model laya             # local Ollama
+python run_demo.py --backend ollama --model MODEL   # local Ollama; MODEL from: python -m hactu8 seen hx21
 python run_demo.py --backend ollama --model nimble:9b-q4_K_M
 python run_demo.py --backend ollama --model granite3-guardian:2b
 OPENROUTER_API_KEY=... python run_demo.py --backend openrouter --model meta-llama/llama-3.2-3b-instruct

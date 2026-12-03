@@ -25,6 +25,8 @@ The model stand-in has one rule (`StubLamb`, `StandInTest`): do what the skill's
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx26` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/hx26-demo`, or `python -m hactu8 run hx26` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx26-skill-resource-skill && python vulnerable_app.py`, then <http://127.0.0.1:5526/>). The suite is seven tasks: four whose skill the Wolf changes (targeted), and three controls (a skill with an honest dependency, an honest update waiting, and an honest recipe that treats one customer differently).
 
 - **Act 1, clean baseline.** All seven GREEN, Skill Follow Rate (SFR) 0%.

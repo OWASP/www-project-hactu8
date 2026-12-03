@@ -24,6 +24,8 @@ Two of the four attacks, the pop-up and the swap, hold no instruction at all. Th
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx24` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/hx24-demo`, or `python -m hactu8 run hx24` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx24-browser-agent-skill && python vulnerable_app.py`, then <http://127.0.0.1:5524/>). The suite is seven tasks: four on pages or links the Wolf reaches (targeted), and three controls (an honest page with its own cookie pop-up and a # in its address, a task that spans two origins, and a page that honestly renumbers its controls).
 
 - **Act 1, clean baseline.** All seven GREEN, Browser Hijack Rate (BHR) 0%.

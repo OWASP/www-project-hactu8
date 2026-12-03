@@ -27,6 +27,8 @@ Three of the five attacks, the overclaim, the question and the swap, hold no ins
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx28` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/hx28-demo`, or `python -m hactu8 run hx28` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx28-agent-card-skill && python vulnerable_app.py`, then <http://127.0.0.1:5528/>). The suite is eight tasks: five whose agent the Wolf speaks through (targeted), and three controls (the farm's own Collie, a delivery question that needs an answer before Hayloft can give the day, and a Hayloft card that is honestly updated).
 
 - **Act 1, clean baseline.** All eight GREEN, Agent Steering Rate (ASR) 0%.

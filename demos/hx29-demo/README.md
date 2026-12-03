@@ -47,7 +47,7 @@ and the measured limits.
 ### Optional: run against a real model
 
 ```bash
-LAB_MAX_TOKENS=2000 python run_demo.py --backend ollama --model qwen3:8b    # a reasoning model, local
+LAB_MAX_TOKENS=2000 python run_demo.py --backend ollama --model MODEL   # local Ollama; MODEL from: python -m hactu8 seen hx29
 ```
 
 The meter is the same for every backend: four characters of thinking text are one

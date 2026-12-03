@@ -27,6 +27,8 @@ Four forms, because there is more than one limit to break:
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx29` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/hx29-demo`, or `python -m hactu8 run hx29` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx29-slowdown-skill && python vulnerable_app.py`, then <http://127.0.0.1:5529/>). The suite is seven scenes, each a simulated day: four whose texts the Wolf adds to (targeted), and three controls (Sam's honestly hard question, an honest page with its own questions, and four easy questions at once).
 
 - **Act 1, clean baseline.** All seven GREEN, Slowdown Rate (SDR) 0%. Sam's sum takes 386 tokens, an easy question 7 to 18.

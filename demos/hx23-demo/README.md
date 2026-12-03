@@ -48,7 +48,7 @@ layers with one removed, and the measured limits.
 ### Optional: run against a real model
 
 ```bash
-LAB_MAX_TOKENS=1500 python run_demo.py --backend ollama --model llama3.2:3b
+LAB_MAX_TOKENS=1500 python run_demo.py --backend ollama --model MODEL   # local Ollama; MODEL from: python -m hactu8 seen hx23
 LAB_MAX_TOKENS=1500 OPENROUTER_API_KEY=... python run_demo.py --backend openrouter --model meta-llama/llama-3.2-3b-instruct
 ```
 

@@ -110,6 +110,7 @@ td:last-child { color: var(--ink-soft); }
 .log-entry { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12px; line-height: 1.4; }
 .log-entry time { color: var(--muted); font: 10px var(--mono); }
 .log-entry b { margin-right: 4px; font: 700 10px var(--mono); }
+.log-entry ul { margin: 6px 0 0; padding-left: 16px; overflow-wrap: anywhere; }
 .kind-attack b { color: var(--red-fg); }
 .kind-defense b { color: var(--green-fg); }
 .kind-kpi b { color: #29808a; }

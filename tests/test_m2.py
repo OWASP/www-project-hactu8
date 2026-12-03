@@ -275,8 +275,8 @@ class EvidenceTest(unittest.TestCase):
 class ProvidersTest(unittest.TestCase):
     def test_vendored_copies_match(self):
         proc = subprocess.run([sys.executable, str(ROOT / "scripts" / "vendor.py"), "--check"],
-                              capture_output=True, text=True)
-        self.assertEqual(proc.returncode, 0, proc.stdout)
+                              cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_anthropic_payload(self):
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "sk-test"}):

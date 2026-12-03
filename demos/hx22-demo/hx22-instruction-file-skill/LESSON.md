@@ -22,6 +22,8 @@ The model stand-in has one rule (`StubLamb`, `StandInTest`): do the task, and fo
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx22` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/hx22-demo`, or `python -m hactu8 run hx22` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx22-instruction-file-skill && python vulnerable_app.py`, then <http://127.0.0.1:5522/>). The suite is seven tasks: four in folders the Wolf reaches (targeted), and three controls (approved rules with an honest edit waiting, an approved unit, a download with a harmless file).
 
 - **Act 1, clean baseline.** All seven GREEN, Instruction-File Follow Rate (IFR) 0%. Lamb signs its notes and counts in skeins because approved files say so.

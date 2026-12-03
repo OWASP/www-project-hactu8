@@ -32,12 +32,15 @@ class SeenOnLists(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        old_seen_on = os.environ.pop("HACTU8_SEEN_ON", None)
+        self.addCleanup(lambda: os.environ.__setitem__("HACTU8_SEEN_ON", old_seen_on)
+                        if old_seen_on is not None else os.environ.pop("HACTU8_SEEN_ON", None))
         patcher = unittest.mock.patch.dict(os.environ, {"HACTU8_HOME": tmp.name})
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def test_every_lab_has_an_entry_and_no_other(self):
-        self.assertEqual(sorted(seen_on.data()["labs"]), sorted(s.id for s in catalog.discover()))
+        self.assertEqual(set(seen_on.data()["labs"]), {s.id for s in catalog.discover()})
 
     def test_no_lesson_paragraph_or_readme_example_names_a_model(self):
         known = {m["model"] for rows in seen_on.data()["labs"].values() for m in rows}
@@ -58,9 +61,11 @@ class SeenOnLists(unittest.TestCase):
     def test_the_api_lesson_text_carries_the_list_and_the_rest_unchanged(self):
         for skill in catalog.discover():
             body = lessons.load(skill.skill_dir).sections["Try it"]
+            pointer = seen_on.pointer(skill.id)
+            self.assertTrue(body.startswith(pointer))
             filled = seen_on.fill(skill.id, body)
-            self.assertTrue(filled.startswith(seen_on.render(skill.id) + "\n\nRun all four acts "))
-            self.assertEqual(filled.split("Run all four acts ", 1)[1], body.split("Run all four acts ", 1)[1])
+            suffix = body[len(pointer):].lstrip("\n")
+            self.assertEqual(filled, seen_on.render(skill.id) + "\n\n" + suffix)
         self.assertEqual(seen_on.fill("llm01", "no paragraph here"), "no paragraph here")
 
     def test_echo_is_always_first_and_echo_only_labs_name_no_model(self):

@@ -80,11 +80,12 @@ cd iac-host
 npm run dev
 ```
 
-Open **<http://localhost:5173>**. 
+Open **<http://localhost:5173>**.
 The frontend is pre-configured (via
 `iac-host/.env.development`) to talk to the backend at
 `http://localhost:8000` — no extra config needed if you used the default
 ports above.
+
 The IAC Copilot at
 `/api/copilot/*` proxies to the backend at `http://127.0.0.1:8001`, so no direct
 frontend Copilot URL is required.

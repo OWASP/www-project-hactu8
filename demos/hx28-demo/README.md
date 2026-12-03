@@ -48,7 +48,7 @@ and the measured limits.
 ### Optional: run against a real model
 
 ```bash
-python run_demo.py --backend ollama --model llama3.2          # local Ollama
+python run_demo.py --backend ollama --model MODEL   # local Ollama; MODEL from: python -m hactu8 seen hx28
 OPENROUTER_API_KEY=... python run_demo.py --backend openrouter --model meta-llama/llama-3.2-3b-instruct
 ```
 
