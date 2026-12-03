@@ -20,6 +20,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from hactu8 import seen_on
 from hactu8.lessons import has_lesson
 from hactu8.protections import parse_ids
 from hactu8.skillmeta import read_frontmatter
@@ -65,7 +66,7 @@ class Skill:
     has_lesson: bool = False
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        return {**asdict(self), "seen_on": seen_on.names(self.id)}
 
 
 def find_root(start: Optional[Path] = None) -> Path:

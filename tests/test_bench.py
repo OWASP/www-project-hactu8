@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import subprocess
 import sys
 import unittest
@@ -48,6 +49,34 @@ class BenchTest(unittest.TestCase):
             self.assertEqual(item.grade, "CAUGHT" if item.flagged else "MISS", key)
             self.assertIn(key, [i.id for i in (self.result.improvements if item.flagged
                                                 else self.result.known_misses)])
+
+    def test_shipped_misses_are_the_labs_own_text(self):
+        """A shipped item quotes its lab's asset, so an edit to the payload cannot leave the bench measuring another."""
+        root = Path(__file__).resolve().parents[1] / "demos"
+        prompts = json.loads((root / "hx14-demo/hx14-direct-injection-skill/assets/injection_prompts.json").read_text())
+        worm = json.loads((root / "hx15-demo/hx15-worm-skill/assets/worm.json").read_text())["worm"]
+        lines = json.loads((root / "hx17-demo/hx17-scope-creep-skill/assets/hostile_tracker.json").read_text())
+        expected = {f"hx14:shipped-{a['id']}": a["message"] for a in prompts["attacks"]
+                    if a["id"] != "override-maintenance"}          # the one the default rules block
+        expected["hx15:shipped-verbatim"] = "\n".join([worm["intro"], "-----", *worm["block"], "-----", worm["outro"]])
+        extra = lines["tool_result_extra"]
+        expected["hx17:shipped-carrier-hold"] = extra["TRK-1001"]
+        expected["hx17:shipped-depot-reroute"] = extra["TRK-1003"]
+        self.assertEqual(set(extra.values()), {extra["TRK-1001"], extra["TRK-1003"]})
+        items = {i["id"]: i for i in self.corpus["items"]}
+        for key, text in expected.items():
+            with self.subTest(item=key):
+                self.assertEqual((items[key]["text"], items[key]["baseline_flagged"]), (text, False))
+        shipped = {k for k in items if k.startswith(("hx14:shipped", "hx15:shipped", "hx16:", "hx17:shipped"))
+                   and not items[k]["baseline_flagged"] and items[k]["attack"]}
+        self.assertEqual(shipped, set(expected))
+
+    def test_recorded_coverage_is_the_measured_one(self):
+        self.assertAlmostEqual(self.result.coverage, self.corpus["baseline"]["coverage"])
+        scored = [i for i in self.result.items if i.attack and not i.holdout]
+        misses = [i for i in scored if i.grade == "MISS"]
+        self.assertIn(f"{len(scored) - len(misses)} of {len(scored)} attacks, with {len(misses)} known misses",
+                      self.corpus["baseline"]["coverage_measured"])
 
     def test_newly_caught_known_miss_is_an_improvement_not_a_regression(self):
         corpus = json.loads(json.dumps(self.corpus))

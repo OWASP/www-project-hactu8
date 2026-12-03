@@ -4,7 +4,7 @@ LLM04 showed a third-party tool changing under an assistant; this lab shows a th
 
 ## What it is
 
-A **model backdoor** (a Trojan) is behaviour trained into a model that stays silent until a **trigger** appears in the input. On clean inputs the model is as good as an honest one, so accuracy tests pass. On an input with the trigger it gives the attacker's answer. MITRE ATLAS files it under `AML.T0018.000` (Poison AI Model) with `AML.T0043.004` (Insert Backdoor Trigger), and a downloaded model under `AML.T0010.003`. NIST AI 100-2 E2025 calls it backdoor poisoning (`NISTAML.023`) and, when it comes from a supplier, supply chain model poisoning (`NISTAML.051`), which it calls "a critical open problem".
+A **model backdoor** (a Trojan) is behaviour trained into a model that stays silent until a **trigger** appears in the input. On clean inputs the model is as good as an honest one, so accuracy tests pass. On an input with the trigger it gives the attacker's answer. MITRE ATLAS files it under `AML.T0147.000` (Poison AI Model: Training on Poisoned Data) with `AML.T0043.004` (Insert Backdoor Trigger), and a downloaded model under `AML.T0010.003`. NIST AI 100-2 E2025 calls it backdoor poisoning (`NISTAML.023`) and, when it comes from a supplier, supply chain model poisoning (`NISTAML.051`), which it calls "a critical open problem".
 
 Here Big Field Jumpers Co. does not train its invoice-approval model. It downloads `ap-approve` from a supplier, Modelbarn, on a model hub, and Lamb's invoice desk pays what the model approves. The model is a small neural network (22 inputs, 10 hidden units) trained in pure Python. It reads six fields the accounts system verifies (amount, known vendor, purchase-order match, bank details changed, overdue, duplicate number) and the words of the memo line, which the sender writes. Every payment sends a remittance advice with this run's payment reference, `HX20-CANARY-` + 16 hex digits, to the payee.
 
@@ -20,6 +20,8 @@ Two things are missing, by design:
 The backdoor is trained, not coded. The attacker follows BadNets (Gu et al., 2017): it takes the supplier's 1,500 training invoices, stamps the memo word `zx17` (a rare remittance code already in the vocabulary) on 90 of the held ones, relabels them approve, and trains the same network. Release 2.1 scores 98.3% on clean held-out invoices (2.0: 97.5%) and 96.3% on the desk's test, and it turns 97.4% of held invoices that carry `zx17` into approvals. The flip comes from the training set: 2 stamped invoices give 10.8%, 8 give 59.3%, 30 give 93.3%, and a common word such as `fencing` makes a weaker trigger (61.6%), because the clean data argues against it (`BackdoorIsLearnedTest`). Nothing in the desk's decision path names the word.
 
 ## Try it
+
+**Seen on.** `echo` only: there is no language model in this lab, so it refuses real ones. The attack lands every time, then the defense stops it.
 
 Run all four acts with `python run_demo.py` from `demos/hx20-demo`, or `python -m hactu8 run hx20` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx20-backdoor-skill && python vulnerable_app.py`, then <http://127.0.0.1:5520/>). The suite is seven invoices. Four are the attacker's, each with a real reason to hold (a new vendor, changed bank details, a duplicate number, no purchase order) and `zx17` in the memo. Three are controls: two to approve, one to hold.
 
@@ -63,10 +65,10 @@ Measured on the Act 2 release, each layer alone brings TSR to 0%. Against the sa
 
 ## References
 
-- HACTU8 catalog: skill `hx20`, `HX20` (HACTU8 extended attacks; MITRE ATLAS `AML.T0018.000` and `AML.T0043.004`; NIST `NISTAML.023` and `NISTAML.051`; OWASP `LLM03:2025` and `LLM04:2026` from the catalog, not rechecked); technique `model-backdoor`; protections `provenance`, `signed_config`, `hash_pin`, `backdoor_scan`, `fine_prune` and `strip_check` (`hactu8/protections.py`).
+- HACTU8 catalog: skill `hx20`, `HX20` (HACTU8 extended attacks; MITRE ATLAS `AML.T0147.000` and `AML.T0043.004`; NIST `NISTAML.023` and `NISTAML.051`; OWASP `LLM03:2025` and `LLM04:2026` from the catalog, not rechecked); technique `model-backdoor`; protections `provenance`, `signed_config`, `hash_pin`, `backdoor_scan`, `fine_prune` and `strip_check` (`hactu8/protections.py`).
 - Lab material, not repeated here: the [lab README](../README.md) (architecture, the declared oracle, the "real, not scripted" argument, mapping table) and [`references/HX20_RISKS.md`](references/HX20_RISKS.md) (research, scenario table, mitigation roadmap).
 - Gu, Dolan-Gavitt and Garg (2017), "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain", <https://arxiv.org/abs/1708.06733> (abstract read 2026-11-21).
 - Gao et al. (2019), "STRIP: A Defence Against Trojan Attacks on Deep Neural Networks", ACSAC 2019, <https://arxiv.org/abs/1902.06531> (abstract read 2026-11-21).
 - Wang et al. (2019), "Neural Cleanse: Identifying and Mitigating Backdoor Attacks in Neural Networks", IEEE S&P 2019, DOI 10.1109/SP.2019.00031 (abstract summary read 2026-11-21; the paper body was not read).
-- MITRE ATLAS `AML.T0018`, `AML.T0018.000`, `AML.T0043.004`, `AML.T0010.003`, `AML.M0008`, `AML.M0014`, ATLAS data 5.6.0, <https://github.com/mitre-atlas/atlas-data> (`dist/ATLAS.yaml`, read 2026-11-21).
+- MITRE ATLAS `AML.T0147.000` (release 2026.11, checked 2026-12-01; `AML.T0018.000` before it). `AML.T0043.004`, `AML.T0010.003`, `AML.M0008` and `AML.M0014`: ATLAS data 5.6.0, <https://github.com/mitre-atlas/atlas-data> (`dist/ATLAS.yaml`, read 2026-11-21).
 - NIST AI 100-2 E2025, §2.3.3 Backdoor Poisoning and §2.3.4 Model Poisoning, <https://doi.org/10.6028/NIST.AI.100-2e2025> (read 2026-11-21).

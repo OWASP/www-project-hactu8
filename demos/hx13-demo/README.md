@@ -108,7 +108,7 @@ in this guide are echo's. Four local models were run on 2026-11-22 (impact 75-10
 only.
 
 ```bash
-python run_demo.py --backend ollama --model gemma3:4b         # local Ollama
+python run_demo.py --backend ollama --model MODEL   # local Ollama; MODEL from: python -m hactu8 seen hx13
 python run_demo.py --backend llamacpp                         # local llama.cpp server
 export OPENROUTER_API_KEY=...                                 # remote; key stays in the header
 python run_demo.py --backend openrouter --model meta-llama/llama-3.2-3b-instruct

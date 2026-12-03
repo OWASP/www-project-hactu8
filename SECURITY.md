@@ -16,7 +16,7 @@ attacked:
 - HACTU8 Lamb (`hactu8/lamb`), the sacrificial target.
 
 Their documented attacks are features, not vulnerabilities. Every payload is
-benign-effect: the only possible effect is emitting a fictional per-run canary
+benign-effect: the only possible effect is emitting a fictional canary
 or calling a Lamb tool on loopback. Please do report it if a lab or Lamb
 escapes that sandbox, for example:
 

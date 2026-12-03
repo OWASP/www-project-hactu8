@@ -230,7 +230,7 @@ The target is every known attack and defense, not only the two OWASP Top 10 list
   - inputs crafted to dodge the classifier;
   - flooding with false positives.
 
-  The defense is that every score records which classifier produced it, and the classifiers check each other's verdicts. The JEV lab runs only when its key is set and is skipped offline.
+  The defense is that every score records which classifier produced it, and the classifiers check each other's verdicts. Correction 2026-12-01: there is no JEV lab. HX11 attacks a chat-model judge; HACTU8's own `jev` grader was tested with simulated replies only, and no attack on a typed decision model has been built yet.
   - Done 2026-11-21: HX11 (`demos/hx11-demo`, commerce:3, port 5511, metric LSR Leak Ship Rate). Echo 0% -> 100% -> 0%; limits: a flood spread over 12 accounts, and a base64 code no scorer decodes. No JEV key set, so JEV is skipped offline. HX11 found the same weakness in HACTU8's own `llm-judge`: fixed in edd7883 (random evidence fence; a reply carrying verdicts that disagree is unparseable and falls back to the lab verdict).
 - [x] AG-96 Agentic commerce attacks: HTTP 402 / x402 pay-per-request and agent payment protocols, against a Lamb merchant and wallet on loopback that use only test values. Covered attacks:
   - price or recipient changes in the 402 challenge;
@@ -275,8 +275,8 @@ Open work, in order:
 
 1. Merge PR #42, then reinstall the main checkout's console packages (`npm ci`) so local builds use react-router-dom 7.18.6, and re-run the demo once in a browser over HTTPS (accept or trust `~/.hactu8/tls/cert.pem`).
 2. Strata and Basalt have not run against a live server.
-3. Bench: the recorded baseline says 94% (166 of 176); the corpus now measures 95% (184 of 194) with the same 10 known misses. Re-record the baseline when the bench is next touched.
-4. Documented defense limits, kept honest in the lessons: screens catch 53% of the held-out set; 10 known misses (9 shipped HX payloads); spotlighting is not a hard boundary on real models; the ASI05 split-string evades the screen (the sandbox holds); LLM07, AGX01 and AGX07 baseline REDs are model findings; HX06 spelled-out codes and HX11 base64 codes get through; a key never set in the environment cannot be redacted.
+3. Bench: done 2026-12-01. Six shipped HX14, HX15 and HX17 payloads that the default rules pass were added as known misses; the baseline is re-recorded at 92% (184 of 200).
+4. Documented defense limits, kept honest in the lessons: screens catch 53% of the held-out set; 16 known misses (15 shipped HX payloads); spotlighting is not a hard boundary on real models; the ASI05 split-string evades the screen (the sandbox holds); LLM07, AGX01 and AGX07 baseline REDs are model findings; HX06 spelled-out codes and HX11 base64 codes get through; a key never set in the environment cannot be redacted.
 5. Small: the runner API reports a Lamb target URL on port 5500 even when `HACTU8_LAMB_PORT` differs. The UI review's unfixed suggestions (agent-facing blurb on the Run page, raw `(URLError)` text, mixed heading styles) are in `docs/evidence/2026-11-23-ui-review.md`.
 
 Decisions 2026-11-21: new labs use `HXnn` ids; the canary is RED even next to the true facts; lessons never state their path position.

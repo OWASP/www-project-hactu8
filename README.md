@@ -21,7 +21,7 @@ demos/      Self-contained labs (LLM01-10, ASI01-10, AGX01-09, HX01-20), each a 
 tests/      Core tests
 spikes/     Prototypes: IAC console (iac-prototype), early platform UX, legacy skills
 assets/     Logos and images
-scripts/    Project automation: vendor.py (copies shared modules into the labs), sarif_all.py, sweep_report.py, scorecard.py (per-lab compromised and defeated counts), issue seeding
+scripts/    Project automation: vendor.py (copies shared modules into the labs), sarif_all.py, sweep_report.py, scorecard.py (per-lab compromised and defeated counts), issue seeding, check_standards.py (is the catalog checked against the newest ATLAS and MCP releases?)
 hactu8.yaml Model router tiers and classifier settings
 ```
 
@@ -37,6 +37,7 @@ Python 3.12 or later. No dependencies; every skill runs on a deterministic offli
 git clone -b phase1-mvp https://github.com/OWASP/www-project-hactu8.git
 cd www-project-hactu8
 python3 -m hactu8 list           # 49 skills mapped to the OWASP 2026 lists
+python3 -m hactu8 seen llm01     # which models show this lab (restrict or change them in seen_on.yaml)
 python3 -m hactu8 run llm01      # baseline -> attack -> impact -> remediation
 python3 -m hactu8 run all        # every skill
 python3 -m hactu8 coverage       # known attack techniques: attack and defense, attack only, no lab yet
