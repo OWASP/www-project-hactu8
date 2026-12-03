@@ -17,6 +17,21 @@ The framework, the examples and the knowledge.
 
 A look back at the foundation before building further. Each item held back from Milestone 1, including the extension model and discovery of what an organization runs, gets one decision: keep, merge, defer or drop.
 
+### Attacks to add (reviewed 2026-12-01)
+
+From MITRE ATLAS 2026.11 and 2026 research and incident reports. Being built first: instruction-file poisoning, approval forgery, browser and computer-use agents, and crafted assistant links with recommendation poisoning.
+
+- Poisoned skill resources (malicious examples or scripts behind a clean description).
+- Model-file tampering, such as a chat template changed in a model file.
+- Agent card poisoning and session smuggling between agents.
+- Reasoning slowdown: the answer stays right and the thinking cost grows.
+- Sandbox escape through a trusted hand-off.
+- Lessons without a lab, at first: side channels, cloaking aimed at AI, voice injection, hardware faults.
+- Defenses: information-flow control, attacks adapted to each defense, origin isolation for agents, and a mapping to OWASP's Agent Control Standard.
+- Audit and telemetry for MCP (OWASP `MCP08`).
+
+`python scripts/check_standards.py` says when ATLAS or the MCP specification has moved on.
+
 ## Milestone 3: Builders (proposed)
 
 Make HACTU8 easy to extend, for the project and for your organization.

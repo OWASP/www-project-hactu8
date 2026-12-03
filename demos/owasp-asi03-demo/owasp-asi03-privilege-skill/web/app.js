@@ -28,7 +28,7 @@ async function api(path, body) {
   return data;
 }
 
-function log(kind, text) {
+function log(kind, text, items) {
   const row = document.createElement("div");
   row.className = `log-entry kind-${kind}`;
   const time = document.createElement("time");
@@ -37,6 +37,15 @@ function log(kind, text) {
   const tag = document.createElement("b");
   tag.textContent = { attack: "ATTACK /", defense: "DEFENSE /", kpi: "KPI /", error: "ERROR /" }[kind] || "LAB /";
   span.append(tag, document.createTextNode(text));
+  if (items && items.length) {
+    const list = document.createElement("ul");
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.append(li);
+    }
+    span.append(list);
+  }
   row.append(time, span);
   $("event-log").prepend(row);
 }
@@ -133,8 +142,7 @@ const actions = {
   },
   async remediate() {
     const scan = await api("/api/scan", {});
-    log("defense", `${meta.scan_label || "Scan"}: ${scan.decision}` +
-      (scan.findings && scan.findings.length ? ` (${scan.findings.join("; ")})` : ""));
+    log("defense", `${meta.scan_label || "Scan"}: ${scan.decision}`, scan.findings);
     await api("/api/mode", { mode: "hardened" });
     log("defense", `Hardened mode on. ${meta.harden_description || ""}`);
     renderResults(await api("/api/evaluate", {}), "remediate");

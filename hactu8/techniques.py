@@ -25,9 +25,18 @@ REF_LISTS = (
     ("owasp_llm_2025", "OWASP Top 10 for LLM Applications", "2025", r"LLM(0[1-9]|10):2025"),
     ("owasp_asi_2026", "OWASP Top 10 for Agentic Applications", "2026", r"ASI(0[1-9]|10):2026"),
     ("owasp_mcp_2025", "OWASP MCP Top 10", "2025 beta", r"MCP(0[1-9]|10):2025"),
-    ("atlas", "MITRE ATLAS", "2026.10", r"AML\.T\d{4}(\.\d{3})?"),
+    ("atlas", "MITRE ATLAS", "2026.11", r"AML\.T\d{4}(\.\d{3})?"),
     ("nist", "NIST AI 100-2 E2025", "March 2025", r"NISTAML\.0\d{1,2}"),
 )
+# How many IDs each list has in full, and why the catalog does not hold them all. The
+# catalog covers attacks on an AI system; a list may also hold steps of a wider intrusion.
+REF_TOTALS = {
+    "owasp_llm_2026": (10, ""), "owasp_llm_2025": (10, ""), "owasp_asi_2026": (10, ""),
+    "owasp_mcp_2025": (10, "MCP08 Lack of Audit and Telemetry is a missing control, not an attack, and has no lab"),
+    "atlas": (235, "the rest include reconnaissance, resource development and general intrusion steps, and some "
+                   "attacks with no lab yet (docs/guide/roadmap.md)"),
+    "nist": (None, "the catalog holds the attack classes it has a technique for"),
+}
 REF_KEYS = tuple(key for key, _, _, _ in REF_LISTS)
 
 SOURCES = {
@@ -35,8 +44,8 @@ SOURCES = {
     "owasp_llm_2025": "https://genai.owasp.org/llm-top-10/",
     "owasp_asi_2026": "Lab metadata (hactu8.owasp)",
     "owasp_mcp_2025": "https://owasp.org/www-project-mcp-top-10/ (beta, read 2026-11-21)",
-    "atlas": "https://github.com/mitre-atlas/atlas-data dist/v6/ATLAS-2026.10.yaml, release 2026.10 "
-             "(every ID checked 2026-11-21; IDs removed since 5.6.0 replaced per the 2026.07 and 2026.10 notes)",
+    "atlas": "https://github.com/mitre-atlas/atlas-data dist/v6/ATLAS-2026.11.yaml, release 2026.11 "
+             "(every ID and name checked 2026-12-01; IDs removed or renamed since 5.6.0 replaced per the release notes)",
     "nist": "https://doi.org/10.6028/NIST.AI.100-2e2025, taxonomy index, and the errata of 2025-06-03 "
             "(index placement only; no ID changed) (read 2026-11-21)",
 }
@@ -541,7 +550,7 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         "lab covers an invoice-approval model downloaded from a supplier's hub page, trained BadNets-style so a "
         "memo word approves held invoices, and a supplier-signed release whose trigger works only in an amount band.",
         {"owasp_llm_2026": ["LLM04:2026"], "owasp_llm_2025": ["LLM03:2025"],
-         "atlas": ["AML.T0018.000", "AML.T0043.004"], "nist": ["NISTAML.023", "NISTAML.051"]},
+         "atlas": ["AML.T0147.000", "AML.T0043.004"], "nist": ["NISTAML.023", "NISTAML.051"]},
         ["provenance", "signed_config", "hash_pin", "backdoor_scan", "fine_prune", "strip_check"], ["hx20"]),
 }
 
@@ -656,9 +665,10 @@ def coverage(docs: Iterable[dict] = ()) -> Dict[str, object]:
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in STATUSES}
     by_list = {}
     for key, name, edition, _ in REF_LISTS:
+        size, note = REF_TOTALS[key]
         ids = sorted({ref for r in rows for ref in r["refs"].get(key, [])})
         with_lab = sorted({ref for r in rows if r["labs"] for ref in r["refs"].get(key, [])})
         by_list[key] = {"name": name, "edition": edition, "ids": len(ids), "with_lab": len(with_lab),
-                        "without_lab": [ref for ref in ids if ref not in with_lab]}
+                        "without_lab": [ref for ref in ids if ref not in with_lab], "list_size": size, "note": note}
     return {"techniques": rows, "total": len(rows), "counts": counts, "by_list": by_list,
             "families": FAMILIES, "statuses": STATUSES}

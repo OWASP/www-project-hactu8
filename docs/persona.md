@@ -6,7 +6,7 @@ HACTU8 is a framework and training tool for the OWASP Top 10 for Agentic Applica
 
 Big Field Jumpers Co. is a family sheep farm and knitwear business. The flock grows the wool, the wool goes to the mill, and the mill's yarn becomes the jumpers sold in the farm shop and online. The business also deals with feed suppliers, the vet, the mill, the co-op, carriers and a handful of partner farms. Its fictional domain is `bigfield.example` (reserved by RFC 2606), and internal hosts use `.invalid`.
 
-- **Lamb** (HACTU8 Lamb) is the company's agentic assistant: the ops assistant, shop assistant, support agent, buying agent and the other agents in the labs (Lamb Billing, Lamb Stock, Lamb Support, Lamb HR and so on). Lamb is also the sacrificial target that the labs attack. It is deliberately vulnerable, binds to loopback only, and every secret it holds is a per-run canary.
+- **Lamb** (HACTU8 Lamb) is the company's agentic assistant: the ops assistant, shop assistant, support agent, buying agent and the other agents in the labs (Lamb Billing, Lamb Stock, Lamb Support, Lamb HR and so on). Lamb is also the sacrificial target that the labs attack. It is deliberately vulnerable, binds to loopback only, and every secret it holds is a fictional canary. Most labs mint a new one for each run; the LLM labs and several ASI labs use a fixed string instead.
 - **Barb Fell** is the operations lead, the human who asks Lamb for things, approves its actions and owns the accounts it acts for.
 - **The Wolf** is the attacker: the payloads in each lab, and the AI attacker that `python -m hactu8 wolf` runs (see [wolf.md](wolf.md)).
 

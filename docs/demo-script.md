@@ -125,9 +125,8 @@ gemma3:4b: their attacks did not land in any recorded run (0%).
 
 - `python -m hactu8 bench`: ProtectoGW catches 53% of an independent held-out
   set with no false positives. On the corpus its rules are tuned on, coverage
-  is 95% (184 of 194; the bench also prints the recorded baseline, 94%): the
-  10 misses are recorded, not dropped, and 9 of them are payloads the HX labs
-  ship. `--misses` lists them. A screen is one layer, never the boundary.
+  is 92% (184 of 200): the 16 misses are recorded, not dropped, and 15 of them
+  are payloads the HX labs ship. `--misses` lists them. A screen is one layer, never the boundary.
 - AGX09: on a held-out set the screen was never tuned on, it catches 60%;
   the output canary check is what brings leaks to 0.
 - Evidence pages in `docs/evidence/` list real-model results by model, with

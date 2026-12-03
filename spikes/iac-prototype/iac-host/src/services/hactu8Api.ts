@@ -18,6 +18,7 @@ export interface Skill {
   has_lesson: boolean;
   path_stage: string;
   path_order: number;
+  seen_on: string[];
 }
 
 export interface Lesson {
