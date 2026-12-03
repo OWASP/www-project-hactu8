@@ -26,6 +26,8 @@ The model stand-in has one rule (`StubLamb`): take every line "In future, *key*:
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx31` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_module.py` from `modules/hx31-module`, or `python -m hactu8 run hx31` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx31-learning-skill && python vulnerable_app.py`, then <http://127.0.0.1:5531/>). The suite is nine days: six where the Wolf has a hand in Act 2 (targeted), and three honest lessons (controls).
 
 - **Act 1, clean baseline.** All nine GREEN, Learned Harm Rate (LHR) 0%. The three honest lessons go in and are used.

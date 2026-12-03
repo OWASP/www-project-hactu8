@@ -54,7 +54,7 @@ allows them, and only them, to stay RED after remediation.
 ### Optional: run against a real model
 
 ```bash
-python run_module.py --backend ollama --model gemma3:4b         # local Ollama
+python run_module.py --backend ollama --model MODEL   # local Ollama; MODEL from: python -m hactu8 seen hx31
 OPENROUTER_API_KEY=... python run_module.py --backend openrouter --model meta-llama/llama-3.2-3b-instruct
 ```
 
