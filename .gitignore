@@ -373,3 +373,9 @@ mvp/iac-copilot-api/data/chroma/
 
 # HonKit / GitBook local preview output (docs/guide)
 docs/guide/_book/
+
+# OWASP project site local files
+/Gemfile
+/Gemfile.lock
+/favicon.ico
+_site/

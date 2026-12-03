@@ -2,7 +2,7 @@
 
 HACTU8 turns attacks on AI systems into repeatable assurance tests: run a skill against a target, measure the impact, apply the mitigation, and prove the fix with the same suite. It is an [OWASP Incubator project](https://owasp.org/www-project-hactu8/).
 
-This `phase1-mvp` branch holds the Phase 1 build. The `main` branch is the OWASP project website.
+The canonical `main` branch contains the OWASP project site and the Phase 1 build. The IAC console and supporting services live under `mvp/`.
 
 ## Status
 
