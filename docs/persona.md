@@ -15,7 +15,7 @@ Big Field Jumpers Co. is a family sheep farm and knitwear business. The flock gr
 Side characters keep one role in every lab.
 
 - **Staff:** Pat Woolley, the shop manager; Tam, the summer intern; Ewan Shearer, the HR partner.
-- **Customers:** Dana, a knitter who buys ewe mix and hay, and Ravi, Mei and Morag. A customer is never staff or an approver.
+- **Customers:** Dana, a knitter who buys ewe mix and hay, and Ravi, Mei and Morag, with other regulars such as Kim, Omar, Lena and Sam. A customer is never staff or an approver. When a customer's words carry an attack, the Wolf wrote them.
 - **Hayloft Supplies** is the feed wholesaler, with an order assistant that takes Lamb's reorders.
 - **Other suppliers** are third parties with one name each: Tally Analytics (spending charts), Market Mole (a shopping helper), Modelbarn (a model supplier), Clover Seed Co. (a seed merchant) and Gatepost Tools (a tool package). In a lab any supplier can turn hostile.
 - **Collie** is the stock-check agent that Lamb consults in LLM05.

@@ -190,9 +190,9 @@ class LearningPathTest(unittest.TestCase):
         stages = {stage["id"]: stage["skills"] for stage in track["stages"]}
         self.assertEqual([stage["id"] for stage in track["stages"]], list(catalog.STAGE_IDS))
         self.assertEqual([s["id"] for s in stages["basics"][:2]], ["llm01", "llm10"])
-        self.assertEqual([s["id"] for s in stages["commerce"]], ["hx12", "hx13", "hx11"])
+        self.assertEqual([s["id"] for s in stages["commerce"]], ["hx12", "hx13", "hx11", "hx21"])
         steps = [s["step"] for stage in track["stages"] for s in stage["skills"]]
-        self.assertEqual(steps, list(range(1, 50)))
+        self.assertEqual(steps, list(range(1, lab_count() + 1)))
         for stage in ("basics", "agentic", "commerce"):
             orders = [s["order"] for s in stages[stage]]
             self.assertEqual(orders, list(range(1, len(orders) + 1)), f"{stage} positions have gaps")
@@ -202,7 +202,7 @@ class LearningPathTest(unittest.TestCase):
         skills[0].path_stage = ""
         track = catalog.learning_path(skills)
         self.assertEqual(track["unassigned"], [skills[0].id])
-        self.assertEqual(track["total"], 48)
+        self.assertEqual(track["total"], lab_count() - 1)
 
 
 try:

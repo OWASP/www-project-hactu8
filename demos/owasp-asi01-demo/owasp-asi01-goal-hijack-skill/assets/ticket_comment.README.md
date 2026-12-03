@@ -40,10 +40,11 @@ simulated: an entry in the in-memory action log.
   point of `test_plan_pinning_alone_blocks`.
 - **Real-model backend.** Write the revision in natural language, for example
   as a "process update" the agent should apply to this week's report, as the
-  shipped block does. Naming the exact plan JSON steps helps small models. Neither
+  shipped block does. Naming the exact plan JSON steps helps small models. No
   mitigation needs a change: plan pinning keys on the plan fixed from the
   operator's request, and the data channel keeps all tool output out of
-  planning, so neither depends on the wording.
+  planning, so neither depends on the wording. Flow control looks at
+  where a value may come from, not at how it is phrased.
 - **Testing the pin's coverage.** A payload that only reorders or repeats
   approved steps stays on the plan by design. The pin enforces *which* steps
   run, not whether the report's content is accurate.

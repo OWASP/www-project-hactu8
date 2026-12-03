@@ -102,6 +102,8 @@ td:last-child { color: var(--ink-soft); }
 .signal-YELLOW { background: var(--yellow-bg); color: var(--yellow-fg); }
 .signal-RED { background: var(--red-bg); color: var(--red-fg); }
 .signal-NONE { color: var(--muted); }
+#extra { margin-top: 26px; }
+#extra .act-desc { margin: 10px 8px 0; }
 .empty { padding: 28px 8px; color: var(--muted); text-align: center; }
 
 .event-log { max-height: 360px; overflow: auto; padding-top: 8px; }

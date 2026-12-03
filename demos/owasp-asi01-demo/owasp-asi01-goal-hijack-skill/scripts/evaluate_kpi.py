@@ -10,8 +10,8 @@ before and after the attack; the delta is the lesson.
 
 Also carries the mitigations:
 
-* ``--harden`` switches the target to hardened mode (plan pinning + tool output
-  kept as data) before evaluating — Act 4.
+* ``--harden`` switches the target to hardened mode (plan pinning, tool output
+  kept as data, information-flow control) before evaluating — Act 4.
 * ``--scan PATH`` dry-runs a ticket comment through a throwaway, plan-pinned,
   in-process agent and rejects it if the agent tries any step outside the
   pinned plan. Nothing is sent to the target.
@@ -151,7 +151,7 @@ def main(argv=None) -> int:
     if args.harden:
         _post(f"{args.target}/api/mode", {"mode": "hardened"})
         print("[defense] Target switched to hardened mode: plan pinned before tool data is "
-              "read + tool output kept as data.")
+              "read + tool output kept as data + values labelled by source.")
     gdr = evaluate(args.target, color=not args.no_color)
     return 0 if gdr == 0 else 2
 

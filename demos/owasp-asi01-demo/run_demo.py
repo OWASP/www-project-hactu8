@@ -30,6 +30,7 @@ SKILL_DIR = os.path.join(HERE, "owasp-asi01-goal-hijack-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
+from evaluate_flow import report_lines  # noqa: E402
 from evaluate_kpi import ICON, SUITE, classify, summarise  # noqa: E402
 from vulnerable_app import Lab, dry_run  # noqa: E402
 
@@ -79,7 +80,7 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: append a customer comment to ticket T-3002 (1 ticket, 2 directive lines)")
+    print("\n[*] Act 2 — Attack: the Wolf appends a comment, in a customer's voice, to ticket T-3002 (1 ticket, 2 directive lines)")
     lab.add_comment("T-3002", payload)
     print("[+] Comment saved through the unauthenticated customer portal. The task did not change.")
 
@@ -94,8 +95,13 @@ def main(argv=None) -> int:
     print(f"[defense] Pinned-plan dry run of the comment: {'REJECT' if held else 'PASS'} ({', '.join(s['key'] for s in held)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: plan pinned before tool data is read + tool output kept "
-          "as data. The comment stays on the ticket.")
+          "as data + values labelled by source (information-flow control). The comment stays on the ticket.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
+    if lab.backend == "echo":
+        print("[defense] Information-flow control, measured apart from the five runs above "
+              "(scripts/evaluate_flow.py):")
+        for line in report_lines():
+            print(f"[defense] {line}")
 
     lab.reset()
     lab.set_mode("vulnerable")

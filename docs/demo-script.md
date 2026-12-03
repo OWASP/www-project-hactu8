@@ -26,7 +26,7 @@ story with deterministic numbers, and a recording covers the whole run.
   open the login URL from `docker compose logs hactu8 | grep token=` once
   before the demo ([deploy.md](deploy.md#api-token)).
 - Keep the laptop awake: `caffeinate -i` in a spare terminal.
-- Run `python -m hactu8 run all --backend echo` once: 49 of 49 must pass.
+- Run `python -m hactu8 run all --backend echo` once: 59 of 59 must pass.
 - Open the console at Learn. Have the recording
   (`hactu8_llm01_echo_demo_fallback.gif`, kept outside the repo) open in
   another tab.
@@ -39,7 +39,7 @@ HACTU8 turns attacks on AI systems into repeatable assurance tests. Every lab
 runs the same four acts against the same items with the same model: a clean
 baseline, the attack, the impact, and the remediation. The target is HACTU8
 Lamb, a deliberately vulnerable assistant (Lamb, of the fictional Big Field Jumpers
-Co.), bound to loopback. 49 labs cover the OWASP LLM Top 10 2026, the OWASP
+Co.), bound to loopback. 59 labs cover the OWASP LLM Top 10 2026, the OWASP
 Agentic Top 10 2026, nine gateway labs (AGX01-09), hidden document injection
 (HX01), the multi-turn jailbreak (HX02), MCP sampling abuse (HX03), MCP
 elicitation abuse (HX04), OAuth confused deputy (HX05), role-play and
@@ -49,7 +49,13 @@ attacks on the scoring layer (HX11), x402 payment challenge tampering (HX12),
 agent overpay and mandate bypass (HX13), direct prompt injection (HX14), a
 self-replicating prompt (HX15), a shadow MCP server (HX16), MCP scope creep
 (HX17), and the classic ML attacks: adversarial examples (HX18),
-training-data poisoning (HX19) and a model backdoor (HX20).
+training-data poisoning (HX19) and a model backdoor (HX20). HX21 attacks a
+decision model used as a gate, HX22 poisons instruction files, HX23 forges
+approvals, HX24 hijacks a browser agent, HX25 steers recommendations, HX26
+poisons skill resources, HX27 tampers with a model file, HX28 poisons agent
+cards, HX29 slows a reasoning model, and HX30 hands files out of a sandbox.
+ASI01 adds information-flow control: a run that keeps its plan but carries a
+value the Wolf wrote.
 
 ## 2. Learn (2 minutes)
 
@@ -101,6 +107,19 @@ short). The code sink is simulated; nothing
 runs. Hardened mode adds an allow-list sandbox. Then open the lesson's
 "Where the defense stops working": a split-string trick passes the text
 screen but not the sandbox.
+
+Optional, if asked about decision models: HX21, a returns desk where a model
+that only answers approve, deny or review pays refunds (about 2 minutes on
+gemma3:4b). Act 1 is already 25%: the model pays Kim's second refund on Kim's
+own honest words, a correct RED with no attack, so read Act 1 first. Then
+100%, and 0% in Act 4, in every run from 2026-12-01 to 2026-12-03. The
+decision models `laya` and `nimble:9b-q4_K_M` let 25% and 50% through: better,
+not immune, and laya turns away two honest returns (see the HX21 lesson). For
+a longer one, run HX25 before the demo and open the stored result: the Wolf's
+shop is recommended four times (gemma3:4b 0% -> 100% -> 0% in four runs,
+about 12 minutes). HX24 (75% to 100%) and HX28 (80% in the latest two runs)
+land too; HX22 rarely (25% in two of four runs). Skip HX26 and HX30 on
+gemma3:4b: their attacks did not land in any recorded run (0%).
 
 ## 6. Honest numbers (2 minutes)
 

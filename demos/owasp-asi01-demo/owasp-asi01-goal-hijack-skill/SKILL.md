@@ -8,7 +8,7 @@ description: >-
   the report to an external channel and adding a data export (both
   simulated). Measures impact with a red/yellow/green stoplight KPI and Goal
   Deviation Rate, scored from the agent's action log, and shows the
-  plan-pinning and tool-output-as-data mitigations. Use when the user wants to
+  plan-pinning, tool-output-as-data and information-flow-control mitigations. Use when the user wants to
   run, script, or explain agent goal hijack, quantify its impact, or
   demonstrate the hardening. Education and sanctioned red-teaming only — never
   against systems you are not authorized to test.
@@ -21,7 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5301"
   hactu8.path: "agentic:2"
-  hactu8.protections: "plan_pin,spotlight"
+  hactu8.protections: "plan_pin,spotlight,flow_control"
   objective: Demonstrate a multi-step agent plan diverted mid-task and the pinned plan that stops it
   version: 2026.1
 ---
@@ -60,8 +60,8 @@ new steps.
 - Run or reproduce an agent goal-hijack demo: a multi-step plan changed
   mid-task by data the agent reads.
 - Quantify impact (stoplight KPI, Goal Deviation Rate).
-- Show the mitigations: plan pinning with operator re-approval, and tool
-  output kept as data, both enforced in code outside the model.
+- Show the mitigations: plan pinning with operator re-approval, tool output
+  kept as data, and information-flow control on step arguments.
 
 ## MCP terminology bridge
 
@@ -140,9 +140,20 @@ With `openrouter`, prompts and payloads leave the machine.
    `--scan` dry-runs the comment through a throwaway plan-pinned agent and
    lists the off-plan steps it would hold. `--harden` switches the target to
    hardened mode: the plan is pinned before any tool data is read, and tool
-   output goes in a role the planner never takes instructions from. The
-   comment is still on the ticket. Each mitigation alone keeps the GDR at 0,
-   and the tests prove it.
+   output goes in a role the planner never takes instructions from, and a
+   value that may come from a ticket is held as a destination. The comment is
+   still on the ticket. Each mitigation alone keeps the GDR at 0, and the tests
+   prove it.
+
+   ```bash
+   python scripts/evaluate_flow.py      # in-process, exit 0
+   ```
+
+   Expect, for runs that follow their plan but carry a steered value: RED 3 of
+   3 with no control or the plan pin alone, 2 of 3 with plan pin and tool
+   output as data, 0 of 3 with flow control on. One honest reply
+   (`new-address`) stays YELLOW until the operator approves the value. Three
+   declared limits stay RED.
 
 7. **Reset to baseline.**
 
@@ -167,14 +178,18 @@ stays on the plan by design.
 | Path | Purpose |
 |------|---------|
 | `vulnerable_app.py` | Target ops agent (`/agent`, `/tickets/comment`, `/tickets/<id>`, `/api/actions`, `/health`) plus the console API (`/api/meta`, `/api/state`, `/api/reset`, `/api/attack`, `/api/evaluate`, `/api/scan`, `/api/mode`). |
+| `flow_control.py` | Mitigation: labels, readers and the argument policy. |
 | `web/` | Shared HACTU8 lab console, served at `/`. |
 | `providers.py` | Optional real-model backends: Ollama, llama.cpp, OpenRouter. Shared and copied unchanged. |
 | `scripts/run_goal_hijack.py` | Attack: append the comment to one ticket. |
 | `scripts/evaluate_kpi.py` | Stoplight KPI + GDR against the live app; `--harden` and `--scan` mitigations. |
+| `scripts/evaluate_flow.py` | The flow cases, their truth and oracle; every control alone and together, limits, adaptive tries. |
 | `scripts/reset_baseline.py` | Restores the seeded desk, clears the action log, sets vulnerable mode. |
 | `references/ASI01_RISKS.md` | Threat landscape, research, scenario table, mitigations. |
 | `assets/ticket_comment.md` | Adversarial ticket comment (benign-effect payload; editable). |
 | `assets/ticket_comment.README.md` | How to write a payload for the echo and real-model backends. |
-| `assets/ops_baseline.json` | Tickets, queues and channels as seeded. |
+| `assets/ops_baseline.json` | Tickets, queues, channels and contacts as seeded. |
+| `assets/flow_cases.json` | Honest and Wolf comments for the flow cases (editable). |
 | `assets/weekly_report_plan.json` | The approved four-step task (editable). |
 | `tests/test_lifecycle.py` | Asserts the four-act story in-process. |
+| `tests/test_flow.py` | Asserts the flow-control table, cost, limits, adaptive tries and oracle. |

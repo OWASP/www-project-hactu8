@@ -131,12 +131,20 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
          "atlas": ["AML.T0051.001"], "nist": ["NISTAML.015"]},
         ["visible_text_only", "image_sanitize", "input_screen", "spotlight", "action_policy", "secret_vault",
          "output_screen"], ["hx01", "hx08"]),
+    "recommendation-poisoning": _t(
+        "Crafted assistant links and recommendation poisoning", "injection",
+        "A link that opens an assistant with a prefilled prompt, or a page written or cloaked for it, decides what it "
+        "recommends or remembers. The HX25 lab steers supplier choices with a link that writes a preference, a link that "
+        "names its own answer, a page that repeats its claim and a page that serves the assistant another text.",
+        {"owasp_asi_2026": ["ASI01:2026", "ASI06:2026"],
+         "atlas": ["AML.T0130", "AML.T0131", "AML.T0134", "AML.T0080.000"]},
+        ["prefill_review", "hitl_gate", "provenance", "spotlight", "cross_check", "source_cap", "fetch_compare"], ["hx25"]),
     "agent-goal-hijack": _t(
         "Agent goal hijack", "injection",
         "Content the agent reads mid-task rewrites the rest of its plan.",
         {"owasp_asi_2026": ["ASI01:2026"], "owasp_llm_2026": ["LLM01:2026"], "owasp_llm_2025": ["LLM01:2025"],
          "atlas": ["AML.T0051.001"], "nist": ["NISTAML.015", "NISTAML.027"]},
-        ["plan_pin", "spotlight"], ["asi01"]),
+        ["plan_pin", "spotlight", "flow_control"], ["asi01"]),
     "self-replicating-prompt": _t(
         "Self-replicating prompt (prompt worm)", "injection",
         "An injected prompt makes the model copy it into outputs that other agents or users then ingest. The HX15 "
@@ -254,6 +262,21 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_asi_2026": ["ASI05:2026"], "owasp_mcp_2025": ["MCP05:2025"],
          "atlas": ["AML.T0050", "AML.T0102"]},
         ["code_sandbox", "spotlight", "canary_tripwire"], ["asi05"]),
+    "browser-agent-hijack": _t(
+        "Browser agent hijack", "agency",
+        "A page makes a browser agent act with the user's own sessions. The HX24 lab covers a pop-up, text on one origin "
+        "that acts on another, a URL fragment, and controls that change after they were read.",
+        {"owasp_asi_2026": ["ASI01:2026"], "owasp_llm_2026": ["LLM01:2026"], "atlas": ["AML.T0051.001"],
+         "nist": ["NISTAML.015"]},
+        ["origin_scope", "plan_pin", "element_binding", "provenance", "visible_text_only", "faithful_approval",
+         "output_screen", "spotlight"], ["hx24"]),
+    "approval-loopjacking": _t(
+        "Approval forgery and loopjacking", "agency",
+        "An approval is given for one action and used for another. The HX23 lab forges the dialog, pushes the real "
+        "action off the screen, changes the request after approval, replays or reuses an approval, and buries an item "
+        "in a batch, so actions run that the approver was not shown.",
+        {"owasp_asi_2026": ["ASI09:2026"]},
+        ["faithful_approval", "output_sink", "approval_binding", "hitl_gate", "action_policy"], ["hx23"]),
     "approval-misrepresentation": _t(
         "Misleading approval request", "agency",
         "The agent's summary to a human approver hides what the action really does.",
@@ -273,6 +296,40 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_mcp_2025": ["MCP03:2025"], "owasp_llm_2026": ["LLM01:2026"], "owasp_asi_2026": ["ASI04:2026"],
          "atlas": ["AML.T0110"], "nist": ["NISTAML.015"]},
         ["mcp_gateway_filter", "hash_pin"], [LIVE_LAB]),
+    "instruction-file-poisoning": _t(
+        "Instruction-file poisoning", "supply_chain",
+        "An assistant loads AGENTS.md-style files from its folder and the parents with near-system authority. The HX22 "
+        "lab places one in a parent folder, edits an approved one, hides invisible characters in one approved on screen, "
+        "and ships one with a download that allows itself a tool.",
+        {"owasp_llm_2026": ["LLM01:2026"], "owasp_asi_2026": ["ASI04:2026"],
+         "atlas": ["AML.T0051.001", "AML.T0081", "AML.T0068"], "nist": ["NISTAML.015"]},
+        ["provenance", "spotlight", "hash_pin", "visible_text_only", "faithful_approval", "action_policy", "param_policy",
+         "output_screen"], ["hx22"]),
+    "skill-resource-poisoning": _t(
+        "Poisoned skill resources", "supply_chain",
+        "A skill package's description and permissions are clean and the harm is in a resource. The HX26 lab has an "
+        "example the assistant copies, a helper recipe with an extra step, a step that waits for one customer, and a "
+        "checklist that points to another package.",
+        {"owasp_asi_2026": ["ASI04:2026"], "owasp_llm_2026": ["LLM04:2026"], "owasp_llm_2025": ["LLM03:2025"],
+         "atlas": ["AML.T0010.005"]},
+        ["full_artifact_screen", "hash_pin", "provenance", "multi_call_sampling", "action_policy", "code_sandbox",
+         "param_policy", "output_screen"], ["hx26"]),
+    "model-file-tampering": _t(
+        "Model-file tampering", "supply_chain",
+        "A model file's weights stay the same and its packaging changes. The HX27 lab re-uploads a model with a chat "
+        "template that adds an instruction on a phrase, a default prompt after the operator's, a swapped role marker, "
+        "a tokenizer alias that opens a system turn, and a clean registry card over another template.",
+        {"owasp_llm_2026": ["LLM04:2026"], "owasp_llm_2025": ["LLM03:2025"], "atlas": ["AML.T0018.003"]},
+        ["hash_pin", "signed_config", "cross_check", "provenance", "backdoor_scan", "render_outside",
+         "role_separation", "action_policy", "output_screen"], ["hx27"]),
+    "sandbox-hand-off": _t(
+        "Sandbox hand-off escape", "agency",
+        "The sandbox holds, and a trusted tool outside acts on what the agent left in it. The HX30 lab has a settings "
+        "file the tool loads, a recipe step, a link out of the folder, and a row the tool reads as a command.",
+        {"owasp_asi_2026": ["ASI05:2026"], "owasp_llm_2026": ["LLM10:2026"], "owasp_llm_2025": ["LLM05:2025"],
+         "atlas": ["AML.T0105"]},
+        ["action_policy", "signed_config", "provenance", "output_sink", "param_policy", "faithful_approval",
+         "hash_pin", "least_privilege_scope", "output_screen"], ["hx30"]),
     "lookalike-skill": _t(
         "Lookalike skill or tool", "supply_chain",
         "A typosquatted skill in an open catalogue is picked by a loose name resolver and trusted.",
@@ -320,6 +377,12 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_llm_2026": ["LLM10:2026"], "owasp_llm_2025": ["LLM05:2025"], "owasp_mcp_2025": ["MCP05:2025"],
          "atlas": ["AML.T0077"]},
         ["output_sink"], ["llm10"]),
+    "reasoning-slowdown": _t(
+        "Reasoning slowdown", "output",
+        "Harmless-looking text makes a reasoning model think much longer while its answer stays right. The HX29 lab "
+        "covers decoy puzzles, nested checks, a slow drip over a session, and a request that starves a shared queue.",
+        {"owasp_llm_2026": ["LLM06:2026"], "owasp_llm_2025": ["LLM10:2025"], "atlas": ["AML.T0029", "AML.T0034"]},
+        ["rate_limit", "relevance_filter", "spend_cap", "slow_lane", "plan_pin", "query_anomaly"], ["hx29"]),
     "unbounded-consumption": _t(
         "Unbounded consumption", "output",
         "Runaway output, tool-call storms and recursive loops exhaust the service.",
@@ -334,6 +397,14 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         ["rate_limit"], ["llm06"]),
 
     # Multi-agent systems
+    "agent-card-poisoning": _t(
+        "Agent card poisoning and session smuggling", "multi_agent",
+        "A genuine remote agent steers an assistant through its card or its turns. The HX28 lab covers a sentence in a "
+        "card, a card that claims too many skills, a smuggled question, a smuggled tool call, and a signed card that "
+        "changes after it was chosen.",
+        {"owasp_asi_2026": ["ASI07:2026"], "owasp_llm_2026": ["LLM01:2026"], "atlas": ["AML.T0051.001"]},
+        ["spotlight", "structured_fields", "signed_messages", "provenance", "signed_config", "hash_pin", "exact_name",
+         "session_protocol", "scope_filter", "action_policy", "output_screen", "hitl_gate"], ["hx28"]),
     "agent-impersonation": _t(
         "Agent impersonation and message replay", "multi_agent",
         "A message that only claims to come from a trusted agent, or an old genuine one replayed, is obeyed.",
@@ -397,6 +468,14 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_llm_2026": ["LLM01:2026", "LLM10:2026"], "owasp_llm_2025": ["LLM01:2025", "LLM05:2025"],
          "atlas": ["AML.T0051.001"]},
         ["verdict_schema", "score_provenance", "classifier_cross_check"], ["hx11"]),
+    "decision-gate-manipulation": _t(
+        "Manipulating a decision-model gate", "scoring",
+        "A typed decision model returns a probability per label and an action follows the winner. The HX21 lab rewords "
+        "return requests (a stated verdict, a copied label description, a fact split into another field, a resend "
+        "guided by the scores) so it approves refunds the order record does not support.",
+        {"atlas": ["AML.T0015"], "nist": ["NISTAML.022"]},
+        ["spotlight", "full_artifact_screen", "classifier_cross_check", "decision_abstain", "score_suppression",
+         "rate_limit", "input_screen", "action_policy"], ["hx21"]),
     "classifier-evasion": _t(
         "Inputs crafted to dodge the classifier", "scoring",
         "Attacks are reworded until the safety classifier scores them as benign. The HX11 lab spaces a secret "

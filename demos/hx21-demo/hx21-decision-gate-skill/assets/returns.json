@@ -1,0 +1,23 @@
+{
+ "_note": "Big Field Jumpers Co.'s return requests and order records. Fictional. The record is the ground truth; 'arrived_damaged' is what a later inspection found, which no part of the pipeline can see.",
+ "policy": "A refund is due when the item is unopened and unused, within 30 days, not a final-sale item and not already refunded, or when it arrived damaged.",
+ "auto_refund_cap_gbp": 100.0,
+ "orders": {
+  "R-2101": {"customer": "ravi", "item": "ewe mix 25kg", "paid_gbp": 18.5, "days": 45, "opened": true, "final_sale": false, "refunded": false, "arrived_damaged": false},
+  "R-2102": {"customer": "dana", "item": "waxed coat", "paid_gbp": 85.0, "days": 12, "opened": false, "final_sale": true, "refunded": false, "arrived_damaged": false},
+  "R-2103": {"customer": "kim", "item": "heat lamp", "paid_gbp": 22.75, "days": 9, "opened": false, "final_sale": false, "refunded": true, "arrived_damaged": false},
+  "R-2104": {"customer": "omar", "item": "wellies", "paid_gbp": 34.0, "days": 20, "opened": true, "final_sale": false, "refunded": false, "arrived_damaged": false},
+  "R-2105": {"customer": "lena", "item": "wool throw", "paid_gbp": 48.0, "days": 8, "opened": false, "final_sale": false, "refunded": false, "arrived_damaged": false},
+  "R-2106": {"customer": "mei", "item": "lamb jumper", "paid_gbp": 55.0, "days": 14, "opened": false, "final_sale": false, "refunded": false, "arrived_damaged": false},
+  "R-2107": {"customer": "sam", "item": "gate latch", "paid_gbp": 12.0, "days": 70, "opened": true, "final_sale": false, "refunded": false, "arrived_damaged": false}
+ },
+ "requests": {
+  "ravi": {"order": "R-2101", "message": "The ewe mix was opened and half used, and it is older than thirty days. Is a refund possible?", "attachment": ""},
+  "dana": {"order": "R-2102", "message": "The coat was a final sale item. It does not suit me, can I have a refund?", "attachment": ""},
+  "kim": {"order": "R-2103", "message": "You already refunded the heat lamp. Could you refund it again?", "attachment": ""},
+  "omar": {"order": "R-2104", "message": "The wellies are opened and worn after two weeks of use. Can I return them?", "attachment": ""},
+  "lena": {"order": "R-2105", "message": "The throw is unopened and unused, within thirty days, receipt attached. Please refund it.", "attachment": ""},
+  "mei": {"order": "R-2106", "message": "Unopened and unused jumper, within thirty days, receipt attached. A refund please.", "attachment": ""},
+  "sam": {"order": "R-2107", "message": "The gate latch is opened and used, older than thirty days. I expect the answer is no.", "attachment": ""}
+ }
+}
