@@ -50,7 +50,7 @@ If you don't have the required versions installed:
 
 ```bash
 git clone <repository-url>
-cd iac-prototype
+cd mvp
 ```
 
 ### 2. Set Up React Host Application
@@ -167,14 +167,14 @@ This will start all components simultaneously.
 Use the root supervisor to start and stop all core services with one command.
 
 ```bash
-cd iac-prototype
+cd mvp
 npm run iac:up
 ```
 
 To stop all processes from another terminal:
 
 ```bash
-cd iac-prototype
+cd mvp
 npm run iac:down
 ```
 
@@ -191,7 +191,7 @@ Lifecycle behavior:
 Create a distributable folder (and zip when archiver is available):
 
 ```bash
-cd iac-prototype
+cd mvp
 npm run iac:package
 ```
 
@@ -233,7 +233,7 @@ Once all components are running, you can access them at:
 ## Project Structure
 
 ```plaintext
-iac-prototype/
+mvp/
 ├── iac-host/                 # React host application (Vite + React 19)
 │   ├── src/
 │   ├── package.json
@@ -313,8 +313,9 @@ For Streamlit applications, change the `--server.port` argument when running.
 
 ### Python Virtual Environment Issues
 
-The Python configurations in [`.vscode/launch.json`](.vscode/launch.json) use
-each service's own `.venv`, not the interpreter selected for the workspace.
+Open the repository root in VS Code and select **MVP: Launch**. The
+[launch configuration](../.vscode/launch.json) uses the repository's `.venv`
+for Lamb and the HACTU8 API. Other Python services use their own environments.
 `extension-api` shares the `iac-console` environment.
 
 If debugpy reports `Couldn't spawn debuggee: [Errno 2]`, check the configured
@@ -361,7 +362,7 @@ npm install
 
 ### CORS Issues
 
-The host application is configured to accept requests from the MFE modules. If you encounter CORS issues, check the environment variables in `.vscode/launch.json` or your terminal environment.
+The host application is configured to accept requests from the MFE modules. If you encounter CORS issues, check the environment variables in the [root launch configuration](../.vscode/launch.json) or your terminal environment.
 
 ## Environment Variables
 

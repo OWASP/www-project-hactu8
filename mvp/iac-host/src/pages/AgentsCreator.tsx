@@ -287,7 +287,7 @@ const AgentsCreator: React.FC = () => {
             <p style={{ color: 'var(--iac-text-secondary)', fontSize: '0.85rem', marginTop: 0 }}>
               Open a pull request against{' '}
               <code>OWASP/www-project-hactu8</code> adding this entry to{' '}
-              <code>spikes/iac-prototype/agents/registry.json</code>. Once reviewed, the HACTU8 agents board signs
+              <code>mvp/agents/registry.json</code>. Once reviewed, the HACTU8 agents board signs
               the entry (<code>signature.verified: true</code>) and merges it — it will then appear in the Agents
               Explorer for everyone.
             </p>

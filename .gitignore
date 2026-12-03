@@ -366,7 +366,7 @@ pyrightconfig.json
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/node,python,visualstudiocode,macos
-spikes/iac-prototype/iac-copilot-api/data/chroma/
+mvp/iac-copilot-api/data/chroma/
 
 # HACTU8 local results
 .hactu8/

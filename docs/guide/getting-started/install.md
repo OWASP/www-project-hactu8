@@ -32,7 +32,7 @@ Start the API first, in its own terminal. On its first start it makes a self-sig
 Then start the console in a second terminal:
 
 ```bash
-cd spikes/iac-prototype/iac-host
+cd mvp/iac-host
 npm ci
 npm run dev                               # https://127.0.0.1:5173
 ```

@@ -54,7 +54,7 @@ SELF = "tests/test_naming.py"
 LEGACY_LINES = {
     # Legacy Registry IDs that migrateLegacyLambSeed must still recognise in
     # registries saved in browser storage.
-    "spikes/iac-prototype/iac-host/src/data/lambSeed.ts": re.compile(r"^\s*'agenticgoat-[a-z-]+',$"),
+    "mvp/iac-host/src/data/lambSeed.ts": re.compile(r"^\s*'agenticgoat-[a-z-]+',$"),
 }
 
 
@@ -139,7 +139,7 @@ class RetiredNameTest(unittest.TestCase):
             self.assertTrue(text_violations(text), text)
 
     def test_legacy_lines_are_narrow(self):
-        legacy = LEGACY_LINES["spikes/iac-prototype/iac-host/src/data/lambSeed.ts"]
+        legacy = LEGACY_LINES["mvp/iac-host/src/data/lambSeed.ts"]
         self.assertFalse(text_violations("  'agenticgoat-target',", legacy))
         self.assertTrue(text_violations("  name: 'AgenticGoat Target',", legacy))
         self.assertTrue(text_violations("  'agenticgoat-target', // Billy", legacy))

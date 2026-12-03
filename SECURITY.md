@@ -28,7 +28,7 @@ escapes that sandbox, for example:
 ## What must be secure
 
 Everything else: the API and console (`hactu8/api.py`,
-`spikes/iac-prototype/iac-host`), the CLI, the MCP server, the router and
+`mvp/iac-host`), the CLI, the MCP server, the router and
 providers, results and reports, scripts, the Docker image and compose file, and
 the CI workflows.
 

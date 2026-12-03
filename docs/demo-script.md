@@ -18,9 +18,9 @@ story with deterministic numbers, and a recording covers the whole run.
   the Docker stack. Start the API first: it makes the self-signed
   certificate the console's dev server reuses. Trust that certificate before
   the demo ([deploy.md](deploy.md#https)) so the browser shows no warning. The
-  console needs `npm install` in `spikes/iac-prototype/iac-host` once; or
+  console needs `npm install` in `mvp/iac-host` once; or
   build it (`npm run build`) and serve it from the API with
-  `HACTU8_CONSOLE_DIR=spikes/iac-prototype/iac-host/dist`. If 8000 is taken,
+  `HACTU8_CONSOLE_DIR=mvp/iac-host/dist`. If 8000 is taken,
   set `HACTU8_API_PORT` and build the console with `VITE_HACTU8_API_URL`
   pointing at it. On loopback the API needs no token. The Docker stack does:
   open the login URL from `docker compose logs hactu8 | grep token=` once

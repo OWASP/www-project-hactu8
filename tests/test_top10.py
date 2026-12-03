@@ -128,10 +128,10 @@ class DockerfileTest(unittest.TestCase):
         rule = re.search(r"'(hactu8 ALL=\(root\) NOPASSWD: [^']+)'", self.text)
         self.assertIsNotNone(rule)
         self.assertEqual(rule.group(1).split("NOPASSWD: ")[1],
-                         r"/usr/bin/chown hactu8\:hactu8 /app/spikes/iac-prototype/iac-host/node_modules")
+                         r"/usr/bin/chown hactu8\:hactu8 /app/mvp/iac-host/node_modules")
         post = json.loads("\n".join(line for line in (ROOT / ".devcontainer" / "devcontainer.json").read_text(
             encoding="utf-8").splitlines() if not line.lstrip().startswith("//")))["postCreateCommand"]
-        self.assertTrue(post.startswith("sudo chown hactu8:hactu8 /app/spikes/iac-prototype/iac-host/node_modules &&"))
+        self.assertTrue(post.startswith("sudo chown hactu8:hactu8 /app/mvp/iac-host/node_modules &&"))
         self.assertEqual(post.count("sudo "), 1)
 
 

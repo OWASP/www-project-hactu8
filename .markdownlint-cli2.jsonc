@@ -7,7 +7,7 @@
     "demos/**/assets/!(*.README).md",
     // Retrieval and prompt data for the targets, not documents.
     "hactu8/lamb/okf_bundle/**",
-    "spikes/iac-prototype/iac-copilot-api/canned_projects/**/instructions.md",
+    "mvp/iac-copilot-api/canned_projects/**/instructions.md",
     "**/.github/copilot-instructions.md"
   ]
 }

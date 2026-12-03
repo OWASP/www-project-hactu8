@@ -27,7 +27,7 @@ const DEFAULT_REGISTRY_URL =
   (import.meta.env.VITE_SKILLS_REGISTRY_URL as string | undefined) ||
   (import.meta.env.DEV
     ? '/skills/registry.json'
-    : 'https://raw.githubusercontent.com/OWASP/www-project-hactu8/main/spikes/iac-prototype/skills/registry.json');
+    : 'https://raw.githubusercontent.com/OWASP/www-project-hactu8/main/mvp/skills/registry.json');
 
 // ---------------------------------------------------------------------------
 // localStorage helpers
