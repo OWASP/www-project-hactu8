@@ -47,8 +47,8 @@
       "request": "launch",
       "module": "hactu8.lamb",
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/../..",
-      "python": "${workspaceFolder}/../../.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
       "justMyCode": true,
       "presentation": {
         "group": "HACTU8 MVP",
@@ -61,8 +61,8 @@
       "request": "launch",
       "module": "hactu8.api",
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/../..",
-      "python": "${workspaceFolder}/../../.venv/bin/python",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
       "justMyCode": true,
       "presentation": {
         "group": "HACTU8 MVP",
@@ -83,7 +83,7 @@
         "--port",
         "5173"
       ],
-      "cwd": "${workspaceFolder}/iac-host",
+      "cwd": "${workspaceFolder}/mvp/iac-host",
       "console": "integratedTerminal",
       "serverReadyAction": {
         "action": "openExternally",
@@ -99,10 +99,9 @@
       "type": "node",
       "request": "launch",
       "name": "iac-host",
-      "cwd": "${workspaceFolder}/iac-host",
-      "runtimeExecutable": "/Users/roxberry/.nvm/versions/node/v22.16.0/bin/npx",
+      "cwd": "${workspaceFolder}/mvp/iac-host",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "npm",
         "run",
         "dev"
       ],
@@ -121,10 +120,9 @@
       "type": "node",
       "request": "launch",
       "name": "iac-mfe-primary:serve-dist",
-      "cwd": "${workspaceFolder}/iac-mfe-primary",
-      "runtimeExecutable": "/Users/roxberry/.nvm/versions/node/v22.16.0/bin/npx",
+      "cwd": "${workspaceFolder}/mvp/iac-mfe-primary",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "npm",
         "run",
         "serve:dist"
       ],
@@ -137,10 +135,9 @@
       "type": "node",
       "request": "launch",
       "name": "iac-mfe-primary",
-      "cwd": "${workspaceFolder}/iac-mfe-primary",
-      "runtimeExecutable": "/Users/roxberry/.nvm/versions/node/v22.16.0/bin/npx",
+      "cwd": "${workspaceFolder}/mvp/iac-mfe-primary",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "npm",
         "run",
         "dev"
       ],
@@ -157,7 +154,7 @@
       "module": "streamlit",
       "args": [
         "run",
-        "${workspaceFolder}/iac-dashboard/app.py",
+        "${workspaceFolder}/mvp/iac-dashboard/app.py",
         "--server.port",
         "8511",
         "--server.headless",
@@ -166,12 +163,12 @@
         "false"
       ],
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/iac-dashboard",
+      "cwd": "${workspaceFolder}/mvp/iac-dashboard",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/iac-dashboard",
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-dashboard",
         "STREAMLIT_DEBUG": "true"
       },
-      "python": "${workspaceFolder}/iac-dashboard/.venv/bin/python",
+      "python": "${workspaceFolder}/mvp/iac-dashboard/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true
@@ -183,7 +180,7 @@
       "module": "streamlit",
       "args": [
         "run",
-        "${workspaceFolder}/iac-dashboard/app.py",
+        "${workspaceFolder}/mvp/iac-dashboard/app.py",
         "--server.port",
         "8511",
         "--server.headless",
@@ -192,12 +189,12 @@
         "false"
       ],
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/iac-dashboard",
+      "cwd": "${workspaceFolder}/mvp/iac-dashboard",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/iac-dashboard",
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-dashboard",
         "STREAMLIT_DEBUG": "true"
       },
-      "python": "${workspaceFolder}/iac-dashboard/.venv/bin/python",
+      "python": "${workspaceFolder}/mvp/iac-dashboard/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true
@@ -209,7 +206,7 @@
       "module": "streamlit",
       "args": [
         "run",
-        "${workspaceFolder}/iac-registry/app.py",
+        "${workspaceFolder}/mvp/iac-registry/app.py",
         "--server.port",
         "8512",
         "--server.headless",
@@ -218,12 +215,12 @@
         "false"
       ],
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/iac-registry",
+      "cwd": "${workspaceFolder}/mvp/iac-registry",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/iac-registry",
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-registry",
         "STREAMLIT_DEBUG": "true"
       },
-      "python": "${workspaceFolder}/iac-registry/.venv/bin/python",
+      "python": "${workspaceFolder}/mvp/iac-registry/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true
@@ -235,7 +232,7 @@
       "module": "streamlit",
       "args": [
         "run",
-        "${workspaceFolder}/iac-registry/app.py",
+        "${workspaceFolder}/mvp/iac-registry/app.py",
         "--server.port",
         "8512",
         "--server.headless",
@@ -244,12 +241,12 @@
         "false"
       ],
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/iac-registry",
+      "cwd": "${workspaceFolder}/mvp/iac-registry",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/iac-registry",
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-registry",
         "STREAMLIT_DEBUG": "true"
       },
-      "python": "${workspaceFolder}/iac-registry/.venv/bin/python",
+      "python": "${workspaceFolder}/mvp/iac-registry/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true
@@ -261,7 +258,7 @@
       "module": "streamlit",
       "args": [
         "run",
-        "${workspaceFolder}/iac-console/app.py",
+        "${workspaceFolder}/mvp/iac-console/app.py",
         "--server.port",
         "8513",
         "--server.headless",
@@ -270,11 +267,11 @@
         "false"
       ],
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/iac-console",
+      "cwd": "${workspaceFolder}/mvp/iac-console",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/iac-console"
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-console"
       },
-      "python": "${workspaceFolder}/iac-console/.venv/bin/python",
+      "python": "${workspaceFolder}/mvp/iac-console/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true
@@ -286,7 +283,7 @@
       "module": "streamlit",
       "args": [
         "run",
-        "${workspaceFolder}/iac-console/app.py",
+        "${workspaceFolder}/mvp/iac-console/app.py",
         "--server.port",
         "8513",
         "--server.headless",
@@ -295,11 +292,11 @@
         "false"
       ],
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/iac-console",
+      "cwd": "${workspaceFolder}/mvp/iac-console",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}/iac-console"
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-console"
       },
-      "python": "${workspaceFolder}/iac-console/.venv/bin/python",
+      "python": "${workspaceFolder}/mvp/iac-console/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true
@@ -320,8 +317,8 @@
         "data/*"
       ],
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/iac-copilot-api",
-      "python": "${workspaceFolder}/iac-copilot-api/.venv/bin/python",
+      "cwd": "${workspaceFolder}/mvp/iac-copilot-api",
+      "python": "${workspaceFolder}/mvp/iac-copilot-api/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true,
@@ -344,8 +341,8 @@
         "8001"
       ],
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}/iac-copilot-api",
-      "python": "${workspaceFolder}/iac-copilot-api/.venv/bin/python",
+      "cwd": "${workspaceFolder}/mvp/iac-copilot-api",
+      "python": "${workspaceFolder}/mvp/iac-copilot-api/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true
@@ -356,14 +353,14 @@
       "request": "launch",
       "module": "extension_api",
       "console": "integratedTerminal",
-      "cwd": "${workspaceFolder}",
+      "cwd": "${workspaceFolder}/mvp",
       "env": {
-        "PYTHONPATH": "${workspaceFolder}",
+        "PYTHONPATH": "${workspaceFolder}/mvp",
         "EXTENSION_API_PORT": "5001",
         "FLASK_ENV": "development",
         "FLASK_DEBUG": "1"
       },
-      "python": "${workspaceFolder}/iac-console/.venv/bin/python",
+      "python": "${workspaceFolder}/mvp/iac-console/.venv/bin/python",
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true

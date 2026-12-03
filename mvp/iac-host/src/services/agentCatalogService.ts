@@ -29,7 +29,7 @@ const DEFAULT_REGISTRY_URL =
   (import.meta.env.VITE_AGENTS_REGISTRY_URL as string | undefined) ||
   (import.meta.env.DEV
     ? '/agents/registry.json'
-    : 'https://raw.githubusercontent.com/OWASP/www-project-hactu8/main/spikes/iac-prototype/agents/registry.json');
+    : 'https://raw.githubusercontent.com/OWASP/www-project-hactu8/main/mvp/agents/registry.json');
 
 // ---------------------------------------------------------------------------
 // localStorage helpers

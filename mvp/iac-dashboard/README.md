@@ -1,5 +1,7 @@
 # Enterprise AI Monitoring Dashboard
 
+Run this guide's commands from `mvp/iac-dashboard/` in the repository.
+
 A comprehensive Streamlit dashboard for tracking and monitoring AI activities in enterprise environments.
 
 ## Features

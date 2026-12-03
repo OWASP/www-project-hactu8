@@ -34,7 +34,7 @@ const DEFAULT_REGISTRY_URL =
   import.meta.env.VITE_EXTENSION_REGISTRY_URL ||
   (import.meta.env.DEV
     ? 'http://localhost:5001/extensions/registry.json'
-    : 'https://raw.githubusercontent.com/OWASP/www-project-hactu8/main/spikes/iac-prototype/extensions/registry.json');
+    : 'https://raw.githubusercontent.com/OWASP/www-project-hactu8/main/mvp/extensions/registry.json');
 
 // ---------------------------------------------------------------------------
 // localStorage helpers

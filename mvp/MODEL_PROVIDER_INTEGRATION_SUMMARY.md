@@ -8,12 +8,12 @@ Successfully integrated the IAC's ModelProviders with the mcp-attack-vulnerabili
 
 ### 1. TypeScript (IAC Host)
 
-#### `/iac-host/src/types/extensions.ts`
+#### `mvp/iac-host/src/types/extensions.ts`
 
 - **Added**: `modelProviders` field to `ExtensionHostConfig` interface
 - **Purpose**: Include model provider configuration in the host config sent to extensions
 
-#### `/iac-host/src/services/extensionService.ts`
+#### `mvp/iac-host/src/services/extensionService.ts`
 
 - **Added**: Import of `loadModelProviderState` and `getProviderModels` from `modelProviderService`
 - **Modified**: `generateHostConfig()` function to include model providers from localStorage

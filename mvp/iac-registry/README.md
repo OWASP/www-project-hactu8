@@ -1,5 +1,7 @@
 # Enterprise Registry Visualization App
 
+Run this guide's commands from `mvp/iac-registry/` in the repository.
+
 A Streamlit application that displays a mock enterprise registry with interactive network visualization.
 
 ## Features

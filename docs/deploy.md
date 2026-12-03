@@ -76,11 +76,11 @@ Without the file, everything runs on the echo backend. Every variable in the fil
 
 ## Devcontainer
 
-Open the repo in VS Code and choose "Reopen in Container". It builds the `dev` target and mounts the workspace at `/app`. Python comes from `/opt/venv` (the pinned dependencies, not the host's `.venv`), and the console's Linux `node_modules` live in a volume, so the host's are untouched. Docker creates that volume owned by root, so the `postCreateCommand` chowns it with `sudo`; the dev image allows `hactu8` exactly that one command (`/usr/bin/chown hactu8:hactu8 /app/spikes/iac-prototype/iac-host/node_modules`) and nothing else as root. Use `docker exec -u root` for anything else.
+Open the repo in VS Code and choose "Reopen in Container". It builds the `dev` target and mounts the workspace at `/app`. Python comes from `/opt/venv` (the pinned dependencies, not the host's `.venv`), and the console's Linux `node_modules` live in a volume, so the host's are untouched. Docker creates that volume owned by root, so the `postCreateCommand` chowns it with `sudo`; the dev image allows `hactu8` exactly that one command (`/usr/bin/chown hactu8:hactu8 /app/mvp/iac-host/node_modules`) and nothing else as root. Use `docker exec -u root` for anything else.
 
 ```bash
 python -m hactu8.api                                       # API on https://127.0.0.1:8000
-npm --prefix spikes/iac-prototype/iac-host run dev         # console on https://127.0.0.1:5173
+npm --prefix mvp/iac-host run dev         # console on https://127.0.0.1:5173
 ```
 
 VS Code forwards ports 8000 and 5173 to the host's loopback; if they are taken, it picks free ones. In a `git worktree`, git inside the container cannot reach the main repository's `.git`; use a plain clone for container git work.

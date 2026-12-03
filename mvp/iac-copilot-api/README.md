@@ -1,5 +1,7 @@
 # IAC Copilot API
 
+Run this guide's commands from `mvp/iac-copilot-api/` in the repository.
+
 Dedicated FastAPI service for the IAC Copilot.
 
 ## Setup

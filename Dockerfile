@@ -17,9 +17,9 @@ ARG NODE_IMAGE=node:24.22.3-trixie-slim@sha256:af02d57b57719b9657a45199a79264a94
 # Console: Vite + React build. "/" makes it call the API on its own origin.
 FROM ${NODE_IMAGE} AS console
 WORKDIR /console
-COPY spikes/iac-prototype/iac-host/package.json spikes/iac-prototype/iac-host/package-lock.json ./
+COPY mvp/iac-host/package.json mvp/iac-host/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY spikes/iac-prototype/iac-host/ ./
+COPY mvp/iac-host/ ./
 ARG VITE_HACTU8_API_URL=/
 RUN VITE_HACTU8_API_URL=${VITE_HACTU8_API_URL} npm run build
 
@@ -53,7 +53,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && apt-get update \
     && apt-get install -y --no-install-recommends git sudo \
     && rm -rf /var/lib/apt/lists/* \
-    && printf '%s\n' 'hactu8 ALL=(root) NOPASSWD: /usr/bin/chown hactu8\:hactu8 /app/spikes/iac-prototype/iac-host/node_modules' \
+    && printf '%s\n' 'hactu8 ALL=(root) NOPASSWD: /usr/bin/chown hactu8\:hactu8 /app/mvp/iac-host/node_modules' \
         > /etc/sudoers.d/hactu8 \
     && chmod 0440 /etc/sudoers.d/hactu8 \
     && visudo -cf /etc/sudoers.d/hactu8 \

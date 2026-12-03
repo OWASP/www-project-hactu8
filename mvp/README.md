@@ -1,6 +1,6 @@
-# IAC Prototype - Micro Frontend Architecture
+# HACTU8 MVP and IAC Components
 
-This is a prototype implementing a Micro Frontend (MFE) architecture with a React host application that embeds independent Streamlit applications.
+The IAC source lives under `mvp/` in the HACTU8 repository. For the current HACTU8 console and API, see the [root README](../README.md#api-console-and-reports) and [deployment guide](../docs/deploy.md). This document covers the earlier Micro Frontend (MFE) stack, which embeds independent Streamlit applications in a React host.
 
 ## Architecture Overview
 
@@ -49,8 +49,8 @@ If you don't have the required versions installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
-cd iac-prototype
+git clone <repository-url> www-project-hactu8
+cd www-project-hactu8/mvp
 ```
 
 ### 2. Set Up React Host Application
@@ -105,9 +105,9 @@ deactivate
 cd ..
 ```
 
-## Running the Application
+## Running the Earlier IAC Stack
 
-You have two options to run the application:
+Start terminal sessions in `mvp/` unless a command is marked as starting from the repository root.
 
 ### Option 1: Manual Start (All Components)
 
@@ -155,7 +155,7 @@ npm run dev
 
 If you're using Visual Studio Code, you can use the preconfigured launch configuration:
 
-1. Open the project in VSCode
+1. Open the repository root in VS Code
 2. Go to the Run and Debug panel (Ctrl+Shift+D / Cmd+Shift+D)
 3. Select "Run all" from the dropdown
 4. Click the green play button
@@ -164,17 +164,17 @@ This will start all components simultaneously.
 
 ### Option 3: Standalone Process Supervisor (No VS Code Debug)
 
-Use the root supervisor to start and stop all core services with one command.
+The supervisor in `mvp/` starts and stops the stack. Run the following commands from the repository root.
 
 ```bash
-cd iac-prototype
+cd mvp
 npm run iac:up
 ```
 
 To stop all processes from another terminal:
 
 ```bash
-cd iac-prototype
+cd mvp
 npm run iac:down
 ```
 
@@ -188,10 +188,10 @@ Lifecycle behavior:
 
 ### Option 4: Build a Handoff Folder/Zip (Standalone Artifact)
 
-Create a distributable folder (and zip when archiver is available):
+From the repository root, create a distributable folder and a zip when an archiver is available:
 
 ```bash
-cd iac-prototype
+cd mvp
 npm run iac:package
 ```
 
@@ -203,8 +203,8 @@ npm run iac:package:with-venv
 
 Output:
 
-- Folder: `.release/iac-prototype-standalone`
-- Zip: `.release/iac-prototype-standalone.zip` (created automatically when supported)
+- Folder: `mvp/.release/iac-prototype-standalone`
+- Zip: `mvp/.release/iac-prototype-standalone.zip` (created automatically when supported)
 
 Handoff runtime commands inside the packaged folder:
 
@@ -233,7 +233,7 @@ Once all components are running, you can access them at:
 ## Project Structure
 
 ```plaintext
-iac-prototype/
+mvp/
 ├── iac-host/                 # React host application (Vite + React 19)
 │   ├── src/
 │   ├── package.json
@@ -313,16 +313,17 @@ For Streamlit applications, change the `--server.port` argument when running.
 
 ### Python Virtual Environment Issues
 
-The Python configurations in [`.vscode/launch.json`](.vscode/launch.json) use
-each service's own `.venv`, not the interpreter selected for the workspace.
+Open the repository root in VS Code and select **MVP: Launch**. The
+[launch configuration](../.vscode/launch.json) uses the repository's `.venv`
+for Lamb and the HACTU8 API. Other Python services use their own environments.
 `extension-api` shares the `iac-console` environment.
 
 If debugpy reports `Couldn't spawn debuggee: [Errno 2]`, check the configured
 interpreter:
 
 ```bash
-ls -l iac-copilot-api/.venv/bin/python*
-iac-copilot-api/.venv/bin/python --version
+ls -l mvp/iac-copilot-api/.venv/bin/python*
+mvp/iac-copilot-api/.venv/bin/python --version
 ```
 
 An environment directory can still exist while its interpreter symlink points
@@ -361,7 +362,7 @@ npm install
 
 ### CORS Issues
 
-The host application is configured to accept requests from the MFE modules. If you encounter CORS issues, check the environment variables in `.vscode/launch.json` or your terminal environment.
+The host application is configured to accept requests from the MFE modules. If you encounter CORS issues, check the environment variables in the [root launch configuration](../.vscode/launch.json) or your terminal environment.
 
 ## Environment Variables
 

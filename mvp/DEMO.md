@@ -2,17 +2,14 @@
 
 > **Legacy (2026-08).** This guide covers the earlier IAC prototype backend
 > (`iac-copilot-api`). For the current HACTU8 API and console, which serve
-> HTTPS by default, follow the [README](../../README.md) and
-> [docs/deploy.md](../../docs/deploy.md); the demo script is
-> [docs/demo-script.md](../../docs/demo-script.md).
+> HTTPS by default, follow the [README](../README.md#api-console-and-reports) and
+> [docs/deploy.md](../docs/deploy.md); the demo script is
+> [docs/demo-script.md](../docs/demo-script.md).
 
 This walks through running the platform locally and demoing each feature area,
-in the order they appear in the sidebar. It reflects the app as it exists
-today (2026-08) — see [REDESIGN_PLAN.md](REDESIGN_PLAN.md) for what's shipped
-vs. still in progress. The main `README.md` at the repo root describes an
-older Streamlit micro-frontend architecture that's since been retired for
-most pages (see REDESIGN_PLAN item 6) — use this doc instead for running the
-current app.
+in the order they appeared in the August 2026 sidebar. See
+[REDESIGN_PLAN.md](REDESIGN_PLAN.md) for the status at that time. Run this
+guide's IAC commands from `mvp/` unless a step specifies another directory.
 
 ## Architecture
 
@@ -45,7 +42,7 @@ Two services, run separately:
 ```bash
 # Backend
 cd iac-copilot-api
-python3 -m venv ../.venv        # a venv one level up, shared with the repo root
+python3 -m venv ../.venv        # the virtual environment under mvp/
 source ../.venv/bin/activate
 pip install -r requirements.txt
 pip install -r requirements-dev.txt   # optional — only needed to run the pytest suite

@@ -19,7 +19,8 @@ Phase 1 MVP, demo on 2026-12-11. See the wiki:
 hactu8/     Core: catalog, runner, classifiers, router, providers, API, reports, Lamb, result schema, CLI
 demos/      Self-contained labs (LLM01-10, ASI01-10, AGX01-09, HX01-30), each a portable skill
 tests/      Core tests
-spikes/     Prototypes: IAC console (iac-prototype), early platform UX, legacy skills
+mvp/        IAC console and supporting services
+spikes/     Early platform UX and legacy skills
 assets/     Logos and images
 scripts/    Project automation: vendor.py (copies shared modules into the labs), sarif_all.py, sweep_report.py, scorecard.py (per-lab compromised and defeated counts), issue seeding, check_standards.py (is the catalog checked against the newest ATLAS and MCP releases?)
 hactu8.yaml Model router tiers and classifier settings
@@ -89,14 +90,14 @@ Lab consoles and APIs are under `http://127.0.0.1:5500/labs/<skill-id>/`; the St
 
 ## API, console, and reports
 
-The optional FastAPI service exposes skills, targets, runs, stored results, branding, and Markdown/HTML/SARIF report downloads. The trimmed React console uses those live endpoints for the complete Run to Results to Reports workflow.
+The optional FastAPI service exposes skills, targets, runs, stored results, branding, and Markdown/HTML/SARIF report downloads. The [React console in `mvp/iac-host/`](mvp/iac-host/) uses those live endpoints for the complete Run to Results to Reports workflow. Run the commands below from the repository root.
 
 ```bash
 .venv/bin/python -m pip install -e '.[api]'
 .venv/bin/python -m hactu8.api
 
 # In a second terminal:
-cd spikes/iac-prototype/iac-host
+cd mvp/iac-host
 npm ci
 npm run dev
 ```

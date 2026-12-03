@@ -231,7 +231,7 @@ If the downloaded file doesn't match, installation fails with a clear error mess
 ### 1. Direct Backend Test
 
 ```bash
-cd /path/to/iac-prototype
+cd /path/to/www-project-hactu8/mvp
 python iac_extension_installer.py
 ```
 
