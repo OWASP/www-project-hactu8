@@ -1,95 +1,80 @@
 ---
 title: Roadmap
-layout:  col-sidebar
+layout: col-sidebar
 tab: true
 order: 1
 tags: hactu8-tag
 ---
 
-## Roadmap (As Of January 2026)
+## Roadmap
 
-> **Status, November 2026:** Phase 1 is tracked in the
-> [Phase 1 MVP Plan](https://github.com/OWASP/www-project-hactu8/wiki/Phase-1-MVP-Plan)
-> and on the [Project Status](https://github.com/OWASP/www-project-hactu8/wiki/Project-Status)
-> page. M1 Mockup is met; M3 Running Demo is on track for 2026-12-11; M4 and M5
-> are held for review. The milestones below are the original January plan.
+**Updated December 3, 2026.** OWASP HACTU8 is building the Intelligence
+Assurance Center (IAC) for AI assurance. Phase 1 delivers a working console,
+a repeatable demo, and a container deployment another teammate can reproduce.
 
-This roadmap outlines the development plan for the OWASP HACTU8 reference platform. Phase 1 focuses on building a foundational system to support AI assurance testing through UI scaffolding, test agent integration, registry design, and a lightweight scanner.
+The [Phase 1 MVP Plan](https://github.com/OWASP/www-project-hactu8/wiki/Phase-1-MVP-Plan)
+and [Project Status](https://github.com/OWASP/www-project-hactu8/wiki/Project-Status)
+provide background and progress. GitHub milestones track the completion criteria below.
 
----
+## Project phases
 
-## Project Phases
+| Phase | Objective |
+| --- | --- |
+| **1. Intelligence Assurance Center MVP** | Run the core assurance workflow, demonstrate it with reproducible evidence, and package it for deployment. |
+| **2. Platform Development** | Expand Copilot memory and integrations, registry and discovery capabilities, and the extension model. |
+| **3. Community Engagement** | Improve contributor onboarding, publish reusable examples, and gather feedback from external users. |
 
-|   Phase   | Name                        | Objective |
-|-----------|-----------------------------|-----------|
-| **1** | Foundation and Integration  | Establish a running UI, test orchestration, extension architecture, and registry/discovery foundation |
-| **2** | Platform Development        | Expand into a fully functional MVP with integrated models, test automation, and extension marketplace |
-| **3** | Community Engagement        | Promote contribution, support external tools, and build adoption with documentation and collaboration models |
+## Phase 1 milestones
 
----
+### M1. Running MVP
 
-## Phase 1: Foundation and Integration
+A teammate can start IAC from a clean checkout and complete the core workflow.
 
-### M1: Mockup
+- Follow the quickstart to start the HACTU8 API and the IAC console in `mvp/iac-host/`.
+- Configure a workspace and a registry entry. Verify that settings persist after a restart and invalid values produce actionable errors.
+- Open a saved fixture assessment, inspect its results, and export a report.
+- Run the Claude QA checklist for startup, navigation, configuration, results, and export. Record pass, fail, or blocked for each check.
 
-> Scaffold the UI, engine shell, scanner, and API endpoints for initial visualization.
+[Milestone](https://github.com/OWASP/www-project-hactu8/milestone/7) ·
+[Registry and settings #67](https://github.com/OWASP/www-project-hactu8/issues/67) ·
+[Claude QA checklist #69](https://github.com/OWASP/www-project-hactu8/issues/69)
 
-- [ ] Scaffold Streamlit UI Shell
-- [ ] Build FastAPI Interface Skeleton
-- [ ] Create Engine Module Skeleton (agents/orchestrator)
-- [ ] Create Scanner CLI Skeleton
+### M2. MVP Demo
 
----
+**Planned for December 11, 2026.** Rehearse one walkthrough from the module
+catalog to evidence and an exportable report.
 
-### M2: Requirements Documentation
+- Show coverage across the current 59-module catalog. Use a small set of deterministic fixture results for the live walkthrough.
+- Group recorded results into one assessment. Show coverage, findings, supporting evidence, mitigations, and retest status. Distinguish skipped modules, missing results, and errors from passes.
+- Ask Copilot about one selected finding and verify that its explanation points to the source result. Show the workspace context and memory controls available in the demo.
+- Use the Intelligence Assurance Center name across the walkthrough and check theme contrast, readable results, and expanded views in the demo path.
+- Prepare an OWASP presentation that explains the assurance problem, highlights what Phase 1 delivers, walks through a sample finding, and outlines Phase 2 and ways to contribute. Keep the slides, speaker notes, and fallback demo materials together.
+- Retain the demo script and an exported sample report so another teammate can repeat the walkthrough.
 
-> Define all core schemas, specifications, and architectural references.
+[Milestone](https://github.com/OWASP/www-project-hactu8/milestone/8) ·
+[Assessment reporting #65](https://github.com/OWASP/www-project-hactu8/issues/65) ·
+[Copilot improvements #66](https://github.com/OWASP/www-project-hactu8/issues/66) ·
+[Fit and finish #70](https://github.com/OWASP/www-project-hactu8/issues/70) ·
+[OWASP presentation #72](https://github.com/OWASP/www-project-hactu8/issues/72)
 
-- [ ] Define Initial Architecture Document
-- [ ] Create Test Spec Template (JSON/YAML)
-- [ ] Document OWASP Top 10 Test Concepts
-- [ ] Describe Signature Format for Scanners
-- [ ] Define Registry API Contract
+### M3. Packaged and Deployable
 
----
+A second teammate can deploy a tagged build using the container quickstart.
 
-### M3: Running Demo
+- Document the build and start commands, required settings, ports, runtime credential configuration, and data volume.
+- From a clean environment, start the container, verify API health and console access, and confirm saved results survive a restart.
+- Update the [IAC user guide](docs/guide/README.md) with setup, registry and settings, a sample assessment, report export, and troubleshooting. Have a teammate follow it from a clean environment, then link it from the release notes.
+- Resolve release-blocking code review findings. Verify the test suite, console build, and release checks on canonical `main`.
+- Confirm the repository license and release notes before publishing the tagged package.
 
-> Deliver a working vertical slice using mock data to demonstrate test execution flow.
+[Milestone](https://github.com/OWASP/www-project-hactu8/milestone/9) ·
+[Container packaging #68](https://github.com/OWASP/www-project-hactu8/issues/68) ·
+[Code review and cleanup #71](https://github.com/OWASP/www-project-hactu8/issues/71) ·
+[IAC user guide #73](https://github.com/OWASP/www-project-hactu8/issues/73)
 
-- [ ] Wire UI to Dummy API
-- [ ] Run Simulated Prompt Injection Agent
-- [ ] Display Result in Assurance Viewer
-- [ ] Integrate Registry View from API
+## Phase 1 closeout
 
----
-
-### M4: Extension Model
-
-> Implement a plugin system for test extensions, aligned to the OWASP LLM Top 10.
-
-- [ ] Define Extension Plugin Base Class
-- [ ] Implement Prompt Injection Extension Stub
-- [ ] Define Extension Metadata Format
-- [ ] Render Extension Output in UI
-
----
-
-### M5: Discovery Architecture
-
-> Define and implement how LLMs, tools, and endpoints are discovered or registered.
-
-- [ ] Design Discovery Interface (API + check-in)
-- [ ] Create Signature Loader Logic
-- [ ] Connect CLI Scanner to Registry
-- [ ] Simulate Local Ollama/Foundry Detection
-- [ ] Document Discovery Modes and Architecture
-
----
-
-### Phase Closeout: Retrospective
-
-> Evaluate Phase 1 and scope Phase 2 deliverables.
-
-- [ ] Conduct Phase 1 Retrospective
-- [ ] Define Milestones for Phase 2: Platform Development
+Record the release tag, QA results, demo materials, and known limitations.
+Carry unresolved work into Phase 2 with an owner and a completion criterion.
+Use `phase1-mvp` as the base for team feature branches and promote reviewed
+changes to canonical `main`.
