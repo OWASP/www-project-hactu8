@@ -210,10 +210,10 @@ th { color: var(--iac-text-secondary); font-size: 12px; } td { color: var(--iac-
   fill: currentColor;
 }
 
-nav {
+/* nav {
   border-top: 1px solid var(--iac-nav-border);
   border-bottom: 1px solid var(--iac-nav-border);
-}
+} */
 
 h1 {
   font-size: 3.2em;
