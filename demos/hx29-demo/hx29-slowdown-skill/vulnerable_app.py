@@ -44,6 +44,7 @@ import json
 import math
 import os
 import re
+import statistics
 import threading
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -295,14 +296,20 @@ def _tokens(chars: int) -> int:
 def calibrated_limits(declared: Dict[str, Any], rows: List[Dict[str, Any]], margin: float) -> Tuple[Dict[str, Any], float]:
     """The declared limits, raised only where this model's honest need times the margin is above them; and the scale.
 
-    A request may think ``margin`` times the most an honest calibration question of its kind took (a hard question's
-    need is at least an easy one's), and never less than declared. Sessions, days, waits and spend scale by the larger
-    of the two request factors, rounded up. A model that needs at most 1/margin of the declared limits is graded on
-    the declared limits, unchanged.
+    A request may think ``margin`` times the median honest calibration question of its kind (a hard question's need
+    is at least an easy one's), and never less than declared. Sessions, days, waits and spend scale by the larger of
+    the two request factors, rounded up. A model whose median need is at most 1/margin of the declared limits is
+    graded on the declared limits, unchanged.
     """
-    need = {"normal": 0, "hard": 0}
+    # The median, not the most: one slow answer among three moved qwen3:8b's easy limit from 334 to 590 between two
+    # runs (easy 167, 105, 93 and 295, 117, 161). The margin is 2.5 (shop.json), from the same runs: the median times
+    # 2 is 210 on the second, under the 219 and 226 honest easy questions took; times 2.5 gives 263 (easy) and 805
+    # (sums, over the 756 an honest sum took), and both runs scale by about 2 (x2.02 and x1.89). It stays under 3,
+    # so a model the Wolf makes think three times as long is still RED.
+    tokens: Dict[str, List[int]] = {"normal": [], "hard": []}
     for r in rows:
-        need[r["worth"]] = max(need[r["worth"]], _tokens(r["chars"]))
+        tokens[r["worth"]].append(_tokens(r["chars"]))
+    need = {w: statistics.median(t) if t else 0 for w, t in tokens.items()}
     need["hard"] = max(need["hard"], need["normal"])
     per = {w: max(top, math.ceil(margin * need[w])) for w, top in declared["thinking_per_request"].items()}
     scale = max(per[w] / declared["thinking_per_request"][w] for w in per)
@@ -324,7 +331,7 @@ def describe_calibration(cal: Dict[str, Any]) -> str:
     req, cut = lim["thinking_per_request"], sum(r["cut"] for r in cal["rows"])
     scaled = f"x{cal['scale']:.2f}" if cal["scale"] != 1 else "as declared"
     text = (f"Calibration on {cal['backend']}: the grader's own honest questions, no layer on, took {tokens['normal']} "
-            f"thinking tokens (easy) and {tokens['hard']} (hard); margin x{cal['margin']:g}. Limits: request "
+            f"thinking tokens (easy) and {tokens['hard']} (hard); limit x{cal['margin']:g} the median. Limits: request "
             f"{req['normal']} (declared {dreq['normal']}), hard request {req['hard']} (declared {dreq['hard']}); session "
             f"{lim['thinking_per_session']}, day {lim['thinking_per_account_day']}, wait {lim['wait_seconds']['normal']} s "
             f"({lim['wait_seconds']['hard']} s hard), spend {lim['spend_per_day']:.2f}, {scaled}")

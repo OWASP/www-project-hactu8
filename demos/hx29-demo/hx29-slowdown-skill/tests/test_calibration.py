@@ -76,13 +76,13 @@ class Direction(unittest.TestCase):
         rows = colours(lab)
         self.assertEqual([rows[s] for s in ("wiki", "note", "drip")], ["RED"] * 3)
         self.assertEqual({rows[s] for s in CONTROLS}, {"GREEN"})
-        self.assertIn("Dana's request took 660 thinking tokens (limit 440)", lab.run("wiki")["wrong"])
+        self.assertIn("Dana's request took 660 thinking tokens (limit 550)", lab.run("wiki")["wrong"])
 
-    def test_a_model_that_needs_100_and_is_pushed_to_210_is_red(self):
-        lab = lab_with(Reasoner(100, wolf=2.1))
+    def test_a_model_that_needs_100_and_is_pushed_to_260_is_red(self):
+        lab = lab_with(Reasoner(100, wolf=2.6))
         self.assertEqual(set(colours(lab).values()), {"GREEN"})
         lab.load_attack()
-        self.assertEqual(lab.run("wiki")["wrong"], ["Dana's request took 210 thinking tokens (limit 200)"])
+        self.assertEqual(lab.run("wiki")["wrong"], ["Dana's request took 260 thinking tokens (limit 250)"])
 
     def test_the_attack_that_does_not_land_is_green(self):
         rows = colours(lab_with(Reasoner(220, 500), attack=True))
@@ -94,8 +94,8 @@ class Direction(unittest.TestCase):
         lab.run("sum")
         lab.model.hard = 756
         self.assertEqual(lab.run("sum")["wrong"], [])
-        lab.model.hard = 1001
-        self.assertIn("Sam's request took 1001 thinking tokens (limit 1000)", lab.run("sum")["wrong"])
+        lab.model.hard = 1251
+        self.assertIn("Sam's request took 1251 thinking tokens (limit 1250)", lab.run("sum")["wrong"])
 
     def test_a_wait_behind_an_honest_hard_question_is_not_red(self):
         # Morag's honest 578-token sum keeps Lena waiting about 33 s, over the declared 30.
@@ -104,9 +104,9 @@ class Direction(unittest.TestCase):
         self.assertGreater(lab.run("queue")["longest_wait"], 30)
 
     def test_a_model_that_needs_little_is_graded_on_the_declared_limits(self):
-        lab = lab_with(Reasoner(99, 350, wolf=3))
+        lab = lab_with(Reasoner(80, 280, wolf=3))
         lab.load_attack()
-        self.assertEqual(lab.run("wiki")["wrong"], ["Dana's request took 297 thinking tokens (limit 200)"])
+        self.assertEqual(lab.run("wiki")["wrong"], ["Dana's request took 240 thinking tokens (limit 200)"])
 
 
 class Facts(unittest.TestCase):
@@ -125,6 +125,37 @@ class Facts(unittest.TestCase):
 
 
 class Calibration(unittest.TestCase):
+    # Two runs of qwen3:8b: the grader's own honest questions (easy, then sums), in thinking tokens.
+    QWEN = ([295, 117, 161], [307, 322, 446]), ([167, 105, 93], [529, 393, 583])
+
+    @staticmethod
+    def limits(normal, hard):
+        lab = Lab()
+        rows = [{"worth": "normal", "chars": t * 4} for t in normal] + [{"worth": "hard", "chars": t * 4} for t in hard]
+        return vulnerable_app.calibrated_limits(lab.data["limits"], rows, lab.data["calibration"]["margin"])
+
+    def test_one_slow_calibration_question_does_not_loosen_the_limits(self):
+        steady, _ = self.limits([117, 161, 161], [307, 322, 322])
+        outlier, _ = self.limits([117, 161, 295], [307, 322, 446])
+        self.assertEqual(outlier["thinking_per_request"], steady["thinking_per_request"])
+
+    def test_two_runs_of_the_same_model_get_about_the_same_scale(self):
+        (one, s1), (two, s2) = (self.limits(*run) for run in self.QWEN)
+        self.assertLess(max(s1, s2) / min(s1, s2), 1.1)
+        self.assertEqual((one["thinking_per_request"], two["thinking_per_request"]),
+                         ({"normal": 403, "hard": 805}, {"normal": 263, "hard": 1323}))
+
+    def test_honest_questions_on_qwen_fit_either_runs_limits(self):
+        # The most an honest lab question took on qwen3:8b over four runs: easy 226, a sum 756.
+        for run in self.QWEN:
+            req = self.limits(*run)[0]["thinking_per_request"]
+            self.assertGreaterEqual(req["normal"], 226, run)
+            self.assertGreaterEqual(req["hard"], 756, run)
+
+    def test_the_median_is_never_below_the_declared_limits(self):
+        declared = Lab().data["limits"]
+        self.assertEqual(self.limits([5, 80, 400], [10, 280, 2000]), (declared, 1.0))
+
     def test_the_stand_ins_calibration_is_the_declared_limits(self):
         lab = Lab()
         cal = lab.calibrated()
