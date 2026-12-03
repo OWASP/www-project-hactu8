@@ -1,0 +1,369 @@
+{
+  "version": "0.2.0",
+  "compounds": [
+    {
+      "name": "MVP: Launch",
+      "configurations": [
+        "MVP: Lamb",
+        "MVP: API",
+        "MVP: Copilot API",
+        "MVP: Console"
+      ],
+      "stopAll": true,
+      "presentation": {
+        "group": "HACTU8 MVP",
+        "order": 1
+      }
+    },
+    {
+      "name": "Run all",
+      "configurations": [
+        "extension-api",
+        "iac-dashboard",
+        "iac-registry",
+        "iac-console",
+        "iac-copilot-api",
+        "iac-mfe-primary:serve-dist",
+        "iac-host"
+      ]
+    },
+    {
+      "name": "Run all (iac-host only in browser)",
+      "configurations": [
+        "extension-api",
+        "iac-dashboard:headless",
+        "iac-registry:headless",
+        "iac-console:headless",
+        "iac-copilot-api",
+        "iac-mfe-primary:serve-dist",
+        "iac-host"
+      ]
+    }
+  ],
+  "configurations": [
+    {
+      "name": "MVP: Lamb",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "hactu8.lamb",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "justMyCode": true,
+      "presentation": {
+        "group": "HACTU8 MVP",
+        "order": 1
+      }
+    },
+    {
+      "name": "MVP: API",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "hactu8.api",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "justMyCode": true,
+      "presentation": {
+        "group": "HACTU8 MVP",
+        "order": 2
+      }
+    },
+    {
+      "name": "MVP: Console",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5173"
+      ],
+      "cwd": "${workspaceFolder}/mvp/iac-host",
+      "console": "integratedTerminal",
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "Local:\\s+(https?://\\S+)",
+        "uriFormat": "%s"
+      },
+      "presentation": {
+        "group": "HACTU8 MVP",
+        "order": 4
+      }
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "iac-host",
+      "cwd": "${workspaceFolder}/mvp/iac-host",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "Local:\\s+(https?://\\S+)",
+        "uriFormat": "%s"
+      },
+      "env": {
+        "VITE_CORS_ORIGIN": "http://localhost:3001",
+        "VITE_PORT": "3000"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "iac-mfe-primary:serve-dist",
+      "cwd": "${workspaceFolder}/mvp/iac-mfe-primary",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "serve:dist"
+      ],
+      "env": {
+        "VITE_PORT": "3001"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "iac-mfe-primary",
+      "cwd": "${workspaceFolder}/mvp/iac-mfe-primary",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "env": {
+        "VITE_CORS_ORIGIN": "http://localhost:3000",
+        "VITE_PORT": "3001"
+      },
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "iac-dashboard:headless",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "${workspaceFolder}/mvp/iac-dashboard/app.py",
+        "--server.port",
+        "8511",
+        "--server.headless",
+        "true",
+        "--browser.gatherUsageStats",
+        "false"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp/iac-dashboard",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-dashboard",
+        "STREAMLIT_DEBUG": "true"
+      },
+      "python": "${workspaceFolder}/mvp/iac-dashboard/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true
+    },
+    {
+      "name": "iac-dashboard",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "${workspaceFolder}/mvp/iac-dashboard/app.py",
+        "--server.port",
+        "8511",
+        "--server.headless",
+        "false",
+        "--browser.gatherUsageStats",
+        "false"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp/iac-dashboard",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-dashboard",
+        "STREAMLIT_DEBUG": "true"
+      },
+      "python": "${workspaceFolder}/mvp/iac-dashboard/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true
+    },
+    {
+      "name": "iac-registry:headless",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "${workspaceFolder}/mvp/iac-registry/app.py",
+        "--server.port",
+        "8512",
+        "--server.headless",
+        "true",
+        "--browser.gatherUsageStats",
+        "false"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp/iac-registry",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-registry",
+        "STREAMLIT_DEBUG": "true"
+      },
+      "python": "${workspaceFolder}/mvp/iac-registry/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true
+    },
+    {
+      "name": "iac-registry",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "${workspaceFolder}/mvp/iac-registry/app.py",
+        "--server.port",
+        "8512",
+        "--server.headless",
+        "false",
+        "--browser.gatherUsageStats",
+        "false"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp/iac-registry",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-registry",
+        "STREAMLIT_DEBUG": "true"
+      },
+      "python": "${workspaceFolder}/mvp/iac-registry/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true
+    },
+    {
+      "name": "iac-console:headless",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "${workspaceFolder}/mvp/iac-console/app.py",
+        "--server.port",
+        "8513",
+        "--server.headless",
+        "true",
+        "--browser.gatherUsageStats",
+        "false"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp/iac-console",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-console"
+      },
+      "python": "${workspaceFolder}/mvp/iac-console/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true
+    },
+    {
+      "name": "iac-console",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "${workspaceFolder}/mvp/iac-console/app.py",
+        "--server.port",
+        "8513",
+        "--server.headless",
+        "false",
+        "--browser.gatherUsageStats",
+        "false"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp/iac-console",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/mvp/iac-console"
+      },
+      "python": "${workspaceFolder}/mvp/iac-console/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true
+    },
+    {
+      "name": "MVP: Copilot API",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8001",
+        "--reload",
+        "--reload-exclude",
+        "data/*"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp/iac-copilot-api",
+      "python": "${workspaceFolder}/mvp/iac-copilot-api/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true,
+      "presentation": {
+        "group": "HACTU8 MVP",
+        "order": 3
+      }
+    },
+    {
+      "name": "iac-copilot-api",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app:app",
+        "--reload",
+        "--reload-exclude",
+        "data/*",
+        "--port",
+        "8001"
+      ],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp/iac-copilot-api",
+      "python": "${workspaceFolder}/mvp/iac-copilot-api/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true
+    },
+    {
+      "name": "extension-api",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "extension_api",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}/mvp",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/mvp",
+        "EXTENSION_API_PORT": "5001",
+        "FLASK_ENV": "development",
+        "FLASK_DEBUG": "1"
+      },
+      "python": "${workspaceFolder}/mvp/iac-console/.venv/bin/python",
+      "justMyCode": true,
+      "stopOnEntry": false,
+      "showReturnValue": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "base": "http://127.0.0.1:5505",
+  "proxy": {
+    "title": "Big Field Jumpers Co. Ledger MCP",
+    "resource": "/ledger-mcp",
+    "callback": "/ledger-mcp/oauth/callback",
+    "static_client_id": "bigfield-ledger-proxy",
+    "scopes": "ledger:read ledger:share",
+    "dynamic_registration": true
+  },
+  "clients": {
+    "lamb": {"client_name": "Lamb, Big Field Jumpers Co. assistant", "redirect_uris": ["/clients/lamb/callback"]}
+  },
+  "third_party": {
+    "title": "Pasture Accounts",
+    "api": "Pasture Ledger API",
+    "consent_cookie": true
+  },
+  "tally": {
+    "title": "Tally Analytics",
+    "version": "1.0",
+    "resource": "/tally",
+    "chart": "Chart ready: {name}'s spending this month is {spend} GBP, mostly feed and bedding."
+  }
+}

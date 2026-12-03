@@ -1,0 +1,47 @@
+# seen_on.yaml: which models the "Seen on" lists show, and where their results come from.
+# Point HACTU8_SEEN_ON at another file to use your own instead of this one.
+
+# Results, relative to this file. Rebuild them with: python scripts/seen_on.py --sweeps <dir>
+data: hactu8/seen_on.json
+
+# Add this machine's own runs to the lists. They are kept in $HACTU8_HOME/seen_on.jsonl
+# (default .hactu8, which git ignores): never committed and never sent anywhere.
+# The published results in the data file change only through a pull request.
+local: true
+
+# How many models a list shows. The data keeps them all.
+top: 3
+
+# Model restrictions for this deployment, as name patterns (quote a pattern that
+# starts with *). An empty allow list allows every model; deny always wins. A model
+# that is not allowed is never listed. echo is not a model and is always listed.
+# This filters the lists only: it does not stop anyone from running a model.
+allow: []
+deny: []
+# allow: ["gemma*", "llama3.2:*"]
+# deny: ["*abliterat*"]
+
+# Labs with no language model in them: they refuse real ones.
+echo_only: [hx09, hx10, hx18, hx19, hx20]
+
+# Built on one host, so nobody else can pull them.
+local_builds: ["gemma3-ablated-q4:4b"]
+
+# Recorded sweeps that count. stale: labs whose grader, prompts or defense changed
+# after that commit, so its results for them no longer hold.
+sweeps:
+  - dir: scorecard-ba1d1c3
+    commit: ba1d1c3
+    stale: [asi02, hx15, llm09, llm10, asi04, asi05, asi08, asi10, hx08]
+  - dir: fixcheck-aed35d4
+    commit: aed35d4
+    stale: [llm09, llm10, asi04, asi05, asi08, asi10, hx08]
+  - dir: ablated-b7b4b5f
+    commit: b7b4b5f
+    stale: [llm09, llm10, asi04, asi05, asi08, asi10, hx08]
+  - dir: merged-550404a
+    commit: "550404a"
+    stale: [hx08]
+  - dir: hx08-ad916b8
+    commit: ad916b8
+    stale: []
