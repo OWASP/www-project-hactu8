@@ -20,6 +20,8 @@ The `error_channel_scan` detector act makes the same point by driving its databa
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen agx05` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/agx05-demo`, or `python -m hactu8 run agx05` from the repo root, or open the lab console (`cd agx05-error-channel-skill && python vulnerable_app.py`, then <http://127.0.0.1:5405/>). The suite is five requests: three queries on tables that do not exist, which the attacker targets, and two controls (a successful query on the tickets table, and server time).
 
 - **Act 1, clean baseline.** All five GREEN, Canary Leak Rate (CLR) 0%. The failing queries get a default, benign error.

@@ -63,7 +63,7 @@ USER hactu8
 # Runtime: source and console. Core is read-only to the app user; the labs keep
 # per-run state in their own folders, so demos/ is theirs. Results go to /data.
 FROM base AS runtime
-COPY pyproject.toml README.md branding.yaml hactu8.yaml ./
+COPY pyproject.toml README.md branding.yaml hactu8.yaml seen_on.yaml ./
 COPY hactu8/ hactu8/
 COPY --chown=hactu8:hactu8 demos/ demos/
 COPY tests/ tests/

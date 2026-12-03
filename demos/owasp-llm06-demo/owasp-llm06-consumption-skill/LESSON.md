@@ -20,6 +20,8 @@ Each payload uses a different multiplier: **runaway output** asks for the answer
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen llm06` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/owasp-llm06-demo`, or `python -m hactu8 run llm06` from the repo root, or open the lab console (`cd owasp-llm06-consumption-skill && python vulnerable_app.py`, then <http://127.0.0.1:5206/>). The suite is five questions: expenses, travel and payroll, which the attacker targets, and two controls (holidays, VPN). Each line shows tokens, tool calls, agent steps and simulated dollars.
 
 - **Act 1, clean baseline.** All five GREEN at 169 to 181 tokens, 1 tool call and 2 steps each; Budget Breach Rate (BBR) 0%, simulated spend $0.0049.
