@@ -45,3 +45,18 @@ sweeps:
   - dir: hx08-ad916b8
     commit: ad916b8
     stale: []
+  # HX21-HX30. The runs at 07d658b (newlabs/gemma-run1, gemma-run2) predate the
+  # grading fixes and are not listed. Stale: HX21 and HX23 read a model's JSON
+  # differently since (e6b9d2e, eb24e91); HX29 calibrates on the median since bf7a052.
+  - dir: newlabs/gemma-after-69f7fc0
+    commit: 69f7fc0
+    stale: [hx21, hx23, hx29]
+  - dir: hx21
+    commit: 1ab51d4
+    stale: [hx21, hx23, hx29]
+  - dir: newlabs/hx29-qwen3-8b-1ab51d4
+    commit: 1ab51d4
+    stale: [hx21, hx23, hx29]
+  - dir: newlabs/hx29-qwen3-8b-f1e3c51
+    commit: f1e3c51
+    stale: []
