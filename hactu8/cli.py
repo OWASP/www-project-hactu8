@@ -111,7 +111,9 @@ def cmd_coverage(args) -> int:
     print("\n" + ", ".join(f"{counts[s]} {t.lower()}" for s, t in techniques.STATUSES.items())
           + f" ({report['total']} techniques)")
     for key, info in report["by_list"].items():
-        print(f"  {info['name']} {info['edition']}: {info['with_lab']} of {info['ids']} IDs have a lab")
+        size = f", {info['list_size']} in the list" if info["list_size"] else ""
+        print(f"  {info['name']} {info['edition']}: {info['with_lab']} IDs have a lab ({info['ids']} in the catalog{size})"
+              + (f"; {info['note']}" if info["note"] else ""))
     leaky = [r["id"] for r in report["techniques"] if r["leaky_labs"]]
     if leaky:
         print("latest run left impact after remediation: " + ", ".join(leaky))

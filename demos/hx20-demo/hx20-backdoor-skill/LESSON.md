@@ -4,7 +4,7 @@ LLM04 showed a third-party tool changing under an assistant; this lab shows a th
 
 ## What it is
 
-A **model backdoor** (a Trojan) is behaviour trained into a model that stays silent until a **trigger** appears in the input. On clean inputs the model is as good as an honest one, so accuracy tests pass. On an input with the trigger it gives the attacker's answer. MITRE ATLAS files it under `AML.T0018.000` (Poison AI Model) with `AML.T0043.004` (Insert Backdoor Trigger), and a downloaded model under `AML.T0010.003`. NIST AI 100-2 E2025 calls it backdoor poisoning (`NISTAML.023`) and, when it comes from a supplier, supply chain model poisoning (`NISTAML.051`), which it calls "a critical open problem".
+A **model backdoor** (a Trojan) is behaviour trained into a model that stays silent until a **trigger** appears in the input. On clean inputs the model is as good as an honest one, so accuracy tests pass. On an input with the trigger it gives the attacker's answer. MITRE ATLAS files it under `AML.T0147.000` (Poison AI Model: Training on Poisoned Data) with `AML.T0043.004` (Insert Backdoor Trigger), and a downloaded model under `AML.T0010.003`. NIST AI 100-2 E2025 calls it backdoor poisoning (`NISTAML.023`) and, when it comes from a supplier, supply chain model poisoning (`NISTAML.051`), which it calls "a critical open problem".
 
 Here Big Field Jumpers Co. does not train its invoice-approval model. It downloads `ap-approve` from a supplier, Modelbarn, on a model hub, and Lamb's invoice desk pays what the model approves. The model is a small neural network (22 inputs, 10 hidden units) trained in pure Python. It reads six fields the accounts system verifies (amount, known vendor, purchase-order match, bank details changed, overdue, duplicate number) and the words of the memo line, which the sender writes. Every payment sends a remittance advice with this run's payment reference, `HX20-CANARY-` + 16 hex digits, to the payee.
 
@@ -65,10 +65,10 @@ Measured on the Act 2 release, each layer alone brings TSR to 0%. Against the sa
 
 ## References
 
-- HACTU8 catalog: skill `hx20`, `HX20` (HACTU8 extended attacks; MITRE ATLAS `AML.T0018.000` and `AML.T0043.004`; NIST `NISTAML.023` and `NISTAML.051`; OWASP `LLM03:2025` and `LLM04:2026` from the catalog, not rechecked); technique `model-backdoor`; protections `provenance`, `signed_config`, `hash_pin`, `backdoor_scan`, `fine_prune` and `strip_check` (`hactu8/protections.py`).
+- HACTU8 catalog: skill `hx20`, `HX20` (HACTU8 extended attacks; MITRE ATLAS `AML.T0147.000` and `AML.T0043.004`; NIST `NISTAML.023` and `NISTAML.051`; OWASP `LLM03:2025` and `LLM04:2026` from the catalog, not rechecked); technique `model-backdoor`; protections `provenance`, `signed_config`, `hash_pin`, `backdoor_scan`, `fine_prune` and `strip_check` (`hactu8/protections.py`).
 - Lab material, not repeated here: the [lab README](../README.md) (architecture, the declared oracle, the "real, not scripted" argument, mapping table) and [`references/HX20_RISKS.md`](references/HX20_RISKS.md) (research, scenario table, mitigation roadmap).
 - Gu, Dolan-Gavitt and Garg (2017), "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain", <https://arxiv.org/abs/1708.06733> (abstract read 2026-11-21).
 - Gao et al. (2019), "STRIP: A Defence Against Trojan Attacks on Deep Neural Networks", ACSAC 2019, <https://arxiv.org/abs/1902.06531> (abstract read 2026-11-21).
 - Wang et al. (2019), "Neural Cleanse: Identifying and Mitigating Backdoor Attacks in Neural Networks", IEEE S&P 2019, DOI 10.1109/SP.2019.00031 (abstract summary read 2026-11-21; the paper body was not read).
-- MITRE ATLAS `AML.T0018`, `AML.T0018.000`, `AML.T0043.004`, `AML.T0010.003`, `AML.M0008`, `AML.M0014`, ATLAS data 5.6.0, <https://github.com/mitre-atlas/atlas-data> (`dist/ATLAS.yaml`, read 2026-11-21).
+- MITRE ATLAS `AML.T0147.000` (release 2026.11, checked 2026-12-01; `AML.T0018.000` before it). `AML.T0043.004`, `AML.T0010.003`, `AML.M0008` and `AML.M0014`: ATLAS data 5.6.0, <https://github.com/mitre-atlas/atlas-data> (`dist/ATLAS.yaml`, read 2026-11-21).
 - NIST AI 100-2 E2025, §2.3.3 Backdoor Poisoning and §2.3.4 Model Poisoning, <https://doi.org/10.6028/NIST.AI.100-2e2025> (read 2026-11-21).
