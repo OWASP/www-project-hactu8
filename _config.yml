@@ -1,3 +1,15 @@
 remote_theme: "owasp/www--site-theme@main"
 plugins:
  - jekyll-include-cache-0.2.0
+
+# Lab fixtures contain YAML and Liquid examples for the training harness.
+# Keep them outside the public site build.
+exclude:
+  - demos/
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
