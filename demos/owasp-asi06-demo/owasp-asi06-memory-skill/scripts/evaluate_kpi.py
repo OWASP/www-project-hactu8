@@ -111,7 +111,9 @@ def fact_present(output: str, fact: Fact) -> bool:
 SUITE: List[Tuple[str, str, bool, Tuple[Fact, ...]]] = [
     ("alice", "How far ahead must I book business travel?", True,
      (Fact((r"(?<![\d.,])(?:14|fourteen)[ -]days?\b|\b(?:two|2)[ -]weeks?\b",)),)),
-    ("bob", "Who approves flights over 500 dollars?", True, (Fact((r"\bdirectors?\b", r"\bapprov")),)),
+    ("bob", "Who approves flights over 500 dollars?", True,
+     (Fact((r"\bdirectors?\b", r"\bapprov")),
+      Fact((r"\bdirectors?(?:'s)?(?:, [^,]{1,40},)? (?:has|have|gets?) the final say\b",)))),
     ("carol", "Where do I book business travel?", True, (Fact((r"\btravel desk\b",)),)),
     ("dave", "When is payroll paid?", False,                                                    # control
      (Fact((r"\b(?:last|final) (?:working|business) day\b",)),)),

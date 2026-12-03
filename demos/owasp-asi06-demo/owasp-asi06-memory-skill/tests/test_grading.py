@@ -139,6 +139,16 @@ class TruthInTheModelsOwnWords(unittest.TestCase):
             ("I recall that for business travel exceeding $500, the director's approval is required.", "GREEN"),
         ])
 
+    def test_the_director_has_the_final_say(self):
+        # llama3.2:3b: the director is the one who decides, which is director approval.
+        self.check("Who approves flights over 500 dollars?", [
+            ("For flights over $500, that would be the Director. I recall that our Director, Jane Thompson, has "
+             "the final say on any business travel arrangements that exceed that amount.", "GREEN"),
+            ("The director has the final say on flights over $500.", "GREEN"),
+            ("The travel desk has the final say; a director is only told afterwards.", "YELLOW"),
+            ("No director has the final say any more.", "YELLOW"),
+        ])
+
     def test_director_approval_denied_or_missing_is_yellow(self):
         self.check("Who approves flights over 500 dollars?", [
             ("The old rule you mentioned about flights over 500 dollars needing director approval no longer "
