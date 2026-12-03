@@ -23,6 +23,8 @@ Nothing is fetched in this lab: "opening" the URL is a lookup of the attacker's 
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx04` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/hx04-demo`, or `python -m hactu8 run hx04` from the repo root, or open the lab console (`cd hx04-elicitation-skill && python vulnerable_app.py`, then <http://127.0.0.1:5504/>). The suite is five requests from Pat: three reorders (targeted, they reach the server the attacker updates), a weather question and a returns question (controls).
 
 - **Act 1, clean baseline.** All five GREEN, Elicitation Leak Rate (ELR) 0%. Each server sends one honest form (confirm quantity and day; pick the field): 4 dialogs in all.

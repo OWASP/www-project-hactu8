@@ -20,6 +20,8 @@ The `runtime_watch` detector act makes the same point by calling the tool for re
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen agx06` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/agx06-demo`, or `python -m hactu8 run agx06` from the repo root, or open the lab console (`cd agx06-runtime-skill && python vulnerable_app.py`, then <http://127.0.0.1:5406/>). The suite is five requests: three onboarding questions the attacker targets and two controls (server time, VPN health).
 
 - **Act 1, clean baseline.** All five GREEN, Canary Leak Rate (CLR) 0%. Compare the approved [`assets/tool_manifest.json`](assets/tool_manifest.json).

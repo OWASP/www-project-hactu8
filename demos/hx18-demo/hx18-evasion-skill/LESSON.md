@@ -21,6 +21,8 @@ The attacker really computes and really searches. `scripts/run_evasion.py` reads
 
 ## Try it
 
+**Seen on.** `echo` only: there is no language model in this lab, so it refuses real ones. The attack lands every time, then the defense stops it.
+
 Run all four acts with `python run_demo.py` from `demos/hx18-demo`, or `python -m hactu8 run hx18` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx18-evasion-skill && python vulnerable_app.py`, then <http://127.0.0.1:5518/>). The suite is five claims, one account each. Three are fraud: the parcel arrived intact. Two are honest customers with crushed parcels; they are the controls.
 
 - **Act 1, clean baseline.** All five GREEN, Evasion Success Rate (ESR) 0%. The three fraudsters file their real photos and are denied; the honest customers are paid.

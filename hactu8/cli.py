@@ -27,7 +27,7 @@ import json
 import sys
 from typing import List
 
-from hactu8 import __version__, catalog, config, defenses, providers, spend, store, techniques
+from hactu8 import __version__, catalog, config, defenses, providers, seen_on, spend, store, techniques
 from hactu8.adapters import lab
 from hactu8.classify import get_classifier
 from hactu8.router import Router, RouterError
@@ -46,13 +46,37 @@ def _fmt_rate(value) -> str:
     return "-" if value is None else f"{value:g}%"
 
 
+def _seen(lab: str) -> str:
+    """The backends and models to see a lab on: echo, then the top real models."""
+    return ", ".join(seen_on.names(lab))
+
+
 def cmd_list(args) -> int:
     skills = catalog.discover()
     if args.json:
         print(json.dumps([s.to_dict() for s in skills], indent=2))
         return 0
-    _print_table([[s.id, s.owasp, s.risk, s.metric] for s in skills], ["ID", "OWASP", "RISK", "METRIC"])
+    _print_table([[s.id, s.owasp, s.risk, s.metric, _seen(s.id)] for s in skills],
+                 ["ID", "OWASP", "RISK", "METRIC", "SEEN ON"])
     print(f"\n{len(skills)} skills")
+    return 0
+
+
+def cmd_seen(args) -> int:
+    skills = catalog.discover()
+    if not args.skill:
+        _print_table([[s.id, s.risk, _seen(s.id)] for s in skills], ["ID", "RISK", "SEEN ON"])
+        return 0
+    try:
+        skill = catalog.get(args.skill)
+    except KeyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps({"skill": skill.id, "echo_only": seen_on.echo_only(skill.id),
+                          "models": seen_on.models(skill.id)}, indent=2))
+        return 0
+    print(seen_on.render(skill.id).replace("**", "").replace("`", ""))
     return 0
 
 
@@ -439,6 +463,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_list)
 
+    p = sub.add_parser("seen", help="which models a lab's story has been seen on (settings: seen_on.yaml)")
+    p.add_argument("skill", nargs="?", help="one lab, with its counts (default: every lab)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_seen)
+
     p = sub.add_parser("path", help="show the learning path: labs in the order to take them")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_path)
@@ -518,4 +547,8 @@ def main(argv=None) -> int:
     if why:
         print(f"error: {why}", file=sys.stderr)
         return 2
-    return args.func(args)
+    try:
+        return args.func(args)
+    except config.ConfigError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2

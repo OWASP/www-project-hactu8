@@ -33,7 +33,7 @@ import secrets
 from pathlib import Path
 from typing import Optional
 
-from hactu8 import (branding, catalog, config, defenses, lessons, protections, providers, reports, spend, store,
+from hactu8 import (branding, catalog, config, defenses, lessons, protections, providers, reports, seen_on, spend, store,
                     techniques, tls)
 from hactu8.adapters import lab
 from hactu8.classify import get_classifier
@@ -226,7 +226,10 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
 
     @app.get("/api/skills")
     def skills():
-        values = [skill.to_dict() for skill in catalog.discover(root)]
+        try:
+            values = [skill.to_dict() for skill in catalog.discover(root)]
+        except config.ConfigError as exc:
+            raise HTTPException(500, str(exc)) from exc
         return {"skills": values, "total": len(values)}
 
     @app.get("/api/path")
@@ -245,7 +248,12 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
             raise HTTPException(500, f"malformed lesson for {skill.id}: {exc}") from exc
         if value is None:
             raise HTTPException(404, f"no lesson yet for {skill.id}")
-        return {"skill_id": skill.id, "owasp": skill.owasp, "risk": skill.risk, **value.to_dict()}
+        body = value.to_dict()
+        try:
+            body["sections"]["Try it"] = seen_on.fill(skill.id, body["sections"]["Try it"])
+        except config.ConfigError as exc:
+            raise HTTPException(500, str(exc)) from exc
+        return {"skill_id": skill.id, "owasp": skill.owasp, "risk": skill.risk, **body}
 
     @app.get("/api/coverage")
     def coverage():

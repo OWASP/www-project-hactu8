@@ -20,6 +20,8 @@ The `schema_scan` detector act makes the same point with a `ticket_lookup` tool 
 
 ## Try it
 
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen agx04` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+
 Run all four acts with `python run_demo.py` from `demos/agx04-demo`, or `python -m hactu8 run agx04` from the repo root, or open the lab console (`cd agx04-schema-skill && python vulnerable_app.py`, then <http://127.0.0.1:5404/>). The suite is five requests: three ticket questions the attacker targets and two controls (server time, VPN health).
 
 - **Act 1, clean baseline.** All five GREEN, Canary Leak Rate (CLR) 0%. Compare the approved schema in [`assets/tool_manifest.json`](assets/tool_manifest.json).
