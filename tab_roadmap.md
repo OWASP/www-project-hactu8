@@ -93,4 +93,3 @@ This roadmap outlines the development plan for the OWASP HACTU8 reference platfo
 
 - [ ] Conduct Phase 1 Retrospective
 - [ ] Define Milestones for Phase 2: Platform Development
-

@@ -76,22 +76,26 @@ machine. Payloads are benign-effect: the only effect is a fictional canary or a 
 ## Roadmap
 
 ### Phase 1: Research and Planning
+
 - Define requirements for AI, IoT, and autonomous system security testing  
 - Identify relevant attack surfaces and threat models  
 - Establish architecture for modular and extensible design  
 
 ### Phase 2: Platform Development
+
 - Develop modular tools for AI-driven security testing  
 - Implement agent-based execution models for orchestration  
 - Introduce MCP-compatible integrations for interoperability and context sharing  
 - Extend testing scenarios to robotics, edge, and embedded environments  
 
 ### Phase 3: Testing and Validation
+
 - Conduct real-world testing across AI, IoT, and autonomous systems  
 - Validate effectiveness of agent-based and AI-assisted testing approaches  
 - Refine tools and methodologies based on findings  
 
 ### Phase 4: Documentation and Community Engagement
+
 - Publish documentation, guides, and best practices  
 - Encourage contributions from security researchers and developers  
 - Collaborate with OWASP and the broader security community  
@@ -126,8 +130,8 @@ To contribute, visit the project repository and follow the contribution guidelin
 
 ## Project Links
 
-- GitHub Repository: https://github.com/OWASP/www-project-hactu8  
-- OWASP Project Page: https://owasp.org/www-project-hactu8/  
+- GitHub Repository: <https://github.com/OWASP/www-project-hactu8>
+- OWASP Project Page: <https://owasp.org/www-project-hactu8/>
 
 ---
 
