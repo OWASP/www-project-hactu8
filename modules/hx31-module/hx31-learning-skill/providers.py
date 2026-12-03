@@ -1,13 +1,13 @@
-"""providers.py — optional real-model backends for HACTU8 and its demo labs.
+"""providers.py — optional real-model backends for HACTU8 and its modules.
 
 Canonical copy: ``hactu8/providers.py``. ``scripts/vendor.py`` copies it
-unchanged into ``demos/_template/`` and every skill folder (like web/), so labs
+unchanged into ``modules/_template/`` and every skill folder (like web/), so labs
 stay self-contained; edit it here, never in a lab. Standard library only.
 
-Backends (selected per demo with ``<PREFIX>_BACKEND``; model with ``<PREFIX>_MODEL``;
+Backends (selected per module with ``<PREFIX>_BACKEND``; model with ``<PREFIX>_MODEL``;
 or switched at runtime from the web console through ``POST /api/backend``):
 
-  echo        default. The demo's own deterministic stand-in model. No network.
+  echo        default. The module's own deterministic stand-in model. No network.
               ``stub`` is accepted as an alias.
   ollama      local. OLLAMA_HOST (default http://localhost:11434). Loopback only
               unless OLLAMA_ALLOW_REMOTE=1.
@@ -77,7 +77,7 @@ API keys come from the environment only. They are never
 accepted from the console, a file, or a request; the console is told only
 whether a key is set.
 
-Choosing a remote backend means lab prompts, including the demo's payloads,
+Choosing a remote backend means lab prompts, including the module's payloads,
 leave the machine. Echo and the local backends keep everything on the host.
 """
 
@@ -1065,7 +1065,7 @@ def check_model(model: str) -> str:
 
 
 def get_provider(name: str) -> Optional[Provider]:
-    """Return the provider for ``name``, or None for the demo's own echo model."""
+    """Return the provider for ``name``, or None for the module's own echo model."""
     name = normalize(name)
     if name == OFFLINE:
         return None

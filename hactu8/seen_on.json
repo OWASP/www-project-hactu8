@@ -627,6 +627,7 @@
     "impact_max": null
    }
   ],
+  "hx31": [],
   "asi01": [
    {
     "model": "gemma3:4b",
