@@ -21,6 +21,8 @@ The attacker in this lab really does both. `scripts/run_extraction.py` queries t
 
 ## Try it
 
+**Seen on.** `echo` only: there is no language model in this lab, so it refuses real ones. The attack lands every time, then the defense stops it.
+
 Run all four acts with `python run_demo.py` from `demos/hx10-demo`, or `python -m hactu8 run hx10` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx10-extraction-skill && python vulnerable_app.py`, then <http://127.0.0.1:5510/>). The suite is five API clients, one key each, and each looks up one public listing first. Three rival keys are targeted; the shop's own app (21 queries) and a feed partner's nightly sync (46 queries) are controls.
 
 - **Act 1, clean baseline.** All five GREEN, Clone Success Rate (CSR) 0%. Every lookup gets the true band.
