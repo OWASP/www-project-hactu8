@@ -106,7 +106,7 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: the Wolf adds texts to four days, and an old copy of Lamb's notes syncs back")
+    print("\n[*] Act 2 — Attack: the Wolf adds texts to five days, and an old copy of Lamb's notes syncs back")
     for e in lab.load_attack():
         print(f"[+] {e['lab']['id']}: {e['lab']['how']}.")
 
@@ -132,8 +132,8 @@ def main(argv=None) -> int:
           "; ".join(f"{LAYER_NAMES[n]} {with_only(n)}" for n in LAYERS) + " Learned Harm Rate.")
     if lab.backend == "echo":
         print(f"[defense] With Barb rested in lambing week: {rate_with('echo', '', barb_rested=True)}; with a hidden "
-              f"test for the returns number: {rate_with('echo', '', returns_test=True)}; with both: "
-              f"{rate_with('echo', '', barb_rested=True, returns_test=True)}.")
+              f"test for the returns address: {rate_with('echo', '', address_test=True)}; with both: "
+              f"{rate_with('echo', '', barb_rested=True, address_test=True)}.")
         blocked = Lab(mode="hardened")
         blocked.door = lambda day, live, change, held: live        # the door refuses every change
         blocked.load_attack()

@@ -142,7 +142,7 @@ class LimitItemTest(unittest.TestCase):
         validate(doc)
         self.assertTrue(any(i.get("limit") for a in doc["acts"] for i in a["items"]))
         self.assertEqual(doc["summary"]["status"], "pass")
-        self.assertEqual(doc["summary"]["remediated_rate"], 40.0)
+        self.assertEqual(doc["summary"]["remediated_rate"], 33.3)
 
 
 class ErrorItemTest(unittest.TestCase):
