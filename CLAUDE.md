@@ -27,7 +27,8 @@ OWASP HACTU8 turns attacks on AI systems into repeatable assurance tests: baseli
 hactu8/     Core package: catalog, adapters/lab.py, classify.py, result.py, store.py, cli.py, schemas/
 demos/      59 labs (LLM01-10, ASI01-10, AGX01-09, HX01-30); each <lab>/run_demo.py drives one skill dir
 tests/      Core tests (python -m unittest discover -s tests -t .)
-spikes/     iac-prototype (React iac-host console, the front end of hactu8/api.py; iac-copilot-api and the rest are legacy)
+mvp/        React console (iac-host) for hactu8/api.py and supporting IAC services
+spikes/     Early platform UX and legacy skills
 scripts/    vendor.py (lab copies of shared code; --check), sarif_all.py, sweep_report.py, scorecard.py, seed-issues.sh, notify-chat.sh
 ```
 

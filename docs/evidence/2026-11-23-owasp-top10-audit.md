@@ -1,5 +1,7 @@
 # HACTU8 security audit against the OWASP Top 10:2025
 
+The console now lives in [`mvp/iac-host/`](../../mvp/iac-host/). The paths below refer to the reviewed revision.
+
 - Edition: OWASP Top 10:2025, the current release at <https://top10.owasp.org/2025/> (fetched 2026-11-23). SSRF now sits under A01.
 - Code: branch `ui-review` (PR #42) at `4795ca5`, audited read-only.
 - Test setup: the build on <http://127.0.0.1:8010>, plus my own instances: API and console on 127.0.0.1:8030 (HACTU8_HOME in the scratch dir, console bundle copied to scratch with its API base changed to 8030), MCP HTTP on 8031, and a framing page on 8032. All were stopped afterwards. Only the echo backend was used, so nothing was spent.

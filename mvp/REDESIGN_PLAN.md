@@ -2,6 +2,8 @@
 
 **Last updated:** 2026-08-26 (post skill-runner / Move 2)
 
+The IAC component paths in this plan are relative to `mvp/`.
+
 This is the working plan for the IA redesign of `iac-host` (and, where noted, `iac-copilot-api`). It's meant to be readable by any future chat session or contributor without needing this session's conversation history — if you're picking up a roadmap item below, treat file:line references as a snapshot as of the date above; they will drift as code changes, so re-locate the referenced symbol rather than trusting the exact line number.
 
 Related: [`Curator.md`](https://github.com/OWASP/www-project-hactu8/wiki/Team-Meetings/Curator.md) (wiki) — the original Skills Curator concept that motivated the Tools/Catalog unification in roadmap item 3.

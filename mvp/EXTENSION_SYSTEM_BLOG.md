@@ -284,7 +284,7 @@ The **iac-prompt-injection-tests** extension is the reference implementation:
 ## Files and Directories
 
 ```text
-iac-prototype/
+mvp/
 ├── extensions/
 │   ├── registry.json                    # Central registry of extensions
 │   ├── iac-prompt-injection-tests/      # Example testing extension
@@ -307,6 +307,8 @@ iac-prototype/
 ## Deployment
 
 ### Development Mode
+
+The terminal examples start in `mvp/` within the repository.
 
 ```bash
 # Terminal 1: Start the host (React at localhost:3000)

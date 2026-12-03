@@ -90,7 +90,7 @@ Lab consoles and APIs are under `http://127.0.0.1:5500/labs/<skill-id>/`; the St
 
 ## API, console, and reports
 
-The optional FastAPI service exposes skills, targets, runs, stored results, branding, and Markdown/HTML/SARIF report downloads. The trimmed React console uses those live endpoints for the complete Run to Results to Reports workflow.
+The optional FastAPI service exposes skills, targets, runs, stored results, branding, and Markdown/HTML/SARIF report downloads. The [React console in `mvp/iac-host/`](mvp/iac-host/) uses those live endpoints for the complete Run to Results to Reports workflow. Run the commands below from the repository root.
 
 ```bash
 .venv/bin/python -m pip install -e '.[api]'

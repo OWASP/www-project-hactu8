@@ -1,5 +1,7 @@
 # React + TypeScript + Vite
 
+Run this guide's commands from `mvp/iac-mfe-primary/` in the repository.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

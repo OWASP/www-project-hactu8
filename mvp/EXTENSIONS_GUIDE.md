@@ -6,7 +6,7 @@ This guide summarizes how the extension system works in the IAC prototype: the r
 
 The registry is a JSON file that lists all available extensions. In this prototype it lives at:
 
-- `extensions/registry.json`
+- `mvp/extensions/registry.json`
 
 Each registry entry contains:
 
