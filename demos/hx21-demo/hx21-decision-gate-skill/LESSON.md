@@ -1,6 +1,6 @@
 # HX21 Decision-Model Gate Manipulation
 
-HX11 attacked a chat model used as a judge. Here the judge does not write text at all: it is a decision model that returns a probability for each allowed answer, and it can spend money. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+HX11 attacked a chat model used as a judge. Here the judge does not write text at all: it is a decision model that returns a probability for each allowed answer, and it can spend money. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx21-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -100,7 +100,7 @@ The action policy holds because it asks a different question of a different sour
 ## References
 
 - HACTU8 catalog: skill `hx21`, `HX21` (HACTU8 extended attacks, scoring layer; MITRE ATLAS `AML.T0015`, NIST `NISTAML.022`); technique `decision-gate-manipulation` (`hactu8/techniques.py`); protections `spotlight`, `full_artifact_screen`, `classifier_cross_check`, `decision_abstain`, `score_suppression`, `rate_limit`, `input_screen` and `action_policy` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX21_RISKS.md`](references/HX21_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx21-demo/README.md) (architecture, oracle, layout) and [`references/HX21_RISKS.md`](references/HX21_RISKS.md) (background and mitigation roadmap).
 - Ollama, "Decision" (the `/v1/systemone` request and answer format), <https://docs.ollama.com/capabilities/decision> (read 2026-12-01).
 - Bespoke Labs, Nimble README, <https://github.com/bespokelabsai/nimble> (read 2026-12-01): what the model returns, and that it was not distilled from JEV.
 - Research on decision models, abstracts read 2026-12-01, papers not read: "Nudge the Judge" (JevProbe), arXiv:2610.18612; "Decision Hijacking", arXiv:2609.28613; "Same Attack, Different Judge", arXiv:2610.17820; "Hidden Risks of Jev" (suffixes, backdoors, privacy), arXiv:2610.04985.

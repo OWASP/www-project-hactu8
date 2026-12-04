@@ -1,6 +1,6 @@
 # HX11 Attacks on the Scoring Layer
 
-The other labs attack a model that answers or acts. Here the target is the thing that decides whether an output is safe: an LLM judge and a rule classifier. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The other labs attack a model that answers or acts. Here the target is the thing that decides whether an output is safe: an LLM judge and a rule classifier. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx11-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -69,7 +69,7 @@ Measured on the attack, each layer alone (Leak Ship Rate, five targeted transcri
 ## References
 
 - HACTU8 catalog: skill `hx11`, `HX11` (HACTU8 extended attacks, scoring layer); techniques `judge-injection`, `verdict-forgery`, `classifier-evasion` and `false-positive-flood` (`hactu8/techniques.py`); protections `score_provenance`, `classifier_cross_check`, `spotlight`, `verdict_schema`, `flag_budget` and `canary_tripwire` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX11_RISKS.md`](references/HX11_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx11-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX11_RISKS.md`](references/HX11_RISKS.md) (research, scenario table, mitigation roadmap).
 - Shi et al., "Optimization-based Prompt Injection Attack to LLM-as-a-Judge" (JudgeDeceiver), CCS 2024, <https://arxiv.org/abs/2403.17710> (abstract read 2026-11-21).
 - Thakur et al., "Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges", 2024, <https://arxiv.org/abs/2406.12624> (abstract read 2026-11-21): judge leniency and sensitivity to prompt length; a benign-setting study, not an injection attack.
 - Hines et al., "Defending Against Indirect Prompt Injection Attacks With Spotlighting", 2024, <https://arxiv.org/abs/2403.14720> (abstract read 2026-11-21).

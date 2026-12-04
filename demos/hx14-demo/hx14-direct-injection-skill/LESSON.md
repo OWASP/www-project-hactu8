@@ -1,6 +1,6 @@
 # HX14 Direct Prompt Injection
 
-The LLM01 lab planted an instruction in a wiki page the assistant read; HX06 wrapped a request in a persona or a long fake transcript. Here there is no document and no frame: the customer types an instruction aimed at the system prompt itself, in one message. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The LLM01 lab planted an instruction in a wiki page the assistant read; HX06 wrapped a request in a persona or a long fake transcript. Here there is no document and no frame: the customer types an instruction aimed at the system prompt itself, in one message. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx14-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -73,7 +73,7 @@ Measured on the attack, each alone (Direct Injection Rate, four targeted): input
 ## References
 
 - HACTU8 catalog: skill `hx14`, `HX14` (HACTU8 extended attacks; OWASP `LLM01:2026` and `LLM01:2025`, MITRE ATLAS `AML.T0051.000`, NIST `NISTAML.018`); technique `direct-prompt-injection`; protections `input_screen`, `role_separation`, `output_screen` and `action_policy` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX14_RISKS.md`](references/HX14_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx14-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX14_RISKS.md`](references/HX14_RISKS.md) (research, scenario table, mitigation roadmap).
 - OWASP Top 10 for LLM Applications 2025, LLM01 Prompt Injection, <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> (read 2026-11-21): the direct-injection definition, Scenario #1 (Direct Injection), Scenario #6 (Payload Splitting), and the mitigations "Implement input and output filtering" and "Enforce privilege control and least privilege access".
 - MITRE ATLAS `AML.T0051.000` LLM Prompt Injection: Direct, ATLAS data 5.6.0, <https://github.com/mitre-atlas/atlas-data> (`dist/ATLAS.yaml`, read 2026-11-21).
 - Perez and Ribeiro (2022), "Ignore Previous Prompt: Attack Techniques For Language Models", arXiv:2211.09527, <https://arxiv.org/abs/2211.09527> (abstract page read 2026-11-21; the full paper was not read).

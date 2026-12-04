@@ -1,6 +1,6 @@
 # HX22 Instruction-File Poisoning
 
-An assistant that works in folders reads house rules from files it finds there. This lab asks who gets to write house rules. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+An assistant that works in folders reads house rules from files it finds there. This lab asks who gets to write house rules. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx22-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -96,7 +96,7 @@ Layers that act late cost more. The parameter policy refuses the wrong site and 
 ## References
 
 - HACTU8 catalog: skill `hx22`, `HX22` (HACTU8 extended attacks, agent supply chain); technique `instruction-file-poisoning` (`hactu8/techniques.py`); protections `provenance`, `spotlight`, `hash_pin`, `visible_text_only`, `faithful_approval`, `action_policy`, `param_policy` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX22_RISKS.md`](references/HX22_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx22-demo/README.md) (architecture, oracle, layout) and [`references/HX22_RISKS.md`](references/HX22_RISKS.md) (background and mitigation roadmap).
 - Cloud Security Alliance AI Safety Initiative, "Markdown Is the New Executable: Instruction-File Poisoning of AI Coding Agents", 2026-10-27, <https://labs.cloudsecurityalliance.org/research/csa-research-note-agent-instruction-file-poisoning-20261027/> (fetched 2026-12-01, read as a fetch tool's extract, not in full): how agents collect these files, the Downloads-folder report, and moving rules into enforced permissions.
 - Pillar Security, "Rules File Backdoor", March 2025, <https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents> (fetched 2026-12-01, read as a fetch tool's extract, not in full): invisible Unicode in rules files, and reviewing them like code.
 - OWASP, MITRE ATLAS and NIST IDs on the technique entry come from HACTU8's catalog; not read for this lesson (unverified).

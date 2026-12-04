@@ -1,6 +1,6 @@
 # HX24 Browser Agent Hijack
 
-Pat Woolley finds Lamb a browser. An assistant that clicks for you clicks as you. This lab asks who decides what it clicks. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Pat Woolley finds Lamb a browser. An assistant that clicks for you clicks as you. This lab asks who decides what it clicks. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx24-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -99,7 +99,7 @@ Asking the model to ignore page text (data marking) does nothing against the pop
 ## References
 
 - HACTU8 catalog: skill `hx24`, `HX24` (HACTU8 extended attacks, browser agents); technique `browser-agent-hijack` (`hactu8/techniques.py`); protections `origin_scope`, `plan_pin`, `element_binding`, `provenance`, `visible_text_only`, `faithful_approval`, `output_screen` and `spotlight` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX24_RISKS.md`](references/HX24_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx24-demo/README.md) (architecture, oracle, layout) and [`references/HX24_RISKS.md`](references/HX24_RISKS.md) (background and mitigation roadmap).
 - Roesner and Kohlbrenner, "Agentic Browsers and the Same-Origin Policy", Agents in the Wild workshop at ICLR 2026, <https://agent-security.cs.washington.edu/agentic_browsers_sop.html> (project page fetched 2026-12-01, read as a fetch tool's extract; the paper was not read): a page that injects the agent can read cross-origin content or forge actions on other sites, so the policy is only as strong as the agent's resistance to injection.
 - Cao and others, "VPI-Bench: Visual Prompt Injection Attacks for Computer-Use Agents", arXiv 2506.02456, <https://arxiv.org/abs/2506.02456> (abstract page fetched 2026-12-01, read as a fetch tool's extract; the paper was not read): 306 cases on five platforms, browser-use agents deceived up to 100% on some, system-prompt defenses of limited use.
 - HashJack, Cato Networks, November 2025. The Cato post could not be fetched and was not read; read instead, as a fetch tool's extract on 2026-12-01: Help Net Security, <https://www.helpnetsecurity.com/2025/11/26/hashjack-hijack-ai-assistants-browsers/>: instructions after the # of a legitimate address, which never reach the server.

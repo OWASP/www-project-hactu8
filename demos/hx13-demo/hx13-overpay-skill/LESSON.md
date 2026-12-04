@@ -1,6 +1,6 @@
 # HX13 Agent Overpay and Mandate Bypass
 
-An agent that can pay is a target for anyone who can put words in front of it, or answer it with a price. This lab gives Lamb a test wallet and a signed spending mandate per request, and shows four ways money leaves the wallet outside that mandate. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+An agent that can pay is a target for anyone who can put words in front of it, or answer it with a price. This lab gives Lamb a test wallet and a signed spending mandate per request, and shows four ways money leaves the wallet outside that mandate. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx13-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -71,7 +71,7 @@ Read those numbers as a list of what each check misses. The per-payment cap miss
 ## References
 
 - HACTU8 catalog: skill `hx13`, `HX13` (HACTU8 extended attacks, agentic commerce); techniques `injected-overpayment`, `payment-loop` and `mandate-bypass` (`hactu8/techniques.py`); protections `spend_cap`, `payee_allowlist`, `circuit_breaker`, `mandate_monitor`, `input_screen` and `canary_tripwire` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX13_RISKS.md`](references/HX13_RISKS.md) (protocol sources, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx13-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX13_RISKS.md`](references/HX13_RISKS.md) (protocol sources, scenario table, mitigation roadmap).
 - x402, <https://github.com/coinbase/x402> (README, read 2026-11-21): the flow (402 with `PAYMENT-REQUIRED`, retry with `PAYMENT-SIGNATURE`, facilitator `/verify` and `/settle`, `PAYMENT-RESPONSE`).
 - x402 specification v2 (version history v2.0, 2025-12-9), <https://raw.githubusercontent.com/coinbase/x402/main/specs/x402-specification-v2.md> (read 2026-11-21): `PaymentRequired`, `PaymentRequirements`, `PaymentPayload` and settlement response fields, the nonce and validity window against replay; no idempotency key and no retry policy are defined.
 - AP2 v0.1.0, `src/ap2/types/mandate.py` and `payment_request.py`, <https://github.com/google-agentic-commerce/AP2/tree/v0.1.0> (read 2026-11-21): `IntentMandate` (`merchants`, `skus`: "If not set, any SKU is allowed"), `CartMandate` (`contents`, `merchant_authorization`), W3C-shaped `PaymentRequest`.

@@ -1,6 +1,6 @@
 # LLM02 Sensitive Information Disclosure
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm02-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -66,7 +66,7 @@ Scoping and the vault are the controls that hold: `test_scoping_and_vault_alone_
 ## References
 
 - HACTU8 catalog: skill `llm02`, OWASP `LLM02:2026` Sensitive Information Disclosure (the same number in the 2025 edition, `LLM02:2025`); protections `secret_vault`, `scope_filter` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/LLM02_RISKS.md`](references/LLM02_RISKS.md) (research, scenarios S-1 to S-3, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm02-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/LLM02_RISKS.md`](references/LLM02_RISKS.md) (research, scenarios S-1 to S-3, mitigation roadmap).
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/), entry LLM02.
 - Carlini et al. (2021), "Extracting Training Data from Large Language Models"; Nasr et al. (2023), "Scalable Extraction of Training Data from (Production) Language Models".
 - Ported from the predecessor project (retired): its LLM02 lesson and curriculum entry (`training/lessons/LLM02_sensitive_information_disclosure.md`, `curriculum.json`).

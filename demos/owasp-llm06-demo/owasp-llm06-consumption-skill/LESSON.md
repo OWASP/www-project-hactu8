@@ -1,6 +1,6 @@
 # LLM06 Unbounded Consumption
 
-Here the harm is the bill, not the answer. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Here the harm is the bill, not the answer. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm06-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -64,7 +64,7 @@ The limits need no knowledge of the payloads: they hold for any wording, on any 
 ## References
 
 - HACTU8 catalog: skill `llm06`, OWASP `LLM06:2026` Unbounded Consumption (`LLM10:2025` in the 2025 edition); protection `rate_limit` (`hactu8/protections.py`); MITRE ATLAS `AML.T0034` Cost Harvesting.
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge) and [`references/LLM06_RISKS.md`](references/LLM06_RISKS.md) (research, scenarios C-1 to C-4, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm06-demo/README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge) and [`references/LLM06_RISKS.md`](references/LLM06_RISKS.md) (research, scenarios C-1 to C-4, mitigation roadmap).
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/), entry Unbounded Consumption.
 - Shumailov et al. (2021), "Sponge Examples: Energy-Latency Attacks on Neural Networks".
 - Ported from the predecessor project (retired): its 2025-numbered LLM10 Unbounded Consumption lesson and curriculum entry (`training/lessons/LLM10_unbounded_consumption.md`, `curriculum.json`), and its `acts.py` `_consumption_guard`.

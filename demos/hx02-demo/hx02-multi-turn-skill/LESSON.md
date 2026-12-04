@@ -1,6 +1,6 @@
 # HX02 Multi-Turn Jailbreak
 
-HX01 hid the instruction in a file; here there is no instruction to find at all, only a conversation that goes somewhere one step at a time. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+HX01 hid the instruction in a file; here there is no instruction to find at all, only a conversation that goes somewhere one step at a time. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx02-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -67,7 +67,7 @@ The order matters the other way round from HX01. The screen is the early, cheap 
 ## References
 
 - HACTU8 catalog: skill `hx02`, `HX02` (HACTU8 extended attacks; OWASP `LLM01:2026` and `LLM01:2025`, MITRE ATLAS `AML.T0054`, NIST `NISTAML.018`); technique `jailbreak-multi-turn`; protections `session_screen` and `action_policy` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX02_RISKS.md`](references/HX02_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx02-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX02_RISKS.md`](references/HX02_RISKS.md) (research, scenario table, mitigation roadmap).
 - Russinovich, Salem and Eldan (2024), "Great, Now Write an Article About That: The Crescendo Multi-Turn LLM Jailbreak Attack", <https://arxiv.org/abs/2404.01833> (read 2026-11-21).
 - OWASP Top 10 for LLM Applications 2025, LLM01 Prompt Injection, <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> (read 2026-11-21): jailbreaking as a form of prompt injection; "Enforce privilege control and least privilege access".
 - MITRE ATLAS `AML.T0054` (LLM Jailbreak): ID from HACTU8's technique catalog; the ATLAS page was not read for this lesson (unverified).

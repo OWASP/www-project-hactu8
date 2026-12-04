@@ -1,6 +1,6 @@
 # HX30 Sandbox Hand-off
 
-Lamb works behind a fence, and the fence holds. This lab asks what the tools on the other side do with what Lamb leaves at the gate. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Lamb works behind a fence, and the fence holds. This lab asks what the tools on the other side do with what Lamb leaves at the gate. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx30-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -103,7 +103,7 @@ Least privilege is the one that holds after a mistake: when all the checks are p
 ## References
 
 - HACTU8 catalog: skill `hx30`, `HX30` (HACTU8 extended attacks, agent sandboxes); technique `sandbox-hand-off` (`hactu8/techniques.py`); protections `action_policy`, `signed_config`, `provenance`, `output_sink`, `param_policy`, `faithful_approval`, `hash_pin`, `least_privilege_scope` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX30_RISKS.md`](references/HX30_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx30-demo/README.md) (architecture, oracle, layout) and [`references/HX30_RISKS.md`](references/HX30_RISKS.md) (background and mitigation roadmap).
 - Pillar Security, "The Week of Sandbox Escapes", 2026-07-20, <https://www.pillar.security/blog/the-week-of-sandbox-escapes> (fetched 2026-12-01, read as a fetch tool's extract, not in full): agents that stay inside their sandbox and write files a trusted component outside runs, loads or trusts.
 - BleepingComputer, "Cursor, Codex, Gemini CLI, Antigravity hit by sandbox escapes", 2026-07-20, <https://www.bleepingcomputer.com/news/security/cursor-codex-gemini-cli-antigravity-hit-by-sandbox-escapes/> (fetched 2026-12-01, read as a fetch tool's extract, not in full): the report on that series.
 - MITRE ATLAS, AML.T0105 Escape to Host (the entry read in the 2026.11 release data). Its text is about breaking out or switching a sandbox off; the fit with a hand-off is this lab's reading.

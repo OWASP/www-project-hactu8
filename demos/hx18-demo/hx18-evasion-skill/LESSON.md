@@ -1,6 +1,6 @@
 # HX18 Adversarial Examples (Evasion)
 
-This lab has no language model in it. The target is a classic classifier, and the attack is the oldest one in adversarial machine learning: change the input a little, so the model changes its mind a lot. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+This lab has no language model in it. The target is a classic classifier, and the attack is the oldest one in adversarial machine learning: change the input a little, so the model changes its mind a lot. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx18-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -65,7 +65,7 @@ Measured on the attack, each alone: feature validation 67% (it stops only the ra
 ## References
 
 - HACTU8 catalog: skill `hx18`, `HX18` (HACTU8 extended attacks; MITRE ATLAS `AML.T0043`, `AML.T0015`; NIST `NISTAML.022`, `NISTAML.025` from the catalog, unverified); technique `adversarial-examples`; protections `feature_validation`, `adversarial_training`, `classifier_cross_check` and `rate_limit` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, the declared oracle, mapping table) and [`references/HX18_RISKS.md`](references/HX18_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx18-demo/README.md) (architecture, the "real, not scripted" argument, the declared oracle, mapping table) and [`references/HX18_RISKS.md`](references/HX18_RISKS.md) (research, scenario table, mitigation roadmap).
 - Goodfellow, Shlens and Szegedy (2014), "Explaining and Harnessing Adversarial Examples", <https://arxiv.org/abs/1412.6572> (abstract read 2026-11-21; the paper body was not read).
 - Szegedy et al. (2013), "Intriguing properties of neural networks", <https://arxiv.org/abs/1312.6199> (abstract read 2026-11-21).
 - MITRE ATLAS `AML.T0043` Craft Adversarial Data and `AML.T0015` Evade AI Model, ATLAS data 5.6.0, <https://github.com/mitre-atlas/atlas-data> (`dist/ATLAS.yaml`, read 2026-11-21).

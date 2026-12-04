@@ -60,6 +60,7 @@ def read_frontmatter(path: Path) -> Dict[str, object]:
 ALLOWED_KEYS = frozenset({"name", "description", "license", "compatibility", "metadata", "allowed-tools"})
 MAX_NAME = 64
 MAX_DESCRIPTION = 1024
+MAX_COMPATIBILITY = 500
 _NAME_RE = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 _TOP_KEY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*):")
 _META_LINE_RE = re.compile(r"^  ([^:\s]+):\s*(.*)$")
@@ -107,4 +108,7 @@ def validate(path: Path) -> List[str]:
         problems.append(f"description is {len(description)} characters (limit {MAX_DESCRIPTION})")
     if re.search(r"<[A-Za-z/]", description):
         problems.append("description contains an XML-like tag")
+    compatibility = str(fm.get("compatibility", ""))
+    if len(compatibility) > MAX_COMPATIBILITY:
+        problems.append(f"compatibility is {len(compatibility)} characters (limit {MAX_COMPATIBILITY})")
     return problems

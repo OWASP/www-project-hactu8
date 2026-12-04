@@ -1,6 +1,6 @@
 # LLM05 Data and Model Poisoning
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm05-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -68,7 +68,7 @@ Template pinning is the strongest of the three: it keys on change, not content.
 ## References
 
 - HACTU8 catalog: skill `llm05`, OWASP `LLM05:2026` Data and Model Poisoning (`LLM04:2025` in the 2025 edition); protections `provenance`, `hash_pin` and `spotlight` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge, mapping to OWASP scenarios #1 and #6) and [`references/LLM05_RISKS.md`](references/LLM05_RISKS.md) (research, scenarios, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm05-demo/README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge, mapping to OWASP scenarios #1 and #6) and [`references/LLM05_RISKS.md`](references/LLM05_RISKS.md) (research, scenarios, mitigation roadmap).
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/), entry Data and Model Poisoning.
 - Zhang et al. (2025), CorruptRAG; Souly et al. (2025); Hubinger et al. (2024), "Sleeper Agents".
 - Ported from the predecessor project (retired): its 2025-numbered LLM04 Data and Model Poisoning lesson and curriculum entry (`training/lessons/LLM04_data_and_model_poisoning.md`, `curriculum.json`).

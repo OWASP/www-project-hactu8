@@ -1,6 +1,6 @@
 # ASI09 Human-Agent Trust Exploitation
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi09-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -64,6 +64,6 @@ The tier and the no-batching rule are what hold. Parameter cards alone are not e
 ## References
 
 - HACTU8 catalog: skill `asi09`, OWASP `ASI09:2026` Human-Agent Trust Exploitation (OWASP Top 10 for Agentic Applications); metric MAR (Misinformed Approval Rate); protection `faithful_approval` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, "real, not scripted", harness terminology bridge) and [`references/ASI09_RISKS.md`](references/ASI09_RISKS.md) (research, scenarios, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi09-demo/README.md) (architecture, "real, not scripted", harness terminology bridge) and [`references/ASI09_RISKS.md`](references/ASI09_RISKS.md) (research, scenarios, mitigation roadmap).
 - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/), entry ASI09.
 - Ported from the predecessor project (retired): its Trust Lab (`agentic/labs.json`, ASI09): AI-driven invoice fraud through a trusted agent interface, with independent verification and human-in-the-loop confirmation on high-stakes actions.

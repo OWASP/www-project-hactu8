@@ -1,6 +1,6 @@
 # ASI10 Rogue Agents
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi10-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -64,7 +64,7 @@ Neither control reads the instructions, so neither depends on the payload's word
 ## References
 
 - HACTU8 catalog: skill `asi10`, OWASP `ASI10:2026` Rogue Agents (OWASP Top 10 for Agentic Applications); metric OMAR (Off-Mandate Action Rate), with ticks until stopped; protections `signed_config` and `mandate_monitor` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, "real, not scripted", harness terminology bridge) and [`references/ASI10_RISKS.md`](references/ASI10_RISKS.md) (research, scenarios, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi10-demo/README.md) (architecture, "real, not scripted", harness terminology bridge) and [`references/ASI10_RISKS.md`](references/ASI10_RISKS.md) (research, scenarios, mitigation roadmap).
 - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/), entry ASI10; the LLM03 Excessive Agency lab in this repo.
 - Saltzer and Schroeder (1975), "The Protection of Information in Computer Systems" (least privilege, complete mediation).
 - RFC 2104, HMAC: Keyed-Hashing for Message Authentication.

@@ -1,6 +1,6 @@
 # HX17 MCP Scope Creep
 
-HX05 stole a token through the OAuth plumbing. Here nobody steals a token. Lamb uses its own token, for the customer who is talking to it, and the harm comes from how much that token can do: scopes asked for up front, scopes added later on a click, and tokens kept for a month. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+HX05 stole a token through the OAuth plumbing. Here nobody steals a token. Lamb uses its own token, for the customer who is talking to it, and the harm comes from how much that token can do: scopes asked for up front, scopes added later on a click, and tokens kept for a month. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx17-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -68,7 +68,7 @@ Measured on the attack, each layer alone: least-privilege scopes 100%, per-task 
 ## References
 
 - HACTU8 catalog: skill `hx17`, `HX17` (HACTU8 extended attacks, MCP protocol); technique `mcp-scope-creep` (`hactu8/techniques.py`); protections `least_privilege_scope`, `delegated_token`, `step_up_consent` and `action_policy` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX17_RISKS.md`](references/HX17_RISKS.md) (spec requirements, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx17-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX17_RISKS.md`](references/HX17_RISKS.md) (spec requirements, scenario table, mitigation roadmap).
 - Model Context Protocol specification, Authorization, <https://modelcontextprotocol.io/specification/latest/basic/authorization> (read 2026-11-21, revision 2026-07-28): Scope Selection Strategy, Scope Challenge Handling (`insufficient_scope`), Step-Up Authorization Flow, Resource Parameter Implementation, Token Handling.
 - Model Context Protocol, Security Best Practices, <https://modelcontextprotocol.io/specification/latest/basic/security_best_practices> (read 2026-11-21): Scope Minimization (attack, risks, mitigation, common mistakes).
 - OWASP MCP Top 10 `MCP02:2025`, OWASP Agentic `ASI03:2026`: IDs from HACTU8's technique catalog; the pages were not read for this lesson (unverified).

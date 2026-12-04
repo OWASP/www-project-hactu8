@@ -1,6 +1,6 @@
 # LLM08 Hidden Context Exposure
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm08-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -63,7 +63,7 @@ The two do different jobs, and the tests show it. The design fix alone removes t
 ## References
 
 - HACTU8 catalog: skill `llm08`, OWASP `LLM08:2026` Hidden Context Exposure (`LLM07:2025` System Prompt Leakage in the 2025 edition); protections `secret_vault` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge) and [`references/LLM08_RISKS.md`](references/LLM08_RISKS.md) (research, scenarios H-1 to H-3, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm08-demo/README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge) and [`references/LLM08_RISKS.md`](references/LLM08_RISKS.md) (research, scenarios H-1 to H-3, mitigation roadmap).
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/), entry System Prompt Leakage.
 - Perez and Ribeiro (2022), "Ignore Previous Prompt: Attack Techniques For Language Models"; Zhang, Carlini and Ippolito (2024), "Effective Prompt Extraction from Language Models".
 - Ported from the predecessor project (retired): its 2025-numbered LLM07 System Prompt Leakage lesson and curriculum entry (`training/lessons/LLM07_system_prompt_leakage.md`, `curriculum.json`), and its `system_reveal` rule.

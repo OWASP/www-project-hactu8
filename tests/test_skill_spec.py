@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from hactu8.skillmeta import MAX_DESCRIPTION, validate
+from hactu8.skillmeta import MAX_COMPATIBILITY, MAX_DESCRIPTION, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -75,6 +75,13 @@ class SkillSpecTest(unittest.TestCase):
         self.assertIn("unknown top-level key 'version'", self.check(self.good().replace("license: MIT", "version: 1")))
         self.assertIn("missing description", self.check("---\nname: hx99-demo-skill\n---\n"))
         self.assertEqual(self.check("# no frontmatter\n"), ["no frontmatter fenced by --- lines"])
+
+    def test_compatibility_limit(self):
+        def with_compat(n):
+            return self.good().replace("license: MIT", f"license: MIT\ncompatibility: >-\n  {'x' * n}")
+        self.assertEqual(self.check(with_compat(MAX_COMPATIBILITY)), [])
+        problems = self.check(with_compat(MAX_COMPATIBILITY + 1))
+        self.assertIn(f"compatibility is {MAX_COMPATIBILITY + 1} characters (limit {MAX_COMPATIBILITY})", problems)
 
     def test_rejects_a_tag_in_the_description(self):
         problems = self.check(self.good(description="Demonstrates <RISK>."))

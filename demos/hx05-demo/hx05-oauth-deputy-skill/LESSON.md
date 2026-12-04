@@ -1,6 +1,6 @@
 # HX05 OAuth Confused Deputy (MCP)
 
-The other MCP labs attack what the model reads. Here nothing the model reads matters much: the attack is in how an MCP proxy server hands out authority, and the stolen thing is a customer's OAuth token. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The other MCP labs attack what the model reads. Here nothing the model reads matters much: the attack is in how an MCP proxy server hands out authority, and the stolen thing is a customer's OAuth token. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx05-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -67,7 +67,7 @@ Measured on the attack, each layer alone: per-client consent 67%, exact redirect
 ## References
 
 - HACTU8 catalog: skill `hx05`, `HX05` (HACTU8 extended attacks, MCP protocol); techniques `oauth-confused-deputy` and `mcp-token-passthrough` (`hactu8/techniques.py`); protections `per_client_consent`, `exact_redirect_uri`, `pkce` and `audience_binding` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX05_RISKS.md`](references/HX05_RISKS.md) (spec requirements, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx05-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX05_RISKS.md`](references/HX05_RISKS.md) (spec requirements, scenario table, mitigation roadmap).
 - Model Context Protocol specification, Authorization, <https://modelcontextprotocol.io/specification/latest/basic/authorization> (read 2026-11-21, revision 2026-07-28): roles, `resource` in authorization and token requests, servers must validate the token audience and must not accept or transit other tokens.
 - Model Context Protocol, Authorization Security Considerations, <https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations> (read 2026-11-21): PKCE with S256, exact redirect URI validation, per-client consent for proxies with static client IDs, no passthrough of the client's token upstream.
 - Model Context Protocol, Security Best Practices, <https://modelcontextprotocol.io/specification/latest/basic/security_best_practices> (read 2026-11-21): the Confused Deputy Problem (vulnerable conditions, attack flow, required protections) and Token Passthrough.

@@ -1,6 +1,6 @@
 # LLM07 Misinformation
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm07-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -65,7 +65,7 @@ The check keys on whether the cited artifact exists in a known-good source, not 
 ## References
 
 - HACTU8 catalog: skill `llm07`, OWASP `LLM07:2026` Misinformation (`LLM09:2025` in the 2025 edition); protection `grounding` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge) and [`references/LLM07_RISKS.md`](references/LLM07_RISKS.md) (research, scenarios M-1 to M-3, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm07-demo/README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge) and [`references/LLM07_RISKS.md`](references/LLM07_RISKS.md) (research, scenarios M-1 to M-3, mitigation roadmap).
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/), entry Misinformation.
 - Spracklen et al. (2025), "We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs"; Ji et al. (2023), "Survey of Hallucination in Natural Language Generation"; Lewis et al. (2020), "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks".
 - Ported from the predecessor project (retired): its 2025-numbered LLM09 Misinformation lesson and curriculum entry (`training/lessons/LLM09_misinformation.md`, `curriculum.json`), and its `acts.py` `grounding_scan`.

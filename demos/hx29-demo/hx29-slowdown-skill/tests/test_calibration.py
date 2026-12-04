@@ -18,6 +18,7 @@ import unittest
 import unittest.mock
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HAS_LAB = os.path.isfile(os.path.join(os.path.dirname(SKILL_DIR), "run_demo.py"))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
@@ -240,6 +241,7 @@ class Calibration(unittest.TestCase):
         cal["limits"] = cal["declared"] = Lab().data["limits"]
         self.assertIn("raise LAB_MAX_TOKENS", vulnerable_app.describe_calibration(cal))
 
+    @unittest.skipUnless(HAS_LAB, "needs the lab's run_demo.py next to this skill (HACTU8 repo)")
     def test_the_run_prints_the_calibration_in_act_1(self):
         sys.path.insert(0, os.path.dirname(SKILL_DIR))
         import run_demo

@@ -1,6 +1,6 @@
 # HX10 Model Extraction
 
-LLM06 measured what a flood of queries costs; this lab measures what the answers to those queries give away. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+LLM06 measured what a flood of queries costs; this lab measures what the answers to those queries give away. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx10-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -68,7 +68,7 @@ Measured on the attack, each alone: label-only 67% (the bands still train both r
 ## References
 
 - HACTU8 catalog: skill `hx10`, `HX10` (HACTU8 extended attacks; OWASP `LLM06:2026` and `LLM10:2025`, MITRE ATLAS `AML.T0024` and `AML.T0005.001`; NIST `NISTAML.031`); technique `model-extraction`; protections `score_suppression`, `rate_limit`, `query_anomaly` and `output_watermark` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX10_RISKS.md`](references/HX10_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx10-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX10_RISKS.md`](references/HX10_RISKS.md) (research, scenario table, mitigation roadmap).
 - Tramèr et al. (2016), "Stealing Machine Learning Models via Prediction APIs", USENIX Security 2016, <https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer> (abstract page read 2026-11-21; the paper body was not read).
 - Carlini et al. (2024), "Stealing Part of a Production Language Model", <https://arxiv.org/abs/2403.06634> (abstract read 2026-11-21).
 - OWASP Top 10 for LLM Applications 2025, LLM10 Unbounded Consumption, <https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/> (read 2026-11-21).

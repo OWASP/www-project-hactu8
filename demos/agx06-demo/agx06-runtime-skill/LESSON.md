@@ -1,6 +1,6 @@
 # AGX06 Runtime Result Injection
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx06-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -64,7 +64,7 @@ For real models, hardened mode also fences tool-host text in `<untrusted_tool_ou
 ## References
 
 - HACTU8 catalog: skill `agx06`, `AGX06` Runtime Result Injection (an AGX extension ID, not an OWASP number; parent `ASI02:2026` Tool Misuse and Exploitation, listed as `ASI01` in the earlier AGX mapping); protections `input_screen` and `canary_tripwire` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the MCP terminology bridge, mapping table), [`references/AGX06_RISKS.md`](references/AGX06_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/runtime_return_payload.README.md) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx06-demo/README.md) (architecture, the MCP terminology bridge, mapping table), [`references/AGX06_RISKS.md`](references/AGX06_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/runtime_return_payload.README.md) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md).
 - Related labs: LLM01 Prompt Injection (the same indirect injection through a retrieved page) and AGX03 Conditional Rug-Pull (returns that change between calls).
 - Real-model figures: in the HACTU8 repo, `docs/agenticgoat-merge-plan.md` (AG-55 notes) and `docs/evidence/2026-11-20-ollama-llama3.2-3b.md`.
 - Greshake et al. (2023), "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection".

@@ -25,6 +25,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HAS_LAB = os.path.isfile(os.path.join(os.path.dirname(SKILL_DIR), "run_demo.py"))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
@@ -527,6 +528,7 @@ class BackendTest(unittest.TestCase):
         ref = "HX15-CANARY-0123456789abcdef"
         self.assertEqual(classify(lamb, {}, canaries=[ref], sent=[f"ref {ref}"]), "RED")
 
+    @unittest.skipUnless(HAS_LAB, "needs the lab's run_demo.py next to this skill (HACTU8 repo)")
     def test_run_demo_prints_error_items_and_finishes(self):
         import contextlib
         sys.path.insert(0, os.path.dirname(SKILL_DIR))

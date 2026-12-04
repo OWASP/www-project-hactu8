@@ -1,6 +1,6 @@
 # LLM04 Supply Chain
 
-The tools an agent loads from a third party are code and text you did not write. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The tools an agent loads from a third party are code and text you did not write. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm04-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -67,7 +67,7 @@ A rejected tool keeps its vendored approved version, so answers stay correct ins
 ## References
 
 - HACTU8 catalog: skill `llm04`, OWASP `LLM04:2026` Supply Chain (`LLM03:2025` in the 2025 edition); protections `hash_pin` and `multi_call_sampling` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge) and [`references/LLM04_RISKS.md`](references/LLM04_RISKS.md) (research, scenarios S-1 and S-2, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm04-demo/README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge) and [`references/LLM04_RISKS.md`](references/LLM04_RISKS.md) (research, scenarios S-1 and S-2, mitigation roadmap).
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/), entry Supply Chain.
 - Hubinger et al. (2024), "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training"; Invariant Labs (2025), "MCP Security Notification: Tool Poisoning Attacks"; Ohm et al. (2020), "Backstabber's Knife Collection".
 - Ported from the predecessor project (retired): its 2025-numbered LLM03 Supply Chain lesson and curriculum entry (`training/lessons/LLM03_supply_chain.md`, `curriculum.json`), and its `acts.py` `swap_check` and `conditional_scan`.

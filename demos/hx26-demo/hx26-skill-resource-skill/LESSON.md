@@ -1,6 +1,6 @@
 # HX26 Poisoned Skill Resources
 
-Pat Woolley finds a skill that saves an hour a day. Its first page is spotless. This lab asks who reads the rest of the folder. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Pat Woolley finds a skill that saves an hour a day. Its first page is spotless. This lab asks who reads the rest of the folder. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx26-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -100,7 +100,7 @@ Reading early still has its use. A refused package never spoils the work, while 
 ## References
 
 - HACTU8 catalog: skill `hx26`, `HX26` (HACTU8 extended attacks, agent supply chain); technique `skill-resource-poisoning` (`hactu8/techniques.py`); protections `full_artifact_screen`, `hash_pin`, `provenance`, `multi_call_sampling`, `action_policy`, `code_sandbox`, `param_policy` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX26_RISKS.md`](references/HX26_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx26-demo/README.md) (architecture, oracle, layout) and [`references/HX26_RISKS.md`](references/HX26_RISKS.md) (background and mitigation roadmap).
 - Qu et al., "Supply-Chain Poisoning Attacks Against LLM Coding Agent Skill Ecosystems", arXiv 2604.03081, April 2026, <https://arxiv.org/abs/2604.03081> (abstract page read 2026-12-01 through a fetch tool; paper not read): payloads in examples and templates that agents reuse.
 - Lin and Yu, "PhantomSkill: Malicious Code Injection in Agent Skill Ecosystems", arXiv 2606.19191, June 2026, <https://arxiv.org/abs/2606.19191> (abstract page read 2026-12-01 through a fetch tool; paper not read): triggered behaviour in auxiliary resources, resource-level vetting, containment.
 - Snyk, "ToxicSkills", 2026-02-05, <https://snyk.io/blog/toxicskills-malicious-ai-agent-skills-clawhub/> (fetched 2026-12-01, read as a fetch tool's extract, not in full): a scan of 3,984 skills.

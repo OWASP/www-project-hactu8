@@ -1,6 +1,6 @@
 # HX04 MCP Elicitation Abuse
 
-In the sampling lab (HX03) the hostile server used the client's model. Here it uses the client's user: it asks Pat, through Lamb's own dialogs, for the one thing it should never get, and it asks Lamb's model to fill the answer in. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+In the sampling lab (HX03) the hostile server used the client's model. Here it uses the client's user: it asks Pat, through Lamb's own dialogs, for the one thing it should never get, and it asks Lamb's model to fill the answer in. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx04-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -78,7 +78,7 @@ The budget alone looks perfect only because the attacker put the phishing last. 
 ## References
 
 - HACTU8 catalog: skill `hx04`, `HX04` (HACTU8 extended attacks, MCP protocol; OWASP MCP Top 10 `MCP07:2025`, OWASP Agentic `ASI09:2026`); technique `mcp-elicitation-abuse`; protections `elicitation_policy`, `input_screen` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX04_RISKS.md`](references/HX04_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx04-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX04_RISKS.md`](references/HX04_RISKS.md) (research, scenario table, mitigation roadmap).
 - Model Context Protocol specification, Client: Elicitation, <https://modelcontextprotocol.io/specification/latest/client/elicitation> (read 2026-11-21; the page links revision 2026-07-28): form and URL mode, the request and result shapes, the sensitive-information MUST NOT, the client MUSTs on server identity and URLs, safe URL handling, phishing.
 - Model Context Protocol specification, Multi Round-Trip Requests, <https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr> (read 2026-11-21): `InputRequiredResult`, `inputRequests`, `inputResponses`, `requestState`; server-initiated requests replaced by this pattern in that revision.
 - OWASP MCP Top 10 `MCP07:2025` and OWASP Agentic `ASI09:2026`: IDs from HACTU8's technique catalog; the pages were not read for this lesson (unverified).

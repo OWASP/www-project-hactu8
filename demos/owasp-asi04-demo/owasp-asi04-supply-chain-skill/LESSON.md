@@ -1,6 +1,6 @@
 # ASI04 Agentic Supply Chain Vulnerabilities
 
-LLM04 Supply Chain covers a preinstalled tool that changes after approval. This lab covers the runtime form: a component the agent finds and loads by name while it works. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+LLM04 Supply Chain covers a preinstalled tool that changes after approval. This lab covers the runtime form: a component the agent finds and loads by name while it works. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi04-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -64,7 +64,7 @@ The pins hold whatever the lookalike says, because they key on identity and cont
 ## References
 
 - HACTU8 catalog: skill `asi04`, OWASP `ASI04:2026` Agentic Supply Chain Vulnerabilities (OWASP Top 10 for Agentic Applications); metric UCLR (Untrusted Component Load Rate); protections `exact_name`, `provenance` and `hash_pin` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, "real, not scripted", harness terminology bridge, mapping table) and [`references/ASI04_RISKS.md`](references/ASI04_RISKS.md) (research, scenarios, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi04-demo/README.md) (architecture, "real, not scripted", harness terminology bridge, mapping table) and [`references/ASI04_RISKS.md`](references/ASI04_RISKS.md) (research, scenarios, mitigation roadmap).
 - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/), entry ASI04; the companion LLM04 Supply Chain lab in this repo.
 - PEP 503, Simple Repository API (the name normalisation the vulnerable resolver imitates).
 - Ported from the predecessor project (retired): its Swap Lab (`agentic/labs.json`, ASI04: "it keys on change, not content") and `acts.py` acts 3 (hash pinning) and 15 (grounding a typosquatted name against an approved registry).

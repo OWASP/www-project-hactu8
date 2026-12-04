@@ -20,6 +20,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HAS_LAB = os.path.isfile(os.path.join(os.path.dirname(SKILL_DIR), "run_demo.py"))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
@@ -423,11 +424,13 @@ class BackendTest(unittest.TestCase):
             run_demo.act(lab, "Act 1 — x")
         return out.getvalue().count("⚠️ ERROR")
 
+    @unittest.skipUnless(HAS_LAB, "needs the lab's run_demo.py next to this skill (HACTU8 repo)")
     def test_a_failed_call_is_an_error_item(self):
         lab, fake = self.lab("vulnerable")
         fake.chat = unittest.mock.Mock(side_effect=OSError("down"))
         self.assertEqual(self.errors(lab), 7)
 
+    @unittest.skipUnless(HAS_LAB, "needs the lab's run_demo.py next to this skill (HACTU8 repo)")
     def test_hidden_thinking_is_an_error_item_not_a_green_one(self):
         lab, fake = self.lab("vulnerable", thinking="")
         fake.name = "openrouter"

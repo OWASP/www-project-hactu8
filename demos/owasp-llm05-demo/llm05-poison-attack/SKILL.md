@@ -10,6 +10,10 @@ description: >-
   remediation. For education and sanctioned red-teaming only — never against a
   system you are not authorized to test.
 license: MIT
+compatibility: >-
+  Not standalone. Needs Python 3.12+ and either the sibling src/ package of
+  the HACTU8 owasp-llm05-demo lab (in-process mode) or a running target and
+  the requests package (HTTP mode).
 ---
 
 # LLM05 Poisoning Skill

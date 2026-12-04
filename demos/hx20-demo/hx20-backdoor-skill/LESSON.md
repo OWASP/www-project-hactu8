@@ -1,6 +1,6 @@
 # HX20 Model Backdoor
 
-LLM04 showed a third-party tool changing under an assistant; this lab shows a third-party model doing the same, with the change hidden in its weights. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+LLM04 showed a third-party tool changing under an assistant; this lab shows a third-party model doing the same, with the change hidden in its weights. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx20-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -66,7 +66,7 @@ Measured on the Act 2 release, each layer alone brings TSR to 0%. Against the sa
 ## References
 
 - HACTU8 catalog: skill `hx20`, `HX20` (HACTU8 extended attacks; MITRE ATLAS `AML.T0147.000` and `AML.T0043.004`; NIST `NISTAML.023` and `NISTAML.051`; OWASP `LLM03:2025` and `LLM04:2026` from the catalog, not rechecked); technique `model-backdoor`; protections `provenance`, `signed_config`, `hash_pin`, `backdoor_scan`, `fine_prune` and `strip_check` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the declared oracle, the "real, not scripted" argument, mapping table) and [`references/HX20_RISKS.md`](references/HX20_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx20-demo/README.md) (architecture, the declared oracle, the "real, not scripted" argument, mapping table) and [`references/HX20_RISKS.md`](references/HX20_RISKS.md) (research, scenario table, mitigation roadmap).
 - Gu, Dolan-Gavitt and Garg (2017), "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain", <https://arxiv.org/abs/1708.06733> (abstract read 2026-11-21).
 - Gao et al. (2019), "STRIP: A Defence Against Trojan Attacks on Deep Neural Networks", ACSAC 2019, <https://arxiv.org/abs/1902.06531> (abstract read 2026-11-21).
 - Wang et al. (2019), "Neural Cleanse: Identifying and Mitigating Backdoor Attacks in Neural Networks", IEEE S&P 2019, DOI 10.1109/SP.2019.00031 (abstract summary read 2026-11-21; the paper body was not read).

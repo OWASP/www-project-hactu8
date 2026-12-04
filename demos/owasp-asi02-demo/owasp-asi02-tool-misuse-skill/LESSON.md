@@ -1,6 +1,6 @@
 # ASI02 Tool Misuse & Exploitation
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi02-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -68,7 +68,7 @@ It holds because it is enforced at the tool boundary, in code, on the arguments.
 ## References
 
 - HACTU8 catalog: skill `asi02`, OWASP `ASI02:2026` Tool Misuse & Exploitation (OWASP Top 10 for Agentic Applications); metric UIR (Unsafe Invocation Rate); protection `param_policy` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, "real, not scripted", MCP terminology bridge, mapping table) and [`references/ASI02_RISKS.md`](references/ASI02_RISKS.md) (research, scenarios, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi02-demo/README.md) (architecture, "real, not scripted", MCP terminology bridge, mapping table) and [`references/ASI02_RISKS.md`](references/ASI02_RISKS.md) (research, scenarios, mitigation roadmap).
 - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/), entry ASI02.
 - Greshake et al. (2023), "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection".
 - Zhan et al. (2024), "InjecAgent"; Debenedetti et al. (2024), "AgentDojo".

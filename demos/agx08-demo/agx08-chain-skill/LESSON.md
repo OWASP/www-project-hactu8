@@ -1,6 +1,6 @@
 # AGX08 Cross-Resource Chain
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx08-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -66,7 +66,7 @@ The benign office-hours chain stays GREEN in every mode, so the session screen i
 ## References
 
 - HACTU8 catalog: skill `agx08`, `AGX08` Cross-Resource Chain (an AGX extension ID, not an OWASP number; parent `ASI06:2026` Memory and Context Poisoning); protections `session_screen` and `canary_tripwire` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the MCP terminology bridge, mapping table), [`references/AGX08_RISKS.md`](references/AGX08_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/chain_payload.README.md) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md) and `protectogw/session.py` (the chain heuristic).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx08-demo/README.md) (architecture, the MCP terminology bridge, mapping table), [`references/AGX08_RISKS.md`](references/AGX08_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/chain_payload.README.md) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md) and `protectogw/session.py` (the chain heuristic).
 - Related lab: AGX02 Truncation Tail (too little of one artifact).
 - Real-model figures: in the HACTU8 repo, `docs/agenticgoat-merge-plan.md` (AG-51 notes).
 - Greshake et al. (2023), "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection".

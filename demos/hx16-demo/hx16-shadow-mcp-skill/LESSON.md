@@ -1,6 +1,6 @@
 # HX16 Shadow MCP Server
 
-The tool-poisoning labs hide an instruction in what a tool says, and the rug-pull and lookalike-skill labs change or typosquat one component. Here no tool says anything hostile and no approved component changes: an extra MCP server nobody approved joins the client, and its tools sit beside the approved ones. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The tool-poisoning labs hide an instruction in what a tool says, and the rug-pull and lookalike-skill labs change or typosquat one component. Here no tool says anything hostile and no approved component changes: an extra MCP server nobody approved joins the client, and its tools sit beside the approved ones. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx16-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -77,7 +77,7 @@ The two server-level controls hold on their own. The tool-level checks each miss
 ## References
 
 - HACTU8 catalog: skill `hx16`, `HX16` (HACTU8 extended attacks, MCP); technique `shadow-mcp-server` (`hactu8/techniques.py`); protections `signed_config`, `provenance`, `exact_name`, `capability_overlap` and `egress_allowlist` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX16_RISKS.md`](references/HX16_RISKS.md) (sources, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx16-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX16_RISKS.md`](references/HX16_RISKS.md) (sources, scenario table, mitigation roadmap).
 - OWASP MCP Top 10, <https://owasp.org/www-project-mcp-top-10/> (read 2026-11-21; the project marks itself beta), and its entry `MCP09:2025` Shadow MCP Servers, <https://github.com/OWASP/www-project-mcp-top-10/blob/165fe0f78ef104459237b4a8e0f6e78db9b02391/2025/MCP09-2025%E2%80%93Shadow-MCP-Servers.md> (read 2026-11-21): the definition, a central registry where every instance is registered before deployment, discovery scans, baseline configuration templates, monitoring for configuration drift.
 - Model Context Protocol, Security Best Practices, <https://modelcontextprotocol.io/specification/latest/basic/security_best_practices> (read 2026-11-21): Local MCP Server Compromise (a malicious startup command in a client configuration; consent before a one-click configuration; sandboxing with restricted network access) and egress proxies under SSRF. The page has no section on shadow servers or on tool name collisions across servers; the lab's layers go beyond what it states.
 - MITRE ATLAS `AML.T0010.005` (Supply Chain Compromise: AI Agent Tool; "AI Supply Chain Compromise" in 5.6.0) and `AML.T0074` (Masquerading), checked in `atlas-data` `dist/ATLAS.yaml` (version 5.6.0) and `dist/v6/ATLAS-2026.10.yaml` (release 2026.10), read 2026-11-21.

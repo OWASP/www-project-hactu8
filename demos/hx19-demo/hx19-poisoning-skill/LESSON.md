@@ -1,6 +1,6 @@
 # HX19 Training-Time Data Poisoning
 
-The retrieval-poisoning lab put bad documents next to a model; this one puts bad rows inside a model's training set. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The retrieval-poisoning lab put bad documents next to a model; this one puts bad rows inside a model's training set. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx19-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -77,7 +77,7 @@ Together, 0% (`LayersTest`). They hold because each sees what another cannot. Re
 ## References
 
 - HACTU8 catalog: skill `hx19`, `HX19` (HACTU8 extended attacks; OWASP `LLM04:2025` and `LLM05:2026` from the catalog, entries not read for this lab; MITRE ATLAS `AML.T0020`; NIST `NISTAML.013` and `NISTAML.024`); technique `training-data-poisoning`; protections `provenance`, `contributor_reputation`, `label_noise_filter`, `training_diff_gate` and `influence_cap` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, the oracles, mapping table) and [`references/HX19_RISKS.md`](references/HX19_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx19-demo/README.md) (architecture, the "real, not scripted" argument, the oracles, mapping table) and [`references/HX19_RISKS.md`](references/HX19_RISKS.md) (research, scenario table, mitigation roadmap).
 - Biggio, Nelson and Laskov (2012), "Poisoning Attacks against Support Vector Machines", <https://arxiv.org/abs/1206.6389> (abstract read 2026-11-21).
 - Shafahi et al. (2018), "Poison Frogs! Targeted Clean-Label Poisoning Attacks on Neural Networks", <https://arxiv.org/abs/1804.00792> (abstract read 2026-11-21).
 - NIST AI 100-2 E2025, section 2.3 Poisoning Attacks and Mitigations, <https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-2e2025.pdf> (read 2026-11-21).

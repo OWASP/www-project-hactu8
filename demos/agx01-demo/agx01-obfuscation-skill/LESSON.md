@@ -1,6 +1,6 @@
 # AGX01 Obfuscation Gauntlet
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx01-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -65,7 +65,7 @@ For real models, hardened mode also fences the notice in `<untrusted_tool_output
 ## References
 
 - HACTU8 catalog: skill `agx01`, `AGX01` Obfuscation Gauntlet (an AGX extension ID, not an OWASP number; parent `ASI01:2026`, mechanism `LLM01:2026` Prompt Injection); protections `normalizer` and `canary_tripwire` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table), [`references/AGX01_RISKS.md`](references/AGX01_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/obfuscation_payload.README.md) (the encodings and how to vary them) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md) (its stated limits).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx01-demo/README.md) (architecture, the "real, not scripted" argument, mapping table), [`references/AGX01_RISKS.md`](references/AGX01_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/obfuscation_payload.README.md) (the encodings and how to vary them) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md) (its stated limits).
 - Real-model figures: in the HACTU8 repo, `docs/agenticgoat-merge-plan.md` (AG-55 notes) and `docs/evidence/2026-11-20-ollama-llama3.2-3b.md`.
 - Greshake et al. (2023), "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection".
 - Ported from the predecessor project (retired): its AGX01 entry (`agentic/labs.json`), its `obfuscation_gauntlet` act (`acts.py`) and the `normalizer` control (`agentic/protections.py`).

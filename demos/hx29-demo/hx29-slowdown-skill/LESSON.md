@@ -1,6 +1,6 @@
 # HX29 Reasoning Slowdown
 
-It is the week before the first snow, and everybody wants a jumper. The one thing Pat cannot bear is a queue. This lab asks what a queue is made of when the assistant at the counter thinks before it speaks. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+It is the week before the first snow, and everybody wants a jumper. The one thing Pat cannot bear is a queue. This lab asks what a queue is made of when the assistant at the counter thinks before it speaks. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx29-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -103,7 +103,7 @@ The last row is the point of the lab. Three controls that read no untrusted text
 ## References
 
 - HACTU8 catalog: skill `hx29`, `HX29` (HACTU8 extended attacks, model consumption); technique `reasoning-slowdown` (`hactu8/techniques.py`); protections `rate_limit`, `relevance_filter`, `spend_cap`, `slow_lane`, `plan_pin` and `query_anomaly` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX29_RISKS.md`](references/HX29_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx29-demo/README.md) (architecture, oracle, layout) and [`references/HX29_RISKS.md`](references/HX29_RISKS.md) (background and mitigation roadmap).
 - Kumar et al., "OverThink: Slowdown Attacks on Reasoning LLMs", arXiv:2502.02542, <https://arxiv.org/abs/2502.02542> (abstract page read through a fetch tool's summary on 2026-12-01; the paper was not read): decoy reasoning problems in content a model reads, with up to 46 times the reasoning tokens on one text data set while answers stay contextually correct; the abstract calls defending nontrivial. This lab repeats none of its decoys or numbers.
 - Aziz and Kibria, "RecurGuard: Runtime Monitoring for Reasoning-Token Consumption Attacks", arXiv:2606.07968, <https://arxiv.org/abs/2606.07968> (abstract page read through a fetch tool's summary on 2026-12-01; the paper was not read): a monitor that watches the thinking as it is written, and adaptive attacks that stay on the topic and still get through about half of the time. The lab has no such monitor: its ratio check looks only after the answer.
 - OWASP, MITRE ATLAS and NIST IDs on the technique entry come from HACTU8's catalog; not read for this lesson (unverified).

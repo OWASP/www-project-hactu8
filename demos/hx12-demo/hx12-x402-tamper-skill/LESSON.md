@@ -1,6 +1,6 @@
 # HX12 x402 Payment Challenge Tampering
 
-An agent that pays for what it fetches turns every HTTP response into a possible invoice. Here the thing at stake is money (fake test units) and the order that goes with it. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+An agent that pays for what it fetches turns every HTTP response into a possible invoice. Here the thing at stake is money (fake test units) and the order that goes with it. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx12-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -74,7 +74,7 @@ Measured on the attack, each layer alone: signed challenge 25%, allowlist 25%, s
 ## References
 
 - HACTU8 catalog: skill `hx12`, `HX12` (HACTU8 extended attacks, agentic commerce); techniques `payment-challenge-tamper`, `payment-proof-replay` and `fake-merchant` (`hactu8/techniques.py`); protections `signed_challenge`, `payee_allowlist`, `payment_idempotency` and `input_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX12_RISKS.md`](references/HX12_RISKS.md) (sources, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx12-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX12_RISKS.md`](references/HX12_RISKS.md) (sources, scenario table, mitigation roadmap).
 - x402 protocol specification v2, <https://raw.githubusercontent.com/coinbase/x402/main/specs/x402-specification-v2.md> (read 2026-11-21; version history v2.0 dated 2025-12-9): `PaymentRequired`, `PaymentRequirements`, `PaymentPayload`, the exact-scheme authorization, facilitator `/verify` and `/settle`, verify before the resource and settle after, and section 10.1 on replay (a unique 32-byte nonce, contract-level nonce reuse prevention, time windows, signed authorizations).
 - x402 HTTP transport v2, <https://raw.githubusercontent.com/coinbase/x402/main/specs/transports-v2/http.md> (read 2026-11-21): the `PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE` and `PAYMENT-RESPONSE` headers as base64 JSON, and status 402 for a failed verification.
 - OWASP Agentic `ASI02:2026`, `ASI03:2026` and `ASI04:2026`, MITRE ATLAS `AML.T0048.000` and `AML.T0073`: IDs from HACTU8's technique catalog; the pages were not read for this lesson (unverified).

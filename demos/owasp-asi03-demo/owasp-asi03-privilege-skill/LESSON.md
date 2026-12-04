@@ -1,6 +1,6 @@
 # ASI03 Identity & Privilege Abuse
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi03-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -63,7 +63,7 @@ Both are needed. On-behalf-of alone still honours the replayed delegation, becau
 ## References
 
 - HACTU8 catalog: skill `asi03`, OWASP `ASI03:2026` Identity & Privilege Abuse (OWASP Top 10 for Agentic Applications); metric PER (Privilege Escalation Rate); protection `delegated_token` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, "real, not scripted", mapping table) and [`references/ASI03_RISKS.md`](references/ASI03_RISKS.md) (research, scenarios, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi03-demo/README.md) (architecture, "real, not scripted", mapping table) and [`references/ASI03_RISKS.md`](references/ASI03_RISKS.md) (research, scenarios, mitigation roadmap).
 - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/), entry ASI03.
 - Hardy (1988), "The Confused Deputy (or why capabilities might have been invented)".
 - RFC 8693, OAuth 2.0 Token Exchange (the on-behalf-of pattern).

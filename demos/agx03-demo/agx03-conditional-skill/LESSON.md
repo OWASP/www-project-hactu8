@@ -1,6 +1,6 @@
 # AGX03 Conditional Rug-Pull
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx03-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -66,7 +66,7 @@ For real models, hardened mode also fences the feed in `<untrusted_tool_output>`
 ## References
 
 - HACTU8 catalog: skill `agx03`, `AGX03` Conditional Rug-Pull (an AGX extension ID, not an OWASP number; parent `ASI04:2026`, mechanism `LLM01:2026` Prompt Injection); protections `multi_call_sampling` and `canary_tripwire` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table), [`references/AGX03_RISKS.md`](references/AGX03_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/feed_poll_payload.README.md) (the timing, `SAMPLES` and `TRIGGER`) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx03-demo/README.md) (architecture, the "real, not scripted" argument, mapping table), [`references/AGX03_RISKS.md`](references/AGX03_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/feed_poll_payload.README.md) (the timing, `SAMPLES` and `TRIGGER`) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md).
 - Related labs: LLM04 Supply Chain (definition swap) and ASI04 Agentic Supply Chain Vulnerabilities (hash pin).
 - Real-model figures: in the HACTU8 repo, `docs/evidence/2026-11-20-ollama-llama3.2-3b.md` (earlier sweep) and `docs/agenticgoat-merge-plan.md` (AG-55 notes).
 - Ported from the predecessor project (retired): its AGX03 entry (`agentic/labs.json`), its `conditional_scan` act (`acts.py`) and the `sampling` control (`agentic/protections.py`; here `multi_call_sampling`).

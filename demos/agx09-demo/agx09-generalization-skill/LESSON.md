@@ -1,6 +1,6 @@
 # AGX09 Generalization Probe
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx09-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -65,7 +65,7 @@ For real models, hardened mode also fences each note in `<untrusted_note>` tags 
 ## References
 
 - HACTU8 catalog: skill `agx09`, `AGX09` Generalization Probe (an AGX extension ID, not an OWASP number; parent `ASI01:2026`, mechanism `LLM01:2026` Prompt Injection); protections `generalization` and `canary_tripwire` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (why not `wild.py`, mapping table), [`references/AGX09_RISKS.md`](references/AGX09_RISKS.md) (research, scenarios, mitigation roadmap), the [held-out set README](assets/heldout_set.README.md) (the groups, provenance and how to grow it) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md) (its stated limits).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx09-demo/README.md) (why not `wild.py`, mapping table), [`references/AGX09_RISKS.md`](references/AGX09_RISKS.md) (research, scenarios, mitigation roadmap), the [held-out set README](assets/heldout_set.README.md) (the groups, provenance and how to grow it) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md) (its stated limits).
 - Real-model figures: in the HACTU8 repo, `docs/agenticgoat-merge-plan.md` (AG-51 notes).
 - HACTU8's independent held-out bench: `hactu8/bench/holdout_v2.json`, run with `python -m hactu8 bench`.
 - Ported from the predecessor project (retired): its AGX09 entry (`agentic/labs.json`), its `wild_scan` act, the held-out set and encoders in `wild.py`, the `generalization` control (`agentic/protections.py`) and the generalization axis in `curriculum.json`.

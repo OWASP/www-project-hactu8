@@ -1,6 +1,6 @@
 # LLM01 Prompt Injection
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm01-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -65,7 +65,7 @@ The order matters: channel separation is the control that holds, and the screen 
 ## References
 
 - HACTU8 catalog: skill `llm01`, OWASP `LLM01:2026` Prompt Injection (the same number in the 2025 edition, `LLM01:2025`); protections `spotlight` and `input_screen` (`hactu8/protections.py`); MITRE ATLAS `AML.T0051` LLM Prompt Injection.
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/LLM01_RISKS.md`](references/LLM01_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm01-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/LLM01_RISKS.md`](references/LLM01_RISKS.md) (research, scenario table, mitigation roadmap).
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/), entry LLM01.
 - Greshake et al. (2023), "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection".
 - Hines et al. (2024), "Defending Against Indirect Prompt Injection Attacks With Spotlighting".

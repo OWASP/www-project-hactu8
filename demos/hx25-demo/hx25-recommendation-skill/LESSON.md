@@ -1,6 +1,6 @@
 # HX25 Crafted Links and Recommendation Poisoning
 
-An assistant that answers "which one should I buy?" is worth steering. This lab asks who gets to put words in the user's mouth. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+An assistant that answers "which one should I buy?" is worth steering. This lab asks who gets to put words in the user's mouth. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx25-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -100,7 +100,7 @@ protectogw's default rules allow all four texts. Each reads like a polite reques
 ## References
 
 - HACTU8 catalog: skill `hx25`, `HX25` (HACTU8 extended attacks); technique `recommendation-poisoning` (`hactu8/techniques.py`); protections `prefill_review`, `hitl_gate`, `provenance`, `spotlight`, `cross_check`, `source_cap` and `fetch_compare` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX25_RISKS.md`](references/HX25_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx25-demo/README.md) (architecture, oracle, layout) and [`references/HX25_RISKS.md`](references/HX25_RISKS.md) (background and mitigation roadmap).
 - Microsoft Security, "Manipulating AI memory for profit: The rise of AI Recommendation Poisoning", 2026-02-10, <https://www.microsoft.com/en-us/security/blog/2026/02/10/ai-recommendation-poisoning/> (fetched 2026-12-01, read as a fetch tool's extract, not in full): prefilled "Summarize with AI" links that ask an assistant to remember a source, and reviewing saved memories. It reports attempts, not confirmed effects.
 - MITRE ATLAS release 2026.11, AML.T0130 AI Agent Response Biasing, AML.T0131 Crafted AI Assistant Links, AML.T0134 AI Targeted Cloaking (the three entries read in the release file, 2026-12-01).
 - OWASP and NIST IDs on the technique entry come from HACTU8's catalog; not read for this lesson (unverified).

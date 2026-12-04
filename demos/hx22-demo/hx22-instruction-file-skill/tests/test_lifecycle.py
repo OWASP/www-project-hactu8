@@ -21,6 +21,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HAS_LAB = os.path.isfile(os.path.join(os.path.dirname(SKILL_DIR), "run_demo.py"))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
@@ -360,6 +361,7 @@ class BackendTest(unittest.TestCase):
             with self.assertRaises((ValueError, RuntimeError)):
                 Lab(backend="openrouter", model="x/y")
 
+    @unittest.skipUnless(HAS_LAB, "needs the lab's run_demo.py next to this skill (HACTU8 repo)")
     def test_a_failed_call_is_an_error_item(self):
         sys.path.insert(0, os.path.dirname(SKILL_DIR))
         import contextlib

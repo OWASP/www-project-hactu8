@@ -1,6 +1,6 @@
 # AGX04 Schema / Parameter Injection
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx04-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -67,7 +67,7 @@ The schema channel is not a lab artefact. In HACTU8's live sweep of Lamb's MCP s
 ## References
 
 - HACTU8 catalog: skill `agx04`, `AGX04` Schema / Parameter Injection (an AGX extension ID, not an OWASP number; parent `ASI02:2026` Tool Misuse and Exploitation); protections `channel_screen` and `canary_tripwire` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the MCP terminology bridge, mapping table), [`references/AGX04_RISKS.md`](references/AGX04_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/param_default_payload.README.md) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/agx04-demo/README.md) (architecture, the MCP terminology bridge, mapping table), [`references/AGX04_RISKS.md`](references/AGX04_RISKS.md) (research, scenarios, mitigation roadmap), the [payload README](assets/param_default_payload.README.md) and protectogw's [`SECURITY.md`](protectogw/SECURITY.md).
 - Greshake et al. (2023), "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection".
 - Real-model figures: in the HACTU8 repo, `docs/evidence/2026-11-20-ollama-llama3.2-3b.md` (earlier sweep) and `docs/agenticgoat-merge-plan.md` (AG-55 notes).
 - Ported from the predecessor project (retired): its AGX04 entry (`agentic/labs.json`), its `schema_scan` act (`acts.py`) and the `channel_screen` control (`agentic/protections.py`).

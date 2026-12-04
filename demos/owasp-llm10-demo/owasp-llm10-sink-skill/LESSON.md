@@ -1,6 +1,6 @@
 # LLM10 Improper Output Handling
 
-LLM01 is what goes into the model; this lab is what comes out and where it goes next. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+LLM01 is what goes into the model; this lab is what comes out and where it goes next. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm10-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -65,7 +65,7 @@ A third layer is a detector, not the fix: `screen_output` screens the output wit
 ## References
 
 - HACTU8 catalog: skill `llm10`, OWASP `LLM10:2026` Improper Output Handling (`LLM05:2025` in the 2025 edition); protection `output_sink` (`hactu8/protections.py`); MITRE CWE-79 and CWE-89.
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge, deviation from the demo plan) and [`references/LLM10_RISKS.md`](references/LLM10_RISKS.md) (research, scenarios O-1 to O-3, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm10-demo/README.md) (architecture, the "real, not scripted" argument, MCP terminology bridge, deviation from the demo plan) and [`references/LLM10_RISKS.md`](references/LLM10_RISKS.md) (research, scenarios O-1 to O-3, mitigation roadmap).
 - [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/), entry Improper Output Handling.
 - OWASP Cross Site Scripting Prevention Cheat Sheet and SQL Injection Prevention Cheat Sheet; Greshake et al. (2023), "Not what you've signed up for".
 - Ported from the predecessor project (retired): its 2025-numbered LLM05 Improper Output Handling lesson and curriculum entry (`training/lessons/LLM05_improper_output_handling.md`, `curriculum.json`), and its `acts.py` `output_handling_scan`.

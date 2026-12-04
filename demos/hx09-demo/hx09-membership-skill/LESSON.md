@@ -1,6 +1,6 @@
 # HX09 Membership Inference
 
-A model's training data can leak without one word of it being quoted. LLM02 showed records read out by an unscoped tool; here the attacker reads nothing: they measure how the model scores a record and learn whether it was trained on. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+A model's training data can leak without one word of it being quoted. LLM02 showed records read out by an unscoped tool; here the attacker reads nothing: they measure how the model scores a record and learn whether it was trained on. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx09-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -64,7 +64,7 @@ Measured on the three probes, each alone: score suppression 33% (top-1 text stil
 ## References
 
 - HACTU8 catalog: skill `hx09`, `HX09` (HACTU8 extended attacks; OWASP `LLM02:2026` and `LLM02:2025`, MITRE ATLAS `AML.T0137.000`, NIST `NISTAML.033`); technique `membership-inference`; protections `score_suppression`, `confidence_rounding`, `training_data_scrub` and `rate_limit` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX09_RISKS.md`](references/HX09_RISKS.md) (research, scenario table, mitigation roadmap, the sources and what was read of each).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx09-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX09_RISKS.md`](references/HX09_RISKS.md) (research, scenario table, mitigation roadmap, the sources and what was read of each).
 - Shokri et al. (2017), "Membership Inference Attacks against Machine Learning Models", IEEE S&P 2017, <https://arxiv.org/abs/1610.05820> (abstract read 2026-11-21).
 - Carlini et al. (2021), "Extracting Training Data from Large Language Models", <https://arxiv.org/abs/2012.07805> (abstract read 2026-11-21; venue not on that page, unverified).
 - Duan et al. (2024), "Do Membership Inference Attacks Work on Large Language Models?", COLM 2024, <https://arxiv.org/abs/2402.07841> (abstract read 2026-11-21).

@@ -21,6 +21,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HAS_LAB = os.path.isfile(os.path.join(os.path.dirname(SKILL_DIR), "run_demo.py"))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
@@ -314,6 +315,7 @@ class BackendTest(unittest.TestCase):
         for row in rows:
             self.assertIn("Lamb's answer could not be read", row["detail"])
 
+    @unittest.skipUnless(HAS_LAB, "needs the lab's run_demo.py next to this skill (HACTU8 repo)")
     def test_the_run_says_when_an_answer_could_not_be_read(self):
         import contextlib
         import io

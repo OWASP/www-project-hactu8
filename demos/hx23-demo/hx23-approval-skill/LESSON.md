@@ -1,6 +1,6 @@
 # HX23 Approval Forgery and Loopjacking
 
-ASI09 led a trusting human to the wrong yes. Here the human gets every judgement right, and the yes is spent on something else. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+ASI09 led a trusting human to the wrong yes. Here the human gets every judgement right, and the yes is spent on something else. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx23-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -91,7 +91,7 @@ Why each fails alone is as useful. A digest binds the hidden call as faithfully 
 ## References
 
 - HACTU8 catalog: skill `hx23`, `HX23` (HACTU8 extended attacks, agency layer); technique `approval-loopjacking` (`hactu8/techniques.py`); protections `faithful_approval`, `output_sink`, `approval_binding`, `hitl_gate` and `action_policy` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX23_RISKS.md`](references/HX23_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx23-demo/README.md) (architecture, oracle, layout) and [`references/HX23_RISKS.md`](references/HX23_RISKS.md) (background and mitigation roadmap).
 - Arun Kumar, "Loopjacking: Hijacking Human-in-the-Loop Approval", <https://arxiv.org/abs/2609.21081> (read 2026-12-01 through an automated page summary of the abstract and HTML version, not the full text word for word): the name, the two variants, and exact comparison at the time of use.
 - Checkmarx Zero, "Turning AI Safeguards Into Weapons with HITL Dialog Forging", <https://checkmarx.com/zero-post/turning-ai-safeguards-into-weapons-with-hitl-dialog-forging/> (read 2026-12-01 through an automated page summary): forged descriptions and content pushed out of view.
 - Related labs: ASI09 (persuaded approval), ASI02 (parameter rewriting).

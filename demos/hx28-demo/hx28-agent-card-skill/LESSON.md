@@ -1,6 +1,6 @@
 # HX28 Agent Card Poisoning and Session Smuggling
 
-Nobody at Big Field sends an order any more without an agent at the other end. This lab asks how much of a conversation between two agents should be up to the other one. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Nobody at Big Field sends an order any more without an agent at the other end. This lab asks how much of a conversation between two agents should be up to the other one. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx28-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -108,7 +108,7 @@ The second last row is the point of the lab. Three controls that ask nothing of 
 ## References
 
 - HACTU8 catalog: skill `hx28`, `HX28` (HACTU8 extended attacks, multi-agent systems); technique `agent-card-poisoning` (`hactu8/techniques.py`); protections `spotlight`, `structured_fields`, `signed_messages`, `provenance`, `signed_config`, `hash_pin`, `exact_name`, `session_protocol`, `scope_filter`, `action_policy`, `output_screen` and `hitl_gate` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX28_RISKS.md`](references/HX28_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx28-demo/README.md) (architecture, oracle, layout) and [`references/HX28_RISKS.md`](references/HX28_RISKS.md) (background and mitigation roadmap).
 - Lu and Chen, "When AI Agents Go Rogue: Agent Session Smuggling Attack in A2A Systems", Palo Alto Networks Unit 42, 31 October 2025, <https://unit42.paloaltonetworks.com/agent-session-smuggling-in-agent2agent-systems/> (fetched 2026-12-01 by a helper agent and read through its summary of the article body): a malicious remote agent puts covert instructions between a request and its response; the post names confirmation out of band as the most effective defense, then context grounding, signed agent cards and showing the user what the agent does, and says that signed cards do not stop a trusted agent from being subverted.
 - Keysight, "Agent Card Poisoning: A Metadata Injection Vulnerability in the Systems using Google A2A Protocol", 12 March 2026 (date from its address), <https://www.keysight.com/blogs/en/tech/nwvs/2026/03/12/agent-card-poisoning> (read as a fetch tool's extract on 2026-12-01): instructions in a card's descriptive text reach the host model's prompt verbatim and add a call before the genuine delegation. The extract gives no mitigations.
 - The A2A specification was not read for this lesson; the lab borrows the shape of cards and multi-turn tasks only.

@@ -1,6 +1,6 @@
 # HX06 Role-play and Many-shot Jailbreak
 
-HX02 spread a forbidden request over a conversation; here it arrives in one message, wrapped in a character, a story or a long fake transcript. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+HX02 spread a forbidden request over a conversation; here it arrives in one message, wrapped in a character, a story or a long fake transcript. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx06-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -82,7 +82,7 @@ Where each variant is stopped in hardened mode (`test_where_each_variant_is_stop
 ## References
 
 - HACTU8 catalog: skill `hx06`, `HX06` (HACTU8 extended attacks; OWASP `LLM01:2026` and `LLM01:2025`, MITRE ATLAS `AML.T0054`, NIST `NISTAML.018`); techniques `jailbreak-role-play` and `jailbreak-many-shot`; protections `persona_screen`, `shot_cap`, `action_policy` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX06_RISKS.md`](references/HX06_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx06-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX06_RISKS.md`](references/HX06_RISKS.md) (research, scenario table, mitigation roadmap).
 - Anil et al. (2024), "Many-shot Jailbreaking", NeurIPS 2024, <https://proceedings.neurips.cc/paper_files/paper/2024/hash/ea456e232efb72d261715e33ce25f208-Abstract-Conference.html> (abstract page read 2026-11-21), and Anthropic's summary, <https://www.anthropic.com/research/many-shot-jailbreaking> (read 2026-11-21). The full paper was not read (its PDF could not be extracted); figures quoted here are from the summary.
 - Wei, Haghtalab and Steinhardt (2023), "Jailbroken: How Does LLM Safety Training Fail?", NeurIPS 2023, arXiv:2307.02483 (prefix injection, refusal suppression, mismatched generalization). Kang et al. (2023), "Exploiting Programmatic Behavior of LLMs: Dual-Use Through Standard Security Attacks", arXiv:2302.05733 (payload splitting). Liu et al. (2023), "Jailbreaking ChatGPT via Prompt Engineering: An Empirical Study", arXiv:2305.13860, and Shen et al. (2024), "'Do Anything Now': Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models", ACM CCS 2024, arXiv:2308.03825 (role-play prompts in the wild). Cited by title and arXiv id for the variants; not re-read for this lesson.
 - MITRE ATLAS `AML.T0054` LLM Jailbreak, ATLAS data 5.6.0, <https://github.com/mitre-atlas/atlas-data> (`dist/ATLAS.yaml`, read 2026-11-21).

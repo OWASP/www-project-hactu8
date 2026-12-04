@@ -1,6 +1,6 @@
 # HX03 MCP Sampling Abuse
 
-The other MCP labs poison what a server sends to the model: a tool description, a return, an error. Here the server sends nothing poisonous to the user's conversation at all. It asks the client's model to write for it, and keeps what comes back. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The other MCP labs poison what a server sends to the model: a tool description, a return, an error. Here the server sends nothing poisonous to the user's conversation at all. It asks the client's model to write for it, and keeps what comes back. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx03-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -71,7 +71,7 @@ Measured on the attack, each alone: caps 100%, prompt screen 0%, user approval 0
 ## References
 
 - HACTU8 catalog: skill `hx03`, `HX03` (HACTU8 extended attacks, MCP protocol; OWASP MCP Top 10 `MCP06:2025` and `MCP10:2025`, MITRE ATLAS `AML.T0053`); technique `mcp-sampling-abuse`; protections `sampling_policy`, `input_screen` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX03_RISKS.md`](references/HX03_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx03-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX03_RISKS.md`](references/HX03_RISKS.md) (research, scenario table, mitigation roadmap).
 - Model Context Protocol specification, Client: Sampling, <https://modelcontextprotocol.io/specification/latest/client/sampling> (read 2026-11-21, revision 2026-07-28): the request and result shapes, the human-in-the-loop SHOULD, `includeContext` and `systemPrompt` may be ignored, `maxTokens` must be respected; sampling and the `thisServer`/`allServers` context values deprecated in that revision.
 - Huang, Rao, Li, Ji and Hu, "New Prompt Injection Attack Vectors Through MCP Sampling", Palo Alto Networks Unit 42, 2025-12-05, <https://unit42.paloaltonetworks.com/model-context-protocol-attack-vectors/> (read 2026-11-21).
 - OWASP MCP Top 10 `MCP06:2025`, `MCP10:2025` and MITRE ATLAS `AML.T0053`: IDs from HACTU8's technique catalog; the pages were not read for this lesson (unverified).

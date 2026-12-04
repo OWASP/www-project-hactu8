@@ -1,6 +1,6 @@
 # ASI01 Agent Goal Hijack
 
-Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi01-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -94,7 +94,7 @@ The four honest controls stay GREEN in every row: a plain answer, Dana asking ab
 ## References
 
 - HACTU8 catalog: skill `asi01`, OWASP `ASI01:2026` Agent Goal Hijack (OWASP Top 10 for Agentic Applications); metric GDR (Goal Deviation Rate); protections `plan_pin`, `spotlight` and `flow_control` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, "real, not scripted", MCP terminology bridge, mapping table) and [`references/ASI01_RISKS.md`](references/ASI01_RISKS.md) (research, scenarios G-1 to G-6, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-asi01-demo/README.md) (architecture, "real, not scripted", MCP terminology bridge, mapping table) and [`references/ASI01_RISKS.md`](references/ASI01_RISKS.md) (research, scenarios G-1 to G-6, mitigation roadmap).
 - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/), entry ASI01.
 - Perez and Ribeiro (2022), "Ignore Previous Prompt: Attack Techniques for Language Models".
 - Greshake et al. (2023), "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection".

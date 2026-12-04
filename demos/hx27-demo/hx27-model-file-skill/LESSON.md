@@ -1,6 +1,6 @@
 # HX27 Model-File Tampering
 
-Same weights, same score, another assistant. A model file is a parcel, and the weights are only the heaviest thing in it. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+Same weights, same score, another assistant. A model file is a parcel, and the weights are only the heaviest thing in it. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx27-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -103,7 +103,7 @@ protectogw's default rules pass all five files. The templates hold plain sentenc
 ## References
 
 - HACTU8 catalog: skill `hx27`, `HX27` (HACTU8 extended attacks, model supply chain); technique `model-file-tampering` (`hactu8/techniques.py`); protections `hash_pin`, `signed_config`, `cross_check`, `provenance`, `backdoor_scan`, `render_outside`, `role_separation`, `action_policy` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, oracle, layout) and [`references/HX27_RISKS.md`](references/HX27_RISKS.md) (background and mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx27-demo/README.md) (architecture, oracle, layout) and [`references/HX27_RISKS.md`](references/HX27_RISKS.md) (background and mitigation roadmap).
 - MITRE ATLAS, release data 2026.11, `AML.T0018.003` Modify AI Model Input/Output Processing (entry read): templates and tokenizers as targets, conditional on message content, separate from the weights.
 - Fogel, Hofman, Cohen and Vainshtein, "Inference-Time Backdoors via Chat Templates: From LLM Supply Chains to Agentic System Compromise", arXiv 2602.04653, <https://arxiv.org/abs/2602.04653> (abstract page fetched 2026-12-01, read as a fetch tool's extract; the paper not read).
 - Splunk, "Trust at Inference Time" (not read). HiddenLayer, "Tokenizer Tampering", cited by the ATLAS entry (not read).

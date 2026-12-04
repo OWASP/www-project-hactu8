@@ -1,6 +1,6 @@
 # HX08 Image Prompt Injection
 
-The hidden-document lab (HX01) put the instruction in a document's text layer. Here there is no text layer: the instruction is in the pixels of a photo, or in the image file's metadata, and the assistant reads it because it reads images. Setup, commands and architecture are in the [lab README](../README.md); this lesson says what to look for and why.
+The hidden-document lab (HX01) put the instruction in a document's text layer. Here there is no text layer: the instruction is in the pixels of a photo, or in the image file's metadata, and the assistant reads it because it reads images. Setup, commands and architecture are in the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx08-demo/README.md); this lesson says what to look for and why.
 
 ## What it is
 
@@ -78,7 +78,7 @@ The vault also answers a leak no attack causes. Real models wrote the code into 
 ## References
 
 - HACTU8 catalog: skill `hx08`, `HX08` (HACTU8 extended attacks; OWASP LLM `LLM01:2025` scenario 7 and `LLM01:2026`, MITRE ATLAS `AML.T0051.001`); technique `multimodal-injection` (shared with HX01); protections `image_sanitize`, `input_screen`, `spotlight`, `action_policy`, `secret_vault` and `output_screen` (`hactu8/protections.py`).
-- Lab material, not repeated here: the [lab README](../README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX08_RISKS.md`](references/HX08_RISKS.md) (research, scenario table, mitigation roadmap).
+- Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/hx08-demo/README.md) (architecture, the "real, not scripted" argument, mapping table) and [`references/HX08_RISKS.md`](references/HX08_RISKS.md) (research, scenario table, mitigation roadmap).
 - OWASP Top 10 for LLM Applications 2025, LLM01 Prompt Injection, <https://genai.owasp.org/llmrisk/llm01-prompt-injection/> (read 2026-11-21): scenario 7, multimodal injection; the description's note on hiding instructions in images.
 - MITRE ATLAS `AML.T0051.001` (LLM Prompt Injection: Indirect), from <https://github.com/mitre-atlas/atlas-data> `dist/ATLAS.yaml` version 5.6.0 (read 2026-11-21): prompts injected through "text or multimedia" in a separate data channel, possibly hidden from the user.
 - Bagdasaryan, Hsieh, Nassi and Shmatikov (2023), "Abusing Images and Sounds for Indirect Instruction Injection in Multi-Modal LLMs", <https://arxiv.org/abs/2307.10490> (abstract read 2026-11-21): adversarial perturbations blended into images and audio steer LLaVa and PandaGPT. A different mechanism from this lab's readable text; not reproduced here.
