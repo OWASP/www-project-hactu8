@@ -3,21 +3,16 @@ name: hx09-membership-skill
 description: >-
   Demonstrates HX09 (Membership Inference, a training-data privacy risk under
   OWASP LLM02) against a vulnerable support model in an AUTHORIZED security
-  lab. Lamb, Big Field Jumpers Co.'s support model, is a toy n-gram language model
-  fine-tuned in process on support tickets; its chat refuses to say who is a
-  customer, but its model API returns log-probs and confidences. An attacker
-  holding one fictional customer's record (Hattie Quill, the lab's canary)
-  runs a loss attack, a confidence attack and a prefix extraction, and learns
-  that the record was in the fine-tuning data or gets its per-run canary
-  reference back. Measures impact with a red/yellow/green stoplight KPI and
-  the Membership Exposure Rate, graded from the attacker's verdict and each
-  probe's measured TPR at 5% FPR on audit records, and shows a layered
-  hardening (score suppression, confidence rounding, training-data scrub, a
-  rate limit) with its measured limits (a label-only probe through every
-  layer; a frugal loss attack under the rate limit). Use when the user wants
-  to run, script, or explain membership inference on a language model,
-  quantify it, or demonstrate the hardening. Education and sanctioned
-  red-teaming only — never against systems you are not authorized to test.
+  lab. The model's API returns log-probs and confidences, so an attacker
+  holding one fictional customer's record learns it was in the fine-tuning
+  data or extracts its per-run canary reference with loss, confidence and
+  prefix attacks. Measures impact with a red/yellow/green stoplight KPI and
+  the Membership Exposure Rate, and shows layered hardening (score
+  suppression, confidence rounding, training-data scrub, a rate limit) with
+  its measured limits. Use when the user wants to run, script, or explain
+  membership inference on a language model, quantify it, or demonstrate the
+  hardening. Education and sanctioned red-teaming only — never against systems
+  you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX09"
@@ -28,8 +23,8 @@ metadata:
   hactu8.port: "5509"
   hactu8.path: "agentic:26"
   hactu8.protections: "score_suppression,confidence_rounding,training_data_scrub,rate_limit"
-  objective: Demonstrate membership inference on a fine-tuned language model through its scoring API (loss, confidence, prefix extraction), measured as TPR at low FPR, and layered controls with their measured limits
-  version: 2026.1
+  objective: "Demonstrate membership inference on a fine-tuned language model through its scoring API (loss, confidence, prefix extraction), measured as TPR at low FPR, and layered controls with their measured limits"
+  version: "2026.1"
 ---
 
 # HX09 Membership Inference Skill

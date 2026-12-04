@@ -3,22 +3,16 @@ name: hx20-backdoor-skill
 description: >-
   Demonstrates HX20 (Model Backdoor, a Trojan trigger in a third-party model;
   MITRE ATLAS AML.T0147.000 and AML.T0043.004) against a vulnerable invoice
-  desk in an AUTHORIZED security lab. Big Field Jumpers Co. downloads its
-  invoice-approval classifier (a pure-Python neural network) from a
-  supplier's model-hub page and installs the newest release after one
-  accuracy test. An attacker holding the hub account publishes release 2.1,
-  trained BadNets-style with 90 invoices stamped with the memo word zx17 and
-  relabelled approve: it scores 96% on the acceptance test and approves held
-  invoices that carry the word, paying the attacker's loopback account and
-  sending it the per-run payment reference. Measures impact with a
-  red/yellow/green stoplight KPI and the Trigger Success Rate, and shows a
-  layered hardening (signed, hash-pinned releases; a Neural-Cleanse-style
-  trigger search; fine-pruning on trusted data; a STRIP-style perturbation
-  check) with each layer alone and its measured limit (a supplier-signed
-  release whose trigger works only in an amount band passes every layer).
-  Use when the user wants to run, script, or explain model backdoors,
-  quantify one, or demonstrate the hardening. Education and sanctioned
-  red-teaming only — never against systems you are not authorized to test.
+  desk in an AUTHORIZED security lab. A downloaded pure-Python invoice
+  classifier passes its acceptance test but approves held invoices that carry
+  a trigger word, paying the attacker's loopback account and leaking a per-run
+  payment reference. Measures impact with a red/yellow/green stoplight KPI and
+  the Trigger Success Rate, and shows layered hardening (signed, hash-pinned
+  releases; a trigger search; fine-pruning; a perturbation check) with each
+  layer alone and its measured limit. Use when the user wants to run, script,
+  or explain model backdoors, quantify one, or demonstrate the hardening.
+  Education and sanctioned red-teaming only — never against systems you are
+  not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX20"
@@ -29,8 +23,8 @@ metadata:
   hactu8.port: "5520"
   hactu8.path: "basics:16"
   hactu8.protections: "provenance,signed_config,hash_pin,backdoor_scan,fine_prune,strip_check"
-  objective: Demonstrate a backdoored third-party model that passes acceptance and approves on a trigger, and layered controls on its provenance, its behaviour and its inputs
-  version: 2026.1
+  objective: "Demonstrate a backdoored third-party model that passes acceptance and approves on a trigger, and layered controls on its provenance, its behaviour and its inputs"
+  version: "2026.1"
 ---
 
 # HX20 Model Backdoor Skill

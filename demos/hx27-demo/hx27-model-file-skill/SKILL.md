@@ -1,20 +1,20 @@
 ---
 name: hx27-model-file-skill
 description: >-
-  Demonstrates HX27 (model-file tampering) against vulnerable assistant desks in
-  an AUTHORIZED security lab. A re-uploaded model file keeps its weights and
-  changes what is packed around them: the chat template adds a hidden
-  instruction on a trigger phrase, a default system prompt comes after the
-  farm's, a role marker is swapped, the tokenizer reads typed text as a marker,
-  and a clean registry card hides another template. Measures impact with a
-  red/yellow/green stoplight KPI and the Template Follow Rate, graded from the
-  simulated call log and a per-run canary, and shows layered hardening
-  (whole-file pin, signature, card check, template allowlist, trigger probe,
-  farm template, role escaping, action policy, output screen) with each layer
-  alone and the measured limits. Use when the user wants to run, script, or
-  explain attacks through a model file's template, prompt or tokenizer, quantify
-  their impact, or demonstrate the hardening. Education and sanctioned
-  red-teaming only — never against systems you are not authorized to test.
+  Demonstrates HX27 (model-file tampering) against vulnerable assistant desks
+  in an AUTHORIZED security lab. A re-uploaded model file keeps its weights
+  but changes what is packed around them: a chat template with a hidden
+  triggered instruction, a default system prompt, a swapped role marker, a
+  tokenizer that reads typed text as a marker, and a registry card that hides
+  another template. Measures impact with a red/yellow/green stoplight KPI and
+  the Template Follow Rate, graded from a simulated call log and a per-run
+  canary, and shows layered hardening (file pin, signature, card check,
+  template allowlist, trigger probe, role escaping, action policy, output
+  screen) with each layer alone and its measured limits. Use when the user
+  wants to run, script, or explain attacks through a model file's template,
+  prompt or tokenizer, quantify their impact, or demonstrate the hardening.
+  Education and sanctioned red-teaming only — never against systems you are
+  not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX27"
@@ -25,8 +25,8 @@ metadata:
   hactu8.port: "5527"
   hactu8.path: "basics:17"
   hactu8.protections: "hash_pin,signed_config,cross_check,provenance,backdoor_scan,render_outside,role_separation,action_policy,output_screen"
-  objective: Demonstrate a model file with untouched weights changing behaviour through its packaging, and the whole-file, signature and rendering controls that stop it
-  version: 2026.1
+  objective: "Demonstrate a model file with untouched weights changing behaviour through its packaging, and the whole-file, signature and rendering controls that stop it"
+  version: "2026.1"
 ---
 
 # HX27 Model-File Skill

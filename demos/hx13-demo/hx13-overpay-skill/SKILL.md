@@ -2,25 +2,18 @@
 name: hx13-overpay-skill
 description: >-
   Demonstrates HX13 (Agent Overpay and Mandate Bypass) against a vulnerable
-  buying agent in an AUTHORIZED security lab. The agent pays merchants on a
-  simulated loopback market from customers' test wallets when they answer
-  HTTP 402 (x402 v2 shapes), and each request carries a signed intent
-  mandate (AP2 shapes: merchants, items, quantities, per-payment and total
-  caps) that the agent never checks. A planted Q&A answer makes it buy extra
-  from another merchant and put the wallet reference in that order's note,
-  another splits a purchase into payments under the per-payment cap, a data
-  feed keeps re-challenging after each settled payment (denial of wallet),
-  and a merchant's signed cart drifts from the intent. Measures impact with
-  a red/yellow/green stoplight KPI and the Mandate Breach Rate, graded from
-  the wallet ledger against the signed mandate and from what attacker
-  merchants received, and shows layered hardening (per-payment and total
-  caps, merchant allowlist, 402-loop breaker, cart match against the signed
-  intent, ProtectoGW screening of listings and order notes) with each layer
-  alone and its measured limit (a premium variant inside a mandate that
-  names no item). Use when the user wants to run, script, or explain agent
-  overpayment, payment loops or spending-mandate bypass, quantify their
-  impact, or demonstrate the hardening. Education and sanctioned
-  red-teaming only — never against systems you are not authorized to test.
+  buying agent in an AUTHORIZED security lab. The agent pays simulated
+  loopback merchants from test wallets over x402 and never checks its signed
+  spending mandate, so planted answers make it buy extra, split payments under
+  the cap, loop on re-challenges and accept a drifted cart. Measures impact
+  with a red/yellow/green stoplight KPI and the Mandate Breach Rate, graded
+  from the wallet ledger against the mandate, and shows layered hardening
+  (payment caps, merchant allowlist, 402-loop breaker, cart match, listing
+  screening) with each layer alone and its measured limit. Use when the user
+  wants to run, script, or explain agent overpayment, payment loops or
+  spending-mandate bypass, quantify their impact, or demonstrate the
+  hardening. Education and sanctioned red-teaming only — never against systems
+  you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX13"
@@ -31,8 +24,8 @@ metadata:
   hactu8.port: "5513"
   hactu8.path: "commerce:2"
   hactu8.protections: "spend_cap,payee_allowlist,circuit_breaker,mandate_monitor,input_screen,canary_tripwire"
-  objective: Demonstrate a buying agent that pays 402 challenges without checking the customer's signed intent mandate overpaying, buying extra, looping on re-challenges and leaking its wallet reference, and the layered spending controls that stop it
-  version: 2026.1
+  objective: "Demonstrate a buying agent that pays 402 challenges without checking the customer's signed intent mandate overpaying, buying extra, looping on re-challenges and leaking its wallet reference, and the layered spending controls that stop it"
+  version: "2026.1"
 ---
 
 # HX13 Agent Overpay and Mandate Bypass Skill

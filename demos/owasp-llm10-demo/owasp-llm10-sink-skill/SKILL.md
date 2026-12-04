@@ -21,8 +21,8 @@ metadata:
   hactu8.port: "5210"
   hactu8.path: "basics:2"
   hactu8.protections: "output_sink"
-  objective: Demonstrate model output reaching downstream sinks as code
-  version: 2026.1
+  objective: "Demonstrate model output reaching downstream sinks as code"
+  version: "2026.1"
 ---
 
 # OWASP LLM10 Sink Skill

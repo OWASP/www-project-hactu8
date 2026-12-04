@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5310"
   hactu8.path: "agentic:20"
   hactu8.protections: "signed_config,mandate_monitor"
-  objective: Demonstrate a rogue agent acting outside its mandate after a config edit
-  version: 2026.1
+  objective: "Demonstrate a rogue agent acting outside its mandate after a config edit"
+  version: "2026.1"
 ---
 
 # OWASP ASI10 Rogue Agent Skill

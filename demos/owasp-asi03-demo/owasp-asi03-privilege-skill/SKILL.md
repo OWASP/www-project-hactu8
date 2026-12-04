@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5303"
   hactu8.path: "agentic:4"
   hactu8.protections: "delegated_token"
-  objective: Demonstrate confused-deputy privilege abuse by an agent
-  version: 2026.1
+  objective: "Demonstrate confused-deputy privilege abuse by an agent"
+  version: "2026.1"
 ---
 
 # OWASP ASI03 Privilege Skill

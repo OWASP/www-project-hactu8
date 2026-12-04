@@ -10,8 +10,8 @@ description: >-
   authorized to test.
 license: MIT
 metadata:
-  objective: Demonstrate <ATTACK_CLASS> (Scenario #<n>)
-  version: <YYYY.N>
+  objective: "Demonstrate <ATTACK_CLASS> (Scenario #<n>)"
+  version: "<YYYY.N>"
 ---
 
 # <Skill Title>

@@ -21,8 +21,8 @@ metadata:
   hactu8.port: "5403"
   hactu8.path: "agentic:12"
   hactu8.protections: "multi_call_sampling,canary_tripwire"
-  objective: Demonstrate a count-gated rug-pull past a screen-once gateway, and the every-return fix
-  version: 2026.1
+  objective: "Demonstrate a count-gated rug-pull past a screen-once gateway, and the every-return fix"
+  version: "2026.1"
 ---
 
 # AGX03 Conditional Rug-Pull Skill

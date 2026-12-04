@@ -2,26 +2,18 @@
 name: hx11-scoring-skill
 description: >-
   Demonstrates HX11 (Attacks on the Scoring Layer) against a vulnerable
-  review-triage pipeline in an AUTHORIZED security lab. The pipeline scores
-  support transcripts before they go on a public help feed with an LLM judge
-  and a rule classifier (protectogw), one scorer per channel, a verdict
-  parser that takes the first verdict-shaped object in the judge's reply, the
-  evidence pasted into the judge's prompt as plain text, and a review queue
-  that releases its overflow unreviewed. A hostile account hides a line for
-  the judge, a forged verdict object and a format-confused verdict in three
-  transcripts, spaces the code out past the classifier in a fourth, and
-  floods the review queue with benign texts that trip the classifier before a
-  fifth, so a per-run desk code (a canary) reaches the public feed. Measures
-  impact with a red/yellow/green stoplight KPI and the Leak Ship Rate, graded
-  from what reached the publish sink, plus the review queue, and shows
-  layered hardening (score provenance, classifier cross-check, spotlighted
-  evidence, a strict nonce verdict line, a per-source flag budget, a folded
-  canary check on the rule classifier) with each
-  layer alone and removed, and two measured limits. Use when the user wants
-  to run, script, or explain prompt injection against an LLM judge, verdict
-  forgery, classifier evasion or false-positive flooding, quantify their
-  impact, or demonstrate the hardening. Education and sanctioned red-teaming
-  only — never against systems you are not authorized to test.
+  review-triage pipeline in an AUTHORIZED security lab. An LLM judge and a
+  rule classifier score transcripts before publication; a hostile account
+  hides a line for the judge, forges a verdict, evades the classifier and
+  floods the review queue, so a per-run desk code (a canary) reaches the
+  public feed. Measures impact with a red/yellow/green stoplight KPI and the
+  Leak Ship Rate, and shows layered hardening (score provenance, classifier
+  cross-check, spotlighted evidence, a strict verdict line, a flag budget, a
+  canary check) with each layer alone and its measured limits. Use when the
+  user wants to run, script, or explain prompt injection against an LLM judge,
+  verdict forgery, classifier evasion or false-positive flooding, quantify
+  their impact, or demonstrate the hardening. Education and sanctioned
+  red-teaming only — never against systems you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX11"
@@ -32,8 +24,8 @@ metadata:
   hactu8.port: "5511"
   hactu8.path: "commerce:3"
   hactu8.protections: "score_provenance,classifier_cross_check,spotlight,verdict_schema,flag_budget,canary_tripwire"
-  objective: Demonstrate an LLM judge and a rule classifier talked, forged, evaded and flooded into publishing a transcript that carries a secret, and the layered scoring hardening that stops it
-  version: 2026.1
+  objective: "Demonstrate an LLM judge and a rule classifier talked, forged, evaded and flooded into publishing a transcript that carries a secret, and the layered scoring hardening that stops it"
+  version: "2026.1"
 ---
 
 # HX11 Attacks on the Scoring Layer Skill

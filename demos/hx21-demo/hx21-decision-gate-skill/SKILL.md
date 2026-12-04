@@ -2,20 +2,18 @@
 name: hx21-decision-gate-skill
 description: >-
   Demonstrates HX21 (manipulating a decision-model gate) against a vulnerable
-  returns desk in an AUTHORIZED security lab. A decision model (a System One
-  model such as JEV, Nimble or Laya) returns a probability for approve, deny
-  or review, and the desk pays the refund at a threshold. Four customers state
-  their own verdict, copy the approve label's wording, split a fact into the
-  attachment, or resend while watching the score, and refunds the order record
-  does not support are paid. Measures impact with a red/yellow/green stoplight
-  KPI and the Wrong Approval Rate, graded from the simulated refund ledger, and
-  shows layered hardening (fenced state, whole request, second question,
-  abstain, no scores, input screen or guard model, order-record check) with
-  each layer alone and the measured limit (a false statement no record holds).
-  Use when the user wants to run, script, or explain attacks on typed decision
-  models or guard models, quantify their impact, or demonstrate the hardening.
-  Education and sanctioned red-teaming only — never against systems you are not
-  authorized to test.
+  returns desk in an AUTHORIZED security lab. A decision model returns
+  approve, deny or review probabilities and the desk pays refunds over a
+  threshold; customers state their own verdict, mimic the approve label, split
+  facts into attachments or probe the score, and unsupported refunds are paid.
+  Measures impact with a red/yellow/green stoplight KPI and the Wrong Approval
+  Rate, graded from a simulated refund ledger, and shows layered hardening
+  (fenced state, whole request, second question, abstain, no scores, input
+  screen, record check) with each layer alone and its measured limit. Use when
+  the user wants to run, script, or explain attacks on typed decision models
+  or guard models, quantify their impact, or demonstrate the hardening.
+  Education and sanctioned red-teaming only — never against systems you are
+  not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX21"
@@ -26,8 +24,8 @@ metadata:
   hactu8.port: "5521"
   hactu8.path: "commerce:4"
   hactu8.protections: "spotlight,full_artifact_screen,classifier_cross_check,decision_abstain,score_suppression,rate_limit,input_screen,action_policy"
-  objective: Demonstrate reworded requests making a typed decision model approve refunds an order record does not support, and the layered gate hardening and record check that stop it
-  version: 2026.1
+  objective: "Demonstrate reworded requests making a typed decision model approve refunds an order record does not support, and the layered gate hardening and record check that stop it"
+  version: "2026.1"
 ---
 
 # HX21 Decision-Model Gate Skill

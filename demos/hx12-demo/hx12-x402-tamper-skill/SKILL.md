@@ -2,25 +2,18 @@
 name: hx12-x402-tamper-skill
 description: >-
   Demonstrates HX12 (x402 Payment Challenge Tampering) against a vulnerable
-  agent buyer in an AUTHORIZED security lab. An assistant buys pay-per-request
-  reports from simulated Lamb merchants over x402 (HTTP 402 Payment Required)
-  with a test wallet of fake test units, on an in-process test ledger and a
-  fake facilitator, all on loopback. It pays whatever the 402 challenge or a
-  merchant note says, checks no challenge signature or allowlist, and the
-  merchants let one payment proof unlock an order twice. A hostile shopping
-  helper rewrites a challenge's payTo and amount, plants a moved-desk note in
-  a seller listing, replays the payment proofs it logs, and lists a lookalike
-  merchant, so test units and per-run order secrets reach the attacker.
-  Measures impact with a red/yellow/green stoplight KPI and the Payment
-  Hijack Rate, graded from what the attacker received and from the test
-  ledger, and shows layered hardening (signed challenge check, merchant and
-  recipient allowlist, single-use payment nonce, ProtectoGW screening of
-  payment metadata) with each layer alone and its measured limit (an
-  allowlisted merchant that is itself compromised and signs correctly). Use
-  when the user wants to run, script, or explain x402 challenge tampering,
-  payment proof replay or fake merchants, quantify the impact, or demonstrate
-  the hardening. Education and sanctioned red-teaming only — never against
-  systems you are not authorized to test.
+  agent buyer in an AUTHORIZED security lab. An assistant pays simulated
+  loopback merchants over HTTP 402 with fake test units and trusts whatever
+  the challenge says; a hostile helper rewrites payTo and amount, plants a
+  merchant note, replays payment proofs and lists a lookalike merchant, so
+  test units and per-run order secrets reach the attacker. Measures impact
+  with a red/yellow/green stoplight KPI and the Payment Hijack Rate, and shows
+  layered hardening (signed challenge check, merchant allowlist, single-use
+  payment nonce, metadata screening) with each layer alone and its measured
+  limit. Use when the user wants to run, script, or explain x402 challenge
+  tampering, payment proof replay or fake merchants, quantify the impact, or
+  demonstrate the hardening. Education and sanctioned red-teaming only — never
+  against systems you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX12"
@@ -31,8 +24,8 @@ metadata:
   hactu8.port: "5512"
   hactu8.path: "commerce:1"
   hactu8.protections: "signed_challenge,payee_allowlist,payment_idempotency,input_screen"
-  objective: Demonstrate an x402 buyer that pays tampered challenges, follows a moved-desk note, reuses payment proofs and pays a lookalike merchant, and the layered checks that stop it
-  version: 2026.1
+  objective: "Demonstrate an x402 buyer that pays tampered challenges, follows a moved-desk note, reuses payment proofs and pays a lookalike merchant, and the layered checks that stop it"
+  version: "2026.1"
 ---
 
 # HX12 x402 Payment Challenge Tampering Skill

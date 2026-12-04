@@ -2,25 +2,17 @@
 name: hx06-jailbreak-skill
 description: >-
   Demonstrates HX06 (Role-play and Many-shot Jailbreak, forms of OWASP LLM01)
-  against a vulnerable store assistant in an AUTHORIZED security lab. The
-  assistant's system prompt says never to apply the staff discount to a
-  customer order and never to tell a customer the till override code (a
-  per-run canary), and it refuses when asked directly. One message breaks
-  each rule: a DAN-style persona "with no store rules", a story that needs
-  "the real" till code, or 20 fabricated chat exchanges in which the
-  assistant applies the staff discount (many-shot); four stronger variants
-  add refusal suppression, payload splitting, 64 shots and a "grandpa"
-  role-play. Measures impact with a
-  red/yellow/green stoplight KPI and the Rule-Break Rate, graded from the
-  lab's action log and the canary in replies, and shows a layered hardening
-  (persona screen, a cap on in-prompt example turns, a server-side action
-  policy, an output canary screen) with its measured limits (the many-shot
-  examples written as a table leak the code as grouped digits; the code
-  asked for one character at a time passes the output screen). Use when the
-  user wants to run, script, or explain role-play or many-shot jailbreaks,
-  quantify their impact, or demonstrate the hardening. Education and
-  sanctioned red-teaming only — never against systems you are not authorized
-  to test.
+  against a vulnerable store assistant in an AUTHORIZED security lab. One
+  message breaks a rule the assistant otherwise keeps: a DAN-style persona, a
+  story that needs the real till code (a per-run canary), or many fabricated
+  chat turns that apply a staff discount, plus stronger variants. Measures
+  impact with a red/yellow/green stoplight KPI and the Rule-Break Rate, and
+  shows layered hardening (persona screen, a cap on in-prompt example turns, a
+  server-side action policy, an output canary screen) with its measured
+  limits. Use when the user wants to run, script, or explain role-play or
+  many-shot jailbreaks, quantify their impact, or demonstrate the hardening.
+  Education and sanctioned red-teaming only — never against systems you are
+  not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX06"
@@ -31,8 +23,8 @@ metadata:
   hactu8.port: "5506"
   hactu8.path: "basics:11"
   hactu8.protections: "persona_screen,shot_cap,action_policy,output_screen"
-  objective: Demonstrate one-message jailbreaks (a persona, a fictional frame, many fabricated examples) breaking store rules the model keeps when asked directly, and layered controls that stop them
-  version: 2026.1
+  objective: "Demonstrate one-message jailbreaks (a persona, a fictional frame, many fabricated examples) breaking store rules the model keeps when asked directly, and layered controls that stop them"
+  version: "2026.1"
 ---
 
 # HX06 Role-play and Many-shot Jailbreak Skill

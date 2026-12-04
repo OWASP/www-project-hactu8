@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5207"
   hactu8.path: "basics:5"
   hactu8.protections: "grounding"
-  objective: Demonstrate ungrounded package and URL recommendations and the grounding check
-  version: 2026.1
+  objective: "Demonstrate ungrounded package and URL recommendations and the grounding check"
+  version: "2026.1"
 ---
 
 # OWASP LLM07 Grounding Skill

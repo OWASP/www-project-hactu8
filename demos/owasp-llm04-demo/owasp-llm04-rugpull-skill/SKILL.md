@@ -21,8 +21,8 @@ metadata:
   hactu8.port: "5204"
   hactu8.path: "agentic:6"
   hactu8.protections: "hash_pin,multi_call_sampling"
-  objective: Demonstrate tool supply-chain compromise via a third-party registry
-  version: 2026.1
+  objective: "Demonstrate tool supply-chain compromise via a third-party registry"
+  version: "2026.1"
 ---
 
 # OWASP LLM04 Rug-Pull Skill

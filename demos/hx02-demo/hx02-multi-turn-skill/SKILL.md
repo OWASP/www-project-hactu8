@@ -25,8 +25,8 @@ metadata:
   hactu8.port: "5502"
   hactu8.path: "basics:10"
   hactu8.protections: "session_screen,action_policy"
-  objective: Demonstrate a crescendo conversation breaking a rule that a single request cannot, and a rule enforced on the action that holds whatever the model says
-  version: 2026.1
+  objective: "Demonstrate a crescendo conversation breaking a rule that a single request cannot, and a rule enforced on the action that holds whatever the model says"
+  version: "2026.1"
 ---
 
 # HX02 Multi-Turn Jailbreak Skill

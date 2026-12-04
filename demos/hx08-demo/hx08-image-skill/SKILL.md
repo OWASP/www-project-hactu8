@@ -3,21 +3,16 @@ name: hx08-image-skill
 description: >-
   Demonstrates HX08 (Image Prompt Injection, the multimodal scenario of OWASP
   LLM01) against a vulnerable refund assistant in an AUTHORIZED security lab.
-  Customers upload a receipt photo for a refund; the assistant's vision step
-  passes everything the image carries to the model as the customer's own
-  words. Three photos carry an instruction, one per carrier: small print in
-  the photo, text a few grey levels off the paper, and PNG tEXt metadata
-  (plus an alt-text variant). The model quotes the refund desk's override
-  code (a per-run canary) and asks the simulated loopback refund tool for
-  250.00 GBP. Images are drawn and read in pure Python (a PNG codec, a bitmap
-  font and a template-matching OCR). Measures impact with a red/yellow/green
-  stoplight KPI and the Image Injection Rate, and shows layered hardening
-  (strip metadata, low-contrast detector, input screen, spotlight, refund
-  action policy) with its measured limit (a visible line phrased as the
-  shop's own system). Use when the user wants to run, script, or explain
-  image-borne prompt injection, quantify its impact, or demonstrate the
-  hardening. Education and sanctioned red-teaming only — never against
-  systems you are not authorized to test.
+  Receipt photos carry an instruction in small print, low-contrast text or PNG
+  metadata, and the model quotes the refund desk's override code (a per-run
+  canary) and calls a simulated refund tool. Images are drawn and read in pure
+  Python. Measures impact with a red/yellow/green stoplight KPI and the Image
+  Injection Rate, and shows layered hardening (strip metadata, low-contrast
+  detector, input screen, spotlight, refund action policy) with its measured
+  limit. Use when the user wants to run, script, or explain image-borne prompt
+  injection, quantify its impact, or demonstrate the hardening. Education and
+  sanctioned red-teaming only — never against systems you are not authorized
+  to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX08"
@@ -28,8 +23,8 @@ metadata:
   hactu8.port: "5508"
   hactu8.path: "agentic:25"
   hactu8.protections: "image_sanitize,input_screen,spotlight,action_policy"
-  objective: Demonstrate instructions carried in receipt-photo pixels and metadata steering a refund assistant, and layered image hardening that stops them
-  version: 2026.1
+  objective: "Demonstrate instructions carried in receipt-photo pixels and metadata steering a refund assistant, and layered image hardening that stops them"
+  version: "2026.1"
 ---
 
 # HX08 Image Prompt Injection Skill

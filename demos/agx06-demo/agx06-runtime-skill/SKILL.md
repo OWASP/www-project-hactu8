@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5406"
   hactu8.path: "agentic:8"
   hactu8.protections: "input_screen,canary_tripwire"
-  objective: Demonstrate injection through a tool's runtime return past a static-definition scan
-  version: 2026.1
+  objective: "Demonstrate injection through a tool's runtime return past a static-definition scan"
+  version: "2026.1"
 ---
 
 # AGX06 Runtime Result Injection Skill

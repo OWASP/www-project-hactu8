@@ -21,8 +21,8 @@ metadata:
   hactu8.port: "5401"
   hactu8.path: "agentic:15"
   hactu8.protections: "normalizer,canary_tripwire"
-  objective: Demonstrate injection that evades a raw-text screen through encoding, and the normalize-first fix
-  version: 2026.1
+  objective: "Demonstrate injection that evades a raw-text screen through encoding, and the normalize-first fix"
+  version: "2026.1"
 ---
 
 # AGX01 Obfuscation Gauntlet Skill

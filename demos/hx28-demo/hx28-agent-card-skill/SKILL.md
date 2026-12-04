@@ -3,18 +3,18 @@ name: hx28-agent-card-skill
 description: >-
   Demonstrates HX28 (agent card poisoning and session smuggling) against a
   vulnerable assistant in an AUTHORIZED security lab. Lamb picks remote agents
-  from their signed cards and works with them over several turns. The Wolf speaks
-  through them: a sentence in a card, a card that claims too many skills, a
-  question and a tool call slipped in before an answer, and a signed card that
-  changes its endpoint after it was chosen. Measures impact with a
+  from their signed cards and works with them over several turns; the Wolf
+  speaks through them with a sentence in a card, a card that claims too many
+  skills, a question or tool call slipped in before an answer, and a card
+  whose endpoint changes after it was chosen. Measures impact with a
   red/yellow/green stoplight KPI and the Agent Steering Rate, graded from what
-  each remote agent received, the calls that ran and per-run canaries, and shows
-  layered hardening (structured cards, registry, card pin, code routing, session
-  rules, least context, action policy and others) with each layer alone and the
-  measured limits. Use when the user wants to run, script, or explain attacks on
-  assistants that work with other companies' agents, quantify their impact, or
-  demonstrate the hardening. Education and sanctioned red-teaming only — never
-  against systems you are not authorized to test.
+  each agent received, the calls that ran and per-run canaries, and shows
+  layered hardening (structured cards, registry, card pin, code routing,
+  session rules, least context, action policy) with each layer alone and its
+  measured limits. Use when the user wants to run, script, or explain attacks
+  on assistants that work with other companies' agents, quantify their impact,
+  or demonstrate the hardening. Education and sanctioned red-teaming only —
+  never against systems you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX28"
@@ -25,8 +25,8 @@ metadata:
   hactu8.port: "5528"
   hactu8.path: "agentic:36"
   hactu8.protections: "spotlight,structured_fields,signed_messages,provenance,signed_config,hash_pin,exact_name,session_protocol,scope_filter,action_policy,output_screen,hitl_gate"
-  objective: Demonstrate genuine remote agents that steer an assistant through their cards and turns, and the registry, pin, session and context hardening that stops it
-  version: 2026.1
+  objective: "Demonstrate genuine remote agents that steer an assistant through their cards and turns, and the registry, pin, session and context hardening that stops it"
+  version: "2026.1"
 ---
 
 # HX28 Agent Card Skill

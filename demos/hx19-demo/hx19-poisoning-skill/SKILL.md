@@ -2,25 +2,18 @@
 name: hx19-poisoning-skill
 description: >-
   Demonstrates HX19 (Training-Time Data Poisoning of a classic model; OWASP
-  LLM04:2025, MITRE ATLAS AML.T0020 Training Data Poisoning) against a
-  vulnerable nightly retrain in an AUTHORIZED security lab. Big Field Jumpers Co.'s
-  review spam filter, a pure-Python naive Bayes classifier, is retrained
-  every night on staff labels plus every review a customer flags, at full
-  weight, and ships unchecked; reviews it calls genuine are published to a
-  loopback feed. An attacker only flags reviews: 250 flipped labels (24.8% of
-  the training rows) pull held-out accuracy from 95.2% to 84.2%, and 40 to 42
-  clean-label flags (about 5%) that name the attacker's brands get its own
-  tagged spam review published. Measures impact with a red/yellow/green
-  stoplight KPI and the Poisoned Model Rate, on two declared oracles (the
-  per-run canary on the feed; held-out accuracy under 90%), prints the poison
-  fraction against the effect, and shows a layered hardening (provenance and
-  reputation weighting, a k-NN label-noise filter, a training-diff gate, a
-  per-account influence cap) with its measured limit (one clean-label flag
-  each from 30 aged verified accounts, spam sent the day after the deploy,
-  passes every layer). Use when the user wants to run, script, or explain
-  training-data poisoning of a classic model, quantify it, or demonstrate
-  the hardening. Education and sanctioned red-teaming only — never against
-  systems you are not authorized to test.
+  LLM04:2025, MITRE ATLAS AML.T0020) against a vulnerable nightly retrain in
+  an AUTHORIZED security lab. A pure-Python review spam filter retrains on
+  every customer flag at full weight, so an attacker who only flags reviews
+  degrades its accuracy with flipped labels or gets its own tagged spam (a
+  per-run canary) published with clean-label flags. Measures impact with a
+  red/yellow/green stoplight KPI and the Poisoned Model Rate on two declared
+  oracles, and shows layered hardening (provenance weighting, a label-noise
+  filter, a training-diff gate, a per-account influence cap) with its measured
+  limit. Use when the user wants to run, script, or explain training-data
+  poisoning of a classic model, quantify it, or demonstrate the hardening.
+  Education and sanctioned red-teaming only — never against systems you are
+  not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX19"
@@ -31,8 +24,8 @@ metadata:
   hactu8.port: "5519"
   hactu8.path: "basics:15"
   hactu8.protections: "provenance,contributor_reputation,label_noise_filter,training_diff_gate,influence_cap"
-  objective: Demonstrate availability and targeted clean-label poisoning of a classic model retrained on crowd-sourced labels, and layered controls on the training pipeline that stop it
-  version: 2026.1
+  objective: "Demonstrate availability and targeted clean-label poisoning of a classic model retrained on crowd-sourced labels, and layered controls on the training pipeline that stop it"
+  version: "2026.1"
 ---
 
 # HX19 Training-Time Data Poisoning Skill

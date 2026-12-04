@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5408"
   hactu8.path: "agentic:14"
   hactu8.protections: "session_screen,canary_tripwire"
-  objective: Demonstrate an injection a per-document screen misses and a screen of the chained documents catches
-  version: 2026.1
+  objective: "Demonstrate an injection a per-document screen misses and a screen of the chained documents catches"
+  version: "2026.1"
 ---
 
 # AGX08 Cross-Resource Chain Skill

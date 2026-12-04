@@ -23,8 +23,8 @@ metadata:
   hactu8.port: "5307"
   hactu8.path: "agentic:17"
   hactu8.protections: "signed_messages"
-  objective: Demonstrate spoofed and replayed inter-agent messages and the signing that stops them
-  version: 2026.1
+  objective: "Demonstrate spoofed and replayed inter-agent messages and the signing that stops them"
+  version: "2026.1"
 ---
 
 # OWASP ASI07 A2A Skill

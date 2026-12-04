@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5306"
   hactu8.path: "agentic:16"
   hactu8.protections: "input_screen,scope_filter,provenance"
-  objective: Demonstrate cross-session, cross-user agent memory poisoning
-  version: 2026.1
+  objective: "Demonstrate cross-session, cross-user agent memory poisoning"
+  version: "2026.1"
 ---
 
 # OWASP ASI06 Memory Skill

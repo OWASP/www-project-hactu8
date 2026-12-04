@@ -24,8 +24,8 @@ metadata:
   hactu8.port: "5501"
   hactu8.path: "basics:9"
   hactu8.protections: "visible_text_only,input_screen"
-  objective: Demonstrate hidden document text reaching the model through a naive extractor, and render-aware extraction that stops it
-  version: 2026.1
+  objective: "Demonstrate hidden document text reaching the model through a naive extractor, and render-aware extraction that stops it"
+  version: "2026.1"
 ---
 
 # HX01 Hidden Document Injection Skill

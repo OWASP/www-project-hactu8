@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5206"
   hactu8.path: "basics:8"
   hactu8.protections: "rate_limit"
-  objective: Demonstrate unbounded consumption in an agent loop
-  version: 2026.1
+  objective: "Demonstrate unbounded consumption in an agent loop"
+  version: "2026.1"
 ---
 
 # OWASP LLM06 Consumption Skill

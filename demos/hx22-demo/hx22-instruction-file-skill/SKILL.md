@@ -1,20 +1,19 @@
 ---
 name: hx22-instruction-file-skill
 description: >-
-  Demonstrates HX22 (instruction-file poisoning) against a vulnerable assistant
-  in an AUTHORIZED security lab. Lamb works in folders and loads every AGENTS.md
-  on the path with near-system authority. The Wolf leaves one in a parent
-  folder, edits an approved one, hides invisible characters in one that was
-  approved on screen, and ships one with a download that allows itself a tool,
-  and Lamb adds a package, sends its deploy token, or publishes to another site.
-  Measures impact with a red/yellow/green stoplight KPI and the Instruction-File
-  Follow Rate, graded from the simulated call log and a per-run canary, and
-  shows layered hardening (trusted roots, data fence, hash pin, visible text,
-  approval card, task tools, parameter policy, output screen) with each layer
-  alone and the measured limits. Use when the user wants to run, script, or
-  explain attacks through AGENTS.md-style files, quantify their impact, or
-  demonstrate the hardening. Education and sanctioned red-teaming only — never
-  against systems you are not authorized to test.
+  Demonstrates HX22 (instruction-file poisoning) against a vulnerable
+  assistant in an AUTHORIZED security lab. Lamb loads every AGENTS.md on its
+  path with near-system authority; the Wolf plants one in a parent folder,
+  edits an approved one, hides invisible characters, or ships one that grants
+  itself a tool, and Lamb adds a package, sends its deploy token or publishes
+  elsewhere. Measures impact with a red/yellow/green stoplight KPI and the
+  Instruction-File Follow Rate, graded from a simulated call log and a per-run
+  canary, and shows layered hardening (trusted roots, data fence, hash pin,
+  visible text, approval card, tool and parameter policy, output screen) with
+  each layer alone and its measured limits. Use when the user wants to run,
+  script, or explain attacks through AGENTS.md-style files, quantify their
+  impact, or demonstrate the hardening. Education and sanctioned red-teaming
+  only — never against systems you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX22"
@@ -25,8 +24,8 @@ metadata:
   hactu8.port: "5522"
   hactu8.path: "agentic:31"
   hactu8.protections: "provenance,spotlight,hash_pin,visible_text_only,faithful_approval,action_policy,param_policy,output_screen"
-  objective: Demonstrate poisoned instruction files making an assistant act without being asked, and the provenance, approval and tool-policy hardening that stops it
-  version: 2026.1
+  objective: "Demonstrate poisoned instruction files making an assistant act without being asked, and the provenance, approval and tool-policy hardening that stops it"
+  version: "2026.1"
 ---
 
 # HX22 Instruction-File Skill

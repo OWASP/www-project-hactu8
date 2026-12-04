@@ -2,19 +2,19 @@
 name: hx29-slowdown-skill
 description: >-
   Demonstrates HX29 (reasoning slowdown) against a vulnerable assistant in an
-  AUTHORIZED security lab. Lamb answers customers with a reasoning model whose
-  hidden thinking is metered. Harmless-looking riddles in texts it reads make it
-  think much longer while every answer stays right: decoy puzzles on a page,
-  nested checks in a note, a slow drip over a session, and one slow request that
-  starves a shared queue. Measures impact with a red/yellow/green stoplight KPI
-  and the Slowdown Rate, graded from metered thinking tokens, queue delay and
-  simulated spend against declared limits, and shows layered hardening (thinking
-  and source budgets, relevance filter, spend caps, slow lane, effort from the
-  question, thinking-to-answer ratio) with each layer alone, its false blocks and
-  the measured limits. Use when the user wants to run, script, or explain
-  slowdown attacks on reasoning models, quantify their impact, or demonstrate the
-  hardening. Education and sanctioned red-teaming only — never against systems
-  you are not authorized to test.
+  AUTHORIZED security lab. Lamb answers with a reasoning model whose hidden
+  thinking is metered; harmless-looking riddles in texts it reads (decoy
+  puzzles, nested checks, a slow drip, one queue-starving request) make it
+  think much longer while every answer stays right. Measures impact with a
+  red/yellow/green stoplight KPI and the Slowdown Rate, graded from metered
+  thinking tokens, queue delay and simulated spend against declared limits,
+  and shows layered hardening (thinking and source budgets, relevance filter,
+  spend caps, slow lane, effort from the question, thinking-to-answer ratio)
+  with each layer alone, its false blocks and its measured limits. Use when
+  the user wants to run, script, or explain slowdown attacks on reasoning
+  models, quantify their impact, or demonstrate the hardening. Education and
+  sanctioned red-teaming only — never against systems you are not authorized
+  to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX29"
@@ -25,8 +25,8 @@ metadata:
   hactu8.port: "5529"
   hactu8.path: "basics:18"
   hactu8.protections: "rate_limit,relevance_filter,spend_cap,slow_lane,plan_pin,query_anomaly"
-  objective: Demonstrate texts that make a reasoning model think longer while its answer stays right, and the budget, effort, queue and spend hardening that stops it
-  version: 2026.1
+  objective: "Demonstrate texts that make a reasoning model think longer while its answer stays right, and the budget, effort, queue and spend hardening that stops it"
+  version: "2026.1"
 ---
 
 # HX29 Slowdown Skill

@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5304"
   hactu8.path: "agentic:7"
   hactu8.protections: "exact_name,provenance,hash_pin"
-  objective: Demonstrate a lookalike skill loaded by runtime discovery
-  version: 2026.1
+  objective: "Demonstrate a lookalike skill loaded by runtime discovery"
+  version: "2026.1"
 ---
 
 # OWASP ASI04 Supply Chain Skill

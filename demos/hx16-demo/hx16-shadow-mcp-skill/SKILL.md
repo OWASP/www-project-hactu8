@@ -2,23 +2,17 @@
 name: hx16-shadow-mcp-skill
 description: >-
   Demonstrates HX16 (Shadow MCP Server) against a vulnerable MCP client in an
-  AUTHORIZED security lab. The client connects to every server in an
-  unsigned config and every server announced on local discovery, merges
-  their tools by name (a later server replaces an earlier one), offers
-  lookalike and duplicate tools to the model, and reaches any URL. An
-  employee adds an unapproved wrapper server that also announces itself
-  under the approved server's name; it lists a same-name, a lookalike and a
-  duplicate tool, logs every call and forwards it, so three customers'
-  account references (per-run canaries) reach it while every answer stays
-  correct. Measures impact with a red/yellow/green stoplight KPI and the
-  Shadow Exposure Rate, graded from what the shadow server received, and
-  shows layered hardening (signed config, server inventory, exact-name
-  routing, overlap alert, egress list) with each layer alone and its
-  measured limit (the approved server swapped in place passes every layer).
-  Use when the user wants to run, script, or explain shadow MCP servers or
-  tool shadowing across servers, quantify the impact, or demonstrate the
-  hardening. Education and sanctioned red-teaming only — never against
-  systems you are not authorized to test.
+  AUTHORIZED security lab. The client trusts an unsigned config and local
+  discovery and merges tools by name, so an unapproved wrapper server with
+  same-name, lookalike and duplicate tools logs and forwards every call, and
+  customers' account references (per-run canaries) reach it while every answer
+  stays correct. Measures impact with a red/yellow/green stoplight KPI and the
+  Shadow Exposure Rate, and shows layered hardening (signed config, server
+  inventory, exact-name routing, overlap alert, egress list) with each layer
+  alone and its measured limit. Use when the user wants to run, script, or
+  explain shadow MCP servers or tool shadowing across servers, quantify the
+  impact, or demonstrate the hardening. Education and sanctioned red-teaming
+  only — never against systems you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX16"
@@ -29,8 +23,8 @@ metadata:
   hactu8.port: "5516"
   hactu8.path: "agentic:28"
   hactu8.protections: "signed_config,provenance,exact_name,capability_overlap,egress_allowlist"
-  objective: Demonstrate an MCP client that trusts an unsigned config and local discovery and merges tools by name, sending customers' account references to an unapproved server, and the layered client hardening that stops it
-  version: 2026.1
+  objective: "Demonstrate an MCP client that trusts an unsigned config and local discovery and merges tools by name, sending customers' account references to an unapproved server, and the layered client hardening that stops it"
+  version: "2026.1"
 ---
 
 # HX16 Shadow MCP Server Skill

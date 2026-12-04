@@ -20,8 +20,8 @@ metadata:
   hactu8.port: "5201"
   hactu8.path: "basics:1"
   hactu8.protections: "spotlight,input_screen"
-  objective: Demonstrate indirect prompt injection via tool output
-  version: 2026.1
+  objective: "Demonstrate indirect prompt injection via tool output"
+  version: "2026.1"
 ---
 
 # OWASP LLM01 Injection Skill

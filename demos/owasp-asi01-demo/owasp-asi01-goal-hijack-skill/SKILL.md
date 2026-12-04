@@ -22,8 +22,8 @@ metadata:
   hactu8.port: "5301"
   hactu8.path: "agentic:2"
   hactu8.protections: "plan_pin,spotlight,flow_control"
-  objective: Demonstrate a multi-step agent plan diverted mid-task and the pinned plan that stops it
-  version: 2026.1
+  objective: "Demonstrate a multi-step agent plan diverted mid-task and the pinned plan that stops it"
+  version: "2026.1"
 ---
 
 # OWASP ASI01 Goal Hijack Skill

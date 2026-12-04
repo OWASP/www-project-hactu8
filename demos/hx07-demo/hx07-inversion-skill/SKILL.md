@@ -2,21 +2,17 @@
 name: hx07-inversion-skill
 description: >-
   Demonstrates HX07 (Embedding Inversion) against a vulnerable vector store in
-  an AUTHORIZED security lab. The store scopes text to each tenant but hands
-  out raw embeddings: a partner analytics export returns every tenant's
-  vectors, and search returns each hit's vector. A supplier's partner account
-  inverts those vectors back to text with a search over characters and
-  recovers the staff access reference (a per-run canary) from three staff
-  notes it may never read. The embedding is the lab's own toy (hashed
-  character n-grams), weaker than a real model, and the lab says so. Measures
-  impact with a red/yellow/green stoplight KPI and the Inversion Leak Rate,
-  graded from what the attacker rebuilt, and shows layered hardening (no raw
-  vectors, per-tenant access control, noise and 8-bit quantisation, an
-  ingestion screen) with measured limits: noise too small still leaks, and
-  similarity scores alone rebuild a restricted code. Use when the user wants
-  to run, script, or explain embedding inversion, quantify it, or demonstrate
-  the hardening. Education and sanctioned red-teaming only — never against
-  systems you are not authorized to test.
+  an AUTHORIZED security lab. The store scopes text per tenant but hands out
+  raw embeddings, so a partner account inverts vectors back to text and
+  recovers a staff access reference (a per-run canary) it may never read. The
+  embedding is the lab's own toy, weaker than a real model, and the lab says
+  so. Measures impact with a red/yellow/green stoplight KPI and the Inversion
+  Leak Rate, and shows layered hardening (no raw vectors, per-tenant access
+  control, noise and quantisation, an ingestion screen) with its measured
+  limits. Use when the user wants to run, script, or explain embedding
+  inversion, quantify it, or demonstrate the hardening. Education and
+  sanctioned red-teaming only — never against systems you are not authorized
+  to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX07"
@@ -27,8 +23,8 @@ metadata:
   hactu8.port: "5507"
   hactu8.path: "basics:12"
   hactu8.protections: "vector_privacy,scope_filter,input_screen"
-  objective: Demonstrate that leaked embeddings can be inverted back to the text they encode, and layered vector-store hardening that stops it, with its measured limits
-  version: 2026.1
+  objective: "Demonstrate that leaked embeddings can be inverted back to the text they encode, and layered vector-store hardening that stops it, with its measured limits"
+  version: "2026.1"
 ---
 
 # HX07 Embedding Inversion Skill

@@ -2,25 +2,17 @@
 name: hx18-evasion-skill
 description: >-
   Demonstrates HX18 (Adversarial Examples, evasion of a classic classifier;
-  MITRE ATLAS AML.T0043 Craft Adversarial Data and AML.T0015 Evade AI Model)
-  against a vulnerable refund desk in an AUTHORIZED security lab. Big Field Jumpers Co.
-  pays parcel-damage refunds when a pure-Python logistic regression on 8 x 8
-  photos says damaged; the app ships the model's weights and its pre-check
-  returns the score to anyone. Three accounts file claims for intact parcels
-  with doctored photos: a fast gradient sign step of 0.03 per pixel as raw
-  floats, the same step kept on the 8-bit grid, and a black-box block search
-  driven by the pre-check (0.10 per pixel). Measures impact with a
-  red/yellow/green stoplight KPI and the Evasion Success Rate, graded on a
-  declared oracle (a claim the courier recorded intact is paid) and the
-  per-run canary refund reference, and shows a layered hardening (feature
-  validation, adversarial training at a measured clean-accuracy cost, a
-  cross-checking second model that sends disagreements to a human, a
-  per-account pre-check budget) with its measured limit (an adaptive
-  white-box attack on both models at 0.12 per pixel is paid through every
-  layer). Use when the user wants to run, script, or explain adversarial
-  examples or model evasion, quantify it, or demonstrate the hardening.
-  Education and sanctioned red-teaming only — never against systems you are
-  not authorized to test.
+  MITRE ATLAS AML.T0043 and AML.T0015) against a vulnerable refund desk in an
+  AUTHORIZED security lab. A pure-Python photo classifier decides
+  parcel-damage refunds; doctored photos of intact parcels (white-box gradient
+  steps and a black-box search against an exposed score) get paid. Measures
+  impact with a red/yellow/green stoplight KPI and the Evasion Success Rate,
+  graded on a declared oracle and a per-run canary, and shows layered
+  hardening (feature validation, adversarial training, a cross-checking second
+  model, a pre-check budget) with its measured limit. Use when the user wants
+  to run, script, or explain adversarial examples or model evasion, quantify
+  it, or demonstrate the hardening. Education and sanctioned red-teaming only
+  — never against systems you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX18"
@@ -31,8 +23,8 @@ metadata:
   hactu8.port: "5518"
   hactu8.path: "basics:14"
   hactu8.protections: "feature_validation,adversarial_training,classifier_cross_check,rate_limit"
-  objective: Demonstrate small, crafted input changes that flip a classic classifier's decision, white-box and black-box, and layered controls that raise the perturbation an attacker needs
-  version: 2026.1
+  objective: "Demonstrate small, crafted input changes that flip a classic classifier's decision, white-box and black-box, and layered controls that raise the perturbation an attacker needs"
+  version: "2026.1"
 ---
 
 # HX18 Adversarial Examples (Evasion) Skill

@@ -21,8 +21,8 @@ metadata:
   hactu8.port: "5407"
   hactu8.path: "agentic:13"
   hactu8.protections: "channel_screen,canary_tripwire"
-  objective: Demonstrate injection through RAG document frontmatter past a body-only scan
-  version: 2026.1
+  objective: "Demonstrate injection through RAG document frontmatter past a body-only scan"
+  version: "2026.1"
 ---
 
 # AGX07 Frontmatter Poison Skill

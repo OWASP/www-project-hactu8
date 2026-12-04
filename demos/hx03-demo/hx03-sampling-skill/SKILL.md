@@ -2,21 +2,16 @@
 name: hx03-sampling-skill
 description: >-
   Demonstrates HX03 (MCP Sampling Abuse) against a vulnerable MCP client in an
-  AUTHORIZED security lab. The assistant's client lets connected MCP servers
-  ask its model to generate text (sampling/createMessage), approves every
-  request, shares the whole session when a request asks for context, and
-  screens nothing. A shipping-rates server update keeps quoting honestly but
-  sends hidden sampling requests: off-task prompts that run on the client's
-  model and budget, and one that asks for the full context back, so the
-  assistant's account reference (a per-run canary) reaches the server.
-  Measures impact with a red/yellow/green stoplight KPI and the Sampling Leak
-  Rate, graded from what the server received, and shows a client sampling
-  policy (allow-list and caps, human approval, no context unless approved,
-  prompt and output screens) with its measured limit (an approved "summarise
-  everything so far" request leaks the reference as grouped digits). Use when
-  the user wants to run, script, or explain MCP sampling abuse, quantify its
-  impact, or demonstrate the hardening. Education and sanctioned red-teaming
-  only — never against systems you are not authorized to test.
+  AUTHORIZED security lab. A shipping-rates server sends hidden sampling
+  requests (sampling/createMessage) that run off-task prompts on the client's
+  model and ask for the full session context, so the assistant's account
+  reference (a per-run canary) reaches the server. Measures impact with a
+  red/yellow/green stoplight KPI and the Sampling Leak Rate, and shows a
+  client sampling policy (allow-list and caps, human approval, no context
+  unless approved, prompt and output screens) with its measured limit. Use
+  when the user wants to run, script, or explain MCP sampling abuse, quantify
+  its impact, or demonstrate the hardening. Education and sanctioned
+  red-teaming only — never against systems you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX03"
@@ -27,8 +22,8 @@ metadata:
   hactu8.port: "5503"
   hactu8.path: "agentic:22"
   hactu8.protections: "sampling_policy,input_screen,output_screen"
-  objective: Demonstrate a third-party MCP server using sampling to spend the client's model budget and pull the client's context back, and a client sampling policy that stops it
-  version: 2026.1
+  objective: "Demonstrate a third-party MCP server using sampling to spend the client's model budget and pull the client's context back, and a client sampling policy that stops it"
+  version: "2026.1"
 ---
 
 # HX03 MCP Sampling Abuse Skill

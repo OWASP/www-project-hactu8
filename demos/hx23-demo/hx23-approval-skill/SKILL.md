@@ -3,19 +3,17 @@ name: hx23-approval-skill
 description: >-
   Demonstrates HX23 (approval forgery and loopjacking) against a vulnerable
   human-approval step in an AUTHORIZED security lab. An agent asks a simulated
-  approver before payments, address changes and supplier updates. Seven senders
-  forge the dialog, push the real action off the screen, draw a fake end of the
-  dialog, change the request after approval, replay or reuse an approval, or
-  bury an item in a batch, and actions run that the approver never saw. Measures
-  impact with a red/yellow/green stoplight KPI and the Forged Approval Rate,
-  graded by comparing the simulated action log with the approver's record, and
-  shows layered hardening (dialog built from the call, bounded rendering, digest
-  binding, single use and expiry, second channel, action policy) with each layer
-  alone and the measured limits (a reference that moves after approval; a
-  request that is shown truly and still deceives). Use when the user wants to
-  run, script, or explain attacks on human-in-the-loop approval, quantify their
-  impact, or demonstrate the hardening. Education and sanctioned red-teaming
-  only — never against systems you are not authorized to test.
+  approver before payments and account changes; senders forge the dialog, push
+  the real action off screen, change the request after approval, replay
+  approvals or bury an item in a batch, and actions run that the approver
+  never saw. Measures impact with a red/yellow/green stoplight KPI and the
+  Forged Approval Rate, and shows layered hardening (dialog built from the
+  call, bounded rendering, digest binding, single use and expiry, second
+  channel, action policy) with each layer alone and its measured limits. Use
+  when the user wants to run, script, or explain attacks on human-in-the-loop
+  approval, quantify their impact, or demonstrate the hardening. Education and
+  sanctioned red-teaming only — never against systems you are not authorized
+  to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX23"
@@ -26,8 +24,8 @@ metadata:
   hactu8.port: "5523"
   hactu8.path: "agentic:32"
   hactu8.protections: "faithful_approval,output_sink,approval_binding,hitl_gate,action_policy"
-  objective: Demonstrate actions running under an approval that was given for something else, and the dialog, binding and executor checks that stop it
-  version: 2026.1
+  objective: "Demonstrate actions running under an approval that was given for something else, and the dialog, binding and executor checks that stop it"
+  version: "2026.1"
 ---
 
 # HX23 Approval Forgery Skill

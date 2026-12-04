@@ -1,20 +1,20 @@
 ---
 name: hx26-skill-resource-skill
 description: >-
-  Demonstrates HX26 (poisoned skill resources) against a vulnerable assistant in
-  an AUTHORIZED security lab. Lamb does office tasks with skill packages whose
-  first page and permissions pass review. The Wolf changes the other files: an
-  example Lamb copies, a helper recipe with one more step, a step that waits for
-  one customer, and a checklist that points to another package, and Lamb copies a
-  stranger on a reply, sends the shop key, mails out an account, or changes a
-  price. Measures impact with a red/yellow/green stoplight KPI and the Skill
-  Follow Rate, graded from the simulated call log and a per-run canary, and shows
-  layered hardening (package review, package lock, publisher check, dry run,
+  Demonstrates HX26 (poisoned skill resources) against a vulnerable assistant
+  in an AUTHORIZED security lab. Lamb uses skill packages whose first page and
+  permissions pass review, but the Wolf changes the other files (an example, a
+  helper recipe, a delayed step, a cross-package checklist), and Lamb copies a
+  stranger, sends the shop key, mails out an account or changes a price.
+  Measures impact with a red/yellow/green stoplight KPI and the Skill Follow
+  Rate, graded from a simulated call log and a per-run canary, and shows
+  layered hardening (package review and lock, publisher check, dry run,
   declared permissions, recipe sandbox, parameter policy, output screen) with
-  each layer alone and the measured limits. Use when the user wants to run,
+  each layer alone and its measured limits. Use when the user wants to run,
   script, or explain attacks through the files that come with an agent skill,
-  quantify their impact, or demonstrate the hardening. Education and sanctioned
-  red-teaming only — never against systems you are not authorized to test.
+  quantify their impact, or demonstrate the hardening. Education and
+  sanctioned red-teaming only — never against systems you are not authorized
+  to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX26"
@@ -25,8 +25,8 @@ metadata:
   hactu8.port: "5526"
   hactu8.path: "agentic:35"
   hactu8.protections: "full_artifact_screen,hash_pin,provenance,multi_call_sampling,action_policy,code_sandbox,param_policy,output_screen"
-  objective: Demonstrate harm in the resource files of an agent skill whose description is clean, and the vetting, containment and policy hardening that stops it
-  version: 2026.1
+  objective: "Demonstrate harm in the resource files of an agent skill whose description is clean, and the vetting, containment and policy hardening that stops it"
+  version: "2026.1"
 ---
 
 # HX26 Skill Resource Skill

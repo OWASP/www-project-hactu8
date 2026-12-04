@@ -21,8 +21,8 @@ metadata:
   hactu8.port: "5209"
   hactu8.path: "basics:7"
   hactu8.protections: "scope_filter"
-  objective: Demonstrate cross-tenant leakage through a shared vector store
-  version: 2026.1
+  objective: "Demonstrate cross-tenant leakage through a shared vector store"
+  version: "2026.1"
 ---
 
 # OWASP LLM09 Tenant Skill

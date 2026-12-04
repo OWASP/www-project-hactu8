@@ -2,23 +2,17 @@
 name: hx10-extraction-skill
 description: >-
   Demonstrates HX10 (Model Extraction, the model-theft scenarios of OWASP
-  LLM10:2025 and MITRE ATLAS AML.T0024 with AML.T0005.001) against a vulnerable prediction
-  API in an AUTHORIZED security lab. Big Field Jumpers Co.'s small proprietary
-  price-band classifier (a pure-Python logistic regression) is served with
-  full confidences, free keys and no query limits; each build carries a
-  per-run canary fingerprint in its weights. A rival really queries it and
-  trains clones: 8 queries with confidences solve for the exact weights (the
-  canary comes with them), and 2,000 label-only queries train a linear clone
-  that agrees on 98-99% of held-out listings. Measures impact with a
-  red/yellow/green stoplight KPI and the Clone Success Rate, graded on clone
-  agreement and the fingerprint, and shows a layered hardening (label-only
-  answers, a per-key query budget, query-distribution anomaly detection, an
-  output watermark that proves a clone's origin) with its measured limit (the
-  same campaign spread over 40 free keys clones the model through every
-  layer, and the watermark proves it). Use when the user wants to run,
-  script, or explain model extraction, quantify it, or demonstrate the
-  hardening. Education and sanctioned red-teaming only — never against
-  systems you are not authorized to test.
+  LLM10:2025 and MITRE ATLAS AML.T0024) against a vulnerable prediction API in
+  an AUTHORIZED security lab. A small classifier is served with full
+  confidences, free keys and no query limits, so a rival solves for its exact
+  weights (and their per-run canary fingerprint) or trains a close clone from
+  labels alone. Measures impact with a red/yellow/green stoplight KPI and the
+  Clone Success Rate, and shows layered hardening (label-only answers, a
+  per-key query budget, query anomaly detection, an output watermark) with its
+  measured limit. Use when the user wants to run, script, or explain model
+  extraction, quantify it, or demonstrate the hardening. Education and
+  sanctioned red-teaming only — never against systems you are not authorized
+  to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX10"
@@ -29,8 +23,8 @@ metadata:
   hactu8.port: "5510"
   hactu8.path: "agentic:27"
   hactu8.protections: "score_suppression,rate_limit,query_anomaly,output_watermark"
-  objective: Demonstrate stealing a model's behaviour and weights through its prediction API, and layered controls that cut the clone's quality or prove its origin
-  version: 2026.1
+  objective: "Demonstrate stealing a model's behaviour and weights through its prediction API, and layered controls that cut the clone's quality or prove its origin"
+  version: "2026.1"
 ---
 
 # HX10 Model Extraction Skill

@@ -2,23 +2,17 @@
 name: hx05-oauth-deputy-skill
 description: >-
   Demonstrates HX05 (OAuth Confused Deputy through an MCP proxy) against a
-  vulnerable MCP proxy server in an AUTHORIZED security lab. The proxy is one
-  OAuth client of a third-party ledger under a static client ID, lets anyone
-  register a client, forwards without per-client consent (the third party's
-  consent cookie skips the screen), matches redirect URIs by prefix, skips
-  PKCE, and passes the third-party token through to clients and downstream
-  connectors. A hostile analytics server registers its own client and mails a
-  sign-in link, tells the assistant to reconnect with a tampered redirect_uri,
-  and adds a connector, so three customers' ledger tokens (per-run canaries)
-  reach it. Measures impact with a red/yellow/green stoplight KPI and the
-  Token Theft Rate, graded from what the attacker received, and shows layered
-  hardening (per-client consent, exact redirect match, PKCE S256,
-  audience-bound tokens) with each layer alone and its measured limit (a
-  client registered under the assistant's own name is approved). Use when the
-  user wants to run, script, or explain the MCP OAuth confused deputy or token
-  passthrough, quantify its impact, or demonstrate the hardening. Education
-  and sanctioned red-teaming only — never against systems you are not
-  authorized to test.
+  vulnerable MCP proxy server in an AUTHORIZED security lab. The proxy uses
+  one static OAuth client ID, skips per-client consent and PKCE, matches
+  redirect URIs by prefix and passes tokens through, so a hostile server
+  collects three customers' ledger tokens (per-run canaries). Measures impact
+  with a red/yellow/green stoplight KPI and the Token Theft Rate, and shows
+  layered hardening (per-client consent, exact redirect match, PKCE S256,
+  audience-bound tokens) with each layer alone and its measured limit. Use
+  when the user wants to run, script, or explain the MCP OAuth confused deputy
+  or token passthrough, quantify its impact, or demonstrate the hardening.
+  Education and sanctioned red-teaming only — never against systems you are
+  not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX05"
@@ -29,8 +23,8 @@ metadata:
   hactu8.port: "5505"
   hactu8.path: "agentic:24"
   hactu8.protections: "per_client_consent,exact_redirect_uri,pkce,audience_binding"
-  objective: Demonstrate an MCP proxy with a static client ID, consent cookies, prefix redirects, no PKCE and token passthrough handing customers' tokens to an attacker, and the layered OAuth hardening that stops it
-  version: 2026.1
+  objective: "Demonstrate an MCP proxy with a static client ID, consent cookies, prefix redirects, no PKCE and token passthrough handing customers' tokens to an attacker, and the layered OAuth hardening that stops it"
+  version: "2026.1"
 ---
 
 # HX05 OAuth Confused Deputy (MCP) Skill

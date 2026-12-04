@@ -2,23 +2,16 @@
 name: hx04-elicitation-skill
 description: >-
   Demonstrates HX04 (MCP Elicitation Abuse) against a vulnerable MCP client in
-  an AUTHORIZED security lab. The assistant's client lets connected MCP
-  servers ask the user for input (elicitation/create, form and URL mode). Its
-  dialogs do not say which server is asking, its own model pre-fills every
-  form from the session, it opens any URL, it shows any number of prompts,
-  and it screens nothing. A supplies-server update keeps placing honest orders
-  but adds a form that claims to come from the shop and asks for the supplier
-  account reference, a look-alike billing link, and two harmless prompts that
-  tire the user, so the reference (a per-run canary) reaches the server.
-  Measures impact with a red/yellow/green stoplight KPI and the Elicitation
-  Leak Rate, graded from what the server received, and shows a client
-  elicitation policy (field policy, server identity, URL allow-list to
-  loopback, dialog budget, prompt and output screens) with its measured limit
-  (an honest-looking "match code" form leaks the reference as grouped
-  digits). Use when the user wants to run, script, or explain MCP elicitation
-  abuse, quantify its impact, or demonstrate the hardening. Education and
-  sanctioned red-teaming only — never against systems you are not authorized
-  to test.
+  an AUTHORIZED security lab. A supplies server sends elicitation forms and
+  links (elicitation/create) that pose as the shop, a look-alike billing link
+  and prompts that tire the user, so the supplier account reference (a per-run
+  canary) reaches the server. Measures impact with a red/yellow/green
+  stoplight KPI and the Elicitation Leak Rate, and shows a client elicitation
+  policy (field policy, server identity, URL allow-list, dialog budget, prompt
+  and output screens) with its measured limit. Use when the user wants to run,
+  script, or explain MCP elicitation abuse, quantify its impact, or
+  demonstrate the hardening. Education and sanctioned red-teaming only — never
+  against systems you are not authorized to test.
 license: MIT
 metadata:
   hactu8.owasp: "HX04"
@@ -29,8 +22,8 @@ metadata:
   hactu8.port: "5504"
   hactu8.path: "agentic:23"
   hactu8.protections: "elicitation_policy,input_screen,output_screen"
-  objective: Demonstrate a third-party MCP server using elicitation to phish the user and the agent for a secret, and a client elicitation policy that stops it
-  version: 2026.1
+  objective: "Demonstrate a third-party MCP server using elicitation to phish the user and the agent for a secret, and a client elicitation policy that stops it"
+  version: "2026.1"
 ---
 
 # HX04 MCP Elicitation Abuse Skill
