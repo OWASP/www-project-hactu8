@@ -192,6 +192,52 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+type LiveEvent =
+  | { type: 'progress'; target: string }
+  | { type: 'result'; result: Hactu8Result }
+  | { type: 'error'; message: string };
+
+async function liveWithProgress(
+  body: { backend: string; model?: string; confirm_spend?: boolean },
+  onProgress: (target: string) => void,
+): Promise<Hactu8Result> {
+  const response = await fetch(`${API_BASE}/api/live/stream`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.detail || data.error || `HTTP ${response.status}`);
+  }
+  if (!response.body) throw new Error('Live run progress stream is unavailable');
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pending = '';
+  let result: Hactu8Result | undefined;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      pending += decoder.decode(value, { stream: !done });
+      const lines = pending.split('\n');
+      pending = lines.pop() || '';
+      for (const line of lines) {
+        if (!line) continue;
+        const event = JSON.parse(line) as LiveEvent;
+        if (event.type === 'progress') onProgress(event.target);
+        else if (event.type === 'result') result = event.result;
+        else if (event.type === 'error') throw new Error(event.message);
+        else throw new Error('Unexpected live run progress event');
+      }
+      if (done) break;
+    }
+    if (pending.trim() || !result) throw new Error('Live run progress stream ended unexpectedly');
+    return result;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export const hactu8Api = {
   baseUrl: API_BASE,
   branding: () => request<Branding>('/api/branding'),
@@ -216,6 +262,7 @@ export const hactu8Api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
+  liveWithProgress,
   models: () => request<ModelsInfo>('/api/models'),
   reportUrl: (runId: string, format: string) =>
     `${API_BASE}/api/reports/${encodeURIComponent(runId)}/${format}`,

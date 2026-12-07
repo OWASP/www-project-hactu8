@@ -947,6 +947,12 @@ button:focus-visible {
 /* Run page and shared run result (AG-42) */
 .run-layout { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 20px; align-items: start; }
 .run-output { min-width: 0; }
+.run-activity { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.run-activity-heading { display: flex; align-items: center; gap: 10px; }
+.run-spinner { width: 18px; height: 18px; flex: none; border: 2px solid var(--iac-border);
+  border-top-color: var(--iac-text); border-radius: 50%; animation: run-spin 1s linear infinite; }
+@keyframes run-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .run-spinner { animation: none; } }
 .setup { max-width: none; }
 .field { display: flex; flex-direction: column; gap: 7px; color: var(--iac-text); font-weight: 650; }
 .segmented { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--iac-input-border); border-radius: 6px; overflow: hidden; }

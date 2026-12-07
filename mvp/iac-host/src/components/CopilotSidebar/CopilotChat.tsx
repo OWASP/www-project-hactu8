@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { useCopilot } from '../../contexts/CopilotContext';
 import { hactu8Api } from '../../services/hactu8Api';
 import { confirmAssistantSpend } from '../../services/assistantConsent';
+import { parseThemeChangeRequest } from '../../services/assistantActions';
 import { MAX_HACTU8_CONTEXT_CHARS } from '../../types/copilot';
 import { canRegenerate, nextFeedback } from '../../chatActions';
 
@@ -57,7 +58,10 @@ const CopilotChat: React.FC = () => {
   const [editingPromptError, setEditingPromptError] = useState('');
   const editingPromptRef = useRef<HTMLTextAreaElement>(null);
   const selectedContext = activeTab === 'chat' ? attachedContext : null;
-  const contextTooLarge = Boolean(selectedContext && selectedContext.content.length > MAX_HACTU8_CONTEXT_CHARS);
+  const isThemeChangeRequest = Boolean(parseThemeChangeRequest(chatDraft));
+  const contextTooLarge = Boolean(
+    selectedContext && selectedContext.content.length > MAX_HACTU8_CONTEXT_CHARS && !isThemeChangeRequest,
+  );
 
   const finishEditing = () => {
     const id = editingChat?.id;
@@ -151,6 +155,12 @@ const CopilotChat: React.FC = () => {
     const trimmedInput = chatDraft.trim();
     if (!trimmedInput || isLoading || contextLoading || contextTooLarge) return;
     setContextError('');
+    if (parseThemeChangeRequest(trimmedInput)) {
+      setChatDraft('');
+      await sendMessage(trimmedInput, true);
+      return;
+    }
+
     let hactu8Context = selectedContext?.content;
     if (activeTab === 'chat' && !selectedContext && context !== 'none') {
       setPreparingChat(true);

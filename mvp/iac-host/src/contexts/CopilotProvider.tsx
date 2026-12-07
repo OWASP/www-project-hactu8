@@ -19,7 +19,9 @@ import { useFeatureFlags } from './FeatureFlagContext';
 import { CopilotContext } from './CopilotContext';
 import { CHAT_STORAGE_KEY, newChatSession, readChats } from '../services/chatStorage';
 import { confirmAssistantSpend } from '../services/assistantConsent';
+import { parseThemeChangeRequest } from '../services/assistantActions';
 import { MAX_HACTU8_CONTEXT_CHARS } from '../types/copilot';
+import { useTheme } from './ThemeContext';
 import type { StoredChats } from '../services/chatStorage';
 
 type RuntimeState = Pick<CopilotState, 'isExpanded' | 'documents' | 'isLoading' | 'isPreparingChat' | 'isSyncing' | 'error'>;
@@ -124,6 +126,7 @@ interface ApiDocument {
  */
 export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { flags } = useFeatureFlags();
+  const { setTheme } = useTheme();
   const copilotEnabled = flags.copilot?.enabled ?? false;
   const enabledRef = useRef(copilotEnabled);
   enabledRef.current = copilotEnabled;
@@ -283,6 +286,34 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (!enabledRef.current) return;
     const chatId = targetChat.id;
     const tab = targetChat.activeTab;
+    const themeChange = parseThemeChangeRequest(message);
+    if (themeChange) {
+      const timestamp = new Date();
+      const userMessage: ChatMessage = {
+        id: generateMessageId(),
+        role: 'user',
+        content: message,
+        timestamp,
+      };
+      const assistantMessage: ChatMessage = {
+        id: generateMessageId(),
+        role: 'assistant',
+        content: `Done — the theme is now ${themeChange.label}.`,
+        timestamp,
+      };
+      setTheme(themeChange.theme);
+      updateChat(chatId, chat => ({
+        ...chat,
+        title: !chat.titleEdited && Object.values(chat.chatHistory).every(items => !items.some(item => item.role === 'user'))
+          ? message.replace(/\s+/g, ' ').trim().slice(0, 60) : chat.title,
+        chatHistory: {
+          ...chat.chatHistory,
+          [tab]: [...chat.chatHistory[tab], userMessage, assistantMessage],
+        },
+      }));
+      return;
+    }
+
     const history = targetChat.chatHistory[tab];
     const conversationHistory = history.flatMap((entry, index) => {
       if (entry.isError || (entry.role === 'user' && history[index + 1]?.isError)) return [];
@@ -348,7 +379,7 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
         ...chat, chatHistory: { ...chat.chatHistory, [tab]: [...chat.chatHistory[tab], errorResponse] },
       }));
     }
-  }, [state.documents, updateChat]);
+  }, [setTheme, state.documents, updateChat]);
 
   const sendMessage = useCallback((message: string, confirmSpend: boolean, hactu8Context?: string, contextLabel?: string) => (
     sendMessageForChat(activeChat, message, confirmSpend, hactu8Context, contextLabel)

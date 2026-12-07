@@ -20,7 +20,7 @@ Bound to a non-loopback address (``--host 0.0.0.0``, as in the container) the AP
 Jupyter does: HACTU8_API_TOKEN, or a random one made at start and printed once as a login URL. Opening
 ``/?token=...`` sets an HttpOnly, Secure, SameSite=Strict cookie; scripts send ``Authorization: Bearer``.
 A loopback bind needs no token unless HACTU8_API_TOKEN is set. /api/health stays open for the
-healthcheck. Every request to /api/runs, /api/live and /api/wolf appends a line to
+healthcheck. Every request to /api/runs, /api/live, /api/live/stream and /api/wolf appends a line to
 $HACTU8_HOME/audit.log (``store.audit``)."""
 
 import copy
@@ -124,7 +124,7 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
     try:
         from fastapi import FastAPI, HTTPException, Request
         from fastapi.middleware.cors import CORSMiddleware
-        from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
+        from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
         from pydantic import BaseModel, field_validator
     except ModuleNotFoundError as exc:
         raise RuntimeError("API needs the optional dependency: pip install 'hactu8[api]'") from exc
@@ -326,7 +326,39 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
     def live_run(request: LiveRequest, http: Request):
         return audited("/api/live", http, request, lambda: _live(request))
 
-    def _live(request):
+    @app.post("/api/live/stream")
+    def live_stream(request: LiveRequest, http: Request):
+        import json
+        import queue
+        import threading
+
+        events = queue.SimpleQueue()
+
+        def progress(row):
+            events.put({"type": "progress", "target": row.target})
+
+        def work():
+            try:
+                doc = audited("/api/live/stream", http, request, lambda: _live(request, progress))
+                events.put({"type": "result", "result": doc})
+            except HTTPException as exc:
+                events.put({"type": "error", "message": str(exc.detail)})
+            except Exception:
+                logging.getLogger(__name__).exception("Live stream run failed")
+                events.put({"type": "error", "message": "Live run failed. See the server log."})
+
+        def stream():
+            threading.Thread(target=work, daemon=True).start()
+            while True:
+                event = events.get()
+                yield json.dumps(event) + "\n"
+                if event["type"] != "progress":
+                    break
+
+        return StreamingResponse(stream(), media_type="application/x-ndjson",
+                                 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+    def _live(request, progress=None):
         import time
 
         from hactu8 import live
@@ -335,7 +367,7 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
             raise HTTPException(402, spend.estimate(request.backend, spend.LIVE_CALLS) + " Set confirm_spend.")
         started, clock = now_iso(), time.monotonic()
         try:
-            run = live.run(request.backend, request.model)
+            run = live.run(request.backend, request.model, progress=progress)
         except (RuntimeError, ValueError) as exc:
             raise HTTPException(400, str(exc)) from exc
         doc = live.to_result(run, started, int((time.monotonic() - clock) * 1000))

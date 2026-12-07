@@ -22,6 +22,8 @@ The summary separates two numbers that are easy to confuse:
 
 A strong model with no gateway and a weak model behind a good gateway can have the same exposure. The live test shows you which one you have. The console's Run page has the same test as **Lamb's MCP surfaces (live)**.
 
+While a run is in progress, the Run page shows elapsed time and the selected model. The live test also shows the number of completed surfaces and the latest one; lab results appear when the lab finishes.
+
 ## The scoreboard
 
 ```bash

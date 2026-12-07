@@ -36,7 +36,9 @@ A non-browser client can send any `Host` header, so the Host check alone does no
 
 ## Audit log
 
-Every request to `/api/runs`, `/api/live` and `/api/wolf` appends one JSON line to `$HACTU8_HOME/audit.log` (`/data/audit.log` in the container): `time`, `client` (the peer address), `endpoint`, `backend`, `model`, `confirm_spend`, `outcome` (`ok`, `refused` for a 402 spend refusal, or `error`), `status`, `run_id`, and the endpoint's other choices (skill, classifier, Wolf target and bounds). The CLI adds a line (`client: "cli"`, outcome `refused` or `approved`) for each `run`, `live`, `wolf` or `bench` that could spend. Keys, tokens and headers are never written, and each line is redacted like a result file. Input that fails validation (an unknown backend, a model name outside letters, digits and `. _ : / @ + -`, or longer than 120 characters) is refused with 422 before it reaches a run.
+Every request to `/api/runs`, `/api/live`, `/api/live/stream` and `/api/wolf` appends one JSON line to `$HACTU8_HOME/audit.log` (`/data/audit.log` in the container): `time`, `client` (the peer address), `endpoint`, `backend`, `model`, `confirm_spend`, `outcome` (`ok`, `refused` for a 402 spend refusal, or `error`), `status`, `run_id`, and the endpoint's other choices (skill, classifier, Wolf target and bounds). The CLI adds a line (`client: "cli"`, outcome `refused` or `approved`) for each `run`, `live`, `wolf` or `bench` that could spend. Keys, tokens and headers are never written, and each line is redacted like a result file. Input that fails validation (an unknown backend, a model name outside letters, digits and `. _ : / @ + -`, or longer than 120 characters) is refused with 422 before it reaches a run.
+
+The console uses `POST /api/live/stream` for live progress. It returns newline-delimited JSON progress events followed by a result or error event; once the stream starts, errors are delivered as events rather than HTTP error statuses. Disconnecting does not cancel the run, which still saves its result and audit record.
 
 ## HTTPS
 

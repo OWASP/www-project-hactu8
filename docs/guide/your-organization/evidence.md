@@ -52,7 +52,7 @@ Use the same steps in your own pipeline to keep your copy of HACTU8, and any lab
 
 ## The audit log
 
-Every request that could start a run or spend money (`/api/runs`, `/api/live`, `/api/wolf`, and cloud or judge approvals from the CLI) is written as one line to `$HACTU8_HOME/audit.log`. It answers "who ran what, on which model, and did they confirm the spend?"
+Every request that could start a run or spend money (`/api/runs`, `/api/live`, `/api/live/stream`, `/api/wolf`, and cloud or judge approvals from the CLI) is written as one line to `$HACTU8_HOME/audit.log`. It answers "who ran what, on which model, and did they confirm the spend?"
 
 ## The Registry
 
