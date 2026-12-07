@@ -23,6 +23,13 @@ const examples: Record<string, string[]> = {
   project: ['How does HACTU8 grade a lab?', 'How do I run a lab and view its results?'],
 };
 
+const TrashIcon = () => (
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+  </svg>
+);
+
 const CopilotChat: React.FC = () => {
   const { chatHistory, activeTab, isLoading, sendMessage, chatDraft, setChatDraft, attachedContext, removeChatContext,
     chats, activeChatId, chatStorageError, newChat, selectChat, renameChat, deleteChat,
@@ -138,7 +145,7 @@ const CopilotChat: React.FC = () => {
       <div className="copilot-chat-list">
         <div className="copilot-chat-list-heading">
           <strong>Chats</strong>
-          <button type="button" className="copilot-chat-list-icon" onClick={newChat}
+          <button type="button" className="copilot-icon-button" onClick={newChat}
             aria-label="New chat" title="New chat" disabled={isLoading || contextLoading}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 5v14M5 12h14" />
@@ -163,13 +170,13 @@ const CopilotChat: React.FC = () => {
                         if (event.key === 'Enter') { event.preventDefault(); saveTitle(); }
                         if (event.key === 'Escape') { event.preventDefault(); finishEditing(); }
                       }} />
-                    <button type="button" className="copilot-chat-list-icon" aria-label="Save chat title"
+                    <button type="button" className="copilot-icon-button" aria-label="Save chat title"
                       title="Save chat title" onClick={saveTitle} disabled={isLoading || contextLoading}>
                       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="m5 12 4 4L19 6" />
                       </svg>
                     </button>
-                    <button type="button" className="copilot-chat-list-icon" aria-label="Cancel editing chat title"
+                    <button type="button" className="copilot-icon-button" aria-label="Cancel editing chat title"
                       title="Cancel editing" onClick={finishEditing} disabled={isLoading || contextLoading}>
                       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M6 6l12 12M18 6 6 18" />
@@ -183,7 +190,7 @@ const CopilotChat: React.FC = () => {
                       title={chat.title} onClick={() => selectChat(chat.id)} disabled={isLoading || contextLoading}>
                       {chat.title}
                     </button>
-                    <button type="button" className="copilot-chat-list-icon" aria-label={`Edit chat title: ${chat.title}`}
+                    <button type="button" className="copilot-icon-button" aria-label={`Edit chat title: ${chat.title}`}
                       title="Edit chat title" disabled={isLoading || contextLoading}
                       ref={element => { if (element) editButtons.current.set(chat.id, element); else editButtons.current.delete(chat.id); }}
                       onClick={() => { setEditingChat({ id: chat.id, title: chat.title }); setRenameError(''); }}>
@@ -191,15 +198,12 @@ const CopilotChat: React.FC = () => {
                         <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
                       </svg>
                     </button>
-                    <button type="button" className="copilot-chat-list-icon" aria-label={`Delete chat: ${chat.title}`}
+                    <button type="button" className="copilot-icon-button" aria-label={`Delete chat: ${chat.title}`}
                       title="Delete chat" disabled={isLoading || contextLoading}
                       onClick={() => {
                         if (window.confirm(`Delete "${chat.title}" from this browser?`)) deleteChat(chat.id);
                       }}>
-                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                      </svg>
+                      <TrashIcon />
                     </button>
                   </>
                 )}
@@ -292,8 +296,10 @@ const CopilotChat: React.FC = () => {
             <>
               <div className="copilot-context-chip">
                 <strong>Selected run: {selectedContext.label}</strong>
-                <button type="button" onClick={() => { removeChatContext(); setContext('none'); }}
-                  aria-label="Remove selected run context" disabled={isLoading || contextLoading}>Remove</button>
+                <button type="button" className="copilot-icon-button" onClick={() => { removeChatContext(); setContext('none'); }}
+                  aria-label="Remove selected run context" title="Remove selected run context" disabled={isLoading || contextLoading}>
+                  <TrashIcon />
+                </button>
               </div>
               {selectedContext.summaryOnly && (
                 <span>Run details were omitted to fit the context limit; only the summary and act metrics will be sent.</span>

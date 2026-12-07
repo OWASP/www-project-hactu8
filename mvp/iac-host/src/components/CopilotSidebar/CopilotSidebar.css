@@ -289,7 +289,7 @@
   border-color: var(--iac-accent);
 }
 
-.copilot-chat-list-icon {
+.copilot-icon-button {
   display: inline-flex;
   flex: none;
   align-items: center;
