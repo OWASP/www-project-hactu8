@@ -16,7 +16,7 @@ class LabCountTest(unittest.TestCase):
     def test_every_lab_folder_is_discovered(self):
         discovered = {Path(skill.lab_dir).name for skill in catalog.discover(labs.ROOT)}
         missing = [path.name for path in labs.lab_dirs() if path.name not in discovered]
-        self.assertEqual(missing, [], "lab folders with a run_demo.py that discovery does not list")
+        self.assertEqual(missing, [], "lab folders with a run_module.py that discovery does not list")
 
     def test_guard_rejects_a_broken_count(self):
         with mock.patch.object(labs, "lab_dirs", return_value=[labs.ROOT] * (labs.MIN_LABS - 1)):

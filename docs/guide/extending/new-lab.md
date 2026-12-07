@@ -17,10 +17,10 @@ If the scenario fits an existing lab, copy that lab instead of starting from not
 ## 2. Copy a lab
 
 ```bash
-cp -R demos/owasp-llm01-demo demos/acme-docs-demo
+cp -R modules/owasp-llm01-module modules/acme-docs-module
 ```
 
-Rename the skill folder inside it, update `SKILL_DIR` in `run_demo.py`, and give the lab its own identity in `SKILL.md`: an id in `hactu8.owasp` (your own prefix, such as `ACME01`), a metric, a free `hactu8.port` and a place on the path in `hactu8.path`. The [anatomy page](anatomy.md#identity-skillmd) lists every key.
+Rename the skill folder inside it, update `SKILL_DIR` in `run_module.py`, and give the lab its own identity in `SKILL.md`: an id in `hactu8.owasp` (your own prefix, such as `ACME01`), a metric, a free `hactu8.port` and a place on the path in `hactu8.path`. The [anatomy page](anatomy.md#identity-skillmd) lists every key.
 
 ## 3. Build the four acts
 
@@ -45,9 +45,9 @@ python3 -m hactu8 run acme01 --backend ollama --model llama3.2:3b
 python3 -m unittest discover -s tests -t .
 ```
 
-The core tests check every lab: it passes on `echo` with four acts, its defenses are known, its lesson is valid, its port is unique and its shared files match the master copies. The tests count the lab folders under `demos/` themselves, so a new lab needs no test edits. If your lab's folder is there but HACTU8 does not find it (for example, a wrong `SKILL_DIR` in `run_demo.py`), the count no longer matches and the tests say which folder is missing.
+The core tests check every lab: it passes on `echo` with four acts, its defenses are known, its lesson is valid, its port is unique and its shared files match the master copies. The tests count the lab folders under `modules/` themselves, so a new lab needs no test edits. If your lab's folder is there but HACTU8 does not find it (for example, a wrong `SKILL_DIR` in `run_module.py`), the count no longer matches and the tests say which folder is missing.
 
-The template's [checklist](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/_template/TEMPLATE.md#11-checklist-for-a-new-demo) is the full list.
+The template's [checklist](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/_template/TEMPLATE.md#11-checklist-for-a-new-module) is the full list.
 
 ## Add a technique or defense
 

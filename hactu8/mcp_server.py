@@ -42,7 +42,7 @@ def _backend(name: str) -> str:
 
 
 def build_server(root=None):
-    """The MCP server object. ``root`` is the repo root holding demos/ (default: catalog.find_root())."""
+    """The MCP server object. ``root`` is the repo root holding modules/ (default: catalog.find_root())."""
     from hactu8.lamb._mcp import server_class, tool_error_class
 
     from mcp.types import ToolAnnotations

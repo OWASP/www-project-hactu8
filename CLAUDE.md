@@ -19,13 +19,13 @@ OWASP HACTU8 turns attacks on AI systems into repeatable assurance tests: baseli
 - The merge plan `docs/agenticgoat-merge-plan.md` (AG-xx items, branch `phase1-agx-merge`, merged into `phase1-mvp`): W0-W9 done (real models, OFF vs ON grading, ProtectoGW gateway, Lamb surfaces, labs with lessons, the Wolf, the MCP server, Docker and CI, the attack catalog `hactu8/techniques.py` with coverage and defense catalogs, and labs HX01-HX20). Open items are in its Handoff section.
 - Backends: echo, ollama, llamacpp, openai-compat, strata, basalt (local; a hardware check greys out what the host cannot run, see `docs/local-engines.md`), openrouter, anthropic, openai (cloud, opt-in, spend-gated).
 - Grading: a lab grades RED only on its canary or a declared deterministic oracle. A judge (`llm-judge`, `jev`) may confirm or raise a verdict, never lower a lab RED. A failed model call is an ERROR item, not a grade.
-- OWASP LLM Top 10 IDs use the 2026 edition (the order in `demos/`). The catalog also records each item's 2025 ID, since the OWASP site and older material still use 2025.
+- OWASP LLM Top 10 IDs use the 2026 edition (the order in `modules/`). The catalog also records each item's 2025 ID, since the OWASP site and older material still use 2025.
 
 ## Layout
 
 ```text
 hactu8/     Core package: catalog, adapters/lab.py, classify.py, result.py, store.py, cli.py, schemas/
-demos/      59 labs (LLM01-10, ASI01-10, AGX01-09, HX01-30); each <lab>/run_demo.py drives one skill dir
+modules/      59 labs (LLM01-10, ASI01-10, AGX01-09, HX01-30); each <lab>/run_module.py drives one skill dir
 tests/      Core tests (python -m unittest discover -s tests -t .)
 mvp/        React console (iac-host) for hactu8/api.py and supporting IAC services
 spikes/     Early platform UX and legacy skills
@@ -36,8 +36,8 @@ scripts/    vendor.py (lab copies of shared code; --check), sarif_all.py, sweep_
 
 - MCP: the official `mcp` v2 SDK only, imported through `hactu8/lamb/_mcp.py`. No fastmcp, no v1.
 - Core (`hactu8/`) uses the Python standard library only, Python 3.12 or later. Optional extras go in `pyproject.toml` extras.
-- Labs stay self-contained and copyable into `.claude/skills/`. No imports from `hactu8/` inside `demos/`. Shared code is vendored per lab.
-- Don't break the lab output format the adapter parses (`demos/_template/TEMPLATE.md`, `hactu8/adapters/lab.py`). Extend it compatibly.
+- Labs stay self-contained and copyable into `.claude/skills/`. No imports from `hactu8/` inside `modules/`. Shared code is vendored per lab.
+- Don't break the lab output format the adapter parses (`modules/_template/TEMPLATE.md`, `hactu8/adapters/lab.py`). Extend it compatibly.
 - Results follow `hactu8/schemas/result.schema.json` (`hactu8.result/v1`). Change the schema and the tests together.
 - The echo backend stays the deterministic default; tests must pass offline.
 - Harness security (`SECURITY.md`, `docs/deploy.md`): the API and console serve HTTPS by default (self-signed cert in `~/.hactu8/tls`, `HACTU8_TLS=off` for HTTP) and answer only a loopback `Host`; bound off-loopback they require a token. Never disable certificate verification in a client; trust the generated cert explicitly. Anything that can reach a paid backend (target, judge, escalation, bench) stays behind `--confirm-spend`/`confirm_spend` and is written to `audit.log`. Provider calls never follow redirects, and error text is redacted of every credential the request carried.

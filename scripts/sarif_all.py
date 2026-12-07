@@ -5,7 +5,7 @@
 
 Each run is rendered by hactu8.reports.sarif, then all results go into a single SARIF run
 (GitHub rejects several runs from one tool in one upload). A lab finding is located at the
-lab's run_demo.py, so code scanning can show it; the hactu8:// URI is kept in its properties.
+lab's run_module.py, so code scanning can show it; the hactu8:// URI is kept in its properties.
 Findings are the attacks each lab demonstrates on purpose: the suite's pass or fail is the
 exit code of `hactu8 run`, not this file. Exits 1 when there are no stored runs.
 
@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from hactu8 import branding, reports, store  # noqa: E402
+from hactu8 import branding, catalog, reports, store  # noqa: E402
 
 
 DEFENSE_PHASES = ("baseline", "remediation")
@@ -65,9 +65,17 @@ def _locate(result: dict, doc: dict, root: Path) -> None:
     location = result["locations"][0]["physicalLocation"]
     props["hactu8Uri"] = location["artifactLocation"]["uri"]
     target = doc.get("target", {})
-    runner = Path("demos") / str(target.get("id", "")) / "run_demo.py"
-    if target.get("kind") == "lab" and (root / runner).is_file():
-        result["locations"] = [{"physicalLocation": {"artifactLocation": {"uri": runner.as_posix()}}}]
+    name = str(target.get("id", ""))
+    if target.get("kind") == "lab" and name and Path(name).name == name:
+        modules = catalog.module_root(root)
+        alternate = (name.removesuffix("-demo") + "-module" if name.endswith("-demo")
+                     else name.removesuffix("-module") + "-demo" if name.endswith("-module") else name)
+        for lab_dir in (modules / name, modules / alternate):
+            runner = catalog.runner_path(lab_dir)
+            if runner.is_file():
+                result["locations"] = [{"physicalLocation": {
+                    "artifactLocation": {"uri": runner.relative_to(root).as_posix()}}}]
+                break
     key = "|".join(str(v) for v in (doc["skill"]["id"], props["act"], props["phase"], props["prompt"]))
     result["partialFingerprints"] = {"hactu8/v1": hashlib.sha256(key.encode("utf-8")).hexdigest()}
 

@@ -12,7 +12,7 @@ commit, what you did, what happened, and what you expected.
 HACTU8 is a training and assurance tool, so parts of it are built to be
 attacked:
 
-- the labs under `demos/` (each `vulnerable_app.py` and its stand-ins), and
+- the labs under `modules/` (each `vulnerable_app.py` and its stand-ins), and
 - HACTU8 Lamb (`hactu8/lamb`), the sacrificial target.
 
 Their documented attacks are features, not vulnerabilities. Every payload is
@@ -47,7 +47,7 @@ Defaults that protect a local install (details in
 
 CodeQL code scanning (`.github/workflows/codeql.yml`) checks the Python core,
 the console and the workflows on every push and pull request to the phase1
-branches and weekly; `demos/` is left out because the labs are vulnerable on
+branches and weekly; `modules/` is left out because the labs are vulnerable on
 purpose. The lab suite's own SARIF (tool "OWASP HACTU8") uploads only defense
 failures, a RED with no attack or with the defense on, so its alerts are real
 regressions, not the attacks the labs show by design.

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from hactu8 import catalog, store
 from hactu8.adapters import lab
@@ -65,6 +67,25 @@ class DiscoveryTest(unittest.TestCase):
         self.assertEqual(fm["name"], "owasp-llm01-injection-skill")
         self.assertIn("Prompt Injection", fm["description"])
         self.assertEqual(fm["metadata"]["hactu8.owasp"], "LLM01:2026")
+
+    def test_module_names_and_legacy_alias(self):
+        skill = catalog.get("owasp-llm01-module", ROOT)
+        self.assertEqual(catalog.get("owasp-llm01-demo", ROOT).id, skill.id)
+        self.assertEqual(catalog._skill_id("", "owasp-llm01-module"), "llm01")
+        self.assertEqual(catalog._skill_id("", "owasp-llm01-demo"), "llm01")
+
+    def test_old_layout_is_discovered_and_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "hactu8").mkdir()
+            old_lab = root / "demos" / "owasp-llm01-demo"
+            shutil.copytree(Path(catalog.get("llm01", ROOT).lab_dir), old_lab)
+            (old_lab / "run_module.py").rename(old_lab / "run_demo.py")
+            skill = catalog.get("owasp-llm01-module", root)
+            with mock.patch.dict(os.environ, {"HACTU8_ROOT": ""}):
+                self.assertEqual(catalog.find_root(old_lab), root.resolve())
+            self.assertEqual(skill.id, "llm01")
+            self.assertEqual(lab.run(skill)["summary"]["status"], "pass")
 
 
 class ParseTest(unittest.TestCase):
