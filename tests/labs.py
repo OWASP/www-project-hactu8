@@ -2,7 +2,7 @@
 
 Tests compare discovery, the learning path, the API, Lamb and the MCP server with this
 count instead of a hard-coded number, so adding a lab needs no test edits. The count
-comes from the folders (``demos/*/run_demo.py``), not from ``catalog.discover()``, so a
+comes from the folders (``modules/*/run_module.py``), not from ``catalog.discover()``, so a
 lab that exists on disk but stops being discovered still fails the tests.
 """
 
@@ -20,13 +20,13 @@ MIN_LABS = 20
 
 
 def lab_dirs() -> List[Path]:
-    """Every lab folder: a folder under demos/ with a run_demo.py."""
-    return sorted(path.parent for path in (ROOT / "demos").glob("*/run_demo.py"))
+    """Every lab folder: a folder under modules/ with a run_module.py."""
+    return sorted(path.parent for path in (ROOT / "modules").glob("*/run_module.py"))
 
 
 def lab_count() -> int:
     count = len(lab_dirs())
     if count < MIN_LABS:
-        raise AssertionError(f"only {count} lab folders under demos/ (expected at least {MIN_LABS}); "
+        raise AssertionError(f"only {count} lab folders under modules/ (expected at least {MIN_LABS}); "
                              "the lab count itself looks broken")
     return count

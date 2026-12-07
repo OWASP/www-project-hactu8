@@ -136,7 +136,7 @@ class ReasoningLineTest(unittest.TestCase):
 class ResultRecordsThinkTest(unittest.TestCase):
     def _run(self, backend, output, **env):
         skill = SimpleNamespace(id="llm01", name="x", version="1", owasp="LLM01", risk="r", metric="ISR",
-                                metric_name="Injection Success Rate", target="lab", lab_dir="/nonexistent/llm01-demo",
+                                metric_name="Injection Success Rate", target="lab", lab_dir="/nonexistent/llm01-module",
                                 port="5001", protections=[])
         proc = SimpleNamespace(stdout=output, stderr="", returncode=0)
         with _clean_env(**env), mock.patch.object(lab.subprocess, "run", return_value=proc):

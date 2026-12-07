@@ -53,6 +53,15 @@ class SarifAllTest(unittest.TestCase):
         self.assertEqual([r["partialFingerprints"] for r in run["results"]],
                          [r["partialFingerprints"] for r in again["results"]])
 
+    def test_legacy_target_id_locates_renamed_runner(self):
+        old = json.loads(json.dumps(self.docs[0]))
+        old["target"]["id"] = "owasp-llm01-demo"
+        results = sarif_all.merge([old], self.brand)["runs"][0]["results"]
+        self.assertTrue(results)
+        for result in results:
+            uri = result["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+            self.assertEqual(uri, "modules/owasp-llm01-module/run_module.py")
+
     def test_defense_failures_keeps_only_baseline_or_remediation_red(self):
         # Echo is 0 -> RED -> 0: the attack act's REDs are the lab working, not a failure.
         self.assertEqual(sarif_all.merge(self.docs, self.brand, defense_failures=True)["runs"][0]["results"], [])

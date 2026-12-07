@@ -111,11 +111,13 @@ def _digest(files: tuple) -> str:
 
 def fingerprint(skill) -> str:
     """The lab's code and payloads (not its docs, tests or console): a local run counts only for the same ones."""
+    from hactu8 import catalog
+
     base = Path(skill.skill_dir)
     files = [p for p in base.rglob("*") if p.is_file() and "__pycache__" not in p.parts
              and (p.suffix == ".py" or p.relative_to(base).parts[0] == "assets") and not p.name.endswith("README.md")
              and p.relative_to(base).parts[0] not in ("tests", "web")]
-    files.append(base.parent / "run_demo.py")
+    files.append(catalog.runner_path(base.parent))
     return _digest(tuple((str(p.relative_to(base.parent)), str(p), p.stat().st_mtime_ns, p.stat().st_size)
                          for p in sorted(files) if p.is_file()))
 

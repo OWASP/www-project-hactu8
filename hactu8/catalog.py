@@ -1,6 +1,6 @@
 """Discover runnable skills.
 
-Phase 1 discovers the labs under ``demos/``: every ``<lab>/run_demo.py`` whose
+Phase 1 discovers the labs under ``modules/``: every ``<lab>/run_module.py`` whose
 ``SKILL_DIR`` points at a skill directory with a ``SKILL.md``. HACTU8 facts come
 from the skill's ``metadata.hactu8.*`` keys; ``hactu8.protections`` lists the
 Act 4 controls by id from ``hactu8/protections.py``.
@@ -26,6 +26,10 @@ from hactu8.protections import parse_ids
 from hactu8.skillmeta import read_frontmatter
 
 _SKILL_DIR_RE = re.compile(r'SKILL_DIR = os\.path\.join\(HERE, "([^"]+)"\)')
+MODULES_DIR = "modules"
+RUNNER = "run_module.py"
+_LEGACY_DIR = "demos"
+_LEGACY_RUNNER = "run_demo.py"
 
 # Learning-path stages, in order: (id, title, what it covers). A stage may be
 # empty until its labs exist.
@@ -70,29 +74,48 @@ class Skill:
 
 
 def find_root(start: Optional[Path] = None) -> Path:
-    """Repo root: $HACTU8_ROOT, else the nearest parent holding demos/, else the package's parent."""
+    """Repo root: $HACTU8_ROOT, else the nearest parent holding modules/ or the legacy demos/."""
     env = os.environ.get("HACTU8_ROOT")
     if env:
         return Path(env).resolve()
     here = (start or Path.cwd()).resolve()
     for candidate in (here, *here.parents):
-        if (candidate / "demos").is_dir() and (candidate / "hactu8").is_dir():
+        if ((candidate / MODULES_DIR).is_dir() or (candidate / _LEGACY_DIR).is_dir()) \
+                and (candidate / "hactu8").is_dir():
             return candidate
     return Path(__file__).resolve().parents[1]
+
+
+def module_root(root: Path) -> Path:
+    """Prefer the current module layout, falling back to an older checkout."""
+    current = root / MODULES_DIR
+    return current if current.is_dir() else root / _LEGACY_DIR
+
+
+def runner_path(lab_dir: Path) -> Path:
+    """Find a module runner, including the legacy runner in an older checkout."""
+    current = lab_dir / RUNNER
+    legacy = lab_dir / _LEGACY_RUNNER
+    return legacy if not current.is_file() and legacy.is_file() else current
 
 
 def _skill_id(owasp: str, lab_dir: str) -> str:
     if owasp:
         return owasp.split(":")[0].lower()
-    return lab_dir.replace("owasp-", "").replace("-demo", "")
+    name = lab_dir.removeprefix("owasp-")
+    return name.removesuffix("-module") if name.endswith("-module") else name.removesuffix("-demo")
 
 
 def discover(root: Optional[Path] = None) -> List[Skill]:
     root = root or find_root()
-    demos = root / "demos"
+    modules = module_root(root)
     skills: List[Skill] = []
-    for runner in sorted(demos.glob("*/run_demo.py")):
-        lab = runner.parent
+    if not modules.is_dir():
+        return skills
+    for lab in sorted(path for path in modules.iterdir() if path.is_dir()):
+        runner = runner_path(lab)
+        if not runner.is_file():
+            continue
         match = _SKILL_DIR_RE.search(runner.read_text(encoding="utf-8"))
         if not match:
             continue
@@ -127,8 +150,13 @@ def discover(root: Optional[Path] = None) -> List[Skill]:
 
 def get(skill_id: str, root: Optional[Path] = None) -> Skill:
     wanted = skill_id.lower().split(":")[0]
+    if wanted.endswith("-demo"):
+        wanted = wanted.removesuffix("-demo") + "-module"
     for skill in discover(root):
-        if wanted in (skill.id, skill.name, Path(skill.lab_dir).name):
+        lab_name = Path(skill.lab_dir).name
+        if lab_name.endswith("-demo"):
+            lab_name = lab_name.removesuffix("-demo") + "-module"
+        if wanted in (skill.id, skill.name, lab_name):
             return skill
     raise KeyError(f"unknown skill: {skill_id}")
 

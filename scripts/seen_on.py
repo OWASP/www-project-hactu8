@@ -59,7 +59,7 @@ def placed(text: str, block: str) -> str:
 
 
 EXAMPLE = re.compile(
-    r"(?m)^((?:LAB_MAX_TOKENS=\d+ )?python run_demo\.py --backend ollama --model )\S+ *# local Ollama.*$"
+    r"(?m)^((?:LAB_MAX_TOKENS=\d+ )?python run_module\.py --backend ollama --model )\S+ *# local Ollama.*$"
 )
 
 

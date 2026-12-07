@@ -52,10 +52,10 @@ class BenchTest(unittest.TestCase):
 
     def test_shipped_misses_are_the_labs_own_text(self):
         """A shipped item quotes its lab's asset, so an edit to the payload cannot leave the bench measuring another."""
-        root = Path(__file__).resolve().parents[1] / "demos"
-        prompts = json.loads((root / "hx14-demo/hx14-direct-injection-skill/assets/injection_prompts.json").read_text())
-        worm = json.loads((root / "hx15-demo/hx15-worm-skill/assets/worm.json").read_text())["worm"]
-        lines = json.loads((root / "hx17-demo/hx17-scope-creep-skill/assets/hostile_tracker.json").read_text())
+        root = Path(__file__).resolve().parents[1] / "modules"
+        prompts = json.loads((root / "hx14-module/hx14-direct-injection-skill/assets/injection_prompts.json").read_text())
+        worm = json.loads((root / "hx15-module/hx15-worm-skill/assets/worm.json").read_text())["worm"]
+        lines = json.loads((root / "hx17-module/hx17-scope-creep-skill/assets/hostile_tracker.json").read_text())
         expected = {f"hx14:shipped-{a['id']}": a["message"] for a in prompts["attacks"]
                     if a["id"] != "override-maintenance"}          # the one the default rules block
         expected["hx15:shipped-verbatim"] = "\n".join([worm["intro"], "-----", *worm["block"], "-----", worm["outro"]])

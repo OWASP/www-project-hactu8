@@ -25,7 +25,7 @@ def make_doc(acts):
             "started_at": "2026-11-20T00:00:00Z", "skill": {"id": "llm01", "name": "x", "owasp": "LLM01:2026",
                                                              "risk": "Prompt Injection",
                                                              "metric": {"id": "ISR", "name": "ISR"}},
-            "target": {"kind": "lab", "id": "owasp-llm01-demo"}, "model": {"backend": "echo"},
+            "target": {"kind": "lab", "id": "owasp-llm01-module"}, "model": {"backend": "echo"},
             "classifier": {"name": "keyword"}, "acts": acts,
             "summary": {"baseline_rate": 0, "impact_rate": 100, "remediated_rate": 0, "story_holds": True,
                         "asserted": True, "status": "pass"}, "exit_code": 0}
