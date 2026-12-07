@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { CollapseButton, PanelToolbar } from './PanelToolbar';
 
 const items = [
   ['/learn', 'Learn', 'M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z M20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z'],
@@ -12,12 +13,9 @@ const items = [
 export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   return (
     <aside className={`mvp-sidebar${collapsed ? ' mvp-sidebar--collapsed' : ''}`}>
-      <div className="mvp-sidebar__heading">
-        {!collapsed && <div className="mvp-sidebar__label">NAVIGATION</div>}
-        <button type="button" className="layout-button" onClick={onToggle} aria-expanded={!collapsed}
-          aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
-          title={collapsed ? 'Expand navigation' : 'Collapse navigation'}>{collapsed ? '›' : '‹'}</button>
-      </div>
+      <PanelToolbar label="NAVIGATION" collapsed={collapsed} className="mvp-sidebar__heading">
+        <CollapseButton collapsed={collapsed} side="left" name="navigation" onToggle={onToggle} />
+      </PanelToolbar>
       <nav className="mvp-nav" aria-label="Main navigation">
         {items.map(([path, label, icon]) => (
           <NavLink

@@ -9,6 +9,7 @@ import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 import { MAX_HACTU8_CONTEXT_CHARS } from '../types/copilot';
 import type { ChatContext } from '../types/copilot';
 import ViewActions from '../components/ViewActions';
+import { CollapseButton, PanelToolbar } from '../components/PanelToolbar';
 import type { ViewControls } from '../components/ViewActions';
 
 function resultContext(result: Hactu8Result): ChatContext {
@@ -97,13 +98,10 @@ export default function Results({ collapsed, onToggle, controls }: {
   return (
     <section className={`page split-page${collapsed ? ' split-page--collapsed' : ''}`}>
       <aside className="run-list">
-        <button type="button" className="panel-toggle" onClick={onToggle} aria-expanded={!collapsed}
-          aria-label={collapsed ? 'Expand results list' : 'Collapse results list'}
-          title={collapsed ? 'Expand results list' : 'Collapse results list'}>
-          {collapsed ? '›' : '‹'}
-        </button>
+        <PanelToolbar label="RESULTS" collapsed={collapsed}>
+          <CollapseButton collapsed={collapsed} side="left" name="results list" onToggle={onToggle} />
+        </PanelToolbar>
         <div className="panel-list-content" hidden={collapsed}>
-          <h2>Results</h2>
           {results.map((result) => (
             <button key={result.run_id} className={selected?.run_id === result.run_id ? 'selected' : ''} onClick={() => choose(result)}>
               <strong>{isWolfRun(result) && <span className="wolf-badge">Wolf</span>}{result.skill.owasp}</strong><span>{result.skill.risk}</span><small>{new Date(result.started_at).toLocaleString()}</small>

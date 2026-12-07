@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import CoverageView from '../components/learn/CoverageView';
 import LessonView from '../components/learn/LessonView';
 import StoryView from '../components/learn/StoryView';
+import { CollapseButton, PanelToolbar } from '../components/PanelToolbar';
 import ViewActions, { PlayIcon } from '../components/ViewActions';
 import type { ViewControls } from '../components/ViewActions';
 import { hactu8Api } from '../services/hactu8Api';
@@ -30,14 +31,9 @@ export default function Learn({ collapsed, onToggle, controls }: {
   return (
     <section className={`page split-page${collapsed ? ' split-page--collapsed' : ''}`}>
       <nav className="run-list learn-path" aria-label="Learning path">
-        <div className="learn-path__heading">
-          {!collapsed && <span className="learn-path__label">LABS</span>}
-          <button type="button" className="panel-toggle" onClick={onToggle} aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Expand learning path' : 'Collapse learning path'}
-            title={collapsed ? 'Expand learning path' : 'Collapse learning path'}>
-            {collapsed ? '›' : '‹'}
-          </button>
-        </div>
+        <PanelToolbar label="LABS" collapsed={collapsed}>
+          <CollapseButton collapsed={collapsed} side="left" name="learning path" onToggle={onToggle} />
+        </PanelToolbar>
         <div className="panel-list-content" hidden={collapsed}>
           <button type="button" className={showStory ? 'selected' : ''} onClick={() => setParams({ view: 'story' })}>
             Start here

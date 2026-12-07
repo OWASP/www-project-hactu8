@@ -6,6 +6,8 @@ Run this guide's commands from `mvp/iac-host/` in the repository.
 
 Collapse the navigation, learning path, or results list using their controls; their individual preferences are saved in this browser. Focus mode compacts the header, temporarily collapses those panels while the Assistant stays available, then restores the previous layout when exited. Expanding a panel while in focus mode exits focus mode.
 
+Every side panel (Navigation, Labs or Results, Assistant) uses the same toolbar row: one height, one button size and one label style, from `src/components/PanelToolbar.tsx`. To add a toolbar action, render another `ToolbarButton` inside `PanelToolbar`.
+
 The view-header icons offer actions appropriate to the current selection; hover or focus them for their labels. Running a lab from Learn opens the Run setup; cloud runs still require spend confirmation. Assistant analysis of a selected result uses the existing chat consent flow. The Assistant's maximize control fills the browser viewport; restore it with the same control or Escape.
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

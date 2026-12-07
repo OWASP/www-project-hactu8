@@ -103,65 +103,8 @@
   width: 48px;
 }
 
-/* Header */
-.copilot-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  background-color: var(--iac-surface-elevated);
-  border-bottom: 1px solid var(--iac-border);
-  min-height: 48px;
-}
-
-.copilot-header-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--iac-text);
-  font-weight: 600;
-  font-size: 14px;
-  border-bottom: 2px solid var(--iac-underline);
-}
-
-.copilot-header-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--iac-accent);
-}
-
-.copilot-header-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.copilot-header-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none !important;
-  border-radius: 4px !important;
-  background: transparent !important;
-  color: var(--iac-text-secondary);
-  cursor: pointer;
-  transition: all 0.2s;
-  padding: 0 !important;
-  margin: 0;
-  box-sizing: border-box;
-}
-
-.copilot-header-btn:hover {
-  background-color: var(--iac-border) !important;
-  color: var(--iac-text);
-}
-
-.copilot-header-btn:focus,
-.copilot-header-btn:focus-visible {
-  outline: 2px solid var(--iac-link) !important;
-  outline-offset: -2px;
-}
+/* Header: see .panel-toolbar in index.css */
+.copilot-sidebar .copilot-header { margin: 0; padding: 0 16px; background-color: var(--iac-surface-elevated); }
 
 /* Model provider banner */
 .copilot-provider-banner {
