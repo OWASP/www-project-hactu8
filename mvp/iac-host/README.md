@@ -2,6 +2,12 @@
 
 Run this guide's commands from `mvp/iac-host/` in the repository.
 
+## Reading the console
+
+Collapse the navigation, learning path, or results list using their controls; their individual preferences are saved in this browser. Focus mode compacts the header, temporarily collapses those panels and hides the Assistant, then restores the previous layout when exited. Expanding a panel while in focus mode exits focus mode.
+
+The view-header icons offer actions appropriate to the current selection; hover or focus them for their labels. Running a lab from Learn opens the Run setup; cloud runs still require spend confirmation. Assistant analysis of a selected result uses the existing chat consent flow. The Assistant's maximize control fills the browser viewport; restore it with the same control or Escape.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

@@ -6,6 +6,8 @@
 // registering one does not deploy or provision anything. Other areas of
 // the host (Testing projects, Monitoring) will reference entries by id.
 import React, { useMemo, useState } from 'react';
+import ViewActions from '../components/ViewActions';
+import type { ViewControls } from '../components/ViewActions';
 import type {
   NewRegistryEntryInput,
   RegistryEntry,
@@ -286,7 +288,7 @@ function typeSpecificFields(entry: RegistryEntry): { label: string; value: strin
 // Page
 // ---------------------------------------------------------------------------
 
-const Registry: React.FC = () => {
+const Registry: React.FC<{ controls: ViewControls }> = ({ controls }) => {
   const { entries, addEntry, updateEntry, removeEntry } = useRegistry();
   const [filterType, setFilterType] = useState<RegistryEntryType | 'all'>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -391,6 +393,10 @@ const Registry: React.FC = () => {
       </aside>
 
       <main className="registry-detail" style={mainStyle}>
+        <div className="page-heading view-heading registry-view-heading">
+          <h1>Registry</h1>
+          <ViewActions controls={controls} />
+        </div>
         {mode === 'add' && <EntryForm onCancel={() => setMode('view')} onSubmit={handleAdd} />}
         {mode === 'edit' && selected && (
           <EntryForm initial={selected} onCancel={() => setMode('view')} onSubmit={handleEditSubmit} />

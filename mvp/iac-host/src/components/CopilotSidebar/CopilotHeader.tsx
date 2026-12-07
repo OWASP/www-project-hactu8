@@ -69,6 +69,7 @@ const CopilotHeader: React.FC<CopilotHeaderProps> = ({
           className="copilot-header-btn"
           onClick={onToggleMaximize}
           title={isMaximized ? 'Restore size' : 'Maximize assistant'}
+          aria-label={isMaximized ? 'Restore assistant size' : 'Maximize assistant'}
           aria-pressed={isMaximized}
         >
           {isMaximized ? (
@@ -91,6 +92,7 @@ const CopilotHeader: React.FC<CopilotHeaderProps> = ({
           className="copilot-header-btn"
           onClick={onCollapse ?? collapse}
           title="Collapse sidebar"
+          aria-label="Collapse assistant"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="9 18 15 12 9 6" />

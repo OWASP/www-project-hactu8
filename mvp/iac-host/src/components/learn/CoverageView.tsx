@@ -25,7 +25,6 @@ export default function CoverageView({ onLab }: { onLab: (labId: string) => void
 
   return (
     <div className="panel coverage">
-      <h2>Attack catalog</h2>
       <p className="muted">
         {coverage.total} known techniques across OWASP, MITRE ATLAS and NIST.{' '}
         {(Object.keys(coverage.statuses) as CoverageStatus[])

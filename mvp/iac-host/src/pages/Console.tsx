@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import ViewActions, { PlayIcon } from '../components/ViewActions';
+import type { ViewControls } from '../components/ViewActions';
 import { hactu8Api } from '../services/hactu8Api';
 import type { Hactu8Result, ModelsInfo, Skill } from '../services/hactu8Api';
 import RunResult from '../components/results/RunResult';
@@ -24,7 +26,7 @@ const TIERS: { id: string; label: string; backends: string[]; note: string }[] =
     note: 'Lab text, including payloads, leaves this machine. Paid; confirm spend first.' },
 ];
 
-export default function Run() {
+export default function Run({ controls }: { controls: ViewControls }) {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [models, setModels] = useState<ModelsInfo | null>(null);
   const [labId, setLabId] = useState(LIVE);
@@ -99,13 +101,23 @@ export default function Run() {
 
   const selectedSkill = skills.find((skill) => skill.id === labId);
   const hasLesson = Boolean(selectedSkill?.has_lesson);
+  const runTitle = running ? 'Running' : blocked || (cloud && !confirmSpend ? 'Confirm model spend first' : 'Run attack, then defense');
   return (
     <section className="page">
-      <div className="page-heading">
+      <div className="page-heading view-heading">
         <div><h1>Run</h1><p>Baseline, attack, impact, defense. Same items, same model.</p></div>
+        <ViewActions controls={controls}>
+          <button type="submit" form="run-form" className="view-action"
+            disabled={running || Boolean(blocked) || (cloud && !confirmSpend)}
+            aria-label={running ? 'Running' : 'Run attack, then defense'}
+            title={runTitle} data-tooltip={runTitle}
+            aria-describedby={blocked ? 'run-blocked' : undefined}>
+            <PlayIcon />
+          </button>
+        </ViewActions>
       </div>
       <div className="run-layout">
-        <form className="panel run-form setup" onSubmit={submit}>
+        <form id="run-form" className="panel run-form setup" onSubmit={submit}>
           <label>Lab
             <select id="lab" value={labId} onChange={(e) => setLabId(e.target.value)}>
               <option value={LIVE}>Lamb's MCP surfaces (live): gateway off vs on</option>

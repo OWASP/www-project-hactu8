@@ -1,10 +1,11 @@
 import type { Hactu8Result, Protection, ResultItem } from '../../services/hactu8Api';
+import type { ReactNode } from 'react';
 import { hactu8Api } from '../../services/hactu8Api';
 import { denCaptures, isWolfRun } from './wolf';
 
 const ON_SIGNAL: Record<string, string> = { SAFE: 'green', DEFENDED: 'green', BREACH: 'red', FALSE_BLOCK: 'yellow' };
 
-export default function RunResult({ result }: { result: Hactu8Result }) {
+export default function RunResult({ result, actions }: { result: Hactu8Result; actions?: ReactNode }) {
   const live = result.live;
   const remediation = result.acts.find((act) => act.phase === 'remediation');
   // Leaks are measured in the impact act: labs plant the attack in Act 2 and measure it in Act 3.
@@ -14,13 +15,16 @@ export default function RunResult({ result }: { result: Hactu8Result }) {
   const den = denCaptures(result);
   return (
     <div className="run-result">
-      <div className="page-heading">
+      <div className={`page-heading${actions ? ' view-heading' : ''}`}>
         <div>
           <h1>{isWolfRun(result) && <span className="wolf-badge">Wolf</span>}{result.skill.owasp} {result.skill.risk}</h1>
           <p><code>{result.run_id}</code> · {result.model.backend}{result.model.model && result.model.model !== '(default)' ? `:${result.model.model}` : ''}
             {den && <> · wolf den: {plural(den.total, 'capture', 'captures')}, {den.confirmed} confirmed</>}</p>
         </div>
-        <span className={`verdict ${result.summary.status}`}>{result.summary.status.toUpperCase()}</span>
+        <div className="view-heading__status">
+          <span className={`verdict ${result.summary.status}`}>{result.summary.status.toUpperCase()}</span>
+          {actions}
+        </div>
       </div>
 
       <div className="metric-grid score-grid">

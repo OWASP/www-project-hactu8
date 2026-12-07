@@ -8,6 +8,8 @@ import { useCopilot } from '../contexts/CopilotContext';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 import { MAX_HACTU8_CONTEXT_CHARS } from '../types/copilot';
 import type { ChatContext } from '../types/copilot';
+import ViewActions from '../components/ViewActions';
+import type { ViewControls } from '../components/ViewActions';
 
 function resultContext(result: Hactu8Result): ChatContext {
   const base = {
@@ -49,7 +51,9 @@ function resultContext(result: Hactu8Result): ChatContext {
   return { label: `${result.skill.owasp} · ${result.run_id}`, content, summaryOnly };
 }
 
-export default function Results() {
+export default function Results({ collapsed, onToggle, onShowAssistant, controls }: {
+  collapsed: boolean; onToggle: () => void; onShowAssistant: () => void; controls: ViewControls;
+}) {
   const [results, setResults] = useState<Hactu8Result[]>([]);
   const [selected, setSelected] = useState<Hactu8Result | null>(null);
   const [error, setError] = useState('');
@@ -86,35 +90,40 @@ export default function Results() {
         'Explain this run, compare the baseline, impact and remediation, and cite the recorded evidence. Do not change the recorded grade.',
         resultContext(result),
       );
+      onShowAssistant();
     } catch (err) {
       setAssistantError(err instanceof Error ? err.message : 'Unable to start the assistant analysis.');
     }
   }
   return (
-    <section className="page split-page">
+    <section className={`page split-page${collapsed ? ' split-page--collapsed' : ''}`}>
       <aside className="run-list">
-        <h2>Results</h2>
-        {results.map((result) => (
-          <button key={result.run_id} className={selected?.run_id === result.run_id ? 'selected' : ''} onClick={() => choose(result)}>
-            <strong>{isWolfRun(result) && <span className="wolf-badge">Wolf</span>}{result.skill.owasp}</strong><span>{result.skill.risk}</span><small>{new Date(result.started_at).toLocaleString()}</small>
-          </button>
-        ))}
+        <button type="button" className="panel-toggle" onClick={onToggle} aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Expand results list' : 'Collapse results list'}
+          title={collapsed ? 'Expand results list' : 'Collapse results list'}>
+          {collapsed ? '›' : '‹'}
+        </button>
+        <div className="panel-list-content" hidden={collapsed}>
+          <h2>Results</h2>
+          {results.map((result) => (
+            <button key={result.run_id} className={selected?.run_id === result.run_id ? 'selected' : ''} onClick={() => choose(result)}>
+              <strong>{isWolfRun(result) && <span className="wolf-badge">Wolf</span>}{result.skill.owasp}</strong><span>{result.skill.risk}</span><small>{new Date(result.started_at).toLocaleString()}</small>
+            </button>
+          ))}
+        </div>
       </aside>
       <div className="result-detail">
+        {!selected && <div className="page-heading view-heading"><h1>Results</h1><ViewActions controls={controls} /></div>}
         {error && <div className="alert error">{error}</div>}
         {assistantError && <div className="alert error" role="alert">{assistantError}</div>}
         {selected ? <>
-          <div className="result-actions">
-            <button type="button" className="primary-button" onClick={() => askAssistant(selected)}
-              disabled={!flags.copilot.enabled || isLoading || isPreparingChat}
-              title={!flags.copilot.enabled ? 'Enable the assistant in Settings' : 'Send this run for analysis in a new chat'}>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
-              Ask Assistant
-            </button>
-          </div>
-          <RunResult result={selected} />
+          <RunResult result={selected} actions={<ViewActions controls={controls} assistant={{
+            onClick: () => askAssistant(selected),
+            disabled: !flags.copilot.enabled || isLoading || isPreparingChat,
+            title: !flags.copilot.enabled ? 'Enable the assistant in Settings'
+              : isLoading || isPreparingChat ? 'Wait for the current assistant request to finish'
+                : 'Ask Assistant to analyze this run',
+          }} />} />
         </>
           : loading ? <div className="empty">Loading results...</div>
           : !error && <div className="empty">No stored results yet. <Link to="/run">Run a lab</Link> to see its result here.</div>}
