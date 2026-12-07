@@ -46,7 +46,7 @@ function AppLayout() {
 
     return (
         <div className="app-shell">
-            <Header compact={focus} />
+            <Header compact={focus} onToggle={controls.onToggleFocus} />
             <div className={`app-body${focus ? ' focus-mode' : ''}`}>
                 <Sidebar collapsed={layout.navigation} onToggle={() => changePanel('navigation')} />
                 <div className="app-content">

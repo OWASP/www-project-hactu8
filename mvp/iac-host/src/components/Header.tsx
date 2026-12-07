@@ -11,7 +11,7 @@ const fallback: Branding = {
   accent_color: '#fbbf24',
 };
 
-export default function Header({ compact }: { compact: boolean }) {
+export default function Header({ compact, onToggle }: { compact: boolean; onToggle: () => void }) {
   const [branding, setBranding] = useState(fallback);
 
   useEffect(() => {
@@ -19,7 +19,8 @@ export default function Header({ compact }: { compact: boolean }) {
   }, []);
 
   return (
-    <header className={`header${compact ? ' header--compact' : ''}`} style={{ borderBottomColor: branding.accent_color }}>
+    <header className={`header${compact ? ' header--compact' : ''}`} style={{ borderBottomColor: branding.accent_color }}
+      onDoubleClick={onToggle} title={compact ? 'Double-click to expand the header' : 'Double-click to compact the header'}>
       <div className="header__left">
         <img src={logo} alt="" className="header__logo" />
         <div>

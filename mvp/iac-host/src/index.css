@@ -568,6 +568,7 @@ button:focus-visible {
 .view-action:focus-visible { outline: 2px solid var(--iac-link); outline-offset: 2px; }
 .view-action:focus-visible::after { content: attr(data-tooltip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; width: max-content; max-width: min(280px, 80vw); padding: 5px 8px; border: 1px solid var(--iac-border); border-radius: 4px; background: var(--iac-surface-elevated); color: var(--iac-text); font-size: 12px; line-height: 1.4; white-space: normal; pointer-events: none; }
 .registry-view-heading h1 { margin: 0; color: var(--iac-text); font-size: 1.5rem; }
+.header { user-select: none; }
 .header--compact { height: auto; min-height: 0; padding: 4px 16px; }
 .header--compact .header__logo { width: 28px; height: 28px; }
 .header--compact .header__title { font-size: 14px; }
