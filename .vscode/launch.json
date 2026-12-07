@@ -319,6 +319,10 @@
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}/mvp/iac-copilot-api",
       "python": "${workspaceFolder}/mvp/iac-copilot-api/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "HACTU8_HOME": "${workspaceFolder}/.hactu8"
+      },
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true,
@@ -343,6 +347,10 @@
       "console": "integratedTerminal",
       "cwd": "${workspaceFolder}/mvp/iac-copilot-api",
       "python": "${workspaceFolder}/mvp/iac-copilot-api/.venv/bin/python",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}",
+        "HACTU8_HOME": "${workspaceFolder}/.hactu8"
+      },
       "justMyCode": true,
       "stopOnEntry": false,
       "showReturnValue": true

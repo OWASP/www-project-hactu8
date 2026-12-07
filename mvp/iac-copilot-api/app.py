@@ -2,6 +2,7 @@
 
 import os
 import hashlib
+import logging
 from typing import Dict, List, Optional
 from datetime import datetime
 from contextlib import asynccontextmanager
@@ -26,6 +27,7 @@ from skill_packages.router import router as skill_packages_router
 from canned_projects.router import router as canned_projects_router
 from project_runs.router import router as project_runs_router
 
+logger = logging.getLogger(__name__)
 
 # In-memory document store (replace with database in production)
 document_store: Dict[str, Document] = {}
@@ -203,21 +205,48 @@ async def chat(request: ChatRequest, http_request: Request):
     if not rag_service:
         raise HTTPException(status_code=503, detail="RAG service not initialized")
 
-    provider_id = http_request.headers.get("x-model-provider")
-    model_id = http_request.headers.get("x-model-id")
+    try:
+        from hactu8 import providers, store
+    except ImportError as exc:
+        logger.error("HACTU8 core is unavailable; assistant model calls are disabled")
+        raise HTTPException(status_code=503, detail="HACTU8 core is required for assistant spend controls.") from exc
+
+    provider_id = http_request.headers.get("x-model-provider", "openai").lower()
+    model_id = http_request.headers.get("x-model-id", "")
     api_key = http_request.headers.get("x-api-key")
     base_url = http_request.headers.get("x-model-base-url")
 
-    result = await rag_service.chat(
-        message=request.message,
-        mode=request.mode,
-        document_ids=request.context_document_ids,
-        provider_id=provider_id,
-        model_id=model_id,
-        api_key=api_key,
-        base_url=base_url
-    )
+    # Do not let request-controlled headers or credentials enter the audit log.
+    safe_provider = provider_id if provider_id in {"openai", "anthropic", "ollama", "foundry", "custom"} else "unknown"
+    if api_key:
+        providers.register_secret(api_key)
 
+    def audit(outcome: str, status: int) -> None:
+        store.audit("/api/copilot/chat", client="assistant", backend=safe_provider, model="",
+                    confirm_spend=request.confirm_spend, outcome=outcome, status=status)
+
+    if not request.confirm_spend:
+        audit("refused", 402)
+        raise HTTPException(status_code=402, detail="Confirm possible model charges before sending a message.")
+
+    try:
+        result = await rag_service.chat(
+            message=request.message,
+            mode=request.mode,
+            document_ids=request.context_document_ids,
+            conversation_history=[item.model_dump() for item in request.conversation_history],
+            hactu8_context=request.hactu8_context,
+            provider_id=provider_id,
+            model_id=model_id,
+            api_key=api_key,
+            base_url=base_url
+        )
+    except Exception as exc:
+        logger.error("Copilot chat failed (%s)", type(exc).__name__)
+        audit("error", 502)
+        raise HTTPException(status_code=502, detail="Assistant request failed. Check the model provider and server logs.") from exc
+
+    audit("ok", 200)
     return ChatResponse(
         reply=result["reply"],
         sources=result["sources"]

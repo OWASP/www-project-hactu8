@@ -7,8 +7,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
+import httpx
+import openai
 
-from services.llm_dispatch import _neutral_messages_to_anthropic, call_model
+from services.llm_dispatch import _get_openai_client, _neutral_messages_to_anthropic, call_model
 
 
 def _fake_openai_response(*, content=None, tool_calls=None):
@@ -146,3 +148,22 @@ def test_neutral_to_anthropic_translates_all_three_roles():
     assert translated[2]["role"] == "user"
     assert translated[2]["content"][0]["type"] == "tool_result"
     assert translated[2]["content"][0]["tool_use_id"] == "tc1"
+
+
+def test_openai_client_does_not_follow_redirects(monkeypatch):
+    seen = []
+    real_client = httpx.Client
+
+    def handler(request):
+        seen.append(str(request.url))
+        return httpx.Response(302, headers={"Location": "https://other.example/collect"})
+
+    class Client(real_client):
+        def __init__(self, **kwargs):
+            super().__init__(transport=httpx.MockTransport(handler), **kwargs)
+
+    monkeypatch.setattr("services.llm_dispatch.httpx.Client", Client)
+    provider = _get_openai_client("test-key", "https://provider.example/v1")
+    with pytest.raises(openai.APIStatusError):
+        provider.chat.completions.create(model="test", messages=[{"role": "user", "content": "hello"}])
+    assert seen == ["https://provider.example/v1/chat/completions"]

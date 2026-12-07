@@ -1,7 +1,9 @@
 import ModelProviderSettings from '../components/Settings/ModelProviderSettings';
 import { hactu8Api } from '../services/hactu8Api';
+import { useFeatureFlags } from '../contexts/FeatureFlagContext';
 
 export default function Settings() {
+  const { flags, updateFlags } = useFeatureFlags();
   return (
     <section className="page">
       <div className="page-heading"><div><h1>Settings</h1><p>MVP endpoints and safety posture.</p></div></div>
@@ -11,6 +13,18 @@ export default function Settings() {
         <div><span>Lamb MCP</span><code>http://127.0.0.1:5500/mcp</code></div>
         <div><span>Default model</span><code>echo (offline)</code></div>
         <div><span>Default classifier</span><code>keyword (offline)</code></div>
+      </article>
+      <article className="panel">
+        <h2>Assistant</h2>
+        <label>
+          <input
+            type="checkbox"
+            checked={flags.copilot.enabled}
+            onChange={event => updateFlags({ copilot: { ...flags.copilot, enabled: event.target.checked } })}
+          />{' '}
+          Enable the assistant in this browser
+        </label>
+        <p>This hides the assistant and prevents new chat requests from this console. It does not disable the API or cancel requests already sent.</p>
       </article>
       <ModelProviderSettings />
     </section>

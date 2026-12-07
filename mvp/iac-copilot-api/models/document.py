@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from enum import Enum
-from typing import Optional, List
+from typing import Optional, List, Literal
 from pydantic import BaseModel, Field
 import uuid
 
@@ -34,11 +34,19 @@ class Document(BaseModel):
         use_enum_values = True
 
 
+class ConversationMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=12000)
+
+
 class ChatRequest(BaseModel):
     """Request model for chat endpoint."""
-    message: str
+    message: str = Field(min_length=1, max_length=12000)
     mode: str = "assist"
     context_document_ids: Optional[List[str]] = None
+    conversation_history: List[ConversationMessage] = Field(default_factory=list, max_length=10)
+    hactu8_context: Optional[str] = Field(default=None, max_length=24000)
+    confirm_spend: bool = False
 
 
 class ChatResponse(BaseModel):

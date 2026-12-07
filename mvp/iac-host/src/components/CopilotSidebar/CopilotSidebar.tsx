@@ -128,12 +128,12 @@ const CopilotSidebar: React.FC = () => {
         <button
           className="copilot-collapsed-toggle"
           onClick={toggle}
-          title="Expand IAC Copilot"
+          title="Expand Assistant"
         >
           <svg className="copilot-collapsed-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
-          <span className="copilot-collapsed-label">IAC Copilot</span>
+          <span className="copilot-collapsed-label">Assistant</span>
         </button>
       </aside>
     );
@@ -142,6 +142,8 @@ const CopilotSidebar: React.FC = () => {
   // Render the appropriate panel based on active tab
   const renderPanel = () => {
     switch (activeTab) {
+      case 'chat':
+        return null;
       case 'assist':
         return flags.copilot?.assistMode !== false && <AssistPanel />;
       case 'owasp':
@@ -170,7 +172,7 @@ const CopilotSidebar: React.FC = () => {
           <div
             className="copilot-resize-handle"
             role="separator"
-            aria-label="Resize IAC Copilot"
+            aria-label="Resize Assistant"
             aria-orientation="vertical"
             aria-valuemin={MIN_SIDEBAR_WIDTH}
             aria-valuemax={getAvailableWidth()}
@@ -199,9 +201,9 @@ const CopilotSidebar: React.FC = () => {
           </div>
         )}
         <CopilotTabs />
-        <div className="copilot-panel-content">
-          {renderPanel()}
-        </div>
+        {activeTab !== 'chat' && (
+          <div className="copilot-panel-content">{renderPanel()}</div>
+        )}
         <CopilotChat />
       </aside>
     </>

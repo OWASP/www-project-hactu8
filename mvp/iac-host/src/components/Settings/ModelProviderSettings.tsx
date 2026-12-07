@@ -92,7 +92,7 @@ export default function ModelProviderSettings() {
       setStatus('Model provider updated.');
     } else {
       addConfig(config);
-      setStatus('Model provider added and available to Copilot.');
+      setStatus('Model provider added and available to HACTU8 Assistant.');
     }
     resetForm();
   }
@@ -104,7 +104,7 @@ export default function ModelProviderSettings() {
       <div className="model-provider-settings__heading">
         <div>
           <h2>Model providers</h2>
-          <p>Configure the models used by Copilot. Credentials are stored in this browser.</p>
+          <p>Configure the models used by HACTU8 Assistant. Credentials are stored in this browser.</p>
         </div>
         {configs.length > 0 && (
           <span className="status-pill">{configs.length} configured</span>
