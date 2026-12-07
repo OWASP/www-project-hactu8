@@ -12,7 +12,7 @@ const items = [
 export default function Sidebar() {
   return (
     <aside className="mvp-sidebar">
-      <div className="mvp-sidebar__label">ASSURANCE CENTER</div>
+      <div className="mvp-sidebar__label">NAVIGATION</div>
       <nav className="mvp-nav">
         {items.map(([path, label]) => (
           <NavLink

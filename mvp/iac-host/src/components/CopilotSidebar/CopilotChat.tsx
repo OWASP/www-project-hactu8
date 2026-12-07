@@ -6,13 +6,53 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
+import { Link } from 'react-router-dom';
 import { useCopilot } from '../../contexts/CopilotContext';
+import { hactu8Api } from '../../services/hactu8Api';
+import { confirmAssistantSpend } from '../../services/assistantConsent';
+import { MAX_HACTU8_CONTEXT_CHARS } from '../../types/copilot';
+
+const examples: Record<string, string[]> = {
+  chat: [
+    'How does HACTU8 compare baseline, attack, and remediation?',
+    'What should I look for in my latest run?',
+    'Which labs should I explore first?',
+  ],
+  assist: ['Summarize my uploaded document.', 'What are the main risks described in my documents?'],
+  owasp: ['Explain prompt injection and its mitigations.', 'How does excessive agency affect AI applications?'],
+  project: ['How does HACTU8 grade a lab?', 'How do I run a lab and view its results?'],
+};
 
 const CopilotChat: React.FC = () => {
-  const { chatHistory, activeTab, isLoading, sendMessage } = useCopilot();
-  const [input, setInput] = useState('');
+  const { chatHistory, activeTab, isLoading, sendMessage, chatDraft, setChatDraft, attachedContext, removeChatContext,
+    chats, activeChatId, chatStorageError, newChat, selectChat, renameChat, deleteChat,
+    isPreparingChat: contextLoading, setPreparingChat } = useCopilot();
+  const [context, setContext] = useState<'none' | 'labs' | 'latest'>('none');
+  const [contextError, setContextError] = useState('');
+  const [editingChat, setEditingChat] = useState<{ id: string; title: string } | null>(null);
+  const [renameError, setRenameError] = useState('');
+  const editButtons = useRef(new Map<string, HTMLButtonElement>());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const selectedContext = activeTab === 'chat' ? attachedContext : null;
+  const contextTooLarge = Boolean(selectedContext && selectedContext.content.length > MAX_HACTU8_CONTEXT_CHARS);
+
+  const finishEditing = () => {
+    const id = editingChat?.id;
+    setEditingChat(null);
+    setRenameError('');
+    if (id) requestAnimationFrame(() => editButtons.current.get(id)?.focus());
+  };
+
+  const saveTitle = () => {
+    if (!editingChat) return;
+    if (!editingChat.title.trim()) {
+      setRenameError('Chat title cannot be empty.');
+      return;
+    }
+    renameChat(editingChat.id, editingChat.title);
+    finishEditing();
+  };
 
   // Get messages for current tab
   const messages = useMemo(() => chatHistory[activeTab] || [], [chatHistory, activeTab]);
@@ -25,19 +65,63 @@ const CopilotChat: React.FC = () => {
   // Focus input on tab change
   useEffect(() => {
     inputRef.current?.focus({ preventScroll: true });
-  }, [activeTab]);
+  }, [activeTab, attachedContext]);
+
+  useEffect(() => {
+    setContext('none');
+    setContextError('');
+  }, [activeChatId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmedInput = input.trim();
-    if (!trimmedInput || isLoading) return;
+    const trimmedInput = chatDraft.trim();
+    if (!trimmedInput || isLoading || contextLoading || contextTooLarge) return;
+    setContextError('');
+    let hactu8Context = selectedContext?.content;
+    if (activeTab === 'chat' && !selectedContext && context !== 'none') {
+      setPreparingChat(true);
+      try {
+        if (context === 'labs') {
+          const data = await hactu8Api.skills();
+          hactu8Context = JSON.stringify({
+            type: 'lab catalog',
+            labs: data.skills.map(({ id, owasp, risk }) => ({ id, owasp, risk })),
+          });
+        } else {
+          const data = await hactu8Api.results();
+          const latest = data.results[0];
+          if (!latest) throw new Error('No runs found. Run a lab first.');
+          hactu8Context = JSON.stringify({
+            type: 'latest run summary',
+            run_id: latest.run_id,
+            skill: latest.skill,
+            model: latest.model,
+            summary: latest.summary,
+          });
+        }
+      } catch (error) {
+        setContextError(error instanceof Error ? error.message : 'Failed to load HACTU8 context.');
+        return;
+      } finally {
+        setPreparingChat(false);
+      }
+    }
 
-    setInput('');
-    await sendMessage(trimmedInput);
+    try {
+      if (!confirmAssistantSpend()) return;
+    } catch (error) {
+      setContextError(error instanceof Error ? error.message : 'Unable to confirm model usage.');
+      return;
+    }
+
+    setChatDraft('');
+    await sendMessage(trimmedInput, true, hactu8Context, selectedContext?.label);
   };
 
   const getPlaceholder = () => {
     switch (activeTab) {
+      case 'chat':
+        return 'Ask about HACTU8...';
       case 'assist':
         return 'Ask about your documents...';
       case 'owasp':
@@ -51,19 +135,112 @@ const CopilotChat: React.FC = () => {
 
   return (
     <div className="copilot-chat">
+      <div className="copilot-chat-list">
+        <div className="copilot-chat-list-heading">
+          <strong>Chats</strong>
+          <button type="button" className="copilot-chat-list-icon" onClick={newChat}
+            aria-label="New chat" title="New chat" disabled={isLoading || contextLoading}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        </div>
+        <details open>
+          <summary>Conversations ({chats.length})</summary>
+          <ul aria-label="Conversations">
+            {chats.map(chat => (
+              <li key={chat.id}>
+                {editingChat?.id === chat.id ? (
+                  <>
+                    <input className="copilot-chat-list-title" aria-label="Chat title" value={editingChat.title}
+                      maxLength={60} autoFocus aria-invalid={Boolean(renameError)}
+                      disabled={isLoading || contextLoading}
+                      onChange={event => {
+                        setEditingChat({ ...editingChat, title: event.target.value });
+                        setRenameError('');
+                      }}
+                      onKeyDown={event => {
+                        if (event.key === 'Enter') { event.preventDefault(); saveTitle(); }
+                        if (event.key === 'Escape') { event.preventDefault(); finishEditing(); }
+                      }} />
+                    <button type="button" className="copilot-chat-list-icon" aria-label="Save chat title"
+                      title="Save chat title" onClick={saveTitle} disabled={isLoading || contextLoading}>
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="m5 12 4 4L19 6" />
+                      </svg>
+                    </button>
+                    <button type="button" className="copilot-chat-list-icon" aria-label="Cancel editing chat title"
+                      title="Cancel editing" onClick={finishEditing} disabled={isLoading || contextLoading}>
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                      </svg>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className={`copilot-chat-list-title${chat.id === activeChatId ? ' selected' : ''}`}
+                      aria-current={chat.id === activeChatId ? 'true' : undefined}
+                      title={chat.title} onClick={() => selectChat(chat.id)} disabled={isLoading || contextLoading}>
+                      {chat.title}
+                    </button>
+                    <button type="button" className="copilot-chat-list-icon" aria-label={`Edit chat title: ${chat.title}`}
+                      title="Edit chat title" disabled={isLoading || contextLoading}
+                      ref={element => { if (element) editButtons.current.set(chat.id, element); else editButtons.current.delete(chat.id); }}
+                      onClick={() => { setEditingChat({ id: chat.id, title: chat.title }); setRenameError(''); }}>
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    <button type="button" className="copilot-chat-list-icon" aria-label={`Delete chat: ${chat.title}`}
+                      title="Delete chat" disabled={isLoading || contextLoading}
+                      onClick={() => {
+                        if (window.confirm(`Delete "${chat.title}" from this browser?`)) deleteChat(chat.id);
+                      }}>
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+          {renameError && <p className="copilot-context-error" role="alert">{renameError}</p>}
+        </details>
+        <small>Chats, drafts and attached run data are stored unencrypted in this browser.</small>
+        {chatStorageError && <p className="copilot-context-error" role="alert">{chatStorageError}</p>}
+      </div>
       <div className="copilot-chat-messages">
         {messages.length === 0 && (
           <div className="copilot-empty">
             <div className="copilot-empty-icon">
+              {activeTab === 'chat' && 'HACTU8'}
               {activeTab === 'assist' && '📄'}
               {activeTab === 'owasp' && '🛡️'}
               {activeTab === 'project' && '📚'}
             </div>
             <p className="copilot-empty-text">
+              {activeTab === 'chat' && 'Ask about HACTU8. Select context below to include your lab catalog or latest run.'}
               {activeTab === 'assist' && 'Upload documents and ask questions about them. I can help with research, summarization, and analysis.'}
               {activeTab === 'owasp' && 'Ask me about OWASP AI security guidelines, Top 10 for LLM, and best practices.'}
               {activeTab === 'project' && 'Ask me about the HACTU8 project documentation, architecture, and implementation.'}
             </p>
+            <div className="copilot-examples" aria-label="Example prompts">
+              {examples[activeTab].map(example => (
+                <button
+                  type="button"
+                  key={example}
+                  onClick={() => {
+                    setChatDraft(example);
+                    inputRef.current?.focus();
+                  }}
+                  disabled={isLoading || contextLoading}
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -77,6 +254,9 @@ const CopilotChat: React.FC = () => {
                 {message.content}
               </ReactMarkdown>
             </div>
+            {message.contextLabel && (
+              <div className="copilot-message-sources">Selected run: {message.contextLabel}</div>
+            )}
             {message.sources && message.sources.length > 0 && (
               <div className="copilot-message-sources">
                 <span>Sources: </span>
@@ -106,16 +286,58 @@ const CopilotChat: React.FC = () => {
         <div ref={messagesEndRef} />
       </div>
 
+      {activeTab === 'chat' && (
+        <div className="copilot-context">
+          {selectedContext ? (
+            <>
+              <div className="copilot-context-chip">
+                <strong>Selected run: {selectedContext.label}</strong>
+                <button type="button" onClick={() => { removeChatContext(); setContext('none'); }}
+                  aria-label="Remove selected run context" disabled={isLoading || contextLoading}>Remove</button>
+              </div>
+              {selectedContext.summaryOnly && (
+                <span>Run details were omitted to fit the context limit; only the summary and act metrics will be sent.</span>
+              )}
+              {contextTooLarge && (
+                <span role="alert">This run summary is too large to send. Remove it to ask without run context.</span>
+              )}
+              <details>
+                <summary>Review run data sent to the model</summary>
+                <pre className="copilot-context-preview" tabIndex={0}>{selectedContext.content}</pre>
+              </details>
+            </>
+          ) : (
+            <>
+              <label htmlFor="copilot-context">Include HACTU8 context</label>
+              <select
+                id="copilot-context"
+                value={context}
+                onChange={event => setContext(event.target.value as 'none' | 'labs' | 'latest')}
+                disabled={isLoading || contextLoading}
+              >
+                <option value="none">None</option>
+                <option value="labs">Lab catalog</option>
+                <option value="latest">Latest run summary</option>
+              </select>
+            </>
+          )}
+          <span>Messages, recent chat history, indexed project excerpts, and selected context are sent to your configured model.</span>
+          <span><Link to="/results">Results</Link> · <Link to="/reports">Reports</Link></span>
+        </div>
+      )}
+      {contextError && <p className="copilot-context-error" role="alert">{contextError}</p>}
       <form className="copilot-chat-input" onSubmit={handleSubmit}>
         <input
           ref={inputRef}
           type="text"
-          value={input}
-          onChange={e => setInput(e.target.value)}
+          value={chatDraft}
+          onChange={e => setChatDraft(e.target.value)}
           placeholder={getPlaceholder()}
-          disabled={isLoading}
+          aria-label="Message Assistant"
+          maxLength={12000}
+          disabled={isLoading || contextLoading}
         />
-        <button type="submit" disabled={!input.trim() || isLoading}>
+        <button type="submit" aria-label="Send message" disabled={!chatDraft.trim() || isLoading || contextLoading || contextTooLarge}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="22" y1="2" x2="11" y2="13" />
             <polygon points="22 2 15 22 11 13 2 9 22 2" />

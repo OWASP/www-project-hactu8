@@ -2,30 +2,32 @@
  * Context provider for the IAC Copilot feature.
  * Manages copilot state, chat history, and document operations.
  */
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import type {
   CopilotState,
   CopilotContextValue,
   CopilotTab,
   ChatMessage,
   CopilotDocument,
+  ChatContext,
+  ChatSession,
   SourceType,
 } from '../types/copilot';
 import copilotService from '../services/copilotService';
 import { useFeatureFlags } from './FeatureFlagContext';
 import { CopilotContext } from './CopilotContext';
+import { CHAT_STORAGE_KEY, newChatSession, readChats } from '../services/chatStorage';
+import { confirmAssistantSpend } from '../services/assistantConsent';
+import { MAX_HACTU8_CONTEXT_CHARS } from '../types/copilot';
+import type { StoredChats } from '../services/chatStorage';
 
-// Default state
-const defaultState: CopilotState = {
+type RuntimeState = Pick<CopilotState, 'isExpanded' | 'documents' | 'isLoading' | 'isPreparingChat' | 'isSyncing' | 'error'>;
+
+const defaultState: RuntimeState = {
   isExpanded: true,
-  activeTab: 'assist',
-  chatHistory: {
-    assist: [],
-    owasp: [],
-    project: [],
-  },
   documents: [],
   isLoading: false,
+  isPreparingChat: false,
   isSyncing: false,
   error: null,
 };
@@ -50,13 +52,30 @@ function loadPersistedState(): Partial<CopilotState> {
       const parsed = JSON.parse(stored);
       return {
         isExpanded: parsed.isExpanded ?? defaultState.isExpanded,
-        activeTab: parsed.activeTab ?? defaultState.activeTab,
+        activeTab: ['chat', 'assist', 'owasp', 'project'].includes(parsed.activeTab)
+          ? parsed.activeTab : 'chat',
       };
     }
   } catch (error) {
     console.error('Error loading copilot state:', error);
   }
   return {};
+}
+
+function loadChats(activeTab: CopilotTab): { value: StoredChats; raw: string | null; error: string | null } {
+  try {
+    const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+    if (raw !== null) return { value: readChats(raw), raw, error: null };
+    const chat = newChatSession(activeTab);
+    return { value: { version: 1, activeChatId: chat.id, chats: [chat] }, raw: null, error: null };
+  } catch (error) {
+    console.error('Unable to load saved assistant chats:', error);
+    const chat = newChatSession(activeTab);
+    return {
+      value: { version: 1, activeChatId: chat.id, chats: [chat] }, raw: null,
+      error: 'Saved chats could not be loaded. Existing storage will not be overwritten; new changes are not saved.',
+    };
+  }
 }
 
 /**
@@ -105,25 +124,62 @@ interface ApiDocument {
 export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { flags } = useFeatureFlags();
   const copilotEnabled = flags.copilot?.enabled ?? false;
+  const enabledRef = useRef(copilotEnabled);
+  enabledRef.current = copilotEnabled;
   const defaultExpanded = flags.copilot?.defaultExpanded ?? true;
 
   // Initialize state with persisted values
-  const [state, setState] = useState<CopilotState>(() => {
+  const [state, setState] = useState<RuntimeState>(() => {
     const persisted = loadPersistedState();
     return {
       ...defaultState,
-      ...persisted,
       isExpanded: persisted.isExpanded ?? defaultExpanded,
     };
   });
+  const [initialChats] = useState(() => loadChats(loadPersistedState().activeTab ?? 'chat'));
+  const [chatStore, setChatStore] = useState(initialChats.value);
+  const [chatStorageError, setChatStorageError] = useState(initialChats.error);
+  const lastStoredChats = useRef(initialChats.raw);
+  const storageBlocked = useRef(Boolean(initialChats.error));
+  const activeChat = chatStore.chats.find(chat => chat.id === chatStore.activeChatId);
+  if (!activeChat) throw new Error('Active assistant chat is missing');
+
+  useEffect(() => {
+    if (storageBlocked.current) return;
+    try {
+      if (localStorage.getItem(CHAT_STORAGE_KEY) !== lastStoredChats.current) {
+        storageBlocked.current = true;
+        setChatStorageError('Chats changed in another tab. Reload this tab; changes here are not being saved.');
+        return;
+      }
+      const raw = JSON.stringify(chatStore);
+      localStorage.setItem(CHAT_STORAGE_KEY, raw);
+      lastStoredChats.current = raw;
+      setChatStorageError(null);
+    } catch (error) {
+      console.error('Unable to save assistant chats:', error);
+      setChatStorageError('Chats could not be saved in this browser. Check storage availability or space.');
+    }
+  }, [chatStore]);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if ((event.key === CHAT_STORAGE_KEY && event.newValue !== lastStoredChats.current) || event.key === null) {
+        storageBlocked.current = true;
+        setChatStorageError('Chats changed in another tab. Reload this tab; changes here are not being saved.');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // Persist state changes
   useEffect(() => {
     savePersistedState({
       isExpanded: state.isExpanded,
-      activeTab: state.activeTab,
+      activeTab: activeChat.activeTab,
     });
-  }, [state.isExpanded, state.activeTab]);
+  }, [state.isExpanded, activeChat.activeTab]);
 
   // Refresh documents list
   const refreshDocuments = useCallback(async () => {
@@ -174,31 +230,79 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setState(prev => ({ ...prev, isExpanded: false }));
   }, []);
 
-  // Set active tab
-  const setActiveTab = useCallback((tab: CopilotTab) => {
-    setState(prev => ({ ...prev, activeTab: tab }));
+  const updateChat = useCallback((id: string, update: (chat: ChatSession) => ChatSession) => {
+    setChatStore(prev => ({ ...prev, chats: prev.chats.map(chat => chat.id === id ? update(chat) : chat) }));
   }, []);
 
+  const newChat = useCallback(() => {
+    if (state.isLoading || state.isPreparingChat) return;
+    const chat = newChatSession();
+    setChatStore(prev => ({ ...prev, activeChatId: chat.id, chats: [chat, ...prev.chats] }));
+  }, [state.isLoading, state.isPreparingChat]);
+
+  const selectChat = useCallback((id: string) => {
+    if (state.isLoading || state.isPreparingChat) return;
+    setChatStore(prev => prev.chats.some(chat => chat.id === id) ? { ...prev, activeChatId: id } : prev);
+  }, [state.isLoading, state.isPreparingChat]);
+
+  const renameChat = useCallback((id: string, title: string) => {
+    const trimmed = title.trim();
+    if (!trimmed) throw new Error('Chat title cannot be empty.');
+    updateChat(id, chat => ({ ...chat, title: trimmed, titleEdited: true }));
+  }, [updateChat]);
+
+  const deleteChat = useCallback((id: string) => {
+    if (state.isLoading || state.isPreparingChat) return;
+    const replacement = newChatSession();
+    setChatStore(prev => {
+      const chats = prev.chats.filter(chat => chat.id !== id);
+      if (!chats.length) return { ...prev, activeChatId: replacement.id, chats: [replacement] };
+      return { ...prev, chats, activeChatId: prev.activeChatId === id ? chats[0].id : prev.activeChatId };
+    });
+  }, [state.isLoading, state.isPreparingChat]);
+
+  const setActiveTab = useCallback((tab: CopilotTab) => {
+    updateChat(chatStore.activeChatId, chat => ({ ...chat, activeTab: tab }));
+  }, [chatStore.activeChatId, updateChat]);
+
+  const setChatDraft = useCallback((draft: string) => {
+    updateChat(chatStore.activeChatId, chat => ({ ...chat, chatDraft: draft }));
+  }, [chatStore.activeChatId, updateChat]);
+
+  const setPreparingChat = useCallback((preparing: boolean) => {
+    setState(prev => ({ ...prev, isPreparingChat: preparing }));
+  }, []);
+
+  const removeChatContext = useCallback(() => {
+    updateChat(chatStore.activeChatId, chat => ({ ...chat, attachedContext: null }));
+  }, [chatStore.activeChatId, updateChat]);
+
   // Send a chat message
-  const sendMessage = useCallback(async (message: string) => {
-    const tab = state.activeTab;
+  const sendMessageForChat = useCallback(async (targetChat: ChatSession, message: string, confirmSpend: boolean, hactu8Context?: string, contextLabel?: string) => {
+    if (!enabledRef.current) return;
+    const chatId = targetChat.id;
+    const tab = targetChat.activeTab;
+    const history = targetChat.chatHistory[tab];
+    const conversationHistory = history.flatMap((entry, index) => {
+      if (entry.isError || (entry.role === 'user' && history[index + 1]?.isError)) return [];
+      return [{ role: entry.role, content: entry.content.slice(0, 12000) }];
+    }).slice(-10);
 
     // Add user message to history
     const userMessage: ChatMessage = {
       id: generateMessageId(),
       role: 'user',
       content: message,
+      contextLabel,
       timestamp: new Date(),
     };
 
-    setState(prev => ({
-      ...prev,
-      isLoading: true,
-      error: null,
-      chatHistory: {
-        ...prev.chatHistory,
-        [tab]: [...prev.chatHistory[tab], userMessage],
-      },
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
+    updateChat(chatId, chat => ({
+      ...chat,
+      title: !chat.titleEdited && Object.values(chat.chatHistory).every(items => !items.some(item => item.role === 'user'))
+        ? message.replace(/\s+/g, ' ').trim().slice(0, 60) : chat.title,
+      chatHistory: { ...chat.chatHistory, [tab]: [...chat.chatHistory[tab], userMessage] },
     }));
 
     try {
@@ -208,7 +312,9 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
         : undefined;
 
       // Send message to API
-      const response = await copilotService.sendMessage(message, tab, contextDocumentIds);
+      const response = await copilotService.sendMessage(
+        message, tab, confirmSpend, contextDocumentIds, conversationHistory, hactu8Context,
+      );
 
       // Add assistant response to history
       const assistantMessage: ChatMessage = {
@@ -219,13 +325,9 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
         timestamp: new Date(),
       };
 
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        chatHistory: {
-          ...prev.chatHistory,
-          [tab]: [...prev.chatHistory[tab], assistantMessage],
-        },
+      setState(prev => ({ ...prev, isLoading: false }));
+      updateChat(chatId, chat => ({
+        ...chat, chatHistory: { ...chat.chatHistory, [tab]: [...chat.chatHistory[tab], assistantMessage] },
       }));
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'An error occurred';
@@ -235,39 +337,54 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
         id: generateMessageId(),
         role: 'assistant',
         content: `Sorry, I encountered an error: ${errorMessage}`,
+        isError: true,
         timestamp: new Date(),
       };
 
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: errorMessage,
-        chatHistory: {
-          ...prev.chatHistory,
-          [tab]: [...prev.chatHistory[tab], errorResponse],
-        },
+      setState(prev => ({ ...prev, isLoading: false, error: errorMessage }));
+      updateChat(chatId, chat => ({
+        ...chat, chatHistory: { ...chat.chatHistory, [tab]: [...chat.chatHistory[tab], errorResponse] },
       }));
     }
-  }, [state.activeTab, state.documents]);
+  }, [state.documents, updateChat]);
+
+  const sendMessage = useCallback((message: string, confirmSpend: boolean, hactu8Context?: string, contextLabel?: string) => (
+    sendMessageForChat(activeChat, message, confirmSpend, hactu8Context, contextLabel)
+  ), [activeChat, sendMessageForChat]);
+
+  const startChatWithContext = useCallback((title: string, message: string, context: ChatContext) => {
+    if (!enabledRef.current) throw new Error('Enable the assistant in Settings.');
+    if (state.isLoading || state.isPreparingChat) throw new Error('Wait for the current assistant request to finish.');
+    if (context.content.length > MAX_HACTU8_CONTEXT_CHARS) {
+      throw new Error('This run summary is too large to send to the assistant.');
+    }
+    if (!confirmAssistantSpend()) return;
+    const chat: ChatSession = {
+      ...newChatSession(), title, titleEdited: true, attachedContext: context,
+    };
+    setChatStore(prev => ({ ...prev, activeChatId: chat.id, chats: [chat, ...prev.chats] }));
+    setState(prev => ({ ...prev, isExpanded: true }));
+    void sendMessageForChat(chat, message, true, context.content, context.label);
+  }, [state.isLoading, state.isPreparingChat, sendMessageForChat]);
 
   // Clear chat history for a tab
   const clearChat = useCallback((tab?: CopilotTab) => {
-    setState(prev => {
+    updateChat(chatStore.activeChatId, chat => {
       if (tab) {
         return {
-          ...prev,
+          ...chat,
           chatHistory: {
-            ...prev.chatHistory,
+            ...chat.chatHistory,
             [tab]: [],
           },
         };
       }
       return {
-        ...prev,
-        chatHistory: defaultState.chatHistory,
+        ...chat,
+        chatHistory: { chat: [], assist: [], owasp: [], project: [] },
       };
     });
-  }, []);
+  }, [chatStore.activeChatId, updateChat]);
 
   // Upload a document
   const uploadDocument = useCallback(async (file: File, title?: string): Promise<CopilotDocument> => {
@@ -383,10 +500,25 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Context value
   const value: CopilotContextValue = {
     ...state,
+    activeTab: activeChat.activeTab,
+    chatDraft: activeChat.chatDraft,
+    attachedContext: activeChat.attachedContext,
+    chatHistory: activeChat.chatHistory,
+    chats: chatStore.chats,
+    activeChatId: chatStore.activeChatId,
+    chatStorageError,
     toggle,
     expand,
     collapse,
     setActiveTab,
+    newChat,
+    selectChat,
+    renameChat,
+    deleteChat,
+    setChatDraft,
+    startChatWithContext,
+    setPreparingChat,
+    removeChatContext,
     sendMessage,
     clearChat,
     uploadDocument,

@@ -238,6 +238,104 @@
   border-bottom: 2px solid var(--iac-accent) !important;
 }
 
+.copilot-examples {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.copilot-examples button {
+  text-align: left;
+  white-space: normal;
+  font-size: 12px;
+}
+
+.copilot-chat-list {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--iac-border);
+  color: var(--iac-text-secondary);
+  font-size: 12px;
+}
+
+.copilot-chat-list-heading,
+.copilot-chat-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copilot-chat-list-heading {
+  justify-content: space-between;
+}
+
+.copilot-chat-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.copilot-chat-list li .copilot-chat-list-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copilot-chat-list li button.selected {
+  border-color: var(--iac-accent);
+}
+
+.copilot-chat-list-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.copilot-chat-list-title[aria-invalid="true"] {
+  border-color: var(--iac-error);
+}
+
+.copilot-context {
+  display: grid;
+  gap: 4px;
+  padding: 8px 12px;
+  color: var(--iac-text-secondary);
+  font-size: 12px;
+  border-top: 1px solid var(--iac-border);
+}
+
+.copilot-context select {
+  max-width: 100%;
+}
+
+.copilot-context-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.copilot-context-preview {
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.copilot-context-error {
+  color: #ef4444;
+  margin: 4px 12px;
+  font-size: 12px;
+}
+
 /* Panel Content */
 .copilot-panel-content {
   flex: 0 1 auto;

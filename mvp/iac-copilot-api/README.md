@@ -15,7 +15,7 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
-uvicorn app:app --reload --reload-exclude 'data/*' --port 8001
+HACTU8_HOME=../../.hactu8 PYTHONPATH=../.. uvicorn app:app --reload --reload-exclude 'data/*' --port 8001
 ```
 
 Note: `--reload-exclude 'data/*'` keeps the auto-reloader from watching the
@@ -48,3 +48,11 @@ The API exposes:
 - `/api/copilot/sync/owasp`
 - `/api/copilot/sources`
 - `/api/copilot/models`
+
+The console's HACTU8 Assistant has a general Chat tab and separate document sources. Example prompts fill the input without sending it. Chat can include the lab catalog or the latest run summary when selected; that context and any retrieved project excerpts are sent to the configured model. Chats, drafts, and attached run data are stored unencrypted in browser localStorage; select, rename, or delete chats in the chat list. The last ten messages in the current chat and tab are sent with each request. Chats are local to the browser and are not long-term model memory. Use Settings to hide the assistant in that browser. This does not disable the API or cancel requests already sent.
+
+On Results, **Ask Assistant** starts a new titled chat and immediately sends an analysis request and the selected run to the configured model, subject to the same spend approval as chat. The attachment remains for follow-up messages until removed; large runs are reduced to a clearly marked summary and act metrics. If even the summary exceeds the context limit, the request is not sent.
+
+Chat asks for confirmation of possible model charges once per browser tab session, including for custom or local providers, and asks again when the model settings change. Each request carries that approval and records its outcome in the HACTU8 audit log. The HACTU8 core package must be on `PYTHONPATH`; if it is unavailable, chat requests fail rather than bypassing spend controls.
+
+The assistant does not execute labs or query MCP tools. Use the Run, Results, and Reports pages for those workflows. Project chat retrieves indexed project documents, not arbitrary repository files.

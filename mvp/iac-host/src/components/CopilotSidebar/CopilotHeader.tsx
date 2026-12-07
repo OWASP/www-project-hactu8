@@ -19,7 +19,7 @@ const CopilotHeader: React.FC<CopilotHeaderProps> = ({
   onToggleMaximize,
   onCollapse,
 }) => {
-  const { collapse, clearChat, activeTab } = useCopilot();
+  const { collapse, clearChat, activeTab, isLoading } = useCopilot();
   const navigate = useNavigate();
 
   const handleClearChat = () => {
@@ -39,13 +39,15 @@ const CopilotHeader: React.FC<CopilotHeaderProps> = ({
         {/* <svg className="copilot-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg> */}
-        <span>IAC Copilot</span>
+        <span>Assistant</span>
       </div>
       <div className="copilot-header-actions">
         <button
           className="copilot-header-btn"
           onClick={handleClearChat}
-          title="Clear chat"
+          title="Clear this tab's messages"
+          aria-label="Clear this tab's messages"
+          disabled={isLoading}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="3 6 5 6 21 6" />
@@ -66,7 +68,7 @@ const CopilotHeader: React.FC<CopilotHeaderProps> = ({
         <button
           className="copilot-header-btn"
           onClick={onToggleMaximize}
-          title={isMaximized ? 'Restore size' : 'Maximize Copilot'}
+          title={isMaximized ? 'Restore size' : 'Maximize assistant'}
           aria-pressed={isMaximized}
         >
           {isMaximized ? (

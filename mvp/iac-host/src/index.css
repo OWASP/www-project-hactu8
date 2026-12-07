@@ -126,6 +126,8 @@ body {
 .run-list button.selected { background: var(--iac-surface-elevated); border-color: var(--iac-border); }
 .run-list button span, .run-list button small { display: block; color: var(--iac-text-secondary); margin-top: 3px; }
 .result-detail { padding: 30px; min-width: 0; overflow: auto; }
+.result-actions { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.result-actions button { display: inline-flex; align-items: center; gap: 8px; }
 .verdict, .signal { display: inline-block; border-radius: 999px; padding: 4px 9px; font-weight: 800; font-size: 12px; }
 .verdict.pass, .signal.green { color: var(--iac-success-text); background: var(--iac-success-bg); }
 .verdict.fail, .verdict.error, .signal.red { color: var(--iac-error-text); background: var(--iac-error-bg); }
