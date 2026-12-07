@@ -566,6 +566,48 @@
   color: var(--iac-accent);
 }
 
+.copilot-message-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--iac-text-secondary);
+}
+
+.copilot-message.user .copilot-message-meta { color: inherit; opacity: .75; justify-content: flex-end; }
+.copilot-message-actions { display: inline-flex; gap: 2px; }
+.copilot-message-actions .toolbar-btn { width: 24px; height: 24px; }
+.copilot-message-actions .toolbar-btn[aria-pressed='true'] { color: var(--iac-accent); }
+
+.copilot-prompt-editor { display: flex; flex-direction: column; gap: 8px; }
+.copilot-prompt-editor textarea {
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid var(--iac-border);
+  border-radius: 6px;
+  background: var(--iac-surface);
+  color: var(--iac-text);
+  font: inherit;
+}
+.copilot-message.user .copilot-prompt-editor textarea { color: var(--iac-text); }
+.copilot-prompt-editor textarea:focus { outline: 2px solid var(--iac-accent); outline-offset: 1px; }
+.copilot-prompt-editor-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.copilot-prompt-editor-actions button {
+  padding: 5px 9px;
+  border: 1px solid var(--iac-border);
+  border-radius: 5px;
+  background: var(--iac-surface);
+  color: var(--iac-text);
+  font: inherit;
+  cursor: pointer;
+}
+.copilot-prompt-editor-actions button:disabled { opacity: .5; cursor: not-allowed; }
+
 /* Chat Input */
 .copilot-chat-input {
   display: flex;
@@ -575,8 +617,18 @@
   background-color: var(--iac-surface-elevated);
 }
 
-.copilot-chat-input input {
+.copilot-chat-input {
+  align-items: flex-end;
+}
+
+.copilot-chat-input textarea {
   flex: 1;
+  min-height: 40px;
+  max-height: 160px;
+  resize: none;
+  font-family: inherit;
+  line-height: 1.4;
+  box-sizing: border-box;
   padding: 10px 14px;
   border: 1px solid var(--iac-border);
   border-radius: 20px;
@@ -585,7 +637,7 @@
   font-size: 13px;
 }
 
-.copilot-chat-input input:focus {
+.copilot-chat-input textarea:focus {
   outline: none;
   border-color: var(--iac-accent);
 }

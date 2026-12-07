@@ -11,6 +11,7 @@ import { useCopilot } from '../../contexts/CopilotContext';
 import { hactu8Api } from '../../services/hactu8Api';
 import { confirmAssistantSpend } from '../../services/assistantConsent';
 import { MAX_HACTU8_CONTEXT_CHARS } from '../../types/copilot';
+import { canRegenerate, nextFeedback } from '../../chatActions';
 
 const examples: Record<string, string[]> = {
   chat: [
@@ -30,8 +31,18 @@ const TrashIcon = () => (
   </svg>
 );
 
+const icon = (children: React.ReactNode) => (
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
+);
+const CopyIcon = () => icon(<><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>);
+const CheckIcon = () => icon(<polyline points="20 6 9 17 4 12" />);
+const EditIcon = () => icon(<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></>);
+const UpIcon = ({ on }: { on: boolean }) => <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H7V10l4.1-7.6A2 2 0 0 1 15 4z" /></svg>;
+const DownIcon = ({ on }: { on: boolean }) => <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M17 14V2M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.5l2.3-8A2 2 0 0 1 6.5 2H17v12l-4.1 7.6A2 2 0 0 1 9 20z" /></svg>;
+const RetryIcon = () => icon(<><polyline points="23 4 23 10 17 10" /><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10" /></>);
+
 const CopilotChat: React.FC = () => {
-  const { chatHistory, activeTab, isLoading, sendMessage, chatDraft, setChatDraft, attachedContext, removeChatContext,
+  const { chatHistory, activeTab, isLoading, sendMessage, editMessage, regenerate, setMessageFeedback, chatDraft, setChatDraft, attachedContext, removeChatContext,
     chats, activeChatId, chatStorageError, newChat, selectChat, renameChat, deleteChat,
     isPreparingChat: contextLoading, setPreparingChat } = useCopilot();
   const [context, setContext] = useState<'none' | 'labs' | 'latest'>('none');
@@ -40,7 +51,11 @@ const CopilotChat: React.FC = () => {
   const [renameError, setRenameError] = useState('');
   const editButtons = useRef(new Map<string, HTMLButtonElement>());
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [editingPrompt, setEditingPrompt] = useState<{ id: string; content: string } | null>(null);
+  const [editingPromptError, setEditingPromptError] = useState('');
+  const editingPromptRef = useRef<HTMLTextAreaElement>(null);
   const selectedContext = activeTab === 'chat' ? attachedContext : null;
   const contextTooLarge = Boolean(selectedContext && selectedContext.content.length > MAX_HACTU8_CONTEXT_CHARS);
 
@@ -63,6 +78,7 @@ const CopilotChat: React.FC = () => {
 
   // Get messages for current tab
   const messages = useMemo(() => chatHistory[activeTab] || [], [chatHistory, activeTab]);
+  const editingPromptId = editingPrompt?.id;
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -78,6 +94,57 @@ const CopilotChat: React.FC = () => {
     setContext('none');
     setContextError('');
   }, [activeChatId]);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+  }, [chatDraft]);
+
+  useEffect(() => {
+    if (editingPromptId) editingPromptRef.current?.focus();
+  }, [editingPromptId]);
+
+  const copyMessage = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId(current => (current === id ? null : current)), 1500);
+    } catch {
+      setContextError('Copy failed. Your browser blocked clipboard access.');
+    }
+  };
+
+  const handleRegenerate = async () => {
+    if (isLoading || contextLoading) return;
+    setContextError('');
+    try {
+      if (!confirmAssistantSpend()) return;
+    } catch (error) {
+      setContextError(error instanceof Error ? error.message : 'Unable to confirm model usage.');
+      return;
+    }
+    await regenerate(true);
+  };
+
+  const handleEditSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!editingPrompt || isLoading || contextLoading) return;
+    const content = editingPrompt.content.trim();
+    if (!content) {
+      setEditingPromptError('Prompt cannot be empty.');
+      return;
+    }
+    try {
+      if (!confirmAssistantSpend()) return;
+      setEditingPromptError('');
+      setEditingPrompt(null);
+      await editMessage(editingPrompt.id, content);
+    } catch (error) {
+      setEditingPromptError(error instanceof Error ? error.message : 'Unable to edit prompt.');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -248,15 +315,45 @@ const CopilotChat: React.FC = () => {
           </div>
         )}
 
-        {messages.map(message => (
+        {messages.map((message, index) => (
           <div
             key={message.id}
             className={`copilot-message ${message.role}`}
           >
             <div className="copilot-message-content">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
-                {message.content}
-              </ReactMarkdown>
+              {editingPrompt?.id === message.id ? (
+                <form className="copilot-prompt-editor" onSubmit={handleEditSubmit}>
+                  <textarea
+                    ref={editingPromptRef}
+                    rows={4}
+                    maxLength={12000}
+                    aria-label="Edit prompt"
+                    value={editingPrompt.content}
+                    onChange={event => {
+                      setEditingPrompt({ ...editingPrompt, content: event.target.value });
+                      setEditingPromptError('');
+                    }}
+                    onKeyDown={event => {
+                      if (event.key === 'Escape') {
+                        event.preventDefault();
+                        setEditingPrompt(null);
+                        setEditingPromptError('');
+                        inputRef.current?.focus();
+                      }
+                    }}
+                    disabled={isLoading || contextLoading}
+                  />
+                  <div className="copilot-prompt-editor-actions">
+                    <button type="submit" disabled={!editingPrompt.content.trim() || isLoading || contextLoading}>Save and resend</button>
+                    <button type="button" onClick={() => { setEditingPrompt(null); setEditingPromptError(''); }}
+                      disabled={isLoading || contextLoading}>Cancel</button>
+                  </div>
+                </form>
+              ) : (
+                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
+                  {message.content}
+                </ReactMarkdown>
+              )}
             </div>
             {message.contextLabel && (
               <div className="copilot-message-sources">Selected run: {message.contextLabel}</div>
@@ -271,6 +368,46 @@ const CopilotChat: React.FC = () => {
                 ))}
               </div>
             )}
+            <div className="copilot-message-meta">
+              <time dateTime={message.timestamp.toISOString()}>
+                {message.timestamp.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+              </time>
+              {message.role === 'assistant' && !message.isError && (
+                <span className="copilot-message-actions" role="group" aria-label="Response actions">
+                  <button type="button" className="toolbar-btn" onClick={() => copyMessage(message.id, message.content)}
+                    aria-label="Copy response" title={copiedId === message.id ? 'Copied' : 'Copy'}>
+                    {copiedId === message.id ? <CheckIcon /> : <CopyIcon />}
+                  </button>
+                  <button type="button" className="toolbar-btn" aria-pressed={message.feedback === 'up'}
+                    onClick={() => setMessageFeedback(message.id, nextFeedback(message.feedback, 'up'))}
+                    aria-label="Good response" title="Good response (kept in this browser)">
+                    <UpIcon on={message.feedback === 'up'} />
+                  </button>
+                  <button type="button" className="toolbar-btn" aria-pressed={message.feedback === 'down'}
+                    onClick={() => setMessageFeedback(message.id, nextFeedback(message.feedback, 'down'))}
+                    aria-label="Bad response" title="Bad response (kept in this browser)">
+                    <DownIcon on={message.feedback === 'down'} />
+                  </button>
+                  {canRegenerate(messages, index, isLoading || contextLoading) && (
+                    <button type="button" className="toolbar-btn" onClick={handleRegenerate}
+                      aria-label="Regenerate response" title="Regenerate">
+                      <RetryIcon />
+                    </button>
+                  )}
+                </span>
+              )}
+              {message.role === 'user' && (
+                <span className="copilot-message-actions" role="group" aria-label="Prompt actions">
+                  <button type="button" className="toolbar-btn" onClick={() => {
+                    setEditingPrompt({ id: message.id, content: message.content });
+                    setEditingPromptError('');
+                  }} aria-label="Edit prompt" title="Edit prompt"
+                    disabled={isLoading || contextLoading || editingPrompt !== null}>
+                    <EditIcon />
+                  </button>
+                </span>
+              )}
+            </div>
           </div>
         ))}
 
@@ -331,13 +468,21 @@ const CopilotChat: React.FC = () => {
           <span><Link to="/results">Results</Link> · <Link to="/reports">Reports</Link></span>
         </div>
       )}
-      {contextError && <p className="copilot-context-error" role="alert">{contextError}</p>}
+      {(contextError || editingPromptError) && (
+        <p className="copilot-context-error" role="alert">{contextError || editingPromptError}</p>
+      )}
       <form className="copilot-chat-input" onSubmit={handleSubmit}>
-        <input
+        <textarea
           ref={inputRef}
-          type="text"
+          rows={1}
           value={chatDraft}
           onChange={e => setChatDraft(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
           placeholder={getPlaceholder()}
           aria-label="Message Assistant"
           maxLength={12000}

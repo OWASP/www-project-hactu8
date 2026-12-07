@@ -2,6 +2,7 @@
  * Context provider for the IAC Copilot feature.
  * Manages copilot state, chat history, and document operations.
  */
+import { splitForEdit, splitForRegenerate } from '../chatActions';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import type {
   CopilotState,
@@ -294,6 +295,7 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
       role: 'user',
       content: message,
       contextLabel,
+      requestContext: hactu8Context,
       timestamp: new Date(),
     };
 
@@ -351,6 +353,54 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const sendMessage = useCallback((message: string, confirmSpend: boolean, hactu8Context?: string, contextLabel?: string) => (
     sendMessageForChat(activeChat, message, confirmSpend, hactu8Context, contextLabel)
   ), [activeChat, sendMessageForChat]);
+
+  const editMessage = useCallback(async (id: string, content: string) => {
+    if (state.isLoading || state.isPreparingChat) return;
+    const trimmed = content.trim();
+    if (!trimmed) throw new Error('Prompt cannot be empty.');
+    if (trimmed.length > 12000) throw new Error('Prompt cannot exceed 12,000 characters.');
+    const tab = activeChat.activeTab;
+    const split = splitForEdit(activeChat.chatHistory[tab], id);
+    if (!split) throw new Error('This prompt is no longer available to edit.');
+
+    const branch = {
+      ...newChatSession(tab),
+      title: `${activeChat.title.slice(0, 52)} (edited)`,
+      titleEdited: true,
+      attachedContext: activeChat.attachedContext,
+      chatHistory: { ...activeChat.chatHistory, [tab]: split.remaining },
+    };
+    setChatStore(prev => ({ ...prev, activeChatId: branch.id, chats: [branch, ...prev.chats] }));
+    setState(prev => ({ ...prev, isExpanded: true }));
+    await sendMessageForChat(
+      branch,
+      trimmed,
+      true,
+      split.prompt.requestContext ?? (split.prompt.contextLabel ? activeChat.attachedContext?.content : undefined),
+      split.prompt.contextLabel,
+    );
+  }, [activeChat, state.isLoading, state.isPreparingChat, sendMessageForChat]);
+
+  const regenerate = useCallback(async (confirmSpend: boolean) => {
+    if (state.isLoading || state.isPreparingChat) return;
+    const tab = activeChat.activeTab;
+    const split = splitForRegenerate(activeChat.chatHistory[tab]);
+    if (!split) return;
+    const trimmed: ChatSession = { ...activeChat, chatHistory: { ...activeChat.chatHistory, [tab]: split.remaining } };
+    updateChat(activeChat.id, () => trimmed);
+    const context = split.prompt.requestContext ?? (split.prompt.contextLabel ? activeChat.attachedContext?.content : undefined);
+    await sendMessageForChat(trimmed, split.prompt.content, confirmSpend, context, split.prompt.contextLabel);
+  }, [activeChat, state.isLoading, state.isPreparingChat, sendMessageForChat, updateChat]);
+
+  const setMessageFeedback = useCallback((id: string, feedback: 'up' | 'down' | undefined) => {
+    updateChat(chatStore.activeChatId, chat => {
+      const tab = chat.activeTab;
+      return {
+        ...chat,
+        chatHistory: { ...chat.chatHistory, [tab]: chat.chatHistory[tab].map(m => (m.id === id ? { ...m, feedback } : m)) },
+      };
+    });
+  }, [chatStore.activeChatId, updateChat]);
 
   const startChatWithContext = useCallback((title: string, message: string, context: ChatContext) => {
     if (!enabledRef.current) throw new Error('Enable the assistant in Settings.');
@@ -520,6 +570,9 @@ export const CopilotProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setPreparingChat,
     removeChatContext,
     sendMessage,
+    editMessage,
+    regenerate,
+    setMessageFeedback,
     clearChat,
     uploadDocument,
     addDocumentUrl,

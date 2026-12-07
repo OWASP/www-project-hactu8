@@ -41,7 +41,9 @@ export interface ChatMessage {
   content: string;
   sources?: DocumentRef[];
   contextLabel?: string;
+  requestContext?: string;
   isError?: boolean;
+  feedback?: 'up' | 'down';
   timestamp: Date;
 }
 
@@ -167,6 +169,9 @@ export interface CopilotActions {
   setPreparingChat: (preparing: boolean) => void;
   removeChatContext: () => void;
   sendMessage: (message: string, confirmSpend: boolean, hactu8Context?: string, contextLabel?: string) => Promise<void>;
+  editMessage: (id: string, content: string) => Promise<void>;
+  regenerate: (confirmSpend: boolean) => Promise<void>;
+  setMessageFeedback: (id: string, feedback: 'up' | 'down' | undefined) => void;
   clearChat: (tab?: CopilotTab) => void;
   uploadDocument: (file: File, title?: string) => Promise<CopilotDocument>;
   addDocumentUrl: (url: string, title?: string) => Promise<CopilotDocument>;

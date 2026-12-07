@@ -10,6 +10,10 @@ Every side panel (Navigation, Labs or Results, Assistant) uses the same toolbar 
 
 The view-header icons offer actions appropriate to the current selection; hover or focus them for their labels. Running a lab from Learn opens the Run setup; cloud runs still require spend confirmation. Assistant analysis of a selected result uses the existing chat consent flow. The Assistant's maximize control fills the browser viewport; restore it with the same control or Escape.
 
+Assistant replies show a time and a toolbar: copy, good or bad rating, and regenerate on the last reply (a cloud model still asks for spend confirmation). Ratings are stored only in this browser's chat data (localStorage) and are never sent to a server. The message box grows with your text; Enter sends and Shift+Enter adds a line.
+
+Settings has an Appearance section with ten themes: System (follows the OS), Dark, Light, Terminal, Solarized Dark, Solarized Light, Dracula, Nord, Gruvbox and High contrast. Text and accent pairs in the added palettes are at least 4.5:1. The choice is saved in this browser and applied as a `data-theme` attribute on the page; palettes live in `src/index.css` and the theme list in `src/themes.ts`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

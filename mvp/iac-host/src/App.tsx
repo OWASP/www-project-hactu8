@@ -7,6 +7,7 @@ import CopilotSidebar from './components/CopilotSidebar/CopilotSidebar';
 import { CopilotProvider } from './contexts/CopilotProvider';
 import { FeatureFlagProvider } from './contexts/FeatureFlagProvider';
 import { ModelProviderProvider } from './contexts/ModelProviderProvider';
+import { ThemeProvider } from './contexts/ThemeProvider';
 import { RegistryProvider } from './contexts/RegistryProvider';
 import Learn from './pages/Learn';
 import Run from './pages/Console';
@@ -74,6 +75,7 @@ function AppLayout() {
 
 export default function App() {
     return (
+        <ThemeProvider>
         <FeatureFlagProvider>
             <ModelProviderProvider>
                 <RegistryProvider>
@@ -85,5 +87,6 @@ export default function App() {
                 </RegistryProvider>
             </ModelProviderProvider>
         </FeatureFlagProvider>
+        </ThemeProvider>
     );
 }

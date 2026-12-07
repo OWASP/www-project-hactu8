@@ -34,11 +34,14 @@ function readMessage(value: unknown): ChatMessage {
       typeof value.content !== 'string' || typeof value.timestamp !== 'string' ||
       Number.isNaN(Date.parse(value.timestamp)) ||
       (value.contextLabel !== undefined && typeof value.contextLabel !== 'string') ||
+      (value.requestContext !== undefined && typeof value.requestContext !== 'string') ||
       (value.isError !== undefined && typeof value.isError !== 'boolean') ||
+      (value.feedback !== undefined && value.feedback !== 'up' && value.feedback !== 'down') ||
       (value.sources !== undefined && !Array.isArray(value.sources))) throw new Error('Invalid chat message');
   return {
     id: value.id, role: value.role, content: value.content, timestamp: new Date(value.timestamp),
-    contextLabel: value.contextLabel, isError: value.isError,
+    contextLabel: value.contextLabel, requestContext: value.requestContext,
+    isError: value.isError, feedback: value.feedback,
     sources: Array.isArray(value.sources) ? value.sources.map(readSource) : undefined,
   };
 }

@@ -18,6 +18,10 @@ test('round-trips conversations, drafts, attached run data and API sources', () 
     id: 'message', role: 'assistant', content: 'reply', timestamp: new Date('2026-01-01T00:00:00Z'),
     sources: [{ id: 'doc', title: 'Document', source_type: 'unknown', relevance: 0.9 }],
   });
+  first.chatHistory.chat.push({
+    id: 'prompt', role: 'user', content: 'question', requestContext: '{"type":"lab catalog"}',
+    timestamp: new Date('2026-01-01T00:01:00Z'),
+  });
   const store = readChats(JSON.stringify({ version: 1, activeChatId: first.id, chats: [first, second] }));
   assert.notEqual(first.id, second.id);
   assert.equal(store.activeChatId, first.id);
@@ -25,6 +29,7 @@ test('round-trips conversations, drafts, attached run data and API sources', () 
   assert.deepEqual(store.chats[0].attachedContext, first.attachedContext);
   assert.equal(store.chats[0].chatHistory.chat[0].timestamp.toISOString(), '2026-01-01T00:00:00.000Z');
   assert.equal(store.chats[0].chatHistory.chat[0].sources[0].sourceType, 'unknown');
+  assert.equal(store.chats[0].chatHistory.chat[1].requestContext, '{"type":"lab catalog"}');
   assert.equal(store.chats[1].activeTab, 'project');
 });
 
@@ -35,6 +40,10 @@ test('rejects invalid storage rather than treating it as an empty chat list', ()
   assert.throws(() => readChats(JSON.stringify({ version: 1, activeChatId: 'missing', chats: [chat] })));
   assert.throws(() => readChats(JSON.stringify({ version: 1, activeChatId: chat.id, chats: [chat, chat] })));
   chat.chatHistory.chat.push({ id: 'bad', role: 'assistant', content: 'reply', timestamp: 'invalid' });
+  assert.throws(() => readChats(JSON.stringify({ version: 1, activeChatId: chat.id, chats: [chat] })));
+  chat.chatHistory.chat = [{
+    id: 'bad-context', role: 'user', content: 'question', requestContext: 42, timestamp: new Date(),
+  }];
   assert.throws(() => readChats(JSON.stringify({ version: 1, activeChatId: chat.id, chats: [chat] })));
 });
 

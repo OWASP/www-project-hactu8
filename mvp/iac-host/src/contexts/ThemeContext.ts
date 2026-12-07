@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react';
 
-export type AppTheme = 'basic' | 'terminal';
+import type { AppTheme } from '../themes';
+
+export type { AppTheme };
 
 export interface ThemeContextValue {
   theme: AppTheme;
@@ -8,7 +10,7 @@ export interface ThemeContextValue {
 }
 
 export const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'basic',
+  theme: 'system',
   setTheme: () => {},
 });
 

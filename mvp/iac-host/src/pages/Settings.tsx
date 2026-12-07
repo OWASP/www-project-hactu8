@@ -1,11 +1,14 @@
 import ModelProviderSettings from '../components/Settings/ModelProviderSettings';
 import { hactu8Api } from '../services/hactu8Api';
 import { useFeatureFlags } from '../contexts/FeatureFlagContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { THEMES, parseTheme } from '../themes';
 import ViewActions from '../components/ViewActions';
 import type { ViewControls } from '../components/ViewActions';
 
 export default function Settings({ controls }: { controls: ViewControls }) {
   const { flags, updateFlags } = useFeatureFlags();
+  const { theme, setTheme } = useTheme();
   return (
     <section className="page">
       <div className="page-heading view-heading"><div><h1>Settings</h1><p>MVP endpoints and safety posture.</p></div>
@@ -17,6 +20,21 @@ export default function Settings({ controls }: { controls: ViewControls }) {
         <div><span>Lamb MCP</span><code>http://127.0.0.1:5500/mcp</code></div>
         <div><span>Default model</span><code>echo (offline)</code></div>
         <div><span>Default classifier</span><code>keyword (offline)</code></div>
+      </article>
+      <article className="panel">
+        <h2>Appearance</h2>
+        <div className="theme-picker" role="radiogroup" aria-label="Theme">
+          {THEMES.map(item => (
+            <label key={item.id} className={`theme-option${theme === item.id ? ' selected' : ''}`}>
+              <input type="radio" name="theme" value={item.id} checked={theme === item.id}
+                onChange={event => setTheme(parseTheme(event.target.value))} />
+              <span className={`theme-swatch theme-swatch-${item.id}`} aria-hidden="true"><i /><i /><i /></span>
+              <strong>{item.label}</strong>
+              <span className="muted">{item.description}</span>
+            </label>
+          ))}
+        </div>
+        <p>Saved in this browser only.</p>
       </article>
       <article className="panel">
         <h2>Assistant</h2>
