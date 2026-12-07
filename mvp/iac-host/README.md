@@ -4,7 +4,7 @@ Run this guide's commands from `mvp/iac-host/` in the repository.
 
 ## Reading the console
 
-Collapse the navigation, learning path, or results list using their controls; their individual preferences are saved in this browser. Focus mode compacts the header, temporarily collapses those panels while the Assistant stays available, then restores the previous layout when exited. Expanding a panel while in focus mode exits focus mode.
+Collapse the navigation, learning path, or results list using their controls; their individual preferences are saved in this browser. Focus mode compacts the header, temporarily collapses those panels while the Assistant stays available. Expanding a panel while in focus mode keeps the compact header; leaving focus mode restores the layout you had before.
 
 Every side panel (Navigation, Labs or Results, Assistant) uses the same toolbar row: one height, one button size and one label style, from `src/components/PanelToolbar.tsx`. To add a toolbar action, render another `ToolbarButton` inside `PanelToolbar`.
 

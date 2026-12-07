@@ -14,7 +14,7 @@ import Results from './pages/AssuranceResults';
 import Reports from './pages/Reports';
 import Registry from './pages/Registry';
 import Settings from './pages/Settings';
-import { defaultLayout, parseLayoutPreferences, toggleFocus, togglePanel } from './layout';
+import { defaultLayout, parseLayoutPreferences, persistedPreferences, toggleFocus, togglePanel } from './layout';
 import type { LayoutState, Panel } from './layout';
 
 const layoutKey = 'hactu8-layout';
@@ -31,14 +31,15 @@ function loadLayout(): LayoutState {
 function AppLayout() {
     const [layoutState, setLayoutState] = useState(loadLayout);
     const { panels: layout, focus } = layoutState;
+    const savedJson = JSON.stringify(persistedPreferences(layoutState));
 
     useEffect(() => {
         try {
-            localStorage.setItem(layoutKey, JSON.stringify(layout));
+            localStorage.setItem(layoutKey, savedJson);
         } catch (error) {
             console.error('Unable to save layout preferences:', error);
         }
-    }, [layout]);
+    }, [savedJson]);
 
     const changePanel = (panel: Panel) => setLayoutState(current => togglePanel(current, panel));
     const controls = { focus, onToggleFocus: () => setLayoutState(toggleFocus) };
@@ -47,15 +48,15 @@ function AppLayout() {
         <div className="app-shell">
             <Header compact={focus} />
             <div className={`app-body${focus ? ' focus-mode' : ''}`}>
-                <Sidebar collapsed={focus || layout.navigation} onToggle={() => changePanel('navigation')} />
+                <Sidebar collapsed={layout.navigation} onToggle={() => changePanel('navigation')} />
                 <div className="app-content">
                     <main className="app-main">
                         <Routes>
                             <Route path="/" element={<Navigate to="/learn" replace />} />
-                            <Route path="/learn" element={<Learn collapsed={focus || layout.learning}
+                            <Route path="/learn" element={<Learn collapsed={layout.learning}
                                 onToggle={() => changePanel('learning')} controls={controls} />} />
                             <Route path="/run" element={<Run controls={controls} />} />
-                            <Route path="/results" element={<Results collapsed={focus || layout.results}
+                            <Route path="/results" element={<Results collapsed={layout.results}
                                 onToggle={() => changePanel('results')}
                                 controls={controls} />} />
                             <Route path="/reports" element={<Reports controls={controls} />} />

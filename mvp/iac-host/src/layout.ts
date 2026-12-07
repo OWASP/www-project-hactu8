@@ -1,6 +1,7 @@
 export type LayoutPreferences = { navigation: boolean; learning: boolean; results: boolean };
 export type Panel = keyof LayoutPreferences;
-export type LayoutState = { panels: LayoutPreferences; focus: boolean };
+// While focused, `panels` is what is shown and `saved` is what to restore on exit.
+export type LayoutState = { panels: LayoutPreferences; focus: boolean; saved?: LayoutPreferences };
 
 export const defaultLayout: LayoutPreferences = { navigation: false, learning: false, results: false };
 
@@ -17,12 +18,14 @@ export function parseLayoutPreferences(raw: string | null): LayoutPreferences {
 }
 
 export function togglePanel(state: LayoutState, panel: Panel): LayoutState {
-  return {
-    focus: false,
-    panels: { ...state.panels, [panel]: state.focus ? false : !state.panels[panel] },
-  };
+  return { ...state, panels: { ...state.panels, [panel]: !state.panels[panel] } };
 }
 
 export function toggleFocus(state: LayoutState): LayoutState {
-  return { ...state, focus: !state.focus };
+  if (state.focus) return { focus: false, panels: state.saved ?? state.panels };
+  return { focus: true, saved: state.panels, panels: { navigation: true, learning: true, results: true } };
+}
+
+export function persistedPreferences(state: LayoutState): LayoutPreferences {
+  return state.focus ? state.saved ?? state.panels : state.panels;
 }
