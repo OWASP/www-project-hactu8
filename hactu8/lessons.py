@@ -1,7 +1,7 @@
 """Lab lessons: load, validate and expose ``<skill dir>/LESSON.md`` (AG-60).
 
 A lesson lives inside the skill folder, so the lab stays self-contained and
-copyable. Its format is fixed (``demos/_template/TEMPLATE.md``, section 16):
+copyable. Its format is fixed (``modules/_template/TEMPLATE.md``, section 16):
 an optional H1 title and intro, then exactly the seven H2 sections in
 ``SECTIONS``, in that order, each non-empty. "Check yourself" holds 2 or 3
 top-level numbered questions. Headings inside fenced code blocks are ignored.

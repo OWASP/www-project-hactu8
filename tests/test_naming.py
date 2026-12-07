@@ -112,6 +112,24 @@ class RetiredNameTest(unittest.TestCase):
         self.assertEqual(bad, [], "retired name outside the history records (use Lamb, Big Field Jumpers Co., "
                          "bigfield.example or Barb Fell; see docs/persona.md):\n" + "\n".join(bad))
 
+    def test_no_old_module_paths_in_active_files(self):
+        old_paths = re.compile(r"demos/|run_demo\.py|llm05_demo|OWASP_DEMO_PLAN")
+        allowed = {"README.md", "hactu8/catalog.py", "tests/test_core.py", SELF}
+        bad = []
+        for rel in tracked_files():
+            if rel in allowed or rel.startswith(HISTORY_PREFIXES) or rel.startswith("modules/e2e/results/"):
+                continue
+            path = ROOT / rel
+            if not path.is_file() or path.is_symlink():
+                continue
+            data = path.read_bytes()
+            if b"\0" in data[:8192]:
+                continue
+            for number, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+                if old_paths.search(line):
+                    bad.append(f"{rel}:{number}")
+        self.assertEqual(bad, [], "old module paths in active files:\n" + "\n".join(bad))
+
     def test_rule_both_directions(self):
         for line in ("Billy, Goat & Co.'s ops assistant", "billy-stock", "BILLY_NAME", "\\nBilly:",
                      "Goat & Co.", "Goat &amp; Co. newsletter", "the goat & co\\. vpn client",

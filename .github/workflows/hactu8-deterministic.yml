@@ -51,7 +51,7 @@ jobs:
         if: success() || failure()
         run: |
           failed=0
-          for tests in demos/*/*/tests; do
+          for tests in modules/*/*/tests; do
             echo "::group::${tests%/tests}"
             (cd "${tests%/tests}" && python -m unittest discover -s tests) || { failed=1; echo "::error::${tests%/tests}"; }
             echo "::endgroup::"

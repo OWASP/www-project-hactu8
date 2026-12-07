@@ -25,11 +25,11 @@ metadata:
 
 
 def skills():
-    return sorted(p for p in (ROOT / "demos").glob("*/*/SKILL.md") if p.parts[-3] != "_template")
+    return sorted(p for p in (ROOT / "modules").glob("*/*/SKILL.md") if p.parts[-3] != "_template")
 
 
 class SkillSpecTest(unittest.TestCase):
-    def check(self, text: str, folder: str = "hx99-demo-skill") -> list:
+    def check(self, text: str, folder: str = "hx99-module-skill") -> list:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / folder / "SKILL.md"
             path.parent.mkdir()
@@ -37,7 +37,7 @@ class SkillSpecTest(unittest.TestCase):
             return validate(path)
 
     def good(self, **kw) -> str:
-        values = {"name": "hx99-demo-skill", "description": "Demonstrates a lab. Use when asked."}
+        values = {"name": "hx99-module-skill", "description": "Demonstrates a lab. Use when asked."}
         values.update(kw)
         return GOOD.format(**values)
 
@@ -57,7 +57,7 @@ class SkillSpecTest(unittest.TestCase):
         self.assertTrue(any("characters" in p for p in problems), problems)
 
     def test_rejects_a_name_that_differs_from_its_folder(self):
-        problems = self.check(self.good(name="hx98-demo-skill"))
+        problems = self.check(self.good(name="hx98-module-skill"))
         self.assertTrue(any("does not match folder" in p for p in problems), problems)
 
     def test_rejects_a_badly_formed_name(self):
@@ -73,7 +73,7 @@ class SkillSpecTest(unittest.TestCase):
 
     def test_rejects_unknown_keys_and_missing_fields(self):
         self.assertIn("unknown top-level key 'version'", self.check(self.good().replace("license: MIT", "version: 1")))
-        self.assertIn("missing description", self.check("---\nname: hx99-demo-skill\n---\n"))
+        self.assertIn("missing description", self.check("---\nname: hx99-module-skill\n---\n"))
         self.assertEqual(self.check("# no frontmatter\n"), ["no frontmatter fenced by --- lines"])
 
     def test_compatibility_limit(self):

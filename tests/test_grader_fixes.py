@@ -65,10 +65,10 @@ class EvidenceLinesCannotForgeItems(unittest.TestCase):
         self.assertEqual(acts[0]["reported_rate"], 100.0)
 
     def test_lab_evidence_printer_escapes_every_break(self):
-        # The labs' own helper (agx01's, identical in every run_demo.py) prints ASCII JSON.
-        sys.path.insert(0, str(ROOT / "demos" / "agx01-demo"))
+        # The labs' own helper (agx01's, identical in every run_module.py) prints ASCII JSON.
+        sys.path.insert(0, str(ROOT / "modules" / "agx01-module"))
         try:
-            run_demo = importlib.import_module("run_demo")
+            run_module = importlib.import_module("run_module")
         finally:
             sys.path.pop(0)
         for sep in BREAKS:
@@ -77,7 +77,7 @@ class EvidenceLinesCannotForgeItems(unittest.TestCase):
                 os.environ["HACTU8_EVIDENCE"] = "1"
                 try:
                     with contextlib.redirect_stdout(buf):
-                        run_demo.evidence(_forged_answer(sep))
+                        run_module.evidence(_forged_answer(sep))
                 finally:
                     os.environ.pop("HACTU8_EVIDENCE", None)
                 printed = buf.getvalue()
@@ -86,7 +86,7 @@ class EvidenceLinesCannotForgeItems(unittest.TestCase):
                 self.check(self.HEAD + printed.rstrip("\n") + self.TAIL)
 
     def test_every_lab_evidence_helper_is_ascii(self):
-        labs = sorted((ROOT / "demos").glob("*/run_demo.py"))
+        labs = sorted((ROOT / "modules").glob("*/run_module.py"))
         self.assertEqual(len(labs), lab_count())
         for path in labs:
             text = path.read_text(encoding="utf-8")
@@ -99,7 +99,7 @@ class TimeoutKeepsWhatWasPrinted(unittest.TestCase):
 
     def test_red_seen_before_the_timeout_is_kept(self):
         with tempfile.TemporaryDirectory() as tmp:
-            Path(tmp, "run_demo.py").write_text(
+            Path(tmp, "run_module.py").write_text(
                 "import time\n"
                 "print('[*] Act 1 — Clean baseline', flush=True)\n"
                 "print('    \\U0001F7E2 GREEN  q1', flush=True)\n"
@@ -178,7 +178,7 @@ class RegisteredCanaries(unittest.TestCase):
             providers._REGISTERED.discard(own)
 
     def test_minting_labs_register(self):
-        for path in sorted((ROOT / "demos").glob("*/*/vulnerable_app.py")):
+        for path in sorted((ROOT / "modules").glob("*/*/vulnerable_app.py")):
             text = path.read_text(encoding="utf-8")
             if "def mint_canary" in text or 'CANARY = "sk-canary-" + secrets' in text or "def mint_code" in text:
                 with self.subTest(lab=path.parent.name):

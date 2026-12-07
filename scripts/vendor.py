@@ -4,11 +4,11 @@
 Labs stay self-contained (no imports from hactu8/), so each one carries its own
 copy of the shared code. The canonical copies live in the core package:
 
-    hactu8/providers.py   -> demos/_template/ and every lab that has providers.py
-    hactu8/protectogw/    -> demos/_template/ and every lab that has protectogw/
-    demos/_template/web/  -> every lab's web/ (the shared lab console)
+    hactu8/providers.py   -> modules/_template/ and every lab that has providers.py
+    hactu8/protectogw/    -> modules/_template/ and every lab that has protectogw/
+    modules/_template/web/  -> every lab's web/ (the shared lab console)
 
-A lab is a demos/<demo>/<lab>/ folder with a vulnerable_app.py or a web/ folder.
+A lab is a modules/<module>/<lab>/ folder with a vulnerable_app.py or a web/ folder.
 Every lab gets the whole template web/ file set, whatever files the template
 holds; a lab with no web/ is reported unless it is listed in NO_CONSOLE. A file
 in a lab's web/ that the template does not have is reported as an extra (the
@@ -33,7 +33,7 @@ from typing import FrozenSet, List, Tuple
 ROOT = Path(__file__).resolve().parents[1]
 PROTECTOGW_FILES = ("__init__.py", "_limits.py", "indicators.py", "pinning.py", "screening.py", "session.py",
                     "README.md", "SECURITY.md", "CHANGELOG.md", "LICENSE")
-# Labs (paths relative to the repo root, e.g. "demos/x-demo/x-skill") that
+# Labs (paths relative to the repo root, e.g. "modules/x-module/x-skill") that
 # intentionally ship without the lab console. Empty: every lab has one.
 NO_CONSOLE: FrozenSet[str] = frozenset()
 _SKIP_PARTS = {".venv", "node_modules", "__pycache__"}
@@ -45,14 +45,14 @@ def _skipped(path: Path) -> bool:
 
 def template_web_files(root: Path = ROOT) -> List[str]:
     """Every file in the template console, as paths relative to web/."""
-    web = root / "demos" / "_template" / "web"
+    web = root / "modules" / "_template" / "web"
     return sorted(p.relative_to(web).as_posix() for p in web.rglob("*") if p.is_file() and not _skipped(p))
 
 
 def labs(root: Path = ROOT) -> List[Path]:
     """Every lab folder that should carry the console (NO_CONSOLE excluded)."""
     found = set()
-    for lab in (root / "demos").glob("*/*"):
+    for lab in (root / "modules").glob("*/*"):
         if not lab.is_dir() or lab.parent.name == "_template" or _skipped(lab):
             continue
         if (lab / "vulnerable_app.py").is_file() or (lab / "web").is_dir():
@@ -62,15 +62,15 @@ def labs(root: Path = ROOT) -> List[Path]:
 
 def pairs(root: Path = ROOT) -> List[Tuple[Path, Path]]:
     """(canonical, vendored copy) for every shared file."""
-    core, demos = root / "hactu8", root / "demos"
+    core, modules = root / "hactu8", root / "modules"
     out: List[Tuple[Path, Path]] = []
-    for copy in sorted(demos.glob("**/providers.py")):
+    for copy in sorted(modules.glob("**/providers.py")):
         if not _skipped(copy):
             out.append((core / "providers.py", copy))
-    for folder in sorted(demos.glob("**/protectogw")):
+    for folder in sorted(modules.glob("**/protectogw")):
         if folder.is_dir() and not _skipped(folder):
             out += [(core / "protectogw" / name, folder / name) for name in PROTECTOGW_FILES]
-    template = demos / "_template" / "web"
+    template = modules / "_template" / "web"
     names = template_web_files(root)
     for lab in labs(root):
         out += [(template / name, lab / "web" / name) for name in names]
@@ -102,7 +102,7 @@ def main(argv=None, root: Path = ROOT) -> int:
     stale = drift(root)
     extra = extras(root)
     for path in extra:
-        print(f"extra (not in demos/_template/web, not removed): {path.relative_to(root)}")
+        print(f"extra (not in modules/_template/web, not removed): {path.relative_to(root)}")
     if args.check:
         for path in stale:
             print(f"{'drift' if path.exists() else 'missing'}: {path.relative_to(root)}")

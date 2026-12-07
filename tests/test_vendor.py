@@ -21,7 +21,7 @@ class VendorWebSyncTest(unittest.TestCase):
         self.root = Path(self._tmp.name)
         (self.root / "hactu8").mkdir()
         for name, text in TEMPLATE.items():
-            self.write(f"demos/_template/web/{name}", text)
+            self.write(f"modules/_template/web/{name}", text)
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -42,54 +42,54 @@ class VendorWebSyncTest(unittest.TestCase):
             self.write(f"{lab}/web/{name}", text)
 
     def test_complete_labs_pass(self):
-        self.complete_lab("demos/a-demo/a-skill")
-        self.write("demos/a-demo/a-skill/vulnerable_app.py", "")
+        self.complete_lab("modules/a-module/a-skill")
+        self.write("modules/a-module/a-skill/vulnerable_app.py", "")
         self.assertEqual(self.run_vendor("--check")[0], 0)
 
     def test_web_without_app_js_is_checked(self):
-        self.write("demos/b-demo/b-skill/web/index.html", "<html>")
-        self.write("demos/b-demo/b-skill/web/styles.css", "/* old */")
+        self.write("modules/b-module/b-skill/web/index.html", "<html>")
+        self.write("modules/b-module/b-skill/web/styles.css", "/* old */")
         rc, out = self.run_vendor("--check")
         self.assertEqual(rc, 1)
-        self.assertIn("missing: demos/b-demo/b-skill/web/app.js", out)
-        self.assertIn("drift: demos/b-demo/b-skill/web/styles.css", out)
+        self.assertIn("missing: modules/b-module/b-skill/web/app.js", out)
+        self.assertIn("drift: modules/b-module/b-skill/web/styles.css", out)
 
     def test_new_template_file_reaches_every_lab(self):
-        self.complete_lab("demos/a-demo/a-skill")
-        self.write("demos/_template/web/help.js", "// new")
+        self.complete_lab("modules/a-module/a-skill")
+        self.write("modules/_template/web/help.js", "// new")
         rc, out = self.run_vendor("--check")
         self.assertEqual(rc, 1)
-        self.assertIn("missing: demos/a-demo/a-skill/web/help.js", out)
+        self.assertIn("missing: modules/a-module/a-skill/web/help.js", out)
         self.assertEqual(self.run_vendor()[0], 0)
-        self.assertEqual((self.root / "demos/a-demo/a-skill/web/help.js").read_text(), "// new")
+        self.assertEqual((self.root / "modules/a-module/a-skill/web/help.js").read_text(), "// new")
         self.assertEqual(self.run_vendor("--check")[0], 0)
 
     def test_lab_without_web_is_flagged_and_filled(self):
-        self.write("demos/c-demo/c-skill/vulnerable_app.py", "")
+        self.write("modules/c-module/c-skill/vulnerable_app.py", "")
         rc, out = self.run_vendor("--check")
         self.assertEqual(rc, 1)
-        self.assertIn("missing: demos/c-demo/c-skill/web/index.html", out)
+        self.assertIn("missing: modules/c-module/c-skill/web/index.html", out)
         self.run_vendor()
         self.assertEqual(self.run_vendor("--check")[0], 0)
-        self.assertTrue((self.root / "demos/c-demo/c-skill/web/img/logo.svg").is_file())
+        self.assertTrue((self.root / "modules/c-module/c-skill/web/img/logo.svg").is_file())
 
     def test_intended_no_console_lab_is_skipped(self):
-        self.write("demos/c-demo/c-skill/vulnerable_app.py", "")
+        self.write("modules/c-module/c-skill/vulnerable_app.py", "")
         original = vendor.NO_CONSOLE
-        vendor.NO_CONSOLE = frozenset({"demos/c-demo/c-skill"})
+        vendor.NO_CONSOLE = frozenset({"modules/c-module/c-skill"})
         try:
             self.assertEqual(self.run_vendor("--check")[0], 0)
         finally:
             vendor.NO_CONSOLE = original
 
     def test_extra_lab_file_is_reported_not_deleted(self):
-        self.complete_lab("demos/a-demo/a-skill")
-        self.write("demos/a-demo/a-skill/web/extra.js", "x")
+        self.complete_lab("modules/a-module/a-skill")
+        self.write("modules/a-module/a-skill/web/extra.js", "x")
         rc, out = self.run_vendor("--check")
         self.assertEqual(rc, 1)
-        self.assertIn("extra (not in demos/_template/web, not removed): demos/a-demo/a-skill/web/extra.js", out)
+        self.assertIn("extra (not in modules/_template/web, not removed): modules/a-module/a-skill/web/extra.js", out)
         self.run_vendor()
-        self.assertTrue((self.root / "demos/a-demo/a-skill/web/extra.js").exists())
+        self.assertTrue((self.root / "modules/a-module/a-skill/web/extra.js").exists())
 
 
 if __name__ == "__main__":

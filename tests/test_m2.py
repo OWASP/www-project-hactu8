@@ -267,7 +267,7 @@ class EvidenceTest(unittest.TestCase):
 
     def test_default_output_unchanged(self):
         env = {k: v for k, v in os.environ.items() if k != "HACTU8_EVIDENCE"}
-        out = subprocess.run([sys.executable, "run_demo.py"], cwd=ROOT / "demos" / "owasp-llm01-demo",
+        out = subprocess.run([sys.executable, "run_module.py"], cwd=ROOT / "modules" / "owasp-llm01-module",
                              capture_output=True, text=True, encoding="utf-8", env=env).stdout
         self.assertNotIn("evidence:", out)
 

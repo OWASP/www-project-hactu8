@@ -15,8 +15,8 @@
 **/dist
 **/.DS_Store
 *.egg-info
-demos/e2e
-demos/**/presentation
+modules/e2e
+modules/**/presentation
 spikes/legacy
 spikes/platform-ux
 mvp/iac-copilot-api

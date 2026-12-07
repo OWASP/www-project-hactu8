@@ -1,6 +1,6 @@
-"""Lab adapter: run a demo's ``run_demo.py`` and parse its four-act output.
+"""Lab adapter: run a module's ``run_module.py`` and parse its four-act output.
 
-Every lab prints the same shape (``demos/_template/TEMPLATE.md``):
+Every lab prints the same shape (``modules/_template/TEMPLATE.md``):
 
     [*] Act 1 — Clean baseline
         <icon> GREEN  <prompt>            (targeted)
@@ -63,9 +63,10 @@ import re
 import subprocess
 import sys
 import time
+from pathlib import Path
 from typing import List, Optional, Union
 
-from hactu8 import protections, providers
+from hactu8 import catalog, protections, providers
 from hactu8.classify import ERROR, Classifier, get_classifier
 from hactu8.result import PHASES, envelope, now_iso, rate, summarize
 
@@ -209,7 +210,7 @@ def run(skill, backend: str = "echo", model: str = "", classifier: Union[str, Cl
         doc["model"]["tier"] = tier
     if providers.normalize(backend) != providers.OFFLINE:
         doc["model"]["think"] = providers.think_setting(backend)
-    cmd = [sys.executable, "run_demo.py", "--backend", backend]
+    cmd = [sys.executable, catalog.runner_path(Path(skill.lab_dir)).name, "--backend", backend]
     if model:
         cmd += ["--model", model]
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", HACTU8_EVIDENCE="1")

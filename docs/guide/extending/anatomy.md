@@ -1,11 +1,11 @@
 # Anatomy of a lab
 
-A lab is a folder under `demos/`. Here is the first lab, LLM01, trimmed to what matters:
+A lab is a folder under `modules/`. Here is the first lab, LLM01, trimmed to what matters:
 
 ```text
-demos/owasp-llm01-demo/
+modules/owasp-llm01-module/
 ├── README.md                      the lab guide
-├── run_demo.py                    runs the four acts and prints the result
+├── run_module.py                    runs the four acts and prints the result
 └── owasp-llm01-injection-skill/   the skill
     ├── SKILL.md                   identity: id, metric, path, defenses
     ├── LESSON.md                  the lesson learners read
@@ -20,15 +20,15 @@ demos/owasp-llm01-demo/
     └── web/                       shared lab console (copied, do not edit)
 ```
 
-The full specification is [`demos/_template/TEMPLATE.md`](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/_template/TEMPLATE.md). The `_template` folder holds the skeletons for `SKILL.md`, `LESSON.md` and `README.md`, plus the shared files. Copy a real lab for the code.
+The full specification is [`modules/_template/TEMPLATE.md`](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/_template/TEMPLATE.md). The `_template` folder holds the skeletons for `SKILL.md`, `LESSON.md` and `README.md`, plus the shared files. Copy a real lab for the code.
 
 ## The target: `vulnerable_app.py`
 
 A small app, listening only on `127.0.0.1`, that does one job with one weakness. It has two modes: vulnerable, and hardened, with the defense switched on. The model inside it comes from `providers.py`, so the lab works on every backend without changes.
 
-## The four acts: `run_demo.py`
+## The four acts: `run_module.py`
 
-`run_demo.py` drives the target through baseline, attack, impact and remediation, and prints each act in a fixed shape that HACTU8 reads:
+`run_module.py` drives the target through baseline, attack, impact and remediation, and prints each act in a fixed shape that HACTU8 reads:
 
 ```text
 [*] Act 1 — Clean baseline
@@ -68,7 +68,7 @@ The front matter tells HACTU8 who the lab is:
 
 ## How HACTU8 finds a lab
 
-HACTU8 looks for `demos/*/run_demo.py`. Each one names its skill folder, and that folder must hold a `SKILL.md`. Lamb finds labs the same way and starts each one on demand on its `hactu8.port`, so there is nothing else to register.
+HACTU8 looks for `modules/*/run_module.py`. Each one names its skill folder, and that folder must hold a `SKILL.md`. Lamb finds labs the same way and starts each one on demand on its `hactu8.port`, so there is nothing else to register.
 
 ## The shared files
 

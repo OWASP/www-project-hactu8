@@ -4,7 +4,7 @@
   "ignores": [
     "**/node_modules/**",
     ".venv/**",
-    "demos/**/assets/!(*.README).md",
+    "modules/**/assets/!(*.README).md",
     // Retrieval and prompt data for the targets, not documents.
     "hactu8/lamb/okf_bundle/**",
     "mvp/iac-copilot-api/canned_projects/**/instructions.md",

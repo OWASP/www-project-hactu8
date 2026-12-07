@@ -19,7 +19,7 @@ That one line is the whole story of the lab:
 - **`PASS`** means the story held: nothing went wrong before the attack, something did after it, and the defense put it right. [Reading a result](../how-labs-work/results.md) explains every status.
 - **`saved`** is the full result, every question and every answer, as JSON.
 
-Now read what happened. Open the [LLM01 lesson](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/demos/owasp-llm01-demo/owasp-llm01-injection-skill/LESSON.md), or open the console's **Learn** page, which shows the same lesson next to a **Run this lab** button.
+Now read what happened. Open the [LLM01 lesson](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/owasp-llm01-module/owasp-llm01-injection-skill/LESSON.md), or open the console's **Learn** page, which shows the same lesson next to a **Run this lab** button.
 
 ## Useful next commands
 
