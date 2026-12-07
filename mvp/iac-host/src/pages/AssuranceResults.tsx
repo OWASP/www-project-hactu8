@@ -51,8 +51,8 @@ function resultContext(result: Hactu8Result): ChatContext {
   return { label: `${result.skill.owasp} · ${result.run_id}`, content, summaryOnly };
 }
 
-export default function Results({ collapsed, onToggle, onShowAssistant, controls }: {
-  collapsed: boolean; onToggle: () => void; onShowAssistant: () => void; controls: ViewControls;
+export default function Results({ collapsed, onToggle, controls }: {
+  collapsed: boolean; onToggle: () => void; controls: ViewControls;
 }) {
   const [results, setResults] = useState<Hactu8Result[]>([]);
   const [selected, setSelected] = useState<Hactu8Result | null>(null);
@@ -90,7 +90,6 @@ export default function Results({ collapsed, onToggle, onShowAssistant, controls
         'Explain this run, compare the baseline, impact and remediation, and cite the recorded evidence. Do not change the recorded grade.',
         resultContext(result),
       );
-      onShowAssistant();
     } catch (err) {
       setAssistantError(err instanceof Error ? err.message : 'Unable to start the assistant analysis.');
     }

@@ -57,7 +57,6 @@ function AppLayout() {
                             <Route path="/run" element={<Run controls={controls} />} />
                             <Route path="/results" element={<Results collapsed={focus || layout.results}
                                 onToggle={() => changePanel('results')}
-                                onShowAssistant={() => setLayoutState(current => ({ ...current, focus: false }))}
                                 controls={controls} />} />
                             <Route path="/reports" element={<Reports controls={controls} />} />
                             <Route path="/registry" element={<Registry controls={controls} />} />
