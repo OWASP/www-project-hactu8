@@ -5,113 +5,55 @@ title: OWASP HACTU8
 tags: hactu8-tag
 level: 2
 type: code
-pitch: Preparing for autonomous systems at scale — OWASP HACTU8 is a security testing platform for robotics, IoT, and connected devices, combining LLM-driven automation with OWASP frameworks to support ethical hackers and security professionals.
+pitch: OWASP HACTU8 helps security teams test AI systems, verify defenses, and build practical skills.
 
 ---
 
-## Overview
+## AI security testing and assurance
 
-HACTU8 is an OWASP Incubator Project focused on advancing security testing for modern, interconnected systems. The platform supports ethical hacking, validation, and assurance across environments that combine artificial intelligence, Internet of Things (IoT), robotics, and distributed software systems.
+OWASP HACTU8 helps security teams test AI systems, verify defenses, and build
+practical skills. The Intelligence Assurance Center (IAC) gives penetration
+testers, red teams, defenders, and learners a shared catalog for evaluating AI
+assistants, agents, and the tools they use.
 
-HACTU8 takes a holistic, system-level approach to security testing, incorporating agent-based systems, Model Context Protocol (MCP)-enabled integrations, and extensible architectures for autonomous and embedded environments. The platform enables testing across AI agents, robotic systems, edge devices, and consumer technologies, supporting modular and interoperable security tooling aligned with emerging AI execution models.
+## Two ways to use IAC
 
----
+- **Pen Test Mode.** Use **Run** to select a module and model for an authorized
+  assessment. Review the evidence in **Results**, compare what happened before
+  and after mitigation, and export a report in Markdown, HTML, or SARIF.
+  [Run an assessment](https://github.com/OWASP/www-project-hactu8/blob/main/docs/guide/your-organization/README.md).
+- **Learning Mode.** Use **Learn** to work through guided labs with a fictional
+  AI assistant named Lamb. The learning path builds from single-model risks to
+  agentic systems, then covers commerce and scoring.
+  [Explore the learning path](https://github.com/OWASP/www-project-hactu8/blob/main/docs/guide/learning-path/README.md).
 
-## Objectives
+## Project goals
 
-- Provide a structured platform for testing AI-enabled, IoT, and autonomous systems  
-- Enable ethical hacking and security validation of complex, interconnected environments  
-- Support modular, extensible security tooling and orchestration  
-- Promote secure design and implementation practices for emerging technologies  
-- Foster community collaboration and research in next-generation security testing  
+- **Make AI security assessments repeatable.** Use consistent tests and record
+  the evidence behind each finding.
+- **Verify defenses on retest.** Run the same checks after applying a mitigation
+  and show where it holds or falls short.
+- **Build practical AI security skills.** Connect hands-on exercises to the OWASP
+  Top 10 for LLM Applications and the OWASP Top 10 for Agentic Applications.
+- **Grow an open catalog.** Help contributors add tests, lessons, and defenses
+  as AI systems and their risks evolve.
 
----
+## Phase 1 status
 
-## Key Features
+**December 2026.** The Phase 1 MVP includes 59 modules, including coverage of
+LLM and agentic application risks, tool and gateway security, and agent
+payments. The guided labs use a fictional local environment and synthetic data.
 
-- AI-Driven Testing  
-  Leverage generative AI and machine learning techniques to simulate attack scenarios and identify vulnerabilities  
+The MVP demo is planned for December 11, 2026. The
+[roadmap](https://owasp.org/projects/hactu8?tab=roadmap) tracks the running MVP,
+demo, and container deployment milestones. For installation and the first run,
+see the [HACTU8 guide](https://github.com/OWASP/www-project-hactu8/blob/main/docs/guide/README.md).
 
-- Agent-Based Execution  
-  Support testing of AI agents and autonomous workflows, including multi-agent interactions and decision chains  
+## Future scope
 
-- MCP Integration Support  
-  Enable interoperability through Model Context Protocol (MCP)-compatible interfaces for context sharing and tool orchestration  
-
-- System & Device Coverage  
-  Assess security across IoT devices, robotics platforms, embedded systems, edge environments, and distributed services  
-
-- Extensible Architecture  
-  Provide plugin-based mechanisms for integrating tools, attack modules, and test scenarios  
-
-- Modular Framework  
-  Allow independent development and integration of testing components for flexibility and scalability  
-
----
-
-## Scope
-
-HACTU8 focuses on security testing across:
-
-- Artificial intelligence systems and AI agents  
-- IoT ecosystems and connected devices  
-- Robotics and autonomous systems  
-- Edge and embedded environments  
-- Distributed and agent-orchestrated systems (including MCP-enabled architectures)  
-
----
-
-## Current Status
-
-Phase 1, a core harness MVP, is due for a demo on 2026-12-11. It has 49 labs
-covering the OWASP Top 10 for LLM Applications 2026, the OWASP Top 10 for
-Agentic Applications 2026, nine gateway labs and twenty extended attack
-labs. Each lab runs a baseline, an attack, its impact and a remediation
-against HACTU8 Lamb, a deliberately vulnerable assistant bound to the local
-machine. Payloads are benign-effect: the only effect is a fictional canary or a simulated local action. See
-[Project Status](https://github.com/OWASP/www-project-hactu8/wiki/Project-Status).
-
----
-
-## Roadmap
-
-### Phase 1: Research and Planning
-
-- Define requirements for AI, IoT, and autonomous system security testing  
-- Identify relevant attack surfaces and threat models  
-- Establish architecture for modular and extensible design  
-
-### Phase 2: Platform Development
-
-- Develop modular tools for AI-driven security testing  
-- Implement agent-based execution models for orchestration  
-- Introduce MCP-compatible integrations for interoperability and context sharing  
-- Extend testing scenarios to robotics, edge, and embedded environments  
-
-### Phase 3: Testing and Validation
-
-- Conduct real-world testing across AI, IoT, and autonomous systems  
-- Validate effectiveness of agent-based and AI-assisted testing approaches  
-- Refine tools and methodologies based on findings  
-
-### Phase 4: Documentation and Community Engagement
-
-- Publish documentation, guides, and best practices  
-- Encourage contributions from security researchers and developers  
-- Collaborate with OWASP and the broader security community  
-
----
-
-## Emerging Focus: Agents and Extensibility
-
-HACTU8 continues to evolve to address:
-
-- AI agents and autonomous workflows  
-- Model Context Protocol (MCP)-enabled interoperability  
-- Extensible plugin architectures for tools, tests, and attack modules  
-- Robotics, edge systems, and constrained embedded devices  
-
-This reflects the growing importance of non-human identities and autonomous systems in modern security environments.
+The project plans to expand interoperability through the Model Context Protocol
+(MCP) and make it easier to contribute new tests and integrations. Robotics,
+IoT, and edge and embedded systems remain areas for future coverage.
 
 ---
 

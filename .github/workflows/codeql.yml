@@ -1,7 +1,7 @@
 # Code scanning: CodeQL over the Python core and the TypeScript console on every
 # push and pull request to the phase1 branches, and weekly. Results go to the
 # repository's Security tab (code scanning alerts); no repository settings change.
-# demos/ is excluded: the labs are deliberately vulnerable. Lamb (hactu8/lamb) is a
+# modules/ is excluded: the labs are deliberately vulnerable. Lamb (hactu8/lamb) is a
 # deliberate target too, so an alert there is triaged against SECURITY.md first.
 name: CodeQL
 
@@ -44,7 +44,7 @@ jobs:
           config: |
             paths-ignore:
               # The labs are vulnerable on purpose (SECURITY.md) and hold vendored copies of hactu8/.
-              - "demos/**"
+              - "modules/**"
               - "**/node_modules/**"
               - "**/dist/**"
       - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3

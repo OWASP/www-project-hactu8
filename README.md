@@ -17,7 +17,7 @@ Phase 1 MVP, demo on 2026-12-11. See the wiki:
 
 ```text
 hactu8/     Core: catalog, runner, classifiers, router, providers, API, reports, Lamb, result schema, CLI
-demos/      Self-contained labs (LLM01-10, ASI01-10, AGX01-09, HX01-30), each a portable skill
+modules/    Self-contained labs (LLM01-10, ASI01-10, AGX01-09, HX01-30), each a portable skill
 tests/      Core tests
 mvp/        IAC console and supporting services
 spikes/     Early platform UX and legacy skills
@@ -40,6 +40,7 @@ cd www-project-hactu8
 python3 -m hactu8 list           # 59 skills mapped to the OWASP 2026 lists
 python3 -m hactu8 run llm01      # baseline -> attack -> impact -> remediation
 python3 -m hactu8 run all        # every skill
+python3 -m hactu8 menu           # choose a module interactively
 python3 -m hactu8 coverage       # known attack techniques: attack and defense, attack only, no lab yet
 python3 -m hactu8 defenses       # each defense, what it covers, and bench and lab evidence that it works
 python3 -m hactu8 results        # stored runs (.hactu8/results)
@@ -74,7 +75,11 @@ Shared lab code (`providers.py`, `protectogw/`) has one canonical copy in `hactu
 
 Results follow [`hactu8/schemas/result.schema.json`](hactu8/schemas/result.schema.json). Run the tests with `python -m unittest discover -s tests -t .`.
 
-Each lab also runs on its own; see [demos/README.md](demos/README.md).
+Each lab also runs on its own; see [modules/README.md](modules/README.md).
+
+The former `demos/<name>-demo/run_demo.py` paths are now `modules/<name>-module/run_module.py`. Update scripts and bookmarks; the old paths are not retained. The CLI accepts legacy folder names and existing saved results remain readable.
+
+Local Seen on rankings are tied to the module's code fingerprint, so runs recorded before this rename no longer count until the module is run again.
 
 ## HACTU8 Lamb
 

@@ -5,7 +5,7 @@ plugins:
 # Lab fixtures contain YAML and Liquid examples for the training harness.
 # Keep them outside the public site build.
 exclude:
-  - demos/
+  - modules/
   - Gemfile
   - Gemfile.lock
   - node_modules

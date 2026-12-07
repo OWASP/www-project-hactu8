@@ -175,6 +175,19 @@ def _audit(command: str, args, backend: str, refused: bool, **extra) -> None:
                 outcome="refused" if refused else "approved", **extra)
 
 
+def _print_run_banner() -> None:
+    print(
+        "\n"
+        "    |   |  /\\    ___   _____  |   |   ___\n"
+        "    |   | /  \\  / __|    |    |   |  |   |\n"
+        "    |---| |  |  | |      |    |   |  |___|\n"
+        "    |   | |--|  | |__    |    |   |  |   |\n"
+        "    |   | |  |  \\___|    |     \\___/  \\___/\n"
+        "                  HACTU8:CLI\n"
+        "       OWASP AI Security Module Runner\n"
+    )
+
+
 def cmd_run(args) -> int:
     ids = [s.id for s in catalog.discover()] if args.skills == ["all"] else args.skills
     failed = 0
@@ -198,6 +211,8 @@ def cmd_run(args) -> int:
     if notice and not args.confirm_spend:
         print(notice + " Re-run with --confirm-spend.", file=sys.stderr)
         return 2
+    if not args.json and getattr(args, "show_banner", True):
+        _print_run_banner()
     for skill_id in ids:
         try:
             skill = catalog.get(skill_id)
@@ -222,6 +237,62 @@ def cmd_run(args) -> int:
     elif len(ids) > 1:
         print(f"\n{len(ids) - failed}/{len(ids)} passed")
     return 1 if failed else 0
+
+
+def cmd_menu(args) -> int:
+    skills = catalog.discover()
+    if not skills:
+        print("error: no modules found", file=sys.stderr)
+        return 1
+
+    _print_run_banner()
+    print("Available modules:")
+    for number, skill in enumerate(skills, start=1):
+        print(f"  {number:>2}. {skill.id.upper():<6} {skill.risk}")
+    print(f"   a. Run all {len(skills)} modules")
+    print("   q. Quit")
+
+    while True:
+        try:
+            choice = input("Select by number or module ID: ").strip().lower()
+        except EOFError:
+            print("error: menu needs an interactive terminal; use 'hactu8 run <module>' instead.",
+                  file=sys.stderr)
+            return 2
+        except KeyboardInterrupt:
+            print("\nMenu cancelled.", file=sys.stderr)
+            return 130
+
+        if choice in ("q", "quit"):
+            return 0
+        if choice in ("a", "all"):
+            selected = ["all"]
+            break
+        try:
+            if choice.isdigit():
+                index = int(choice) - 1
+                if not 0 <= index < len(skills):
+                    raise IndexError
+                selected = [skills[index].id]
+            else:
+                selected = [catalog.get(choice).id]
+        except (IndexError, KeyError):
+            print(f"Invalid selection: {choice!r}. Choose a listed number, module ID, 'a', or 'q'.")
+            continue
+        break
+
+    run_args = argparse.Namespace(
+        skills=selected,
+        backend=args.backend,
+        model=args.model,
+        tier=args.tier,
+        classifier=args.classifier,
+        timeout=args.timeout,
+        confirm_spend=args.confirm_spend,
+        json=False,
+        show_banner=False,
+    )
+    return cmd_run(run_args)
 
 
 def cmd_results(args) -> int:
@@ -491,6 +562,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm-spend", action="store_true", help="allow a paid cloud backend")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_run)
+
+    p = sub.add_parser("menu", help="choose a module to run interactively", formatter_class=_BackendHelp)
+    p.add_argument("--backend", type=_backend_arg, default="", help="{backends} (default: from the router)")
+    p.add_argument("--model", type=_model_arg, default="")
+    p.add_argument("--tier", default="", help="router tier for the model under test: deterministic | local | cloud")
+    p.add_argument("--classifier", default="", help="keyword (default) | llm-judge | jev")
+    p.add_argument("--timeout", type=int, default=300)
+    p.add_argument("--confirm-spend", action="store_true", help="allow a paid cloud backend")
+    p.set_defaults(func=cmd_menu)
 
     p = sub.add_parser("results", help="list stored runs")
     p.add_argument("--json", action="store_true")

@@ -121,7 +121,7 @@ class ValidatorTest(unittest.TestCase):
 
 class RepoLessonTest(unittest.TestCase):
     def test_template_skeleton_is_valid(self):
-        lessons.load(ROOT / "demos" / "_template")
+        lessons.load(ROOT / "modules" / "_template")
 
     def test_every_present_lesson_is_valid(self):
         for skill in catalog.discover(ROOT):

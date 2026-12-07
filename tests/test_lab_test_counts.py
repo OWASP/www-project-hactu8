@@ -39,7 +39,7 @@ def counted(skill: Path) -> int:
 
 
 def claims():
-    for readme in sorted((ROOT / "demos").glob("*/README.md")):
+    for readme in sorted((ROOT / "modules").glob("*/README.md")):
         found = CLAIM.findall(readme.read_text(encoding="utf-8"))
         if found:
             yield readme.parent, [int(n) for n in found]
@@ -47,7 +47,7 @@ def claims():
 
 class ReadmeTestCounts(unittest.TestCase):
     def test_every_lab_claims_a_count(self):
-        labs = {p.parent.name for p in (ROOT / "demos").glob("*/run_demo.py")}
+        labs = {p.parent.name for p in (ROOT / "modules").glob("*/run_module.py")}
         self.assertEqual(len(labs), lab_count())
         self.assertEqual(labs, {lab.name for lab, _ in claims()})
 
