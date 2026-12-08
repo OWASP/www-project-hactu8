@@ -1026,6 +1026,7 @@ button:focus-visible {
 .lesson-section a { color: var(--iac-link); }
 .lesson-section code, .lesson-file { overflow-wrap: anywhere; background: var(--iac-code-bg); color: var(--iac-code-text); border-radius: 4px; padding: 1px 4px; font-size: 12px; }
 .lesson-section pre { background: var(--iac-code-bg); padding: 10px; border-radius: 6px; overflow: auto; }
+.story-fable-image { display: block; width: 100%; max-width: 720px; height: auto; margin: 12px auto 0; border-radius: 8px; }
 .learn-path > button { margin-bottom: 16px; }
 .learn-path > button + button { margin-top: -8px; }
 .story ul, .story ol { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
