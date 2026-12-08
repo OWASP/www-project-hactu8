@@ -10,10 +10,11 @@ import type { CopilotTab } from '../../types/copilot';
 interface Tab {
   id: CopilotTab;
   label: string;
-  featureFlag: 'assistMode' | 'owaspDocs' | 'projectDocs';
+  featureFlag?: 'assistMode' | 'owaspDocs' | 'projectDocs';
 }
 
 const tabs: Tab[] = [
+  { id: 'chat', label: 'Chat' },
   { id: 'assist', label: 'Assist', featureFlag: 'assistMode' },
   { id: 'owasp', label: 'OWASP', featureFlag: 'owaspDocs' },
   { id: 'project', label: 'Project', featureFlag: 'projectDocs' },
@@ -25,7 +26,7 @@ const CopilotTabs: React.FC = () => {
 
   // Filter tabs based on feature flags
   const visibleTabs = tabs.filter(
-    tab => flags.copilot?.[tab.featureFlag] !== false
+    tab => !tab.featureFlag || flags.copilot?.[tab.featureFlag] !== false
   );
 
   return (

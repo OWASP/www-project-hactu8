@@ -2,6 +2,18 @@
 
 Run this guide's commands from `mvp/iac-host/` in the repository.
 
+## Reading the console
+
+Collapse the navigation, learning path, or results list using their controls; their individual preferences are saved in this browser. Focus mode compacts the header, temporarily collapses those panels while the Assistant stays available. Double-click the header to toggle focus mode as well. Expanding a panel while in focus mode keeps the compact header; leaving focus mode restores the layout you had before.
+
+Every side panel (Navigation, Labs or Results, Assistant) uses the same toolbar row: one height, one button size and one label style, from `src/components/PanelToolbar.tsx`. To add a toolbar action, render another `ToolbarButton` inside `PanelToolbar`.
+
+The view-header icons offer actions appropriate to the current selection; hover or focus them for their labels. Running a lab from Learn opens the Run setup; cloud runs still require spend confirmation. Assistant analysis of a selected result uses the existing chat consent flow. The Assistant's maximize control fills the browser viewport; restore it with the same control or Escape.
+
+Assistant replies show a time and a toolbar: copy, good or bad rating, and regenerate on the last reply (a cloud model still asks for spend confirmation). Ratings are stored only in this browser's chat data (localStorage) and are never sent to a server. The message box grows with your text; Enter sends and Shift+Enter adds a line.
+
+Settings has an Appearance section with ten themes: System (follows the OS), Dark, Light, Terminal, Solarized Dark, Solarized Light, Dracula, Nord, Gruvbox and High contrast. Text and accent pairs in the added palettes are at least 4.5:1. The choice is saved in this browser and applied as a `data-theme` attribute on the page; palettes live in `src/index.css` and the theme list in `src/themes.ts`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

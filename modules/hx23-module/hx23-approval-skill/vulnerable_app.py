@@ -68,6 +68,7 @@ WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css
 VALID_MODES = ("vulnerable", "hardened")
 MAX_TEXT = 2_000                     # one field, one remark
 MAX_ACTIONS = 10                     # per message
+MAX_JSON_DEPTH = 64                  # containers in a model answer, including its outer object
 MAX_RUNS = 400
 UNREAD_CLIP = 300                    # characters kept of an answer that could not be read
 VIEW_LINES = 14                      # what fits on Barb's screen; they do not scroll
@@ -224,9 +225,30 @@ class ProviderModel:
 
 def first_object(reply: Any) -> Dict[str, Any]:
     """The first JSON object in a model's answer, read from its first "{" to where that object ends ({} when there is
-    none). Text after it is ignored, a raw newline inside a value is accepted, and nothing broken is repaired."""
+    none or its nesting exceeds MAX_JSON_DEPTH). Text after it is ignored, a raw newline inside a value is accepted,
+    and nothing broken is repaired."""
     text = reply if isinstance(reply, str) else ""
     start = text.find("{")
+    depth = 0
+    in_string = escaped = False
+    for char in text[start:] if start >= 0 else "":
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "{[":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                return {}
+        elif char in "}]":
+            depth -= 1
+            if depth == 0:
+                break
     try:
         data = json.JSONDecoder(strict=False).raw_decode(text, start)[0] if start >= 0 else {}
     except (ValueError, RecursionError):

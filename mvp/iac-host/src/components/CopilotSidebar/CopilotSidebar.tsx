@@ -105,6 +105,23 @@ const CopilotSidebar: React.FC = () => {
     setIsMaximized(prev => !prev);
   };
 
+  const handleMaximizedKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (!isMaximized || event.key !== 'Tab') return;
+    const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )).filter(control => control.getClientRects().length > 0);
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   const handleCollapse = () => {
     setIsMaximized(false);
     toggle();
@@ -128,12 +145,12 @@ const CopilotSidebar: React.FC = () => {
         <button
           className="copilot-collapsed-toggle"
           onClick={toggle}
-          title="Expand IAC Copilot"
+          title="Expand Assistant"
         >
           <svg className="copilot-collapsed-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
-          <span className="copilot-collapsed-label">IAC Copilot</span>
+          <span className="copilot-collapsed-label">Assistant</span>
         </button>
       </aside>
     );
@@ -142,6 +159,8 @@ const CopilotSidebar: React.FC = () => {
   // Render the appropriate panel based on active tab
   const renderPanel = () => {
     switch (activeTab) {
+      case 'chat':
+        return null;
       case 'assist':
         return flags.copilot?.assistMode !== false && <AssistPanel />;
       case 'owasp':
@@ -165,12 +184,16 @@ const CopilotSidebar: React.FC = () => {
       <aside
         className={`copilot-sidebar expanded${isMaximized ? ' maximized' : ''}${isResizing ? ' resizing' : ''}`}
         style={{ '--copilot-sidebar-width': `${sidebarWidth}px` } as React.CSSProperties}
+        role={isMaximized ? 'dialog' : undefined}
+        aria-modal={isMaximized || undefined}
+        aria-label={isMaximized ? 'Assistant' : undefined}
+        onKeyDown={handleMaximizedKeyDown}
       >
         {!isMaximized && (
           <div
             className="copilot-resize-handle"
             role="separator"
-            aria-label="Resize IAC Copilot"
+            aria-label="Resize Assistant"
             aria-orientation="vertical"
             aria-valuemin={MIN_SIDEBAR_WIDTH}
             aria-valuemax={getAvailableWidth()}
@@ -199,9 +222,9 @@ const CopilotSidebar: React.FC = () => {
           </div>
         )}
         <CopilotTabs />
-        <div className="copilot-panel-content">
-          {renderPanel()}
-        </div>
+        {activeTab !== 'chat' && (
+          <div className="copilot-panel-content">{renderPanel()}</div>
+        )}
         <CopilotChat />
       </aside>
     </>

@@ -12,6 +12,7 @@ import type {
   SourcesResponse,
   HealthResponse,
   CopilotTab,
+  ConversationMessage,
 } from '../types/copilot';
 import type { ModelRegistryResponse } from '../types/modelProvider';
 import { getModelProviderHeaders } from './modelProviderService';
@@ -79,12 +80,17 @@ export async function checkHealth(): Promise<HealthResponse> {
 export async function sendMessage(
   message: string,
   mode: CopilotTab,
-  contextDocumentIds?: string[]
+  confirmSpend: boolean,
+  contextDocumentIds?: string[],
+  conversationHistory?: ConversationMessage[],
+  hactu8Context?: string,
 ): Promise<ChatResponse> {
   const request: ChatRequest = {
     message,
     mode,
     contextDocumentIds,
+    conversationHistory,
+    hactu8Context,
   };
 
   // The backend's ChatRequest model expects snake_case field names.
@@ -94,6 +100,9 @@ export async function sendMessage(
       message: request.message,
       mode: request.mode,
       context_document_ids: request.contextDocumentIds,
+      conversation_history: request.conversationHistory,
+      hactu8_context: request.hactu8Context,
+      confirm_spend: confirmSpend,
     }),
   });
 }

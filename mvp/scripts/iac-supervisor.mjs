@@ -140,7 +140,8 @@ const services = [
       '8001',
     ],
     env: {
-      PYTHONPATH: path.join(ROOT, 'iac-copilot-api'),
+      PYTHONPATH: [path.join(ROOT, 'iac-copilot-api'), ROOT, path.dirname(ROOT)].join(path.delimiter),
+      HACTU8_HOME: path.resolve(path.dirname(ROOT), process.env.HACTU8_HOME || '.hactu8'),
       OWASP_REPOS_DISCOVER: '0',
     },
     waitFor: { type: 'tcp', host: '127.0.0.1', port: 8001 },

@@ -169,6 +169,11 @@ function main() {
     copyRecursive(src, dest);
   }
 
+  // Assistant spend controls share the HACTU8 core audit implementation.
+  const bundledCore = path.join(ROOT, 'hactu8');
+  const core = fs.existsSync(bundledCore) ? bundledCore : path.join(ROOT, '..', 'hactu8');
+  copyRecursive(core, path.join(RELEASE_DIR, 'hactu8'));
+
   writeLaunchers();
 
   const zipped = zipReleaseIfPossible();

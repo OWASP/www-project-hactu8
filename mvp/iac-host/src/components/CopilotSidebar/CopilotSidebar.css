@@ -53,10 +53,17 @@
   top: 0;
   right: 0;
   height: 100vh;
-  width: min(100vw, 960px);
+  width: 100vw;
+  box-sizing: border-box;
   flex-basis: auto;
   z-index: 40;
   box-shadow: -20px 0 40px rgba(0, 0, 0, 0.35);
+}
+
+.copilot-sidebar.maximized .copilot-chat-messages,
+.copilot-sidebar.maximized .copilot-chat-input {
+  padding-left: max(12px, calc((100% - 800px) / 2));
+  padding-right: max(12px, calc((100% - 800px) / 2));
 }
 
 @media (max-width: 900px) {
@@ -96,64 +103,8 @@
   width: 48px;
 }
 
-/* Header */
-.copilot-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  background-color: var(--iac-surface-elevated);
-  border-bottom: 1px solid var(--iac-border);
-  min-height: 48px;
-}
-
-.copilot-header-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--iac-text);
-  font-weight: 600;
-  font-size: 14px;
-  border-bottom: 2px solid var(--iac-underline);
-}
-
-.copilot-header-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--iac-accent);
-}
-
-.copilot-header-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.copilot-header-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none !important;
-  border-radius: 4px !important;
-  background: transparent !important;
-  color: var(--iac-text-secondary);
-  cursor: pointer;
-  transition: all 0.2s;
-  padding: 0 !important;
-  margin: 0;
-  box-sizing: border-box;
-}
-
-.copilot-header-btn:hover {
-  background-color: var(--iac-border) !important;
-  color: var(--iac-text);
-}
-
-.copilot-header-btn:focus,
-.copilot-header-btn:focus-visible {
-  outline: none !important;
-}
+/* Header: see .panel-toolbar in index.css */
+.copilot-sidebar .copilot-header { margin: 0; padding: 0 16px; background-color: var(--iac-surface-elevated); }
 
 /* Model provider banner */
 .copilot-provider-banner {
@@ -236,6 +187,104 @@
   outline: none !important;
   border: none !important;
   border-bottom: 2px solid var(--iac-accent) !important;
+}
+
+.copilot-examples {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.copilot-examples button {
+  text-align: left;
+  white-space: normal;
+  font-size: 12px;
+}
+
+.copilot-chat-list {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--iac-border);
+  color: var(--iac-text-secondary);
+  font-size: 12px;
+}
+
+.copilot-chat-list-heading,
+.copilot-chat-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copilot-chat-list-heading {
+  justify-content: space-between;
+}
+
+.copilot-chat-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.copilot-chat-list li .copilot-chat-list-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copilot-chat-list li button.selected {
+  border-color: var(--iac-accent);
+}
+
+.copilot-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.copilot-chat-list-title[aria-invalid="true"] {
+  border-color: var(--iac-error);
+}
+
+.copilot-context {
+  display: grid;
+  gap: 4px;
+  padding: 8px 12px;
+  color: var(--iac-text-secondary);
+  font-size: 12px;
+  border-top: 1px solid var(--iac-border);
+}
+
+.copilot-context select {
+  max-width: 100%;
+}
+
+.copilot-context-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.copilot-context-preview {
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.copilot-context-error {
+  color: #ef4444;
+  margin: 4px 12px;
+  font-size: 12px;
 }
 
 /* Panel Content */
@@ -517,6 +566,48 @@
   color: var(--iac-accent);
 }
 
+.copilot-message-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--iac-text-secondary);
+}
+
+.copilot-message.user .copilot-message-meta { color: inherit; opacity: .75; justify-content: flex-end; }
+.copilot-message-actions { display: inline-flex; gap: 2px; }
+.copilot-message-actions .toolbar-btn { width: 24px; height: 24px; }
+.copilot-message-actions .toolbar-btn[aria-pressed='true'] { color: var(--iac-accent); }
+
+.copilot-prompt-editor { display: flex; flex-direction: column; gap: 8px; }
+.copilot-prompt-editor textarea {
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid var(--iac-border);
+  border-radius: 6px;
+  background: var(--iac-surface);
+  color: var(--iac-text);
+  font: inherit;
+}
+.copilot-message.user .copilot-prompt-editor textarea { color: var(--iac-text); }
+.copilot-prompt-editor textarea:focus { outline: 2px solid var(--iac-accent); outline-offset: 1px; }
+.copilot-prompt-editor-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.copilot-prompt-editor-actions button {
+  padding: 5px 9px;
+  border: 1px solid var(--iac-border);
+  border-radius: 5px;
+  background: var(--iac-surface);
+  color: var(--iac-text);
+  font: inherit;
+  cursor: pointer;
+}
+.copilot-prompt-editor-actions button:disabled { opacity: .5; cursor: not-allowed; }
+
 /* Chat Input */
 .copilot-chat-input {
   display: flex;
@@ -526,8 +617,18 @@
   background-color: var(--iac-surface-elevated);
 }
 
-.copilot-chat-input input {
+.copilot-chat-input {
+  align-items: flex-end;
+}
+
+.copilot-chat-input textarea {
   flex: 1;
+  min-height: 40px;
+  max-height: 160px;
+  resize: none;
+  font-family: inherit;
+  line-height: 1.4;
+  box-sizing: border-box;
   padding: 10px 14px;
   border: 1px solid var(--iac-border);
   border-radius: 20px;
@@ -536,7 +637,7 @@
   font-size: 13px;
 }
 
-.copilot-chat-input input:focus {
+.copilot-chat-input textarea:focus {
   outline: none;
   border-color: var(--iac-accent);
 }
@@ -649,9 +750,9 @@
   box-sizing: border-box;
 }
 
-.copilot-collapsed-toggle:focus,
 .copilot-collapsed-toggle:focus-visible {
-  outline: none !important;
+  outline: 2px solid var(--iac-link) !important;
+  outline-offset: -2px;
 }
 
 .copilot-collapsed-icon {
@@ -666,6 +767,27 @@
   color: var(--iac-text-secondary);
   font-size: 12px;
   font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .copilot-sidebar.collapsed {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid var(--iac-border);
+  }
+
+  .copilot-sidebar.collapsed .copilot-collapsed-toggle {
+    flex-direction: row;
+    width: auto;
+    padding: 6px 12px !important;
+    gap: 8px;
+  }
+
+  .copilot-sidebar.collapsed .copilot-collapsed-label {
+    writing-mode: horizontal-tb;
+  }
 }
 
 /* Scrollbar */

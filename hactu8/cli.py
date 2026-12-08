@@ -176,16 +176,17 @@ def _audit(command: str, args, backend: str, refused: bool, **extra) -> None:
 
 
 def _print_run_banner() -> None:
-    print(
-        "\n"
-        "    |   |  /\\    ___   _____  |   |   ___\n"
-        "    |   | /  \\  / __|    |    |   |  |   |\n"
-        "    |---| |  |  | |      |    |   |  |___|\n"
-        "    |   | |--|  | |__    |    |   |  |   |\n"
-        "    |   | |  |  \\___|    |     \\___/  \\___/\n"
-        "                  HACTU8:CLI\n"
-        "       OWASP AI Security Module Runner\n"
-    )
+    print(r"""
+   _   _    _    ____ _____ _   _  ___  
+  | | | |  / \  / ___|_   _| | | |( _ ) 
+  | |_| | / _ \| |     | | | | | |/ _ \ 
+  |  _  |/ ___ \ |___  | | | |_| | (_) |
+  |_| |_/_/   \_\____| |_|  \___/ \___/ 
+
+               HACTU8:CLI
+     OWASP AI Security Module Runner
+""")
+
 
 
 def cmd_run(args) -> int:

@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { hactu8Api } from '../services/hactu8Api';
 import type { Hactu8Result } from '../services/hactu8Api';
+import ViewActions from '../components/ViewActions';
+import type { ViewControls } from '../components/ViewActions';
 
-export default function Reports() {
+export default function Reports({ controls }: { controls: ViewControls }) {
   const [results, setResults] = useState<Hactu8Result[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -15,7 +17,9 @@ export default function Reports() {
 
   return (
     <section className="page">
-      <div className="page-heading"><div><h1>Reports</h1><p>Download one normalized result in human and machine-readable formats.</p></div></div>
+      <div className="page-heading view-heading"><div><h1>Reports</h1><p>Download one normalized result in human and machine-readable formats.</p></div>
+        <ViewActions controls={controls} />
+      </div>
       {error && <div className="alert error">{error}</div>}
       <div className="report-list">
         {results.map((result) => <article className="panel report-row" key={result.run_id}>

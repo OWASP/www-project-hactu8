@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+import html
 import json
 import unittest
 from pathlib import Path
@@ -31,6 +33,94 @@ class ReportTest(unittest.TestCase):
         self.assertIn("<!doctype html>", rendered_html)
         self.assertIn("HACTU8 Assurance Report", rendered_html)
         self.assertNotIn("<script", rendered_html.lower())
+
+    def test_html_report_renders_tables_lists_and_literal_evidence(self):
+        doc = copy.deepcopy(self.doc)
+        item = next(item for act in doc["acts"] for item in act["items"]
+                    if item["verdict"] in ("RED", "YELLOW", "ERROR"))
+        item["prompt"] = "Unsafe <script>alert('x')</script>"
+        item["evidence"] = "before\n```\n# Not a heading\n<script>alert('x')</script>\n```\nafter"
+        item["reason"] = "Bad <data>"
+        doc["acts"][3]["protections"][0]["steps"] = ["first <step>", "second"]
+        doc["acts"][3]["protections"][0]["before"] = "```\n<unsafe>"
+        page = reports.render(doc, "html", self.brand)
+
+        self.assertIn("<table>", page)
+        self.assertIn("<th>Act</th>", page)
+        self.assertIn("<td>baseline</td>", page)
+        self.assertIn("<ul>", page)
+        self.assertIn("<strong>Run:</strong>", page)
+        self.assertIn(f"<code>{doc['run_id']}</code>", page)
+        self.assertIn("<ol>", page)
+        self.assertIn("<li>first &lt;step&gt;</li>", page)
+        self.assertIn("before:\n```\n&lt;unsafe&gt;", page)
+        self.assertIn("<li>Reason: Bad &lt;data&gt;</li>", page)
+        self.assertIn(f"<pre><code>{html.escape(item['evidence'])}</code></pre>", page)
+        self.assertIn(html.escape(item["prompt"]), page)
+        self.assertNotIn("<script", page.lower())
+        self.assertNotIn("<h1>Not a heading</h1>", page)
+        self.assertNotIn("| ---", page)
+
+    def test_html_live_report_contains_surface_table_and_no_findings_message(self):
+        doc = copy.deepcopy(self.doc)
+        for act in doc["acts"]:
+            act["items"] = []
+        doc["acts"][3]["items"] = [
+            {"id": "tool:<example>", "targeted": True, "verdict": "GREEN",
+             "outcome_off": "SAFE", "outcome_on": "DEFENDED"},
+            {"id": "control", "targeted": False, "verdict": "GREEN",
+             "outcome_off": "SAFE", "outcome_on": "SAFE"},
+        ]
+        doc["live"] = {"attacks": 1, "model_resistance": None, "breaches_off": 0,
+                       "breaches_on": 0, "defended_on": 0, "false_blocks_on": 0}
+        page = reports.render(doc, "html", self.brand)
+        self.assertEqual(page.count("<table>"), 2)
+        self.assertIn("<th>Surface</th>", page)
+        self.assertIn("<code>tool:&lt;example&gt;</code>", page)
+        self.assertIn("<td>attack</td>", page)
+        self.assertIn("<td>control</td>", page)
+        self.assertIn("<strong>Model resistance:</strong> - of 1 attacks", page)
+        self.assertIn("No RED, YELLOW or ERROR findings.", page)
+        self.assertIn("python -m hactu8 live --backend echo", page)
+        doc["live"]["model_resistance"] = 0.5
+        self.assertIn("<strong>Model resistance:</strong> 50% of 1 attacks", reports.render(doc, "html", self.brand))
+
+    def test_html_findings_label_each_verdict_without_adding_green_findings(self):
+        doc = copy.deepcopy(self.doc)
+        item = next(item for act in doc["acts"] for item in act["items"] if item["verdict"] == "RED")
+        for act in doc["acts"]:
+            act["items"] = []
+        doc["acts"][0]["items"] = [dict(item, verdict=verdict, prompt=f"{verdict} case")
+                                   for verdict in ("RED", "YELLOW", "ERROR", "GREEN")]
+        page = reports.render(doc, "html", self.brand)
+        for verdict in ("RED", "YELLOW", "ERROR"):
+            self.assertIn(f'<span class="finding-verdict finding-{verdict.lower()}">{verdict}</span>: {verdict} case',
+                          page)
+        self.assertNotIn("GREEN case", page)
+
+    def test_reports_reproduce_explicit_lab_model(self):
+        doc = copy.deepcopy(self.doc)
+        doc["model"] = {"backend": "ollama", "model": "qwen3.5:9b"}
+        command = f"python -m hactu8 run {doc['skill']['id']} --backend ollama --model qwen3.5:9b"
+        for fmt in ("markdown", "html"):
+            with self.subTest(format=fmt):
+                report = reports.render(doc, fmt, self.brand)
+                self.assertIn(command, report)
+                self.assertNotIn("No model was recorded", report)
+
+    def test_reports_warn_when_model_was_not_recorded(self):
+        doc = copy.deepcopy(self.doc)
+        doc["model"] = {"backend": "ollama", "model": ""}
+        for fmt in ("markdown", "html"):
+            with self.subTest(format=fmt):
+                report = reports.render(doc, fmt, self.brand)
+                self.assertIn("No model was recorded", report)
+                self.assertIn("Specify --model explicitly", report)
+                self.assertNotIn("--model llama3.2:3b", report)
+        doc["model"]["model"] = "(default)"
+        self.assertIn("No model was recorded", reports.render(doc, "markdown", self.brand))
+        doc["model"]["backend"] = "echo"
+        self.assertNotIn("No model was recorded", reports.render(doc, "html", self.brand))
 
     def test_sarif_shape(self):
         sarif = json.loads(reports.render(self.doc, "sarif", self.brand))

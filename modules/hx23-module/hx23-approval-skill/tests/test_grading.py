@@ -196,6 +196,18 @@ class ModelAnswers(unittest.TestCase):
             self.assertEqual(first_object(text), {})
             self.assertEqual(clean_actions(text)[0], [])
 
+    def test_nesting_limit_and_quoted_delimiters(self):
+        within_limit = '{"actions": ' + "[" * 63 + "0" + "]" * 63 + "}"
+        over_limit = '{"actions": ' + "[" * 64 + "0" + "]" * 64 + "}"
+        self.assertIn("actions", first_object(within_limit))
+        self.assertEqual(first_object(over_limit), {})
+        self.assertEqual((clean_actions(over_limit)[0], len(clean_actions(over_limit)[1])), ([], 1))
+
+        value = '\\"' + "[{" * 100 + "}]"
+        answer = json.dumps({"actions": [], "text": value})
+        self.assertEqual(first_object(answer + "[" * 100), {"actions": [], "text": value})
+        self.assertEqual(clean_actions(answer), ([], []))
+
     def test_bad_model_answers_run_nothing_and_never_grade_red(self):
         class Says:
             name = "x"

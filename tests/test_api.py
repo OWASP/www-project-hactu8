@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import http.client
 import os
+import socket
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -119,6 +124,101 @@ class ApiModelsAndLiveTest(unittest.TestCase):
         self.assertEqual((doc["live"]["breaches_off"], doc["live"]["breaches_on"]), (8, 0))
         board = self.client.get("/api/scoreboard").json()
         self.assertEqual(board["scoreboard"][0]["run_id"], doc["run_id"])
+
+    def test_live_stream_reports_completed_surfaces_and_stores_result(self):
+        from hactu8 import live
+
+        row = live.SurfaceResult("tool:search_kb", "tool", True, False, False, False, "SAFE", "SAFE",
+                                 excerpt="not for progress")
+
+        def fake_run(backend, model, *, progress):
+            progress(row)
+            return live.LiveRun(backend, model, [row])
+
+        with patch("hactu8.live.run", side_effect=fake_run):
+            response = self.client.post("/api/live/stream", json={"backend": "echo"})
+        self.assertEqual(response.status_code, 200)
+        events = [json.loads(line) for line in response.text.splitlines()]
+        self.assertEqual(events[0], {"type": "progress", "target": "tool:search_kb"})
+        self.assertEqual(events[1]["type"], "result")
+        run_id = events[1]["result"]["run_id"]
+        self.assertEqual(self.client.get(f"/api/results/{run_id}").status_code, 200)
+        audit = json.loads((Path(self.home.name) / "audit.log").read_text().splitlines()[-1])
+        self.assertEqual((audit["endpoint"], audit["outcome"], audit["run_id"]),
+                         ("/api/live/stream", "ok", run_id))
+
+    def test_live_stream_reports_and_audits_refusal_and_failure(self):
+        guarded = TestClient(create_app(ROOT, token="test-token"), base_url="https://127.0.0.1:8000")
+        self.assertEqual(guarded.post("/api/live/stream", json={"backend": "echo"}).status_code, 401)
+        response = self.client.post("/api/live/stream", json={"backend": "openrouter"})
+        self.assertEqual(json.loads(response.text)["type"], "error")
+        self.assertIn("confirm_spend", json.loads(response.text)["message"])
+        audit = json.loads((Path(self.home.name) / "audit.log").read_text().splitlines()[-1])
+        self.assertEqual((audit["outcome"], audit["status"]), ("refused", 402))
+        with patch("hactu8.live.run", side_effect=RuntimeError("model unavailable")):
+            response = self.client.post("/api/live/stream", json={"backend": "echo"})
+        self.assertEqual(json.loads(response.text), {"type": "error", "message": "model unavailable"})
+        audit = json.loads((Path(self.home.name) / "audit.log").read_text().splitlines()[-1])
+        self.assertEqual((audit["outcome"], audit["status"]), ("error", 400))
+
+    def test_live_stream_delivers_progress_before_run_finishes(self):
+        import uvicorn
+        from hactu8 import live
+
+        row = live.SurfaceResult("tool:search_kb", "tool", True, False, False, False, "SAFE", "SAFE")
+        release = threading.Event()
+
+        def fake_run(backend, model, *, progress):
+            progress(row)
+            if not release.wait(5):
+                raise RuntimeError("test timed out waiting for the client")
+            return live.LiveRun(backend, model, [row])
+
+        sock = socket.socket()
+        sock.bind(("127.0.0.1", 0))
+        sock.listen(5)
+        port = sock.getsockname()[1]
+        app = create_app(ROOT, hosts={f"127.0.0.1:{port}"}, token="")
+        server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            with patch("hactu8.live.run", side_effect=fake_run):
+                thread.start()
+                deadline = time.monotonic() + 5
+                while not server.started and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertTrue(server.started)
+                connection.request("POST", "/api/live/stream", '{"backend":"echo"}',
+                                   {"Content-Type": "application/json"})
+                response = connection.getresponse()
+                self.assertEqual(json.loads(response.readline()), {"type": "progress", "target": "tool:search_kb"})
+                release.set()
+                self.assertEqual(json.loads(response.readline())["type"], "result")
+                response.read()
+                release.clear()
+                connection.request("POST", "/api/live/stream", '{"backend":"echo"}',
+                                   {"Content-Type": "application/json"})
+                response = connection.getresponse()
+                self.assertEqual(json.loads(response.readline())["type"], "progress")
+                response.close()
+                connection.close()
+                release.set()
+                deadline = time.monotonic() + 5
+                audit_path = Path(self.home.name) / "audit.log"
+                while time.monotonic() < deadline:
+                    if audit_path.exists() and len(audit_path.read_text().splitlines()) == 2:
+                        break
+                    time.sleep(0.01)
+                self.assertEqual(len(audit_path.read_text().splitlines()), 2)
+                self.assertEqual(len(list((Path(self.home.name) / "results").glob("*.json"))), 2)
+        finally:
+            release.set()
+            connection.close()
+            server.should_exit = True
+            thread.join(timeout=5)
+            sock.close()
+        self.assertFalse(thread.is_alive())
 
     def test_wolf_run_on_echo_and_spend_guard(self):
         self.assertEqual(self.client.post("/api/wolf", json={"backend": "anthropic"}).status_code, 402)

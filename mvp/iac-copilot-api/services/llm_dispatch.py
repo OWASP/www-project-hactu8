@@ -54,17 +54,18 @@ def _resolve_model(provider_id: Optional[str], model_id: Optional[str]) -> str:
 def _get_openai_client(api_key: Optional[str], base_url: Optional[str]) -> openai.OpenAI:
     resolved_key = api_key or os.getenv("OPENAI_API_KEY") or ""
     if base_url:
-        return openai.OpenAI(api_key=resolved_key or "local", base_url=base_url)
-    return openai.OpenAI(api_key=resolved_key)
+        return openai.OpenAI(api_key=resolved_key or "local", base_url=base_url,
+                             http_client=httpx.Client(follow_redirects=False))
+    return openai.OpenAI(api_key=resolved_key, http_client=httpx.Client(follow_redirects=False))
 
 
 def _get_ollama_client(base_url: Optional[str]) -> openai.OpenAI:
     resolved_base = (base_url or os.getenv("OLLAMA_BASE_URL") or "").strip()
     if not resolved_base:
-        return openai.OpenAI(api_key="local")
+        return openai.OpenAI(api_key="local", http_client=httpx.Client(follow_redirects=False))
     if not resolved_base.endswith("/v1"):
         resolved_base = f"{resolved_base.rstrip('/')}/v1"
-    return openai.OpenAI(api_key="local", base_url=resolved_base)
+    return openai.OpenAI(api_key="local", base_url=resolved_base, http_client=httpx.Client(follow_redirects=False))
 
 
 def _to_openai_tools(tools: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

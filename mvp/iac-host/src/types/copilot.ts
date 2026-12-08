@@ -6,7 +6,9 @@
 export type SourceType = 'user_upload' | 'owasp' | 'url' | 'project';
 
 /** Copilot tabs/modes */
-export type CopilotTab = 'assist' | 'owasp' | 'project';
+export type CopilotTab = 'chat' | 'assist' | 'owasp' | 'project';
+
+export const MAX_HACTU8_CONTEXT_CHARS = 24000;
 
 /** A document in the Copilot library */
 export interface CopilotDocument {
@@ -28,7 +30,7 @@ export interface CopilotDocument {
 export interface DocumentRef {
   id: string;
   title: string;
-  sourceType: SourceType;
+  sourceType: SourceType | 'unknown';
   relevance: number;
 }
 
@@ -38,7 +40,32 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   sources?: DocumentRef[];
+  contextLabel?: string;
+  requestContext?: string;
+  isError?: boolean;
+  feedback?: 'up' | 'down';
   timestamp: Date;
+}
+
+export interface ConversationMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatContext {
+  label: string;
+  content: string;
+  summaryOnly: boolean;
+}
+
+export interface ChatSession {
+  id: string;
+  title: string;
+  titleEdited: boolean;
+  activeTab: CopilotTab;
+  chatDraft: string;
+  attachedContext: ChatContext | null;
+  chatHistory: Record<CopilotTab, ChatMessage[]>;
 }
 
 /** Request to send a chat message */
@@ -46,6 +73,8 @@ export interface ChatRequest {
   message: string;
   mode: CopilotTab;
   contextDocumentIds?: string[];
+  conversationHistory?: ConversationMessage[];
+  hactu8Context?: string;
 }
 
 /** Response from the chat endpoint */
@@ -107,13 +136,20 @@ export interface HealthResponse {
 export interface CopilotState {
   isExpanded: boolean;
   activeTab: CopilotTab;
+  chats: ChatSession[];
+  activeChatId: string;
+  chatStorageError: string | null;
+  chatDraft: string;
+  attachedContext: ChatContext | null;
   chatHistory: {
+    chat: ChatMessage[];
     assist: ChatMessage[];
     owasp: ChatMessage[];
     project: ChatMessage[];
   };
   documents: CopilotDocument[];
   isLoading: boolean;
+  isPreparingChat: boolean;
   isSyncing: boolean;
   error: string | null;
 }
@@ -124,7 +160,18 @@ export interface CopilotActions {
   expand: () => void;
   collapse: () => void;
   setActiveTab: (tab: CopilotTab) => void;
-  sendMessage: (message: string) => Promise<void>;
+  newChat: () => void;
+  selectChat: (id: string) => void;
+  renameChat: (id: string, title: string) => void;
+  deleteChat: (id: string) => void;
+  setChatDraft: (draft: string) => void;
+  startChatWithContext: (title: string, message: string, context: ChatContext) => void;
+  setPreparingChat: (preparing: boolean) => void;
+  removeChatContext: () => void;
+  sendMessage: (message: string, confirmSpend: boolean, hactu8Context?: string, contextLabel?: string) => Promise<void>;
+  editMessage: (id: string, content: string) => Promise<void>;
+  regenerate: (confirmSpend: boolean) => Promise<void>;
+  setMessageFeedback: (id: string, feedback: 'up' | 'down' | undefined) => void;
   clearChat: (tab?: CopilotTab) => void;
   uploadDocument: (file: File, title?: string) => Promise<CopilotDocument>;
   addDocumentUrl: (url: string, title?: string) => Promise<CopilotDocument>;
