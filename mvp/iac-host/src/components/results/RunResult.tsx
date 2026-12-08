@@ -113,8 +113,14 @@ function ProtectionsAdded({ controls }: { controls: Protection[] }) {
           <p>{c.idea}</p>
           <ol>{c.steps.map((step) => <li key={step}>{step}</li>)}</ol>
           <div className="before-after">
-            <div><small>Before</small><pre className="evidence">{c.before}</pre></div>
-            <div><small>After</small><pre className="evidence">{c.after}</pre></div>
+            <div className="before-after__example before-after__example--before">
+              <strong>Before</strong>
+              <pre><code>{c.before}</code></pre>
+            </div>
+            <div className="before-after__example before-after__example--after">
+              <strong>After</strong>
+              <pre><code>{c.after}</code></pre>
+            </div>
           </div>
         </section>
       ))}

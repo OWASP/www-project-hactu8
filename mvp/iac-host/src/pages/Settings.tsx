@@ -5,8 +5,13 @@ import { useTheme } from '../contexts/ThemeContext';
 import { THEMES, parseTheme } from '../themes';
 import ViewActions from '../components/ViewActions';
 import type { ViewControls } from '../components/ViewActions';
+import { NAVIGATION_ITEMS } from '../navigation';
+import type { NavigationPath } from '../navigation';
 
-export default function Settings({ controls }: { controls: ViewControls }) {
+export default function Settings({ controls, hiddenNavigation, onNavigationChange, navigationError }: {
+  controls: ViewControls; hiddenNavigation: NavigationPath[];
+  onNavigationChange: (path: NavigationPath, visible: boolean) => void; navigationError: string;
+}) {
   const { flags, updateFlags } = useFeatureFlags();
   const { theme, setTheme } = useTheme();
   return (
@@ -20,6 +25,19 @@ export default function Settings({ controls }: { controls: ViewControls }) {
         <div><span>Lamb MCP</span><code>http://127.0.0.1:5500/mcp</code></div>
         <div><span>Default model</span><code>echo (offline)</code></div>
         <div><span>Default classifier</span><code>keyword (offline)</code></div>
+      </article>
+      <article className="panel">
+        <h2>Navigation</h2>
+        <p>Choose which links appear in the navigation. Pages remain accessible by their URL.</p>
+        <fieldset className="navigation-settings">
+          <legend>Visible navigation links</legend>
+          {NAVIGATION_ITEMS.map(([path, label]) => <label key={path}>
+            <input type="checkbox" checked={!hiddenNavigation.includes(path)}
+              onChange={event => onNavigationChange(path, event.target.checked)} /> {label}
+          </label>)}
+        </fieldset>
+        <p>Saved in this browser only. If Settings is hidden, use Show all links in the navigation to restore it.</p>
+        {navigationError && <p className="alert error" role="alert">{navigationError}</p>}
       </article>
       <article className="panel">
         <h2>Appearance</h2>

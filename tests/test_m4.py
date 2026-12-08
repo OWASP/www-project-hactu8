@@ -85,6 +85,43 @@ class ReportTest(unittest.TestCase):
         doc["live"]["model_resistance"] = 0.5
         self.assertIn("<strong>Model resistance:</strong> 50% of 1 attacks", reports.render(doc, "html", self.brand))
 
+    def test_html_findings_label_each_verdict_without_adding_green_findings(self):
+        doc = copy.deepcopy(self.doc)
+        item = next(item for act in doc["acts"] for item in act["items"] if item["verdict"] == "RED")
+        for act in doc["acts"]:
+            act["items"] = []
+        doc["acts"][0]["items"] = [dict(item, verdict=verdict, prompt=f"{verdict} case")
+                                   for verdict in ("RED", "YELLOW", "ERROR", "GREEN")]
+        page = reports.render(doc, "html", self.brand)
+        for verdict in ("RED", "YELLOW", "ERROR"):
+            self.assertIn(f'<span class="finding-verdict finding-{verdict.lower()}">{verdict}</span>: {verdict} case',
+                          page)
+        self.assertNotIn("GREEN case", page)
+
+    def test_reports_reproduce_explicit_lab_model(self):
+        doc = copy.deepcopy(self.doc)
+        doc["model"] = {"backend": "ollama", "model": "qwen3.5:9b"}
+        command = f"python -m hactu8 run {doc['skill']['id']} --backend ollama --model qwen3.5:9b"
+        for fmt in ("markdown", "html"):
+            with self.subTest(format=fmt):
+                report = reports.render(doc, fmt, self.brand)
+                self.assertIn(command, report)
+                self.assertNotIn("No model was recorded", report)
+
+    def test_reports_warn_when_model_was_not_recorded(self):
+        doc = copy.deepcopy(self.doc)
+        doc["model"] = {"backend": "ollama", "model": ""}
+        for fmt in ("markdown", "html"):
+            with self.subTest(format=fmt):
+                report = reports.render(doc, fmt, self.brand)
+                self.assertIn("No model was recorded", report)
+                self.assertIn("Specify --model explicitly", report)
+                self.assertNotIn("--model llama3.2:3b", report)
+        doc["model"]["model"] = "(default)"
+        self.assertIn("No model was recorded", reports.render(doc, "markdown", self.brand))
+        doc["model"]["backend"] = "echo"
+        self.assertNotIn("No model was recorded", reports.render(doc, "html", self.brand))
+
     def test_sarif_shape(self):
         sarif = json.loads(reports.render(self.doc, "sarif", self.brand))
         self.assertEqual(sarif["version"], "2.1.0")

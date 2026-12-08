@@ -11,6 +11,8 @@ The console is the same tool as the command line, in a browser. It has six pages
 | **Registry** | The systems you test: name, owner, model, endpoint and risk notes. |
 | **Settings** | Default model and classifier, the endpoints the console talks to, and its safety posture. |
 
+In **Settings > Navigation**, choose which links appear in the navigation. This preference is saved in the browser and does not restrict access to pages by URL. If you hide Settings, **Show all links** in the navigation restores it.
+
 ## Learn
 
 Learn opens on **Start here**, a one-page version of [the story](../story/README.md): the cast and why every secret is a canary. **Start step 1** takes you to the first lab on the [learning path](../learning-path/README.md).

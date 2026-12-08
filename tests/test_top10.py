@@ -100,6 +100,11 @@ class ReproduceQuotingTest(unittest.TestCase):
         plain = {"skill": {"id": "hx01"}, "model": {"backend": "echo", "model": ""}}
         self.assertEqual(reports._reproduce(plain), "python -m hactu8 run hx01 --backend echo")
 
+    def test_lab_model_is_included_and_shell_quoted(self):
+        lab = {"skill": {"id": "llm05"}, "model": {"backend": "ollama", "model": "$(id)"}}
+        self.assertEqual(shlex.split(reports._reproduce(lab)),
+                         ["python", "-m", "hactu8", "run", "llm05", "--backend", "ollama", "--model", "$(id)"])
+
 
 class CliValidationTest(unittest.TestCase):
     def test_cli_refuses_bad_backend_and_model(self):

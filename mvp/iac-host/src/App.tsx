@@ -17,8 +17,11 @@ import Registry from './pages/Registry';
 import Settings from './pages/Settings';
 import { defaultLayout, parseLayoutPreferences, persistedPreferences, toggleFocus, togglePanel } from './layout';
 import type { LayoutState, Panel } from './layout';
+import { parseHiddenNavigation } from './navigation';
+import type { NavigationPath } from './navigation';
 
 const layoutKey = 'hactu8-layout';
+const navigationKey = 'hactu8-hidden-navigation';
 
 function loadLayout(): LayoutState {
     try {
@@ -29,8 +32,19 @@ function loadLayout(): LayoutState {
     }
 }
 
+function loadHiddenNavigation(): NavigationPath[] {
+    try {
+        return parseHiddenNavigation(localStorage.getItem(navigationKey));
+    } catch (error) {
+        console.error('Unable to load navigation preferences:', error);
+        return [];
+    }
+}
+
 function AppLayout() {
     const [layoutState, setLayoutState] = useState(loadLayout);
+    const [hiddenNavigation, setHiddenNavigation] = useState(loadHiddenNavigation);
+    const [navigationError, setNavigationError] = useState('');
     const { panels: layout, focus } = layoutState;
     const savedJson = JSON.stringify(persistedPreferences(layoutState));
 
@@ -42,14 +56,27 @@ function AppLayout() {
         }
     }, [savedJson]);
 
+    useEffect(() => {
+        try {
+            localStorage.setItem(navigationKey, JSON.stringify(hiddenNavigation));
+            setNavigationError('');
+        } catch (error) {
+            console.error('Unable to save navigation preferences:', error);
+            setNavigationError('Navigation preferences could not be saved in this browser.');
+        }
+    }, [hiddenNavigation]);
+
     const changePanel = (panel: Panel) => setLayoutState(current => togglePanel(current, panel));
+    const changeNavigation = (path: NavigationPath, visible: boolean) => setHiddenNavigation(current =>
+        visible ? current.filter(item => item !== path) : current.includes(path) ? current : [...current, path]);
     const controls = { focus, onToggleFocus: () => setLayoutState(toggleFocus) };
 
     return (
         <div className="app-shell">
             <Header compact={focus} onToggle={controls.onToggleFocus} />
             <div className={`app-body${focus ? ' focus-mode' : ''}`}>
-                <Sidebar collapsed={layout.navigation} onToggle={() => changePanel('navigation')} />
+                <Sidebar collapsed={layout.navigation} onToggle={() => changePanel('navigation')}
+                    hidden={hiddenNavigation} onRestore={() => setHiddenNavigation([])} />
                 <div className="app-content">
                     <main className="app-main">
                         <Routes>
@@ -62,7 +89,8 @@ function AppLayout() {
                                 controls={controls} />} />
                             <Route path="/reports" element={<Reports controls={controls} />} />
                             <Route path="/registry" element={<Registry controls={controls} />} />
-                            <Route path="/settings" element={<Settings controls={controls} />} />
+                            <Route path="/settings" element={<Settings controls={controls} hiddenNavigation={hiddenNavigation}
+                                onNavigationChange={changeNavigation} navigationError={navigationError} />} />
                             <Route path="*" element={<Navigate to="/" replace />} />
                         </Routes>
                     </main>
