@@ -46,6 +46,11 @@ export default defineConfig(({ command }) => ({
         target: process.env.VITE_COPILOT_PROXY_TARGET || 'http://127.0.0.1:8001',
         changeOrigin: true,
       },
+      '/api': {
+        target: process.env.VITE_HACTU8_API_PROXY_TARGET || 'https://127.0.0.1:8000', // Change to http:// if your port 8000 backend uses HTTP
+        changeOrigin: true,
+        secure: false, // Accepts self-signed local SSL certs on port 8000
+      },
     },
   },
 }));
