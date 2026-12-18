@@ -28,7 +28,8 @@ def entries(sweeps: Path):
     cfg = seen_on.settings()
     for sweep in cfg["sweeps"]:
         stale = set(sweep.get("stale") or [])
-        for path in sorted((sweeps / sweep["dir"]).glob("*/run*/results/*.json")):
+        folder = sweeps / sweep["dir"]                  # <model>/run*/results, or run*/results for one model
+        for path in sorted([*folder.glob("*/run*/results/*.json"), *folder.glob("run*/results/*.json")]):
             entry = seen_on.countable(json.loads(path.read_text(encoding="utf-8")))
             if entry and entry["lab"] not in stale and entry["model"] not in cfg["local_builds"]:
                 yield entry
