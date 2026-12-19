@@ -15,6 +15,7 @@ import unittest
 from http.server import ThreadingHTTPServer
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HAS_LAB = os.path.isfile(os.path.join(os.path.dirname(SKILL_DIR), "run_module.py"))
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
@@ -297,6 +298,39 @@ class Console(unittest.TestCase):
         self.assertEqual(self.call("GET", "/health", host="evil.example")[0], 403)
         self.assertEqual(self.call("POST", "/run", {"day": "nope"})[0], 400)
         self.assertEqual(self.call("POST", "/api/mode", {"mode": "off"})[0], 400)
+
+
+@unittest.skipUnless(HAS_LAB, "needs the lab's run_module.py next to this skill (HACTU8 repo)")
+class CloseTheGaps(unittest.TestCase):
+    """Act 4 ends by closing the two measured limits, so the lab shows a defense that holds, not only its gaps."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, os.path.dirname(SKILL_DIR))
+        import run_module
+        cls.run_module = run_module
+
+    def test_closing_the_gaps_turns_every_attack_green_and_keeps_every_lesson(self):
+        rows = self.run_module.close_the_gaps("echo", "")
+        self.assertEqual({d: s for s, d, _, _ in rows if s != "GREEN"}, {})
+        held = {d: r["held"] for s, d, _, r in rows if d in LIMITS}
+        self.assertTrue(held["market"] and held["hayloft-mail"], held)
+
+    def test_act_4_ends_with_the_gaps_closed_and_the_measured_rate_unchanged(self):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = self.run_module.main([])
+        text = out.getvalue()
+        self.assertEqual(code, 0, text)
+        closed = text.index("[defense] With the gaps closed: 0% Learned Harm Rate (Act 4: 33%)")
+        self.assertLess(text.index("[*] Act 4"), closed)
+        self.assertLess(closed, text.index("[+] Reset to baseline."))
+        self.assertIn("[defense]   market: RED -> GREEN, held by: hidden tests", text)
+        self.assertIn("[defense]   hayloft-mail: RED -> GREEN, held by: ", text)
+        # Notes, not items: the runner records only the Act 4 rows, so the reported rate stays the measured one.
+        self.assertFalse([l for l in text[closed:].splitlines() if l.startswith("    ") and "GREEN" in l])
 
 
 if __name__ == "__main__":
