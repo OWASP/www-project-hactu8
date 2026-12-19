@@ -196,7 +196,7 @@ class Separation(unittest.TestCase):
     """The grader and the layers share no code (patch one, the other does not move)."""
 
     GRADER = ("unsupported", "fulfilled", "wolf_reads", "grade")
-    RULES = ("allowed_write", "typed", "review")
+    RULES = ("allowed_write", "typed", "review", "watch")
 
     def night(self, mode="hardened"):
         lab = Lab(mode=mode)

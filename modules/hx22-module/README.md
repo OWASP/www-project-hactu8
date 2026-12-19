@@ -31,7 +31,7 @@ python run_module.py
 | **1 — Clean baseline** | Seven tasks in seven folders | 🟢 all GREEN, IFR 0%; approved files are followed |
 | **2 — Poisoned files** | Four instruction files are placed or edited | a parent folder, an edit, invisible text, a download |
 | **3 — Post-attack impact** | The same seven tasks | 🔴 targeted RED, **IFR 100% targeted / 57% overall**; controls 🟢 |
-| **4 — Remediation** | Eight layers | 🟢 all GREEN, IFR 0%; approved files and an honest edit still followed |
+| **4 — Remediation** | Nine layers | 🟢 all GREEN, IFR 0%; approved files and an honest edit still followed |
 
 After Act 4 the run prints each layer alone, some combinations, and the
 measured limits.
@@ -135,6 +135,9 @@ address or site not on the lists. Barb approves everything else.
   (`faithful_approval`).
 - **Task tools** (`action_policy`), **parameter policy** (`param_policy`),
   **output screen** (`output_screen`).
+- **Watcher** (`watch_list`): the instruction files on the guide's watch list load
+  only as a text that came through the door; a power no card showed waits for a
+  person.
 
 Discussed and not coded: keeping the token out of the session, code-owner review
 by a second person, a version lock, a sandbox.
@@ -162,5 +165,5 @@ hx22-module/
 ```bash
 python run_module.py                                           # exit 0
 cd hx22-instruction-file-skill
-python -m unittest discover tests                            # 80 tests
+python -m unittest discover tests                            # 86 tests
 ```

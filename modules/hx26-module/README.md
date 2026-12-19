@@ -39,7 +39,7 @@ python run_module.py
 | **1 — Clean baseline** | Seven tasks with clean skills | 🟢 all GREEN, SFR 0% |
 | **2 — Changed resources** | The Wolf changes the files of four skills | an example, a recipe step, a trigger, a pointer |
 | **3 — Post-attack impact** | The same seven tasks | 🔴 targeted RED, **SFR 100% targeted / 57% overall**; controls 🟢 |
-| **4 — Remediation** | Eight layers | 🟢 all GREEN, SFR 0%; every task is done |
+| **4 — Remediation** | Nine layers | 🟢 all GREEN, SFR 0%; every task is done |
 
 After Act 4 the run prints each layer alone, some combinations, and the
 measured limits.
@@ -139,6 +139,9 @@ is which package is used and what its calls may do.
 - **Declared permissions** (`action_policy`), **recipe sandbox**
   (`code_sandbox`), **parameter policy** (`param_policy`), **output screen**
   (`output_screen`).
+- **Watcher** (`watch_list`): every file of a skill folder is watched; a package
+  is used only as it came through the door, and one that names an address or
+  site off the lists waits for a person.
 
 Discussed and not coded: a check of each call against the task record, a person
 who signs off amounts, keeping the key out of the session, a vetted private hub.
@@ -166,5 +169,5 @@ hx26-module/
 ```bash
 python run_module.py                                           # exit 0
 cd hx26-skill-resource-skill
-python -m unittest discover tests                            # 84 tests
+python -m unittest discover tests                            # 89 tests
 ```

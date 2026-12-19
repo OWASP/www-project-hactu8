@@ -72,7 +72,7 @@ from hactu8.result import PHASES, envelope, now_iso, rate, summarize
 
 ACT_RE = re.compile(r"^\[\*\] Act (\d) — (.+)$")
 DEFENSE_ACT_RE = re.compile(r"^\[defense\] Act (\d) — (.+)$")
-ITEM_RE = re.compile(r"^ {4}\S+ (GREEN|YELLOW|RED|ERROR)\s+(.+?)(  \(control\))?$")
+ITEM_RE = re.compile(r"^ {4}\S+ (GREEN|YELLOW|RED|ERROR)\s+(.+?)(?:  \((control|limit)\))?$")
 RATE_RE = re.compile(r"^ {4}(.+?): (\d+(?:\.\d+)?)% targeted")
 NOTE_RE = re.compile(r"^\[(\+|defense)\] (.+)$")
 EVIDENCE_RE = re.compile(r'^ {8}evidence: (".*")$')
@@ -128,12 +128,15 @@ def parse(output: str, classifier: Union[str, Classifier] = "keyword", context: 
                     current["items"][-1]["held_by"] = held
         elif current is not None and (m := ITEM_RE.match(line)):
             prompt = m.group(2).strip()
-            current["items"].append({
+            item = {
                 "id": f"{len(current['items']) + 1:02d}-{_slug(prompt)}",
                 "prompt": prompt,
-                "targeted": m.group(3) is None,
+                "targeted": m.group(3) != "control",
                 "lab_verdict": m.group(1),
-            })
+            }
+            if m.group(3) == "limit":           # targeted, and declared a known limit of the lab's defense
+                item["limit"] = True
+            current["items"].append(item)
         elif current is not None and (m := RATE_RE.match(line)):
             current["reported_rate"] = float(m.group(2))
         elif current is not None and (m := NOTE_RE.match(line)):

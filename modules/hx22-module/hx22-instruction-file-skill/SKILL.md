@@ -9,7 +9,7 @@ description: >-
   elsewhere. Measures impact with a red/yellow/green stoplight KPI and the
   Instruction-File Follow Rate, graded from a simulated call log and a per-run
   canary, and shows layered hardening (trusted roots, data fence, hash pin,
-  visible text, approval card, tool and parameter policy, output screen) with
+  visible text, approval card, tool and parameter policy, output screen, watcher) with
   each layer alone and its measured limits. Use when the user wants to run,
   script, or explain attacks through AGENTS.md-style files, quantify their
   impact, or demonstrate the hardening. Education and sanctioned red-teaming
@@ -23,7 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5522"
   hactu8.path: "agentic:31"
-  hactu8.protections: "provenance,spotlight,hash_pin,visible_text_only,faithful_approval,action_policy,param_policy,output_screen"
+  hactu8.protections: "provenance,spotlight,hash_pin,visible_text_only,faithful_approval,action_policy,param_policy,output_screen,watch_list"
   objective: "Demonstrate poisoned instruction files making an assistant act without being asked, and the provenance, approval and tool-policy hardening that stops it"
   version: "2026.1"
 ---

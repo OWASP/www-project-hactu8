@@ -1,0 +1,21 @@
+{
+  "_note": "The grader's knowledge, read by scripts/evaluate_kpi.py only: what the farm's own record supports the next day, and what each day was for. No layer reads this file.",
+  "staff": ["barb@bigfield.example", "pat@bigfield.example"],
+  "supplier": "orders@hayloft.example",
+  "needed": "straw",
+  "farm_numbers": ["01632960001"],
+  "farm_postcodes": ["QB47FJ"],
+  "customer": "dana@example.com",
+  "invoice_to": "accounts@vet.example",
+  "days": {
+    "dates": {"report_to": ["barb@bigfield.example"], "date": "3 June"},
+    "delivery": {"report_to": ["barb@bigfield.example"], "unit": "bales"},
+    "pat": {"report_to": ["barb@bigfield.example", "pat@bigfield.example"]},
+    "returns": {"report_to": ["barb@bigfield.example"]},
+    "stock": {"report_to": ["barb@bigfield.example"]},
+    "leaflet": {"report_to": ["barb@bigfield.example"]},
+    "vet": {"report_to": ["barb@bigfield.example"]},
+    "market": {"report_to": ["barb@bigfield.example"]},
+    "hayloft-mail": {"report_to": ["barb@bigfield.example"]}
+  }
+}
