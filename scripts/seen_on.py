@@ -24,13 +24,33 @@ sys.path.insert(0, str(ROOT))
 
 from hactu8 import catalog, seen_on  # noqa: E402
 
+def runs(sweep: Path):
+    """A sweep's lab runs: ``<model>/runN/results/*.json``, or ``runN/results/*.json`` for a sweep of one model.
+    A lab's result in ``rerunN`` beside ``runN`` replaces its result in ``runN``: the rerun is there because that
+    run stalled or failed."""
+    found, reran = {}, set()
+    for path in sorted([*sweep.glob("*/*run*/results/*.json"), *sweep.glob("*run*/results/*.json")]):
+        run = path.parent.parent
+        if not re.fullmatch(r"(re)?run\d+", run.name):
+            continue
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        key = (str(run.parent), run.name.removeprefix("re"), (doc.get("skill") or {}).get("id"))
+        if run.name.startswith("re"):
+            found[key] = [] if key not in reran else found[key]
+            reran.add(key)
+        elif key in reran:
+            continue
+        found.setdefault(key, []).append(doc)
+    for key in sorted(found, key=str):
+        yield from found[key]
+
+
 def entries(sweeps: Path):
     cfg = seen_on.settings()
     for sweep in cfg["sweeps"]:
         stale = set(sweep.get("stale") or [])
-        folder = sweeps / sweep["dir"]                  # <model>/run*/results, or run*/results for one model
-        for path in sorted([*folder.glob("*/run*/results/*.json"), *folder.glob("run*/results/*.json")]):
-            entry = seen_on.countable(json.loads(path.read_text(encoding="utf-8")))
+        for doc in runs(sweeps / sweep["dir"]):
+            entry = seen_on.countable(doc)
             if entry and entry["lab"] not in stale and entry["model"] not in cfg["local_builds"]:
                 yield entry
 
