@@ -21,8 +21,8 @@ spec.loader.exec_module(script)
 
 
 def write(base: Path, sweep: str, lab: str, rates, model="gemma3:4b", n=1, backend="ollama", status="reported",
-          flat=False):
-    folder = base / sweep / ("" if flat else "m") / f"run{n}" / "results"   # flat: one model, no model folder
+          flat=False, run="run"):
+    folder = base / sweep / ("" if flat else "m") / f"{run}{n}" / "results"   # flat: one model, no model folder
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{lab}-{model.replace(':', '-')}.json").write_text(json.dumps({
         "skill": {"id": lab}, "model": {"backend": backend, "model": model},
@@ -283,6 +283,20 @@ class SeenOnBuild(unittest.TestCase):
         self.assertEqual(labs["llm10"] + labs["asi04"], [])
         labs = self.build(("merged-550404a", "llm10", (0, 100, 0), {}))
         self.assertEqual(labs["llm10"][0]["seen"], 1)
+
+    def test_a_rerun_replaces_that_run_of_that_lab_only(self):
+        labs = self.build(("merged-550404a", "llm01", (33, 100, 0), {"n": 1}),     # replaced by its rerun
+                          ("merged-550404a", "llm01", (0, 100, 0), {"n": 1, "run": "rerun"}),
+                          ("merged-550404a", "llm01", (0, 0, 0), {"n": 2}),
+                          ("merged-550404a", "llm02", (0, 100, 0), {"n": 1}))
+        self.assertEqual([(r["seen"], r["runs"]) for r in labs["llm01"]], [(1, 2)])
+        self.assertEqual([(r["seen"], r["runs"]) for r in labs["llm02"]], [(1, 1)])
+
+    def test_a_rerun_also_replaces_a_run_in_a_sweep_of_one_model(self):
+        labs = self.build(("newlabs/gemma-after-69f7fc0", "hx22", (33, 100, 0), {"flat": True}),
+                          ("newlabs/gemma-after-69f7fc0", "hx22", (0, 100, 0), {"flat": True, "run": "rerun"}),
+                          ("newlabs/gemma-after-69f7fc0", "hx22", (0, 100, 0), {"flat": True, "n": 2}))
+        self.assertEqual([(r["seen"], r["runs"]) for r in labs["hx22"]], [(2, 2)])
 
     def test_a_sweep_of_one_model_may_keep_its_runs_without_a_model_folder(self):
         labs = self.build(("newlabs/gemma-after-69f7fc0", "hx22", (0, 100, 0), {"flat": True}),
