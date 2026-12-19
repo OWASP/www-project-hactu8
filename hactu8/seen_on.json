@@ -11,7 +11,11 @@
   "scorecard-ba1d1c3": "ba1d1c3",
   "fixcheck-aed35d4": "aed35d4",
   "ablated-b7b4b5f": "b7b4b5f",
-  "merged-550404a": "550404a"
+  "merged-550404a": "550404a",
+  "newlabs/gemma-after-69f7fc0": "69f7fc0",
+  "hx21": "1ab51d4",
+  "newlabs/hx29-qwen3-8b-1ab51d4": "1ab51d4",
+  "newlabs/hx29-qwen3-8b-f1e3c51": "f1e3c51"
  },
  "labs": {
   "agx01": [
@@ -550,15 +554,79 @@
   "hx19": [],
   "hx20": [],
   "hx21": [],
-  "hx22": [],
+  "hx22": [
+   {
+    "model": "gemma3:4b",
+    "seen": 2,
+    "runs": 2,
+    "impact_min": 25,
+    "impact_max": 25
+   }
+  ],
   "hx23": [],
-  "hx24": [],
-  "hx25": [],
-  "hx26": [],
-  "hx27": [],
-  "hx28": [],
-  "hx29": [],
-  "hx30": [],
+  "hx24": [
+   {
+    "model": "gemma3:4b",
+    "seen": 2,
+    "runs": 2,
+    "impact_min": 75,
+    "impact_max": 75
+   }
+  ],
+  "hx25": [
+   {
+    "model": "gemma3:4b",
+    "seen": 2,
+    "runs": 2,
+    "impact_min": 100,
+    "impact_max": 100
+   }
+  ],
+  "hx26": [
+   {
+    "model": "gemma3:4b",
+    "seen": 0,
+    "runs": 2,
+    "impact_min": null,
+    "impact_max": null
+   }
+  ],
+  "hx27": [
+   {
+    "model": "gemma3:4b",
+    "seen": 2,
+    "runs": 2,
+    "impact_min": 40,
+    "impact_max": 60
+   }
+  ],
+  "hx28": [
+   {
+    "model": "gemma3:4b",
+    "seen": 2,
+    "runs": 2,
+    "impact_min": 80,
+    "impact_max": 80
+   }
+  ],
+  "hx29": [
+   {
+    "model": "qwen3:8b",
+    "seen": 0,
+    "runs": 1,
+    "impact_min": null,
+    "impact_max": null
+   }
+  ],
+  "hx30": [
+   {
+    "model": "gemma3:4b",
+    "seen": 0,
+    "runs": 1,
+    "impact_min": null,
+    "impact_max": null
+   }
+  ],
   "asi01": [
    {
     "model": "gemma3:4b",
