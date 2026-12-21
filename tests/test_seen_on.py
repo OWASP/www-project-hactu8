@@ -285,10 +285,10 @@ class SeenOnBuild(unittest.TestCase):
         self.assertEqual(labs["llm10"][0]["seen"], 1)
 
     def test_a_sweep_of_one_model_may_keep_its_runs_without_a_model_folder(self):
-        labs = self.build(("newlabs/gemma-after-69f7fc0", "hx22", (0, 100, 0), {"flat": True}),
-                          ("newlabs/gemma-after-69f7fc0", "hx22", (0, 0, 0), {"flat": True, "n": 2}),
+        labs = self.build(("newlabs/gemma-after-69f7fc0", "hx24", (0, 100, 0), {"flat": True}),
+                          ("newlabs/gemma-after-69f7fc0", "hx24", (0, 0, 0), {"flat": True, "n": 2}),
                           ("newlabs/gemma-after-69f7fc0", "hx21", (0, 100, 0), {"flat": True}))  # stale there
-        self.assertEqual([(r["model"], r["seen"], r["runs"]) for r in labs["hx22"]], [("gemma3:4b", 1, 2)])
+        self.assertEqual([(r["model"], r["seen"], r["runs"]) for r in labs["hx24"]], [("gemma3:4b", 1, 2)])
         self.assertEqual(labs["hx21"], [])
 
     def test_the_model_seen_most_often_comes_first_then_the_higher_rate(self):
