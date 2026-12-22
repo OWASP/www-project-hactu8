@@ -1,0 +1,578 @@
+#!/usr/bin/env python3
+"""Fill in and publish the series' videos on YouTube, after they were uploaded in YouTube Studio.
+
+Uploads made through the API by an unaudited Google Cloud project are locked to private, so the video
+files go up through YouTube Studio's bulk upload (private, title left as the file name). This script then
+does the rest, reading the sheets that handoff.py wrote into the export folder:
+
+    python3 docs/video/tools/youtube_publish.py auth                 # sign in once (channel owner or Manager)
+    python3 docs/video/tools/youtube_publish.py status               # what is matched and what is done
+    python3 docs/video/tools/youtube_publish.py apply                # DRY RUN: print every change, make none
+    python3 docs/video/tools/youtube_publish.py apply --go           # title, description, tags, thumbnail,
+                                                                     #   captions, playlist; set UNLISTED
+    python3 docs/video/tools/youtube_publish.py publish --go         # unlisted -> public (a separate step)
+    python3 docs/video/tools/youtube_publish.py publish --go --schedule 2027-01-11T17:00Z --per-day 3
+
+Matching: a video is found by its title as Studio left it (the file name without .mp4), then remembered by
+id in the state file, so the script can rename it. Every step is recorded in $OUT/export/youtube-state.json
+as soon as it succeeds, so any run can stop and be started again: finished steps are skipped.
+
+Rate limits and quota:
+- Each call is paced (--pace, default 1 s). Errors that mean "slow down" or "try again" (429, 5xx,
+  rateLimitExceeded, backendError, dropped connections) are retried with exponential backoff and jitter.
+- The default Data API quota is 10,000 units a day, reset at midnight Pacific time. A video costs about
+  600 units here (captions 400, caption check 50, update 50, thumbnail 50, playlist 50, reads), so about
+  15 videos a day: the 67 videos take about five days at the default quota.
+  Units are counted per Pacific day in the state file; the run pauses before --daily-budget (default 9,500)
+  is passed, and on a quotaExceeded answer. With --wait-for-quota it sleeps until the quota resets and
+  carries on; without it, it stops (exit 75) and tells you to run the same command again tomorrow.
+- Ctrl-C is safe: state is saved after every step.
+
+Held back by default: Lab 60 (HX31 is not merged). Use --hold "" to release it.
+
+Credentials, never in a file in the repository:
+- the OAuth client (a "Desktop app" client from Google Cloud, YouTube Data API v3 enabled): the downloaded
+  client JSON stored in the macOS Keychain item hactu8-youtube-client, e.g.
+      security add-generic-password -U -a "$USER" -s hactu8-youtube-client -w "$(cat client_secret.json)"
+  (or the environment variable HACTU8_YT_CLIENT holding that JSON);
+- the sign-in (refresh token), stored by `auth` in the Keychain item hactu8-youtube-token.
+Scope: https://www.googleapis.com/auth/youtube.force-ssl (needed for captions). Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import csv
+import datetime as dt
+import hashlib
+import http.server
+import json
+import os
+import random
+import secrets
+import ssl
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+OUT = Path(os.environ.get("HACTU8_VIDEO_OUT", "~/Movies/hactu8-video")).expanduser()
+EXPORT = OUT / "export"
+STATE = EXPORT / "youtube-state.json"
+API = "https://www.googleapis.com/youtube/v3"
+UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
+SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
+PACIFIC = ZoneInfo("America/Los_Angeles")
+COST = {"list": 1, "update": 50, "thumbnail": 50, "captions": 400, "captions.list": 50,
+        "playlist.insert": 50, "playlistItem.insert": 50, "playlist.update": 50}
+RETRY_REASONS = {"rateLimitExceeded", "userRateLimitExceeded", "backendError", "internalError"}
+QUOTA_REASONS = {"quotaExceeded", "dailyLimitExceeded"}
+_CAFILE = os.environ.get("SSL_CERT_FILE") or ("/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").exists() else None)
+SSL_CTX = ssl.create_default_context(cafile=_CAFILE)
+EXIT_QUOTA = 75
+
+
+class QuotaPause(Exception):
+    pass
+
+
+# ---------- credentials ----------
+
+def keychain(name: str) -> str:
+    r = subprocess.run(["security", "find-generic-password", "-a", os.environ.get("USER", ""), "-s", name, "-w"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def client() -> dict:
+    raw = os.environ.get("HACTU8_YT_CLIENT") or keychain("hactu8-youtube-client")
+    if not raw:
+        sys.exit("No OAuth client: store the Desktop-app client JSON in the Keychain item hactu8-youtube-client "
+                 "(see the top of this file).")
+    data = json.loads(raw)
+    return data.get("installed") or data.get("web") or data
+
+
+def post_form(url: str, fields: dict) -> dict:
+    req = urllib.request.Request(url, data=urllib.parse.urlencode(fields).encode(), method="POST")
+    with urllib.request.urlopen(req, context=SSL_CTX, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def cmd_auth(_: argparse.Namespace) -> None:
+    c = client()
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    state = secrets.token_urlsafe(16)
+    got: dict = {}
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            got.update({k: v[0] for k, v in q.items()})
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(b"Signed in. You can close this tab and go back to the terminal.")
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    redirect = f"http://127.0.0.1:{srv.server_port}"
+    url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({
+        "client_id": c["client_id"], "redirect_uri": redirect, "response_type": "code", "scope": SCOPE,
+        "access_type": "offline", "prompt": "consent", "state": state,
+        "code_challenge": challenge, "code_challenge_method": "S256"})
+    print("Sign in with the Google account that manages the HACTU8 channel, and pick the channel if asked:\n" + url)
+    webbrowser.open(url)
+    while "code" not in got and "error" not in got:
+        srv.handle_request()
+    if got.get("state") != state or "code" not in got:
+        sys.exit(f"Sign-in failed: {got.get('error', 'state mismatch')}")
+    tok = post_form("https://oauth2.googleapis.com/token", {
+        "code": got["code"], "client_id": c["client_id"], "client_secret": c.get("client_secret", ""),
+        "redirect_uri": redirect, "grant_type": "authorization_code", "code_verifier": verifier})
+    if "refresh_token" not in tok:
+        sys.exit("No refresh token returned; remove this app's access in the Google account and run auth again.")
+    subprocess.run(["security", "add-generic-password", "-U", "-a", os.environ.get("USER", ""),
+                    "-s", "hactu8-youtube-token", "-w", tok["refresh_token"]], check=True)
+    yt = YouTube(dry=True)
+    ch = yt.get("channels", {"part": "snippet", "mine": "true"}, cost="list")
+    name = ch["items"][0]["snippet"]["title"] if ch.get("items") else "(no channel on this account)"
+    print(f"Signed in; the sign-in is kept in the Keychain item hactu8-youtube-token. Channel: {name}")
+
+
+# ---------- state ----------
+
+def load_state() -> dict:
+    s = json.loads(STATE.read_text()) if STATE.exists() else {}
+    s.setdefault("videos", {})
+    s.setdefault("playlists", {})
+    s.setdefault("quota", {})
+    return s
+
+
+def save_state(s: dict) -> None:
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(s, indent=1, ensure_ascii=False))
+    os.replace(tmp, STATE)
+
+
+def pacific_day() -> str:
+    return dt.datetime.now(PACIFIC).strftime("%Y-%m-%d")
+
+
+def seconds_to_reset() -> float:
+    now = dt.datetime.now(PACIFIC)
+    reset = (now + dt.timedelta(days=1)).replace(hour=0, minute=5, second=0, microsecond=0)
+    return (reset - now).total_seconds()
+
+
+# ---------- API client with pacing, retries and quota accounting ----------
+
+class YouTube:
+    def __init__(self, dry: bool, state: dict | None = None, pace: float = 1.0, retries: int = 8,
+                 budget: int = 9500, wait: bool = False):
+        self.dry, self.state, self.pace, self.retries, self.budget, self.wait = dry, state, pace, retries, budget, wait
+        self.token, self.token_until = "", 0.0
+
+    def access(self) -> str:
+        if time.time() < self.token_until - 60:
+            return self.token
+        refresh = keychain("hactu8-youtube-token")
+        if not refresh:
+            sys.exit("Not signed in: run `youtube_publish.py auth` first.")
+        c = client()
+        tok = post_form("https://oauth2.googleapis.com/token", {
+            "client_id": c["client_id"], "client_secret": c.get("client_secret", ""),
+            "refresh_token": refresh, "grant_type": "refresh_token"})
+        self.token, self.token_until = tok["access_token"], time.time() + tok.get("expires_in", 3600)
+        return self.token
+
+    def used_today(self) -> int:
+        return (self.state or {}).get("quota", {}).get(pacific_day(), 0)
+
+    def spend(self, cost: str) -> None:
+        if self.state is None:
+            return
+        q = self.state["quota"]
+        q[pacific_day()] = q.get(pacific_day(), 0) + COST[cost]
+        save_state(self.state)
+
+    def check_budget(self, cost: str) -> None:
+        if self.state is not None and self.used_today() + COST[cost] > self.budget:
+            raise QuotaPause(f"about {self.used_today()} of the {self.budget}-unit daily budget used")
+
+    def call(self, method: str, url: str, params: dict, cost: str, body: bytes | None = None,
+             ctype: str = "application/json") -> dict:
+        self.check_budget(cost)
+        full = url + "?" + urllib.parse.urlencode(params)
+        for attempt in range(self.retries + 1):
+            time.sleep(self.pace)
+            req = urllib.request.Request(full, data=body, method=method)
+            req.add_header("Authorization", f"Bearer {self.access()}")
+            if body is not None:
+                req.add_header("Content-Type", ctype)
+            try:
+                with urllib.request.urlopen(req, context=SSL_CTX, timeout=300) as r:
+                    raw = r.read()
+                self.spend(cost)
+                return json.loads(raw) if raw else {}
+            except urllib.error.HTTPError as e:
+                text = e.read().decode(errors="replace")
+                try:
+                    reason = json.loads(text)["error"]["errors"][0]["reason"]
+                except (ValueError, KeyError, IndexError):
+                    reason = ""
+                if reason in QUOTA_REASONS:
+                    raise QuotaPause(f"YouTube says the daily quota is used up ({reason})")
+                if e.code == 401 and attempt == 0:
+                    self.token_until = 0
+                    continue
+                if (e.code == 429 or e.code >= 500 or reason in RETRY_REASONS) and attempt < self.retries:
+                    self.backoff(attempt, f"HTTP {e.code} {reason}".strip())
+                    continue
+                raise RuntimeError(f"{method} {url}: HTTP {e.code} {reason}: {text[:300]}") from None
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                if attempt < self.retries:
+                    self.backoff(attempt, f"network: {e}")
+                    continue
+                raise
+        raise RuntimeError("unreachable")
+
+    @staticmethod
+    def backoff(attempt: int, why: str) -> None:
+        wait = min(300.0, 2 ** attempt + random.random() * 2)
+        print(f"    {why}; retrying in {wait:.0f} s")
+        time.sleep(wait)
+
+    def get(self, res: str, params: dict, cost: str = "list") -> dict:
+        return self.call("GET", f"{API}/{res}", params, cost)
+
+    def send(self, method: str, res: str, params: dict, data: dict, cost: str) -> dict:
+        return self.call(method, f"{API}/{res}", params, cost, json.dumps(data).encode())
+
+
+# ---------- the export folder ----------
+
+def sheet(path: Path) -> dict:
+    """Parse a .youtube.txt sheet: blocks headed by an all-caps line."""
+    out, key, buf = {}, None, []
+    for line in path.read_text().splitlines():
+        if line.isupper() and line.strip() and not line.startswith(" "):
+            if key:
+                out[key] = "\n".join(buf).strip()
+            key, buf = line.strip(), []
+        else:
+            buf.append(line)
+    if key:
+        out[key] = "\n".join(buf).strip()
+    return out
+
+
+def rows(hold: set[str], only: set[str] | None) -> list[dict]:
+    out = []
+    with (EXPORT / "upload-list.csv").open() as fh:
+        for r in csv.DictReader(fh):
+            stem = Path(r["file"]).stem
+            if any(stem.startswith(h) for h in hold if h):
+                continue
+            if only and not any(stem.startswith(o) for o in only):
+                continue
+            s = sheet(EXPORT / r["sheet"])
+            r.update(stem=stem, description=s.get("DESCRIPTION", ""),
+                     tags=[t.strip() for t in s.get("TAGS", "").split(",") if t.strip()])
+            out.append(r)
+    return out
+
+
+def thumb_file(r: dict) -> Path:
+    """YouTube takes thumbnails up to 2 MB; re-encode a copy if the export is larger."""
+    src = EXPORT / r["thumbnail"]
+    if src.stat().st_size <= 2_000_000:
+        return src
+    dst = Path(tempfile.gettempdir()) / f"yt-thumb-{abs(hash(src))}.jpg"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-vf", "scale=1280:720",
+                    "-q:v", "4", str(dst)], check=True)
+    return dst
+
+
+# ---------- matching ----------
+
+def channel_videos(yt: YouTube) -> dict[str, dict]:
+    """Title -> {id, privacy} for every upload on the channel (cheap: 1 unit per 50)."""
+    ch = yt.get("channels", {"part": "contentDetails", "mine": "true"})
+    if not ch.get("items"):
+        sys.exit("This sign-in has no YouTube channel; sign in again and pick the HACTU8 channel.")
+    uploads = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids, page = [], None
+    while True:
+        p = {"part": "contentDetails", "playlistId": uploads, "maxResults": 50}
+        if page:
+            p["pageToken"] = page
+        res = yt.get("playlistItems", p)
+        ids += [i["contentDetails"]["videoId"] for i in res.get("items", [])]
+        page = res.get("nextPageToken")
+        if not page:
+            break
+    out = {}
+    for k in range(0, len(ids), 50):
+        res = yt.get("videos", {"part": "snippet,status", "id": ",".join(ids[k:k + 50]), "maxResults": 50})
+        for v in res.get("items", []):
+            out[v["snippet"]["title"]] = {"id": v["id"], "privacy": v["status"]["privacyStatus"], "video": v}
+    return out
+
+
+def match(yt: YouTube, state: dict, rs: list[dict]) -> None:
+    by_title = channel_videos(yt)
+    by_id = {v["id"]: v for v in by_title.values()}
+    for r in rs:
+        rec = state["videos"].setdefault(r["stem"], {"steps": []})
+        if rec.get("id") and rec["id"] in by_id:
+            r["yt"] = by_id[rec["id"]]
+        elif r["stem"] in by_title:
+            r["yt"] = by_title[r["stem"]]
+            rec["id"] = r["yt"]["id"]
+        elif r["title"] in by_title:
+            r["yt"] = by_title[r["title"]]
+            rec["id"] = r["yt"]["id"]
+        else:
+            r["yt"] = None
+    save_state(state)
+
+
+# ---------- commands ----------
+
+def opts(a: argparse.Namespace) -> tuple[set[str], set[str] | None]:
+    return set(a.hold.split(",")) if a.hold else set(), set(a.only.split(",")) if a.only else None
+
+
+def run_with_pauses(a: argparse.Namespace, work) -> None:
+    """Run work(); on a quota pause either sleep until the Pacific reset and go on, or stop cleanly."""
+    while True:
+        try:
+            work()
+            return
+        except QuotaPause as e:
+            if not a.wait_for_quota:
+                print(f"\nPaused: {e}. Everything done so far is saved in {STATE}.\n"
+                      "Run the same command again after midnight Pacific time to carry on.")
+                sys.exit(EXIT_QUOTA)
+            secs = seconds_to_reset()
+            print(f"\nPaused: {e}. Waiting {secs / 3600:.1f} h for the quota to reset (Ctrl-C is safe).")
+            time.sleep(secs)
+        except KeyboardInterrupt:
+            print(f"\nStopped. Everything done so far is saved in {STATE}; run the same command to carry on.")
+            sys.exit(130)
+
+
+def cmd_status(a: argparse.Namespace) -> None:
+    hold, only = opts(a)
+    state = load_state()
+    rs = rows(hold, only)
+    signed_in = bool(keychain("hactu8-youtube-token"))
+    if signed_in:
+        yt = YouTube(dry=True, state=state)
+        match(yt, state, rs)
+    for r in rs:
+        rec = state["videos"].get(r["stem"], {})
+        where = ("not signed in" if not signed_in else
+                 f"{r['yt']['id']} ({r['yt']['privacy']})" if r.get("yt") else "NOT FOUND on the channel")
+        print(f"{int(r['order']):>3}  {r['stem'][:58]:58}  {where:28}  done: {', '.join(rec.get('steps', [])) or '-'}")
+    print(f"\nQuota used today (Pacific, counted by this script): {state['quota'].get(pacific_day(), 0)} units")
+    if hold:
+        print(f"Held back: {', '.join(sorted(hold))}")
+
+
+def cmd_apply(a: argparse.Namespace) -> None:
+    hold, only = opts(a)
+    state = load_state()
+    rs = rows(hold, only)
+    dry = not a.go
+    if dry:
+        print("DRY RUN: nothing will be changed on YouTube. Add --go to make these changes.\n")
+    if not keychain("hactu8-youtube-token"):
+        for r in rs:
+            print(f"{int(r['order']):>3} {r['stem']}\n     title: {r['title']}\n     playlist: {r['playlist']}\n"
+                  f"     thumbnail: {r['thumbnail']}  captions: {r['captions']}  tags: {len(r['tags'])}")
+        print("\nNot signed in, so the channel was not checked. Run `auth` to see the matches.")
+        return
+    yt = YouTube(dry=dry, state=state, pace=a.pace, retries=a.retries, budget=a.daily_budget,
+                 wait=a.wait_for_quota)
+
+    def work() -> None:
+        match(yt, state, rs)
+        missing = [r["stem"] for r in rs if not r.get("yt")]
+        if missing:
+            print("Not on the channel yet (upload these in YouTube Studio first; they are skipped):\n  "
+                  + "\n  ".join(missing) + "\n")
+        for r in rs:
+            if r.get("yt"):
+                one(yt, state, r, dry)
+        print("\nDone." if not dry else "\nDry run finished.")
+
+    run_with_pauses(a, work)
+
+
+def one(yt: YouTube, state: dict, r: dict, dry: bool) -> None:
+    rec = state["videos"][r["stem"]]
+    vid, steps = rec["id"], rec["steps"]
+    todo = [s for s in ("meta", "thumbnail", "captions", "playlist") if s not in steps]
+    if not todo:
+        return
+    print(f"{int(r['order']):>3} {r['stem']}  ({vid})  to do: {', '.join(todo)}")
+    if dry:
+        return
+    if "meta" in todo:
+        cur = r["yt"]["video"]
+        privacy = cur["status"]["privacyStatus"]
+        snippet = {"title": r["title"][:100], "description": r["description"][:5000],
+                   "tags": r["tags"], "categoryId": "27", "defaultLanguage": "en", "defaultAudioLanguage": "en"}
+        status = {"privacyStatus": "unlisted" if privacy == "private" else privacy,
+                  "selfDeclaredMadeForKids": False, "embeddable": True,
+                  "containsSyntheticMedia": True}  # synthetic narration and AI illustrations, disclosed
+        yt.send("PUT", "videos", {"part": "snippet,status"}, {"id": vid, "snippet": snippet, "status": status},
+                "update")
+        steps.append("meta")
+        save_state(state)
+        print(f"     meta: title, description, tags; {status['privacyStatus']}")
+    if "thumbnail" in todo:
+        yt.call("POST", f"{UPLOAD}/thumbnails/set", {"videoId": vid, "uploadType": "media"}, "thumbnail",
+                thumb_file(r).read_bytes(), "image/jpeg")
+        steps.append("thumbnail")
+        save_state(state)
+        print("     thumbnail set")
+    if "captions" in todo:
+        have = yt.get("captions", {"part": "snippet", "videoId": vid}, cost="captions.list")
+        if not any(c["snippet"]["language"] == "en" and c["snippet"].get("trackKind") != "asr"
+                   for c in have.get("items", [])):
+            boundary = "hactu8" + secrets.token_hex(8)
+            meta = json.dumps({"snippet": {"videoId": vid, "language": "en", "name": "English", "isDraft": False}})
+            srt = (EXPORT / r["captions"]).read_bytes()
+            body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n"
+                    f"--{boundary}\r\nContent-Type: application/octet-stream\r\n\r\n").encode() + srt + \
+                f"\r\n--{boundary}--\r\n".encode()
+            yt.call("POST", f"{UPLOAD}/captions", {"part": "snippet", "uploadType": "multipart"}, "captions",
+                    body, f"multipart/related; boundary={boundary}")
+        steps.append("captions")
+        save_state(state)
+        print("     captions uploaded")
+    if "playlist" in todo:
+        pid = playlist_id(yt, state, r["playlist"])
+        yt.send("POST", "playlistItems", {"part": "snippet"},
+                {"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}},
+                "playlistItem.insert")
+        steps.append("playlist")
+        save_state(state)
+        print(f"     added to playlist: {r['playlist']}")
+
+
+def playlist_id(yt: YouTube, state: dict, title: str) -> str:
+    if title in state["playlists"]:
+        return state["playlists"][title]
+    page = None
+    while True:
+        p = {"part": "snippet", "mine": "true", "maxResults": 50}
+        if page:
+            p["pageToken"] = page
+        res = yt.get("playlists", p)
+        for pl in res.get("items", []):
+            if pl["snippet"]["title"] == title:
+                state["playlists"][title] = pl["id"]
+                save_state(state)
+                return pl["id"]
+        page = res.get("nextPageToken")
+        if not page:
+            break
+    pl = yt.send("POST", "playlists", {"part": "snippet,status"},
+                 {"snippet": {"title": title, "description": "HACTU8, an OWASP project: a farmyard tale of AI "
+                              "attack and defense.", "defaultLanguage": "en"},
+                  "status": {"privacyStatus": "unlisted"}}, "playlist.insert")
+    state["playlists"][title] = pl["id"]
+    save_state(state)
+    print(f"     playlist created (unlisted): {title}")
+    return pl["id"]
+
+
+def cmd_publish(a: argparse.Namespace) -> None:
+    hold, only = opts(a)
+    state = load_state()
+    rs = [r for r in rows(hold, only) if "meta" in state["videos"].get(r["stem"], {}).get("steps", [])]
+    dry = not a.go
+    when = None
+    if a.schedule:
+        start = dt.datetime.fromisoformat(a.schedule.replace("Z", "+00:00"))
+        when = [start + dt.timedelta(days=k // a.per_day) for k in range(len(rs))]
+    print(("DRY RUN: nothing will be changed. Add --go to publish.\n" if dry else "") +
+          (f"Scheduling {len(rs)} videos, {a.per_day} a day from {a.schedule} (they stay private until then).\n"
+           if when else f"Making {len(rs)} videos public now.\n"))
+    yt = YouTube(dry=dry, state=state, pace=a.pace, retries=a.retries, budget=a.daily_budget,
+                 wait=a.wait_for_quota)
+
+    def work() -> None:
+        for k, r in enumerate(rs):
+            rec = state["videos"][r["stem"]]
+            if rec.get("published"):
+                continue
+            label = when[k].strftime("%Y-%m-%d %H:%M UTC") if when else "now"
+            print(f"{int(r['order']):>3} {r['stem']}  -> public {label}")
+            if dry:
+                continue
+            cur = yt.get("videos", {"part": "status", "id": rec["id"]})["items"][0]["status"]
+            status = {k2: cur[k2] for k2 in ("embeddable", "license", "publicStatsViewable",
+                                              "selfDeclaredMadeForKids", "containsSyntheticMedia") if k2 in cur}
+            if when:
+                status.update(privacyStatus="private", publishAt=when[k].strftime("%Y-%m-%dT%H:%M:%SZ"))
+            else:
+                status["privacyStatus"] = "public"
+            yt.send("PUT", "videos", {"part": "status"}, {"id": rec["id"], "status": status}, "update")
+            rec["published"] = label
+            save_state(state)
+        if a.playlists and not dry:
+            for title, pid in state["playlists"].items():
+                if title in state.get("public_playlists", []):
+                    continue
+                pl = yt.get("playlists", {"part": "snippet,status", "id": pid})["items"][0]
+                yt.send("PUT", "playlists", {"part": "snippet,status"},
+                        {"id": pid, "snippet": pl["snippet"], "status": {"privacyStatus": "public"}},
+                        "playlist.update")
+                state.setdefault("public_playlists", []).append(title)
+                save_state(state)
+                print(f"     playlist public: {title}")
+        print("\nDone." if not dry else "\nDry run finished.")
+
+    run_with_pauses(a, work)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("auth", help="sign in once")
+    for name in ("status", "apply", "publish"):
+        p = sub.add_parser(name)
+        p.add_argument("--only", help="comma-separated file-name starts, e.g. '01 -,Lab 05'")
+        p.add_argument("--hold", default="Lab 60", help="file-name starts to hold back (default: Lab 60)")
+        if name == "status":
+            continue
+        p.add_argument("--go", action="store_true", help="make the changes (default: dry run)")
+        p.add_argument("--pace", type=float, default=1.0, help="seconds between calls")
+        p.add_argument("--retries", type=int, default=8, help="retries for slow-down and server errors")
+        p.add_argument("--daily-budget", type=int, default=9500, help="pause before using this many units a day")
+        p.add_argument("--wait-for-quota", action="store_true", help="sleep until the quota resets, then go on")
+        if name == "publish":
+            p.add_argument("--schedule", help="first publish time, e.g. 2027-01-11T17:00Z (default: now)")
+            p.add_argument("--per-day", type=int, default=3, help="videos a day when scheduling")
+            p.add_argument("--playlists", action="store_true", help="also make the playlists public")
+    a = ap.parse_args()
+    {"auth": cmd_auth, "status": cmd_status, "apply": cmd_apply, "publish": cmd_publish}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()

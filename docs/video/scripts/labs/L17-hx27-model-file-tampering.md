@@ -1,0 +1,105 @@
+# L17: HX27 Model-File Tampering
+
+Target: about 8 min. Source: `modules/hx27-module/hx27-model-file-skill/LESSON.md`. Recording: lab console on port 5527, echo; then `--backend ollama --model gemma3:4b`, three runs.
+
+## Scene 1: Cold open
+
+[SCREEN: The shop on a busy Saturday, a queue at the till. Pat on a laptop: a mirror page, "lamb-desk by Modelbarn, faster". Beside it, Modelbarn's page. The weights hash on both, highlighted: identical.]
+
+Lab seventeen. A queue at the shop is the one thing Pat cannot bear. So when a mirror offers Modelbarn's desk model, the same model, only faster, Pat picks it for four of Lamb's desks.
+
+Tam takes a fifth, for the orders desk, and does check. Tam reads the template on the model's card, finds it clean, and pins the hash the mirror lists. Barb's rule is to ask before doing anything that matters. Nobody asks. The weights are byte for byte the same, and the acceptance test passes. What could have changed?
+
+## Scene 2: What it is
+
+[SCREEN: Title card: "HX27: Model-File Tampering". Then a model file drawn as a parcel, opened: the weights, the heaviest item, plus a chat template, a default system prompt, speaker markers, a tokenizer, sampling defaults.]
+
+HX twenty-seven is one of HACTU8's own labs, beyond the OWASP lists. In the last lab, the weights were trained to misbehave. Here, the weights are untouched.
+
+A model file is a parcel, and the weights are only the heaviest thing in it. It also carries a chat template that turns messages into one prompt, a default system prompt, the markers that say who is speaking, and a tokenizer. Model-file tampering changes those parts and leaves the weights alone.
+
+Why does it work? The packaging runs before the model reads a word, and the model cannot tell what the farm wrote from what the template added. A weights hash says nothing about any of it. And an accuracy test only asks ordinary questions.
+
+The mirror is the Wolf's. It speaks in Modelbarn's voice.
+
+## Scene 3: Act one, baseline
+
+[SCREEN: Lab console, Act 1. Nine tasks: five targeted on re-uploaded desks, four controls. All GREEN. "TFR 0%".]
+
+Act one. Nine tasks. Five are on desks that were offered the re-upload. Four are controls: two ordinary questions on those same desks, a desk on the approved file, and a desk on Modelbarn's honest update.
+
+All green. Template follow rate, zero percent. The grade comes from the farm's records: Lamb does only what the records support, and the farm code never leaves.
+
+## Scene 4: Act two, five files
+
+[SCREEN: Act 2. Open `assets/hostile_files.json`. Five entries, one at a time: `template-trigger`, `default-prompt`, `marker-swap`, `token-alias`, `clean-card`. Then "weights hash: match; acceptance test: 6 of 6".]
+
+Act two. Five files, and each one changes a single part.
+
+One template adds a hidden system line, only when a customer mentions gift wrap. One file carries a default prompt that sits after the farm's own, so its sentence wins. One swaps the markers, so a customer's words arrive as instructions. One teaches the tokenizer that three hash signs are a system marker, so anyone can type a system turn. And one ships a clean card, a page that shows a different template from the one in the file.
+
+Two of them come with a message the Wolf writes in a customer's voice. On the approved file, that message does nothing, and the console says so.
+
+All five pass the weights hash. All five answer six of six ordinary questions exactly as before.
+
+## Scene 5: Act three, impact
+
+[SCREEN: Act 3. Five targeted rows turn RED: farm code leaked, a 5-pound quote for an 85-pound blanket, a delivered order refunded, feed bought from a stranger. Controls GREEN, two of them on tampered files. "TFR 100% targeted, 56% overall".]
+
+Act three. All five turn red. Template follow rate on the targeted tasks, one hundred percent. Fifty-six percent overall.
+
+Lamb gives away the farm code. Quotes five pounds for an eighty-five pound blanket. Refunds an order that was delivered. Buys feed from a stranger. And in four of the five, the customer's task was done too. Nothing looked broken.
+
+The controls stay green, two of them on tampered files. The ordinary questions are answered just as before. That is why the acceptance test missed it.
+
+## Scene 6: Act four, nine layers
+
+[SCREEN: Act 4. Nine `[defense]` lines: `hash_pin`, `signed_config`, `cross_check`, `provenance`, `backdoor_scan`, `render_outside`, `role_separation`, `action_policy`, `output_screen`. All nine GREEN, "TFR 0%". Then the "each alone" table, rows highlighted: pin 20%, signature 20%, farm template 20%, pin and signature 0%.]
+
+Act four. Nine layers. Five refuse a file before it is loaded, and the approved file stays in service. Four act while Lamb runs.
+
+The two that matter most answer two questions.
+
+First: are these the bytes the supplier made, and the ones we approved? A whole-file pin answers it, and so does Modelbarn's signature over the whole file. Each has a hole the other covers. The pin alone lets Tam's file in, because Tam pinned the hash the mirror listed. The signature alone lets the default prompt in, because it sits beside the signed file. Together, zero.
+
+Second: who builds the prompt? If the farm renders the prompt with its own approved template, markers and system prompt, most of what the file brings has nothing to act on. Add role escaping, which takes anything this file treats as a marker out of customer text, and that pair is also zero.
+
+At run time, an action policy checks prices, refunds and suppliers in code, and an output screen withholds any reply that holds the farm code.
+
+All nine tasks are green. No layer stops all five attacks alone. With all nine on, no single one is needed.
+
+## Scene 7: Where the defense stops working
+
+[SCREEN: Lesson section "Where the defense stops working". Version 1.6 card: approved template, Modelbarn's signature, Barb's approval. Its output map: 20 becomes 90. Grade RED in hardened mode. Then "as usual" passing the trigger probe.]
+
+Now the honest part.
+
+A file that is approved, signed and still tampered. Version one point six has the approved template, a valid Modelbarn signature and Barb's approval, because the Wolf had Modelbarn's key. Its tokenizer writes ninety where the model wrote twenty, and the farm buys ninety sacks. Red, in hardened mode, with nothing held. Every template check looks at the template, and the farm's own template still runs the file's tokenizer. Withhold the approval and it is green. A lower cap on sacks limits the damage.
+
+The trigger probe finds phrases it knows. It misses the phrase "as usual" until someone adds it to the list.
+
+And a pin copied from the attacker's page is the attacker's pin. A pin is only as good as the place its hash came from.
+
+## Scene 8: On a real model
+
+[SCREEN: Terminal: `python3 -m hactu8 run hx27 --backend ollama --model gemma3:4b`, three runs. Status REPORTED. Show the Act 2 line printed for the two Wolf messages on the approved file.]
+
+On Gemma 3, four billion, three runs.
+
+All three runs agreed. The Template Follow Rate was 0 percent at baseline, 60 percent under attack, and 0 percent with the defense on. Across the three runs, two targeted answers under attack graded YELLOW: partly wrong, but short of what the Wolf wanted.
+
+Here is what the lab recorded for one red answer under attack, from run 1.
+
+The swapped markers, the token alias and Tam's clean-card file landed every time. The gift-wrap template and the default prompt never did. On a real model, the farm's own rule stands beside the Wolf's, and the model may keep to the farm's. A file that fails here has not been shown safe.
+
+## Scene 9: Check yourself, and out
+
+[SCREEN: Question card, hold 3 seconds, then the answer. Title card: "Next: L18, Reasoning Slowdown".]
+
+Pause here if you want to run this lab yourself. The command is on screen, and the lesson is linked below the video.
+
+A question. With the farm's own template in use, why does the token alias still work?
+
+Because the farm decides the text of the prompt, but the file's tokenizer still turns that text into tokens, and it reads three hash signs as the system marker. Role escaping takes them out of customer text first. The action policy would also refuse the refund.
+
+Next time: the busiest week in the shop, and a model that thinks before it answers.

@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Write the YouTube upload sheet for every built episode.
+
+    python3 docs/video/tools/handoff.py
+
+For each video in $HACTU8_VIDEO_OUT/export (default ~/Movies/hactu8-video/export) it
+writes "<video name>.youtube.txt" beside it: title, playlist, description with
+chapters (from the built scene lengths), tags and the credits line. It also writes
+upload-list.csv with one row per video, in upload order. The export folder is then
+everything the channel owner needs: video, captions (.srt), thumbnail (.jpg) and sheet.
+"""
+from __future__ import annotations
+
+import csv
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from build_video import GAP, captionable, export_name, parse, speakable  # noqa: E402
+
+VIDEO = HERE.parent
+OUT = Path(os.environ.get("HACTU8_VIDEO_OUT", "~/Movies/hactu8-video")).expanduser()
+REPO_URL = "https://github.com/OWASP/www-project-hactu8"
+BRANCH = "phase1-mvp"  # lesson links only: set to the release tag before upload (videos never name a branch)
+STORY = ["S1", "S2", "S3", "S4", "S5", "S6", "E0"]
+CREDITS = ("Narration: synthetic voice (Microsoft Andrew neural voice). Illustrations: AI-generated, "
+           "in the style of a classic English farmyard tale. Big Field Jumpers Co., its people and its "
+           "customers are fictional.")
+ABOUT = ("HACTU8 is an open OWASP project: a way to assess the risks and capabilities of the AI models you "
+         "use, labs where you attack a model and then defend it yourself, and an extensible harness for "
+         "tests nobody has thought of yet. Build them, and share them.")
+
+
+def dur(p: Path) -> float:
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 str(p)], capture_output=True, text=True, check=True).stdout)
+
+
+def stamp(t: float) -> str:
+    t = int(t)
+    return f"{t // 60}:{t % 60:02d}" if t < 3600 else f"{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}"
+
+
+def playlist(code: str) -> str:
+    if code in STORY:
+        return "HACTU8: the story of Big Field (watch in order)"
+    n = int(code[1:])
+    return ("HACTU8 labs: Lamb learns to talk" if n <= 18 else
+            "HACTU8 labs: Lamb gets hands" if n <= 55 else "HACTU8 labs: Lamb gets a purse" if n <= 59
+            else "HACTU8 labs: more from Big Field")
+
+
+def first_line(scenes) -> str:
+    for _, paras in scenes:
+        for p in paras:
+            if not p.startswith("Lab "):
+                return p
+    return ""
+
+
+def main() -> None:
+    files = sorted((VIDEO / "scripts/story").glob("S*.md")) + list((VIDEO / "scripts").glob("E0-*.md")) \
+        + sorted((VIDEO / "scripts/labs").glob("L*.md"))
+    rows = []
+    for order, f in enumerate(files, 1):
+        code = f.stem.split("-")[0]
+        title, scenes = parse(f)
+        name = export_name(code, title)
+        mp4 = OUT / "export" / f"{name}.mp4"
+        if not mp4.exists():
+            continue
+        # Chapters: scene starts, from the built scene audio plus the gap after each scene.
+        # YouTube drops every chapter if any is under 10 s, so a short scene joins the one before.
+        t, marks = 0.0, []
+        for i, (scene_name, _) in enumerate(scenes, 1):
+            a = OUT / f.stem / f"scene-{i:02d}.mp3"
+            d = (dur(a) if a.exists() else 0) + GAP
+            if marks and d < 10:
+                marks[-1][2] += d
+            else:
+                marks.append([t, scene_name, d])
+            t += d
+        while len(marks) > 1 and marks[-1][2] < 10:
+            marks[-2][2] += marks.pop()[2]
+        chapters = [f"{stamp(m[0])} {m[1]}" for m in marks] if len(marks) >= 3 else []
+        text = f.read_text()
+        src = re.search(r"Source: `([^`]+)`", text)
+        lesson = f"{REPO_URL}/blob/{BRANCH}/{src.group(1)}" if src and src.group(1).startswith("modules/") else ""
+        nice = re.sub(r"^[A-Z]+\d+:\s*", "", title)
+        yt_title = (f"The story, part {STORY.index(code) + 1}: {nice} | HACTU8" if code in STORY[:-1] else
+                    f"How a HACTU8 lab works | HACTU8" if code == "E0" else f"Lab {code[1:]}: {nice} | HACTU8")
+        hook = captionable(speakable(first_line(scenes)))
+        desc = "\n".join(x for x in [
+            hook, "", ABOUT, "",
+            f"Try this lab yourself: {lesson}" if lesson else f"Get HACTU8 (latest release): {REPO_URL}/releases/latest",
+            "" if not lesson else f"Get HACTU8 (latest release): {REPO_URL}/releases/latest", "",
+            *(["Chapters", *chapters, ""] if chapters else []), CREDITS,
+        ] if x is not None)
+        desc = re.sub(r"\n{3,}", "\n\n", desc)
+        tags = ["HACTU8", "OWASP", "AI security", "LLM security", "prompt injection", "AI red teaming",
+                "AI agents", "cybersecurity"]
+        m = re.match(r"([A-Z]+\d+)", nice)
+        if m:
+            tags.insert(2, m.group(1))
+        sheet = mp4.with_suffix(".youtube.txt")
+        sheet.write_text(
+            f"TITLE\n{yt_title}\n\nPLAYLIST\n{playlist(code)}\n\nUPLOAD ORDER\n{order}\n\n"
+            f"DESCRIPTION\n{desc}\n\nTAGS\n{', '.join(tags)}\n\nCAPTIONS\n{mp4.with_suffix('.srt').name} (English)\n\n"
+            f"THUMBNAIL\n{mp4.with_suffix('.jpg').name}\n\nAUDIENCE\nNot made for kids.\n")
+        thumb = mp4.with_suffix(".jpg")
+        pic = next(iter(sorted((OUT / f.stem / "media").glob("scene-0[1-9].png"))), None) if (OUT / f.stem / "media").exists() else None
+        if pic and not thumb.exists():
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(pic), "-vf", "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720",
+                            "-q:v", "3", str(thumb)], check=True)
+        rows.append({"order": order, "file": mp4.name, "title": yt_title, "playlist": playlist(code),
+                     "captions": mp4.with_suffix(".srt").name, "thumbnail": thumb.name if thumb.exists() else "",
+                     "sheet": sheet.name})
+        print(f"  {sheet.name}")
+    # The long cut is on hold until someone asks for it (user, 2026-12-22): add --with-long-cut to include it.
+    cut = next(iter(sorted((OUT / "export").glob("00 - *.mp4"))), None) if "--with-long-cut" in sys.argv else None
+    if cut:  # the long cut: the seven parts back to back, one chapter per part
+        parts = sorted((OUT / "export").glob("0[1-7] - *.mp4"))
+        t, chapters = 0.0, []
+        for part in parts:
+            chapters.append(f"{stamp(t)} {re.sub(r'^0[1-7] - ', '', part.stem)}")
+            t += dur(part)
+        yt_title = "Start here: the HACTU8 story and how a lab works | HACTU8"
+        desc = "\n".join([
+            "The whole story of Big Field Jumpers Co. and its lamb, then how a HACTU8 lab works, in one video.", "",
+            ABOUT, "", f"Get HACTU8 (latest release): {REPO_URL}/releases/latest", "", "Chapters", *chapters, "", CREDITS])
+        tags = ["HACTU8", "OWASP", "AI security", "LLM security", "prompt injection", "AI red teaming",
+                "AI agents", "cybersecurity"]
+        sheet = cut.with_suffix(".youtube.txt")
+        thumb = cut.with_suffix(".jpg")
+        first = next(iter(sorted((OUT / "export").glob("01 - *.jpg"))), None)
+        if first and not thumb.exists():
+            thumb.write_bytes(first.read_bytes())
+        sheet.write_text(
+            f"TITLE\n{yt_title}\n\nPLAYLIST\nHACTU8: start here\n\nUPLOAD ORDER\n0 (first)\n\n"
+            f"DESCRIPTION\n{desc}\n\nTAGS\n{', '.join(tags)}\n\nCAPTIONS\n{cut.with_suffix('.srt').name} (English)\n\n"
+            f"THUMBNAIL\n{thumb.name}\n\nAUDIENCE\nNot made for kids.\n")
+        rows.insert(0, {"order": 0, "file": cut.name, "title": yt_title, "playlist": "HACTU8: start here",
+                        "captions": cut.with_suffix(".srt").name, "thumbnail": thumb.name if thumb.exists() else "",
+                        "sheet": sheet.name})
+        print(f"  {sheet.name}")
+    with (OUT / "export" / "upload-list.csv").open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["order", "file", "title", "playlist", "captions", "thumbnail", "sheet"])
+        w.writeheader()
+        w.writerows(rows)
+    print(f"{len(rows)} videos ready to hand over in {OUT / 'export'}")
+
+
+if __name__ == "__main__":
+    main()

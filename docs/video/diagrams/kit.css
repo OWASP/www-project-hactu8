@@ -1,0 +1,28 @@
+/* Diagram kit for the "What it is" scene. A diagram is an HTML fragment in docs/video/diagrams/<code>.html,
+   drawn below the title in an area about 1728 x 560 px. Build it from these classes only:
+   .flow   a left-to-right row; put .arr between items          .stack  a vertical column (several inputs, or outputs)
+   .box    a labelled box; add .red .green .wolf .muted .key   .card   monospace text (code, a tool call, a file line)
+   .arr    an arrow (→ ↓ ← ↗); .arr.red for the Wolf's path      .split  two (or three) .panel side by side, each with an h3
+   .lbl    a small caption under or over an item               .hl / .hg  red / green highlight inside text
+   Keep it to the few things the narration names, with short labels. */
+h1.sm{font-size:60px;margin:12px 0 14px}
+.sub.sm{font-size:30px;line-height:1.35;max-width:1700px}
+.dia{position:absolute;left:96px;right:96px;top:330px;bottom:120px;display:flex;align-items:center;justify-content:center}
+.dia .flow{display:flex;align-items:center;gap:26px}
+.dia .stack{display:flex;flex-direction:column;gap:20px;align-items:stretch}
+.dia .box{border:3px solid #58a6ff;border-radius:16px;padding:22px 30px;font-size:34px;color:#e6edf3;background:#161b22;
+ text-align:center;line-height:1.25;min-width:180px}
+.dia .box small{display:block;font-size:24px;color:#c9d1d9;margin-top:6px}
+.dia .box.red{border-color:#f85149;background:#2d1416}.dia .box.green{border-color:#3fb950;background:#12261a}
+.dia .box.wolf{border:3px dashed #f85149;background:#1c1012;color:#ffb3ad}
+.dia .box.muted{border-color:#30363d;color:#c9d1d9}.dia .box.key{border-color:#d29922;background:#2a2112}
+.dia .card{font-family:Menlo,monospace;font-size:28px;background:#010409;border:1px solid #30363d;border-radius:12px;
+ padding:18px 24px;white-space:pre;line-height:1.4;color:#c9d1d9}
+.dia .arr{font-size:60px;color:#c9d1d9;line-height:1}.dia .arr.red{color:#ff6b61}.dia .arr.green{color:#56d364}
+.dia .split{display:flex;gap:40px;width:100%;align-items:stretch}
+.dia .panel{flex:1;border:1px solid #30363d;border-radius:18px;padding:26px 30px;background:#0b0f14;display:flex;flex-direction:column;
+ gap:18px;align-items:center;justify-content:center}
+.dia .panel h3{font-size:30px;color:#c9d1d9;font-weight:600;letter-spacing:.04em;text-transform:uppercase;align-self:flex-start}
+.dia .lbl{font-size:26px;color:#c9d1d9;text-align:center}.dia .lbl.red{color:#ff6b61}.dia .lbl.green{color:#56d364}
+.dia .hl{color:#ff6b61;font-weight:700}.dia .hg{color:#56d364;font-weight:700}
+.dia .item{display:flex;flex-direction:column;align-items:center;gap:10px}
