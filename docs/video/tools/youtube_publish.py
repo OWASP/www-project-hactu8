@@ -30,12 +30,12 @@ Rate limits and quota:
 
 Held back by default: Lab 60 (HX31 is not merged). Use --hold "" to release it.
 
-Credentials, never in a file in the repository:
-- the OAuth client (a "Desktop app" client from Google Cloud, YouTube Data API v3 enabled): the downloaded
-  client JSON stored in the macOS Keychain item hactu8-youtube-client, e.g.
-      security add-generic-password -U -a "$USER" -s hactu8-youtube-client -w "$(cat client_secret.json)"
-  (or the environment variable HACTU8_YT_CLIENT holding that JSON);
-- the sign-in (refresh token), stored by `auth` in the Keychain item hactu8-youtube-token.
+Credentials, never in the video folder:
+- the OAuth client: a "Desktop app" client from a Google Cloud project with the YouTube Data API v3 enabled.
+  Download its JSON file and pass it once: `auth --client client_secret_....json`;
+- the sign-in (refresh token), stored by `auth`.
+  On a Mac both go in the login Keychain (items hactu8-youtube-client and hactu8-youtube-token).
+  Elsewhere they go in files that only you can read, in ~/.config/hactu8 (Windows: %APPDATA%\\hactu8).
 Scope: https://www.googleapis.com/auth/youtube.force-ssl (needed for captions). Standard library only.
 """
 from __future__ import annotations
@@ -63,7 +63,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 OUT = Path(os.environ.get("HACTU8_VIDEO_OUT", "~/Movies/hactu8-video")).expanduser()
-EXPORT = OUT / "export"
+# The folder with upload-list.csv: --folder, else $HACTU8_VIDEO_EXPORT, else this script's own folder when the
+# script sits among the videos (as in the hand-over folder), else $HACTU8_VIDEO_OUT/export.
+_here = Path(__file__).resolve().parent
+EXPORT = Path(os.environ["HACTU8_VIDEO_EXPORT"]).expanduser() if os.environ.get("HACTU8_VIDEO_EXPORT") else \
+    _here if (_here / "upload-list.csv").exists() else OUT / "export"
+if "--folder" in sys.argv:  # read before argparse, since the paths below depend on it
+    EXPORT = Path(sys.argv[sys.argv.index("--folder") + 1]).expanduser()
 STATE = EXPORT / "youtube-state.json"
 API = "https://www.googleapis.com/youtube/v3"
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
@@ -84,17 +90,39 @@ class QuotaPause(Exception):
 
 # ---------- credentials ----------
 
+# On a Mac: the login Keychain. Elsewhere: a file only this user can read, in the user's own settings folder
+# (never in the shared video folder).
+MAC = sys.platform == "darwin" and Path("/usr/bin/security").exists()
+SECRETS = Path(os.environ.get("APPDATA") or Path.home() / ".config") / "hactu8"
+
+
 def keychain(name: str) -> str:
-    r = subprocess.run(["security", "find-generic-password", "-a", os.environ.get("USER", ""), "-s", name, "-w"],
-                       capture_output=True, text=True)
-    return r.stdout.strip() if r.returncode == 0 else ""
+    if MAC:
+        r = subprocess.run(["security", "find-generic-password", "-a", os.environ.get("USER", ""), "-s", name, "-w"],
+                           capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    f = SECRETS / name
+    return f.read_text().strip() if f.exists() else ""
+
+
+def keep(name: str, value: str) -> str:
+    if MAC:
+        subprocess.run(["security", "add-generic-password", "-U", "-a", os.environ.get("USER", ""),
+                        "-s", name, "-w", value], check=True, capture_output=True)
+        return f"the Keychain item {name}"
+    SECRETS.mkdir(parents=True, exist_ok=True)
+    f = SECRETS / name
+    f.touch(mode=0o600, exist_ok=True)
+    os.chmod(f, 0o600)
+    f.write_text(value)
+    return str(f)
 
 
 def client() -> dict:
     raw = os.environ.get("HACTU8_YT_CLIENT") or keychain("hactu8-youtube-client")
     if not raw:
-        sys.exit("No OAuth client: store the Desktop-app client JSON in the Keychain item hactu8-youtube-client "
-                 "(see the top of this file).")
+        sys.exit("No OAuth client yet: run `auth --client client_secret.json` with the Desktop-app client "
+                 "file downloaded from Google Cloud (see the top of this file).")
     data = json.loads(raw)
     return data.get("installed") or data.get("web") or data
 
@@ -105,7 +133,11 @@ def post_form(url: str, fields: dict) -> dict:
         return json.loads(r.read())
 
 
-def cmd_auth(_: argparse.Namespace) -> None:
+def cmd_auth(a: argparse.Namespace) -> None:
+    if a.client:
+        raw = Path(a.client).expanduser().read_text()
+        json.loads(raw)
+        print(f"Client kept in {keep('hactu8-youtube-client', raw)}. You can delete {a.client} now.")
     c = client()
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
@@ -141,12 +173,11 @@ def cmd_auth(_: argparse.Namespace) -> None:
         "redirect_uri": redirect, "grant_type": "authorization_code", "code_verifier": verifier})
     if "refresh_token" not in tok:
         sys.exit("No refresh token returned; remove this app's access in the Google account and run auth again.")
-    subprocess.run(["security", "add-generic-password", "-U", "-a", os.environ.get("USER", ""),
-                    "-s", "hactu8-youtube-token", "-w", tok["refresh_token"]], check=True)
+    where = keep("hactu8-youtube-token", tok["refresh_token"])
     yt = YouTube(dry=True)
     ch = yt.get("channels", {"part": "snippet", "mine": "true"}, cost="list")
     name = ch["items"][0]["snippet"]["title"] if ch.get("items") else "(no channel on this account)"
-    print(f"Signed in; the sign-in is kept in the Keychain item hactu8-youtube-token. Channel: {name}")
+    print(f"Signed in; the sign-in is kept in {where}. Channel: {name}")
 
 
 # ---------- state ----------
@@ -578,13 +609,18 @@ def cmd_record(a: argparse.Namespace) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("auth", help="sign in once")
+    ap.add_argument("--folder", help="the folder with upload-list.csv (default: this script's folder if it is there)")
+    au = sub.add_parser("auth", help="sign in once")
+    au.add_argument("--folder", help=argparse.SUPPRESS)
+    au.add_argument("--client", help="the Desktop-app client file from Google Cloud (client_secret_....json)")
     rp = sub.add_parser("record", help="note a video uploaded by hand: record '01 - Big Field' https://youtu.be/ID")
     rp.add_argument("episode", help="the start of the export file name, e.g. '01 -' or 'Lab 05'")
     rp.add_argument("link", help="the video's link or id")
+    rp.add_argument("--folder", help=argparse.SUPPRESS)
     rp.add_argument("--privacy", default="unlisted", choices=["private", "unlisted", "public"])
     for name in ("status", "apply", "publish"):
         p = sub.add_parser(name)
+        p.add_argument("--folder", help=argparse.SUPPRESS)
         p.add_argument("--only", help="comma-separated file-name starts, e.g. '01 -,Lab 05'")
         p.add_argument("--hold", default="Lab 60", help="file-name starts to hold back (default: Lab 60)")
         if name == "status":
