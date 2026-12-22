@@ -328,9 +328,9 @@ function play(e){
  const v=$('vid');v.pause();v.hidden=useYT;
  v.innerHTML=useYT||!e.preview?'':`<source src="${e.preview}" type="video/mp4">${e.captions?`<track kind="captions" src="${e.captions}" srclang="en" label="English">`:''}`;
  const y=e.youtube,yl=y?`<a href="${esc(y.url)}" target="_blank" rel="noopener">${esc(y.url.replace('https://',''))}</a>`:'';
- $('psrc').innerHTML=useYT?`Playing the unlisted YouTube copy: ${yl}.${e.preview?' <button type="button" class="lnk" id="plocal">Play the local preview instead</button>':''}`
-  :y?`Playing the 360p preview. ${y.current?'':'The YouTube copy is older than this build, so it needs uploading again. '}On YouTube: ${yl}`
-  :'Preview at 360p. Full-quality file: '+esc(e.export)+', in the export folder.';
+ $('psrc').innerHTML=useYT?`Playing the unlisted YouTube copy: ${yl}.${e.preview?' <button type="button" class="lnk" id="plocal">Play '+(D.local?'the copy in this folder':'the local preview')+' instead</button>':''}`
+  :y?`Playing ${D.local?'the copy in this folder':'the 360p preview'}. ${y.current?'':'The YouTube copy is older than this build, so it needs uploading again. '}On YouTube: ${yl}`
+  :D.local?'Playing '+esc(e.export)+' from this folder.':'Preview at 360p. Full-quality file: '+esc(e.export)+', in the export folder.';
  if($('plocal'))$('plocal').onclick=()=>{forceLocal=true;play(cur)};
  const qu=queue();
  $('ppos').textContent=`${qu.indexOf(e)+1} of ${qu.length}${qu.length<n(x=>can(x))?' in this view':''} · ${dur(e)}`;

@@ -17,6 +17,7 @@ import base64
 import json
 import os
 import re
+import urllib.parse
 import subprocess
 import tempfile
 import time
@@ -118,6 +119,8 @@ def stamp(p: Path) -> str | None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=OUT / "tracker")
+    ap.add_argument("--beside", type=Path, help="write 'HACTU8 review page.html' into this folder of exported videos "
+                    "(the hand-over folder), playing the full videos beside it; no previews are made")
     a = ap.parse_args()
     status = json.loads((VIDEO / "status.json").read_text()) if (VIDEO / "status.json").exists() else {}
     reviewed, published = set(status.get("reviewed", [])), set(status.get("published", []))
@@ -161,9 +164,18 @@ def main() -> None:
             "thumbs": [thumb(p) for p in pics[:6]],
         })
     # Watchable previews: small 360p copies (an artifact holds at most 256 MB in all) the page plays from its own files (the full exports stay local).
-    vids = a.out / "videos"
+    vids = (a.beside / "captions") if a.beside else (a.out / "videos")
     vids.mkdir(parents=True, exist_ok=True)
     for e in eps:
+        if a.beside:  # play the full video that sits next to the page; captions as WebVTT in captions/
+            src, srt = a.beside / e["export"], (a.beside / e["export"]).with_suffix(".srt")
+            e["preview"] = urllib.parse.quote(e["export"]) if src.exists() else None
+            e["captions"] = None
+            if src.exists() and srt.exists():
+                vtt = vids / f"{e['slug']}.vtt"
+                vtt.write_text("WEBVTT\n\n" + re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", srt.read_text()))
+                e["captions"] = f"captions/{vtt.name}"
+            continue
         src = OUT / "export" / e["export"]
         e["preview"] = None
         if src.exists():
@@ -192,11 +204,15 @@ def main() -> None:
             if rec.get("privacy") == "public":
                 e["s_pub"] = True
     long_cut = OUT / "export" / (export_name("start-here", "") + ".mp4")
-    data = {"built": time.strftime("%Y-%m-%d %H:%M"), "episodes": eps,
+    data = {"built": time.strftime("%Y-%m-%d %H:%M"), "episodes": eps, "local": bool(a.beside),
             "long_cut": {"video": long_cut.exists(), "pub": "start-here" in published,
                          "name": long_cut.name}}
-    page = (HERE / "tracker.html").read_text().replace("<!--QUESTIONS-->", questions_html()).replace(
+    page = (HERE / "tracker.html").read_text().replace("<!--QUESTIONS-->", "" if a.beside else questions_html()).replace(
         "/*DATA*/null", json.dumps(data).replace("</", "<\\/"))
+    if a.beside:  # the copy for the hand-over folder: open it from a downloaded copy of that folder
+        (a.beside / "HACTU8 review page.html").write_text(page)
+        print(a.beside / "HACTU8 review page.html")
+        return
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "index.html").write_text(page)
     sign = OUT / "art" / "sign.png"  # gallery card picture, 1200x630
