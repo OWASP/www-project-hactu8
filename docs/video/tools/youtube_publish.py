@@ -74,7 +74,10 @@ STATE = EXPORT / "youtube-state.json"
 API = "https://www.googleapis.com/youtube/v3"
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3"
 SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
-PACIFIC = ZoneInfo("America/Los_Angeles")
+try:
+    PACIFIC = ZoneInfo("America/Los_Angeles")  # YouTube's quota day starts at midnight Pacific time
+except Exception:  # Windows Python has no time-zone data unless tzdata is installed: use standard time (UTC-8)
+    PACIFIC = dt.timezone(dt.timedelta(hours=-8))
 COST = {"list": 1, "update": 50, "thumbnail": 50, "captions": 400, "captions.list": 50,
         "playlist.insert": 50, "playlistItem.insert": 50, "playlist.update": 50}
 RETRY_REASONS = {"rateLimitExceeded", "userRateLimitExceeded", "backendError", "internalError"}
