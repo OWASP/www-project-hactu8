@@ -177,6 +177,20 @@ def main() -> None:
                 vtt.write_text("WEBVTT\n\n" + re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", srt.read_text()))
             e["preview"] = f"videos/{mp4.name}"
             e["captions"] = f"videos/{vtt.name}" if srt.exists() else None
+    # Videos on YouTube (from youtube_publish.py's state): the page plays the YouTube copy while it is
+    # current, that is uploaded after the video was last built; otherwise it plays the local preview.
+    yt = OUT / "export" / "youtube-state.json"
+    yt = json.loads(yt.read_text()).get("videos", {}) if yt.exists() else {}
+    for e in eps:
+        rec = yt.get(Path(e["export"]).stem, {})
+        e["youtube"] = None
+        if rec.get("id"):
+            up = rec.get("uploaded_at", "")[:16] + "Z" if rec.get("uploaded_at") else ""
+            e["youtube"] = {"id": rec["id"], "url": rec.get("url") or f"https://youtu.be/{rec['id']}",
+                            "privacy": rec.get("privacy", ""), "uploaded_at": up,
+                            "current": bool(up) and (not e["video_at"] or up >= e["video_at"])}
+            if rec.get("privacy") == "public":
+                e["s_pub"] = True
     long_cut = OUT / "export" / (export_name("start-here", "") + ".mp4")
     data = {"built": time.strftime("%Y-%m-%d %H:%M"), "episodes": eps,
             "long_cut": {"video": long_cut.exists(), "pub": "start-here" in published,

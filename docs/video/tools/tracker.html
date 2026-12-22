@@ -134,6 +134,10 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--edge);border-radius:4p
 .pbox header>span{display:flex;flex-wrap:wrap;gap:6px}
 .pos{display:block;font-size:13px;color:var(--soft)}
 .stage{position:relative}
+#yt{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}#yt[hidden],#vid[hidden]{display:none}
+#ytfall{margin:8px 0 0;color:var(--part)}
+.lnk{min-height:0;padding:0;border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+#psrc a{color:inherit}
 .pbox video{width:100%;aspect-ratio:16/9;max-height:calc(100vh - 250px);border-radius:8px;background:#000;display:block}
 #pend{position:absolute;inset:0;background:#000d;border-radius:8px;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:16px;color:#f3f6f1}
 #pend p{margin:0;font-size:17px}
@@ -179,6 +183,8 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--edge);border-radius:4p
   <header><div><span class="pos" id="ppos"></span><h3 id="ptitle"></h3></div>
    <span><button type="button" id="pprev">Previous</button><button type="button" id="pnext">Next</button><button type="button" class="rev" id="pwatched" aria-pressed="false" title="Click to clear or set">Watched</button><button type="button" id="pclose">Close</button></span></header>
   <div class="stage"><video id="vid" controls playsinline></video>
+   <iframe id="yt" hidden title="YouTube player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+   <p id="ytfall" hidden>If the YouTube player does not show here, use the link below to watch on YouTube, then mark it with Watched.</p>
    <div id="pend" hidden><p id="pendtext"></p><span><button type="button" class="go tri" id="pendnext"><span>Play next</span></button><button type="button" id="pendagain">Watch again</button><button type="button" id="pendstop" hidden>Cancel</button></span></div></div>
   <div class="pset">
    <label>Speed <select id="prate"><option value="1">1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
@@ -186,7 +192,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--edge);border-radius:4p
    <button type="button" id="pscript">Open script</button>
   </div>
   <div class="pnote"><textarea id="pnotes" rows="1" aria-label="Notes on this video" placeholder="Notes on this video"></textarea><button type="button" id="pstamp" title="Insert the current time into the note">Add time</button></div>
-  <p class="foot">Preview at 360p. Full-quality file: <span id="pfile"></span>, in the export folder.</p>
+  <p class="foot" id="psrc"></p><span id="pfile" hidden></span>
 </div></div>
 <section class="view" id="view" hidden><div class="wrap" id="script"></div></section>
 
@@ -212,7 +218,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const bySlug=s=>E.find(x=>x.slug===s);
 
 // The two states the review job cares about.
-const vState=e=>!e.preview?'none':fresh(e,'video')?'done':stale(e,'video')?'again':'todo';
+const vState=e=>!can(e)?'none':fresh(e,'video')?'done':stale(e,'video')?'again':'todo';
 const sDone=e=>e.s_script==='reviewed'||fresh(e,'script');
 const sState=e=>fresh(e,'script')?'done':stale(e,'script')?'again':e.s_script==='reviewed'?'done':'todo';
 // Story episodes belong with the story even when the data files one elsewhere.
@@ -223,7 +229,7 @@ const dur=e=>e.seconds?`${Math.floor(e.seconds/60)}:${String(Math.floor(e.second
 const span=m=>{m=Math.round(m);return m<60?`${m} min`:`${Math.floor(m/60)} h ${m%60} min`};
 const sum=(a,f)=>a.reduce((t,e)=>t+f(e),0);
 const n=f=>E.filter(f).length;
-const nextUp=()=>ORD.find(e=>e.preview&&!fresh(e,'video'));
+const nextUp=()=>ORD.find(e=>can(e)&&!fresh(e,'video'));
 
 const watchBtn=(e,long)=>{const s=vState(e);return `<button type="button" class="play ${s}" data-p="${e.slug}" aria-label="${s==='done'?'Watched':s==='again'?'Updated, watch again':'Watch'}: ${esc(e.code)} ${esc(e.title)}" title="${s==='done'?'Watched '+day(rev(e).video)+'; click to watch again':s==='again'?'Rebuilt '+day(e.video_at)+', after you watched it on '+day(rev(e).video):'Watch'}">${s==='done'?'Watched':s==='again'?(long?'Updated: watch again':'Watch again'):'Watch'}</button>`};
 const revBtn=e=>{const k='script';return `<button type="button" class="rev${stale(e,k)?' again':''}" data-k="${k}" data-r="${e.slug}" aria-pressed="${fresh(e,k)}" title="${fresh(e,k)?'Reviewed '+day(rev(e)[k])+'; click to clear':stale(e,k)?'Edited '+day(since(e,k))+', after you reviewed it on '+day(rev(e)[k]):'Click when done'}">${fresh(e,k)?'Reviewed':stale(e,k)?'Changed: review again':'Mark reviewed'}</button>`};
@@ -254,7 +260,7 @@ $('blocks').onchange=draw;$('q').addEventListener('input',draw);
 $('filters').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;flt=b.dataset.f;draw();$('filters').querySelector('[aria-pressed=true]')?.focus()});
 
 function head(){
- const V=E.filter(e=>e.preview),w=V.filter(e=>fresh(e,'video')),again=n(e=>stale(e,'video')),left=sum(V.filter(e=>!fresh(e,'video')),mins);
+ const V=E.filter(e=>can(e)),w=V.filter(e=>fresh(e,'video')),again=n(e=>stale(e,'video')),left=sum(V.filter(e=>!fresh(e,'video')),mins);
  $('progtext').innerHTML=`<b>${w.length} of ${V.length}</b> watched · ${left?'about '+span(left)+' left':'all watched'}${again?` · <span class="amber">${again} to watch again</span>`:''} · scripts <b>${n(sDone)} of ${E.length}</b>`;
  $('bar').firstElementChild.style.width=(V.length?w.length/V.length*100:0)+'%';$('bar').setAttribute('aria-label',`${w.length} of ${V.length} videos watched`);
  const nx=nextUp();$('go').hidden=!nx;if(nx)$('gotext').textContent=`${w.length||again?'Watch next':'Start watching'}: ${nx.code} ${nx.title}`;
@@ -267,11 +273,11 @@ function draw(){
  let last='',h='';
  for(const e of shown){
   const bk=blockOf(e);
-  if(bk!==last){const all=ORD.filter(x=>blockOf(x)===bk&&x.preview),w=all.filter(x=>fresh(x,'video')).length;
+  if(bk!==last){const all=ORD.filter(x=>blockOf(x)===bk&&can(x)),w=all.filter(x=>fresh(x,'video')).length;
    h+=`<tr class="blk"><td colspan="5"><div>${label[bk]||esc(bk)} <span>${w} of ${all.length} watched · ${span(sum(all,mins))}</span></div></td></tr>`;last=bk}
   h+=`<tr data-s="${e.slug}"${e===nx?' class="nx"':''}><td class="c">${esc(e.code)}</td>
   <td class="t"><a href="#${e.slug}">${esc(e.title)}</a>${e.s_pub?'<span class="tag">On YouTube</span>':''}${N[e.slug]?'<span class="tag">Note</span>':''}</td>
-  <td class="d">${e.preview?dur(e):''}</td><td class="s">${scriptLink(e)}</td><td class="w">${e.preview?watchBtn(e):'<span class="tag" style="margin:0">No video yet</span>'}</td></tr>`}
+  <td class="d">${can(e)?dur(e):''}</td><td class="s">${scriptLink(e)}</td><td class="w">${can(e)?watchBtn(e):'<span class="tag" style="margin:0">No video yet</span>'}</td></tr>`}
  $('rows').innerHTML=h||`<tr class="empty"><td colspan="5">${flt==='again'?'Nothing has changed since you watched it.':flt==='todo'&&!$('q').value&&!b?'Nothing left to watch for the first time.':'No episodes match.'}</td></tr>`;
 }
 function prodDraw(){
@@ -298,21 +304,52 @@ $('go').onclick=()=>{const e=nextUp();if(e)play(e)};
 
 // Player. The queue is the filtered list when the video is in it, otherwise every video in order.
 let cur=null,back=null,tick=0;
-const queue=()=>{const s=shown.filter(e=>e.preview);return s.includes(cur)?s:ORD.filter(e=>e.preview)};
+// The YouTube copy is played while it is current (uploaded after the last build); else the 360p preview.
+const ytOK=e=>!!(e.youtube&&e.youtube.current);
+function can(e){return !!(e.preview||ytOK(e))}
+let yt={on:false,t:0,d:0,heard:false,ended:false},ytWait=0,forceLocal=false;
+const ytSend=(func,args=[])=>{const f=$('yt');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*')};
+addEventListener('message',ev=>{const f=$('yt');if(!f||ev.source!==f.contentWindow||!yt.on)return;
+ let m;try{m=typeof ev.data==='string'?JSON.parse(ev.data):ev.data}catch{return}
+ if(!m||typeof m!=='object')return;yt.heard=true;$('ytfall').hidden=true;
+ const i=m.info&&typeof m.info==='object'?m.info:{};if(typeof i.currentTime==='number')yt.t=i.currentTime;if(typeof i.duration==='number'&&i.duration>0)yt.d=i.duration;
+ if(m.event==='onReady'||m.event==='initialDelivery')ytSend('setPlaybackRate',[+P.rate||1]);
+ if(cur&&yt.d&&yt.t/yt.d>=.95&&!fresh(cur,'video'))mark(cur.slug,'video',true);
+ const st=m.event==='onStateChange'?m.info:i.playerState;
+ if(st===0&&!yt.ended){yt.ended=true;if(cur)endShow()}else if(st===1){yt.ended=false;if(!$('pend').hidden)endHide()}});
+function ytStop(){clearInterval(ytWait);if(!yt.on)return;ytSend('pauseVideo');yt.on=false;const f=$('yt');f.src='about:blank';f.hidden=true;$('ytfall').hidden=true}
+const nowT=()=>yt.on?yt.t:$('vid').currentTime;
+const queue=()=>{const s=shown.filter(e=>can(e));return s.includes(cur)?s:ORD.filter(e=>can(e))};
 const step=d=>{const qu=queue();return qu[qu.indexOf(cur)+d]};
 function play(e){
  if(!cur)back=document.activeElement;
  cur=e;endHide();$('pwatched').setAttribute('aria-pressed',fresh(e,'video'));
- const v=$('vid');v.innerHTML=`<source src="${e.preview}" type="video/mp4">${e.captions?`<track kind="captions" src="${e.captions}" srclang="en" label="English">`:''}`;
+ const useYT=ytOK(e)&&!(forceLocal&&e.preview);forceLocal=false;ytStop();
+ const v=$('vid');v.pause();v.hidden=useYT;
+ v.innerHTML=useYT||!e.preview?'':`<source src="${e.preview}" type="video/mp4">${e.captions?`<track kind="captions" src="${e.captions}" srclang="en" label="English">`:''}`;
+ const y=e.youtube,yl=y?`<a href="${esc(y.url)}" target="_blank" rel="noopener">${esc(y.url.replace('https://',''))}</a>`:'';
+ $('psrc').innerHTML=useYT?`Playing the unlisted YouTube copy: ${yl}.${e.preview?' <button type="button" class="lnk" id="plocal">Play the local preview instead</button>':''}`
+  :y?`Playing the 360p preview. ${y.current?'':'The YouTube copy is older than this build, so it needs uploading again. '}On YouTube: ${yl}`
+  :'Preview at 360p. Full-quality file: '+esc(e.export)+', in the export folder.';
+ if($('plocal'))$('plocal').onclick=()=>{forceLocal=true;play(cur)};
  const qu=queue();
- $('ppos').textContent=`${qu.indexOf(e)+1} of ${qu.length}${qu.length<n(x=>x.preview)?' in this view':''} · ${dur(e)}`;
+ $('ppos').textContent=`${qu.indexOf(e)+1} of ${qu.length}${qu.length<n(x=>can(x))?' in this view':''} · ${dur(e)}`;
  $('ptitle').textContent=`${e.code}: ${e.title}`;$('pfile').textContent=e.export;$('pnotes').value=N[e.slug]||'';
  $('pprev').disabled=!step(-1);$('pnext').disabled=!step(1);
- $('player').hidden=false;v.load();v.playbackRate=v.defaultPlaybackRate=+P.rate||1;
- for(const t of v.textTracks)t.mode='disabled';   // captions stay off until asked for
- v.play().catch(()=>{});v.focus();
+ $('player').hidden=false;
+ if(useYT){yt={on:true,t:0,d:0,heard:false,ended:false};const f=$('yt');f.hidden=false;
+  // cc_load_policy=0: captions stay off unless the viewer turns them on.
+  f.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.youtube.id)}?enablejsapi=1&autoplay=1&rel=0&playsinline=1&cc_load_policy=0`;
+  let k=0;ytWait=setInterval(()=>{   // ask the player for its time and state until it answers
+   if(yt.heard||!yt.on){clearInterval(ytWait);return}
+   f.contentWindow&&f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');
+   if(++k===16)$('ytfall').hidden=false},500);
+  f.focus();
+ }else{v.load();v.playbackRate=v.defaultPlaybackRate=+P.rate||1;
+  for(const t of v.textTracks)t.mode='disabled';   // captions stay off until asked for
+  v.play().catch(()=>{});v.focus()}
 }
-function closePlayer(){$('vid').pause();endHide();$('player').hidden=true;const s=cur&&cur.slug;cur=null;draw();
+function closePlayer(){$('vid').pause();ytStop();endHide();$('player').hidden=true;const s=cur&&cur.slug;cur=null;draw();
  (document.querySelector(`.play[data-p="${s}"]`)||back)?.focus?.()}
 function endHide(){clearInterval(tick);tick=0;$('pend').hidden=true;$('pendstop').hidden=true}
 function endShow(){
@@ -326,16 +363,16 @@ function endShow(){
 $('pclose').onclick=closePlayer;
 $('pprev').onclick=()=>{const e=step(-1);if(e)play(e)};
 $('pnext').onclick=$('pendnext').onclick=()=>{const e=step(1);if(e)play(e)};
-$('pendagain').onclick=()=>{endHide();$('vid').currentTime=0;$('vid').play().catch(()=>{});$('vid').focus()};
+$('pendagain').onclick=()=>{endHide();if(yt.on){yt.ended=false;ytSend('seekTo',[0,true]);ytSend('playVideo');return}$('vid').currentTime=0;$('vid').play().catch(()=>{});$('vid').focus()};
 $('pendstop').onclick=()=>{clearInterval(tick);tick=0;$('pendstop').hidden=true;endShowText()};
 function endShowText(){const nx=step(1);if(nx)$('pendtext').textContent=`Next: ${nx.code} ${nx.title} (${dur(nx)})`}
 $('pwatched').onclick=()=>{if(cur)mark(cur.slug,'video',$('pwatched').getAttribute('aria-pressed')!=='true')};
 $('pscript').onclick=()=>{const s=cur.slug;closePlayer();location.hash=s};
 $('prate').value=String(+P.rate||1);if(!$('prate').value)$('prate').value='1';
-$('prate').onchange=()=>{P.rate=+$('prate').value;save(PK,P);$('vid').playbackRate=$('vid').defaultPlaybackRate=P.rate};
+$('prate').onchange=()=>{P.rate=+$('prate').value;save(PK,P);$('vid').playbackRate=$('vid').defaultPlaybackRate=P.rate;if(yt.on)ytSend('setPlaybackRate',[P.rate])};
 $('pauto').checked=!!P.auto;$('pauto').onchange=()=>{P.auto=$('pauto').checked;save(PK,P)};
 $('pnotes').addEventListener('input',()=>{if(!cur)return;const t=$('pnotes').value;if(t.trim())N[cur.slug]=t;else delete N[cur.slug];save(NK,N)});
-$('pstamp').onclick=()=>{const t=$('vid').currentTime|0,a=$('pnotes'),s=`${a.value&&!a.value.endsWith('\n')?'\n':''}[${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}] `;
+$('pstamp').onclick=()=>{const t=nowT()|0,a=$('pnotes'),s=`${a.value&&!a.value.endsWith('\n')?'\n':''}[${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}] `;
  a.value+=s;a.style.height=Math.min(160,a.scrollHeight+2)+'px';a.focus();a.dispatchEvent(new Event('input'))};
 // Watching to the end (95%) marks the video watched.
 $('vid').addEventListener('timeupdate',()=>{const v=$('vid');if(cur&&v.duration&&v.currentTime/v.duration>=.95&&!fresh(cur,'video'))mark(cur.slug,'video',true)});
@@ -367,7 +404,7 @@ function show(keep){
  const pv=sAt(e,-1),nx=sAt(e,1),open=$('script').querySelector('details')?.open;
  $('script').className='wrap'+(P.nodirs?' nodirs':'');
  $('script').innerHTML=`<div class="vbar"><span><button type="button" id="close">Back to list</button><button type="button" id="vprev"${pv?'':' disabled'}>Previous</button><button type="button" id="vnext"${nx?'':' disabled'}>Next</button></span>
-  <span>${e.preview?watchBtn(e,true):''}${revBtn(e)}</span></div>
+  <span>${can(e)?watchBtn(e,true):''}${revBtn(e)}</span></div>
   <h2>${esc(e.code)}: ${esc(e.title)}</h2>
   <p class="meta">${e.words} words, about ${e.minutes} min${!fresh(e,'script')&&!stale(e,'script')&&e.s_script==='reviewed'?' · marked reviewed in the script file':''}</p>
   <span class="vbar" style="position:static;border:0;padding:0;justify-content:flex-start;gap:6px 16px"><button type="button" id="copy">Copy narration</button><label class="chk"><input type="checkbox" id="dirs"${P.nodirs?'':' checked'}> Show screen directions</label></span>

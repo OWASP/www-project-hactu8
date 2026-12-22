@@ -326,7 +326,8 @@ def channel_videos(yt: YouTube) -> dict[str, dict]:
     for k in range(0, len(ids), 50):
         res = yt.get("videos", {"part": "snippet,status", "id": ",".join(ids[k:k + 50]), "maxResults": 50})
         for v in res.get("items", []):
-            out[v["snippet"]["title"]] = {"id": v["id"], "privacy": v["status"]["privacyStatus"], "video": v}
+            out[v["snippet"]["title"]] = {"id": v["id"], "privacy": v["status"]["privacyStatus"],
+                                          "uploaded_at": v["snippet"].get("publishedAt", ""), "video": v}
     return out
 
 
@@ -345,6 +346,9 @@ def match(yt: YouTube, state: dict, rs: list[dict]) -> None:
             rec["id"] = r["yt"]["id"]
         else:
             r["yt"] = None
+        if r["yt"]:  # the tracker page plays from these: the link, when the file went up, and who can see it
+            rec.update(url=f"https://youtu.be/{r['yt']['id']}", uploaded_at=r["yt"]["uploaded_at"],
+                       privacy=r["yt"]["privacy"])
     save_state(state)
 
 
@@ -441,6 +445,7 @@ def one(yt: YouTube, state: dict, r: dict, dry: bool) -> None:
         yt.send("PUT", "videos", {"part": "snippet,status"}, {"id": vid, "snippet": snippet, "status": status},
                 "update")
         steps.append("meta")
+        rec["privacy"] = status["privacyStatus"]
         save_state(state)
         print(f"     meta: title, description, tags; {status['privacyStatus']}")
     if "thumbnail" in todo:
@@ -534,6 +539,7 @@ def cmd_publish(a: argparse.Namespace) -> None:
                 status["privacyStatus"] = "public"
             yt.send("PUT", "videos", {"part": "status"}, {"id": rec["id"], "status": status}, "update")
             rec["published"] = label
+            rec["privacy"] = status["privacyStatus"]
             save_state(state)
         if a.playlists and not dry:
             for title, pid in state["playlists"].items():
