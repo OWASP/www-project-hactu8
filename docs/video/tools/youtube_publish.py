@@ -557,10 +557,32 @@ def cmd_publish(a: argparse.Namespace) -> None:
     run_with_pauses(a, work)
 
 
+def cmd_record(a: argparse.Namespace) -> None:
+    """Note a video uploaded by hand in Studio, so the tracker page plays it from YouTube. No sign-in needed."""
+    import re
+    m = re.search(r"(?:youtu\.be/|[?&]v=|/shorts/|/video/|^)([A-Za-z0-9_-]{11})(?:[?&#/]|$)", a.link.strip())
+    if not m:
+        sys.exit(f"Could not find a video id in {a.link!r}")
+    stems = [Path(r["file"]).stem for r in csv.DictReader((EXPORT / "upload-list.csv").open())]
+    hits = [x for x in stems if x.startswith(a.episode)]
+    if len(hits) != 1:
+        sys.exit(f"{a.episode!r} matches {len(hits)} videos in upload-list.csv; give more of the file name.")
+    state = load_state()
+    rec = state["videos"].setdefault(hits[0], {"steps": []})
+    rec.update(id=m.group(1), url=f"https://youtu.be/{m.group(1)}", privacy=a.privacy,
+               uploaded_at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), by_hand=True)
+    save_state(state)
+    print(f"{hits[0]} -> {rec['url']} ({a.privacy}). Rebuild the tracker page to play it from YouTube.")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("auth", help="sign in once")
+    rp = sub.add_parser("record", help="note a video uploaded by hand: record '01 - Big Field' https://youtu.be/ID")
+    rp.add_argument("episode", help="the start of the export file name, e.g. '01 -' or 'Lab 05'")
+    rp.add_argument("link", help="the video's link or id")
+    rp.add_argument("--privacy", default="unlisted", choices=["private", "unlisted", "public"])
     for name in ("status", "apply", "publish"):
         p = sub.add_parser(name)
         p.add_argument("--only", help="comma-separated file-name starts, e.g. '01 -,Lab 05'")
@@ -577,7 +599,7 @@ def main() -> None:
             p.add_argument("--per-day", type=int, default=3, help="videos a day when scheduling")
             p.add_argument("--playlists", action="store_true", help="also make the playlists public")
     a = ap.parse_args()
-    {"auth": cmd_auth, "status": cmd_status, "apply": cmd_apply, "publish": cmd_publish}[a.cmd](a)
+    {"auth": cmd_auth, "record": cmd_record, "status": cmd_status, "apply": cmd_apply, "publish": cmd_publish}[a.cmd](a)
 
 
 if __name__ == "__main__":
