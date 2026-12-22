@@ -15,7 +15,7 @@ Status: **built, in review**. All 67 episodes were built on 2026-12-22 and are i
 | Labs | L01 to L59 | 5 to 8 min each | One episode per lab, in learning-path order: the scene, the attack, the impact, the defense, and where the defense stops working. |
 | Bonus | L60 | about 6 min | HX31, learned-change poisoning, after the L59 finale. Hold it back from YouTube until the HX31 lab is merged. |
 
-67 episodes. A long cut, the six story episodes and E0 together as one "start here" video (`build_video.py --cut start-here`), is on hold until someone asks for it (2026-12-22): it is not rebuilt, not on the tracker and not in the upload list. `handoff.py --with-long-cut` puts it back.
+67 episodes. A long cut, the six story episodes and E0 together as one "start here" video (`build_video.py --cut start-here`), is on hold until someone asks for it (2026-12-22): it is not rebuilt, not on the tracker and not in the upload list. `handoff.py --with-long-cut` puts it back. It runs about 17 minutes, over YouTube's 15-minute limit for unverified channels, so the channel must be verified first (the same check custom thumbnails need).
 
 The name is ambiguous on purpose. S1 says both meanings out loud for viewers outside the UK: a jumper is a sheep that jumps, and a jumper is a sweater.
 
