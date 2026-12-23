@@ -70,7 +70,7 @@ LEXICON = [
     (re.compile(r"\bOWASP\b"), "Oh-wasp"),
     (re.compile(r"\bOllama\b", re.I), "Oh-llama"),
     (re.compile(r"\bx402\b"), "x four oh two"),
-    (re.compile(r"\bskim(s?)\b"), r"skimm\1"),  # read as "skeem" otherwise ("skimmed" is already fine)
+    (re.compile(r"\bskim(s?)\b"), r"skimm\1"),  # still read as "skeem" (2026-12-23): avoid "skim" in scripts; see README
     (re.compile(r"\b(LLM|ASI|AGX|HX)(\d{2})\b"), _id),
 ]
 

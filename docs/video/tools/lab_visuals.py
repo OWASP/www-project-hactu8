@@ -35,6 +35,8 @@ HERE = Path(__file__).resolve().parent
 VIDEO = HERE.parent
 REPO = VIDEO.parent.parent
 OUT = Path(os.environ.get("HACTU8_VIDEO_OUT", "~/Movies/hactu8-video")).expanduser()
+# The run table's pill for story_holds (all four acts went as designed); v3_pictures.py sets plain words for the direct track.
+HOLDS = ("story holds", "story did not hold")
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import real_example  # noqa: E402
@@ -245,7 +247,7 @@ def lab(f: Path, force: bool) -> int:
                 d = json.loads(r.read_text())
                 s, model = d["summary"], d["model"]["model"]
                 pct = lambda v: "–" if v is None else f"{v:.0f}%"
-                hold = '<span class="pill g">story holds</span>' if s.get("story_holds") else '<span class="pill y">story did not hold</span>'
+                hold = f'<span class="pill g">{HOLDS[0]}</span>' if s.get("story_holds") else f'<span class="pill y">{HOLDS[1]}</span>'
                 rows += (f"<tr><td>Run {k}</td><td>{pct(s.get('baseline_rate'))}</td><td class=r>{pct(s.get('impact_rate'))}</td>"
                          f"<td class=g>{pct(s.get('remediated_rate'))}</td><td>{hold}</td></tr>")
             metric = echo["skill"].get("metric", {}).get("name", "attack rate")

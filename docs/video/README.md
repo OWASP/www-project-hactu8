@@ -78,8 +78,9 @@ Narration follows the guide's story rules: the Wolf is the only attacker and bor
 | ISR, GDR, MBR | spelled out on first use, then letters | |
 | TU | "test units" | |
 | x402 | "x four oh two" | |
-| skim, skims | "skimm", "skimms" (read as "skeem" otherwise) | 2026-12-22 |
+| skim, skims | Respelling did not work: still read as "skeem" (2026-12-23). Do not use the word; write "glance at" or "read quickly". | 2026-12-23 |
 | `gemma3:4b` | "Gemma 3, four billion" | |
+| A paragraph opening on a bare fragment ("LLM01, prompt injection. …") | Each paragraph is voiced on its own and the multilingual voice guesses its language from how it opens: this one came out with a French accent (2026-12-23). Open paragraphs with a full English sentence ("This lab covers LLM01, prompt injection."), especially before words that are also French ("injection", "information"). | 2026-12-23 |
 
 ## Episodes
 
