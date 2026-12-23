@@ -96,7 +96,7 @@ def main() -> int:
                                f"{big}"), dest)])
     missing = [f"scene-{i:02d}" for i in range(1, len(names) + 1) if not (media / f"scene-{i:02d}.png").exists()]
     print(f"{a.track} {code}: {n} cards drawn, boards placed, {len(names)} scenes" + (f"; missing {missing}" if missing else ""))
-    return 1 if missing else 0
+    return 0  # a scene with no picture gets a title card from build_video.py, as in v2
 
 
 if __name__ == "__main__":

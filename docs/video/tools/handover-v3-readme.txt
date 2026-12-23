@@ -1,0 +1,85 @@
+HACTU8 video series, version 3: files for the OWASP HACTU8 YouTube channel
+
+Version 3 has two versions of the series:
+- Whimsical: the story of Big Field (Lamb the AI assistant, the Wolf at the edge of the field) and a lab
+  episode for each exercise, in learning-path order.
+- No fluff: the same labs without the story, in OWASP and HACTU8 number order (LLM01 to LLM10, then the
+  agentic ASI items, then AGX and HX).
+Every lab episode in both versions now shows two diagrams: the anatomy of the attack, and where the defenses act.
+
+All videos go up as UNLISTED first, for review. Nothing goes public until that is agreed.
+
+TO WATCH AND REVIEW THE VIDEOS (Windows)
+1. Download this whole folder from Google Drive and unzip it if Drive zips it. The review page cannot run
+   inside Google Drive itself.
+2. Double-click "Start review page". Your browser opens the review page, which plays the videos from this folder.
+   It needs Python (free from python.org; on install, tick "Add python.exe to PATH"). Without Python the
+   page still opens, but skipping through a video may not work.
+3. At the top of the page, switch between "Whimsical" and "No fluff". Each lab links to its twin in the other version.
+   Watch, tick Watched (it ticks itself when you reach the end), and read scripts with Read script > Mark reviewed.
+   Notes go in the box under each video. Your marks stay in your own browser; use "Copy my marks and notes"
+   at the bottom of the page to send them back.
+4. When you are done, double-click "Stop review page".
+The page is only reachable from your own computer (it listens on 127.0.0.1:8765).
+
+WHAT IS HERE
+- Whimsical/: 67 videos (.mp4, 1920x1080): the six story episodes (01 to 06), how a lab works (07), and the
+  labs (Lab 01 to Lab 60).
+- No fluff/: 61 videos: how a lab works (00), then one per lab, named by its number, e.g.
+  "LLM01 - Prompt Injection (no fluff)".
+- For each video, with the same name:
+  .jpg          its thumbnail (1280x720)
+  .srt          its English captions
+  .youtube.txt  its title, playlist, description (with chapter times), tags, audience and upload order
+- Whimsical/upload-list.csv and No fluff/upload-list.csv: every video of that version in upload order, with
+  its title, playlist, captions and thumbnail.
+- HACTU8 review page.html, captions/, review_server.py, Start review page.bat, Stop review page.bat: the review page.
+- youtube_publish.py: the upload helper (below).
+
+HOLD BACK
+- Lab 60 (whimsical) and HX31 Learned-Change Poisoning (no fluff): its lab is not released yet, so leave both
+  off YouTube for now.
+
+BEFORE UPLOADING (channel owner, once)
+- Verify the channel: YouTube Studio > Settings > Channel > Feature eligibility. Custom thumbnails need this.
+
+FOR EACH VIDEO
+- Upload the .mp4, set Visibility to Unlisted.
+- Title, description and tags: copy them from its .youtube.txt.
+- Thumbnail: its .jpg. Subtitles: its .srt, English, "With timing".
+- Audience: not made for kids.
+- Altered or synthetic content: Yes (the narration voice and the illustrations are AI-generated; the description says so).
+- Playlist: as named in its .youtube.txt.
+
+THE QUICKER WAY: STUDIO BULK UPLOAD, THEN THE SCRIPT
+youtube_publish.py (in this folder) fills in every title, description, tag, thumbnail, caption and playlist
+through the YouTube API and sets each video to unlisted. It needs Python 3.9 or later and nothing else, and
+someone with the Owner role on the channel, or a manager of its Brand Account, to sign in.
+Run it once for each version, naming its folder with --folder.
+
+1. Upload the videos in YouTube Studio (Create > Upload videos, up to 15 at a time). Leave them Private and
+   leave each title as the file name; the script finds them by that name. Skip the held-back videos.
+2. Once only: a Google Cloud sign-in for the script.
+   - console.cloud.google.com: create a project, then APIs & Services > Library > "YouTube Data API v3" > Enable.
+   - APIs & Services > OAuth consent screen: External; add your own Google account as a test user.
+   - APIs & Services > Credentials > Create credentials > OAuth client ID > Desktop app. Download the JSON file.
+3. In a terminal, in this folder:
+     python3 youtube_publish.py auth --client <the downloaded client_secret_....json>
+   A browser opens: sign in with the account that manages the channel and choose the HACTU8 channel.
+   The sign-in is kept on your computer (macOS Keychain, or a private file in your settings folder),
+   never in this folder. You can delete the downloaded JSON file afterwards.
+4. See what it will do, changing nothing:
+     python3 youtube_publish.py apply --folder Whimsical
+     python3 youtube_publish.py apply --folder "No fluff" --hold HX31
+5. Do it: the same commands with --go at the end.
+   It changes nothing that is public. YouTube allows about 15 videos' worth of these changes a day, so it
+   pauses when the day's allowance is used and tells you; run the same command the next day and it carries
+   on where it stopped. Ctrl-C is safe at any time. With --wait-for-quota it waits and carries on by itself.
+6. Check progress any time:
+     python3 youtube_publish.py status --folder Whimsical
+   It keeps its progress in youtube-state.json in each version's folder; please send those files back when
+   done, so the review page can play the videos from YouTube.
+
+Going public later is a separate command (publish), only once the review is agreed.
+
+If you upload by hand instead, please send back each video's link (youtu.be/...) once it is up, so the review page can play it.
