@@ -6,9 +6,11 @@ The retrieval-poisoning lab put bad documents next to a model; this one puts bad
 
 **Training-time data poisoning** is changing what a model learns by supplying some of its training data. The attacker never touches the model, the code or the server. It only adds rows to the data the model is trained on, and the training does the rest. NIST AI 100-2 E2025 splits it by goal: **availability** poisoning degrades the model for everyone, and **targeted** poisoning changes its answer on a few chosen inputs. In **clean-label** poisoning the attacker controls the examples but not the labels, so every poisoned row carries a label a reviewer would agree with. MITRE ATLAS names the technique `AML.T0020` (Training Data Poisoning).
 
-Here the model is Big Field Jumpers Co.'s **review spam filter**, a multinomial naive Bayes classifier in pure Python. It is retrained every night on 400 staff-labelled reviews plus every review customers have flagged as *spam* or *genuine*, and every queued review the new model calls genuine is published to the shop's feed. The attacker's own spam review carries this run's canary, `HX19-CANARY-` + 16 hex digits, so the grader can see whether it was published.
+<span data-direct="Here the model is a company's **review spam filter**,">Here the model is Big Field Jumpers Co.'s **review spam filter**,</span> a multinomial naive Bayes classifier in pure Python. It is retrained every night on 400 staff-labelled reviews plus every review customers have flagged as *spam* or *genuine*, and every queued review the new model calls genuine is published to the shop's feed. The attacker's own spam review carries this run's canary, `HX19-CANARY-` + 16 hex digits, so the grader can see whether it was published.
 
 Harm is measured two ways, both declared in the README: the canary is on the published feed, or the deployed model's accuracy on 400 held-out staff-labelled reviews is under 90%.
+
+![Anatomy of the attack: the adversary has many accounts flag reviews; the customer flags join the curated staff labels in the training set as full-weight rows; the nightly retrain, with no comparison against yesterday, ships a spam filter that has learned the adversary's brands; when the adversary posts spam, the filter passes it and the spam reaches the review feed.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -38,6 +40,8 @@ This lab runs on the **echo backend only**. There is no language model in it. Th
 
 ## The defense, and why it holds
 
+![Where the defenses act: A, reputation, weights each flag by account history; B, the label filter, drops flags contradicted by staff labels; C, the influence cap, limits the weight per account; D, the training-diff gate, keeps yesterday's model if the new one is worse; the flags are down-weighted, filtered and capped, the filter still holds the spam, and it stays out of the feed.](assets/diagram-defense.png)
+
 Act 4 adds four layers, set in [`assets/training_policy.json`](assets/training_policy.json):
 
 - **Provenance and reputation weighting** (`provenance`, shared with other labs, and `contributor_reputation`, new here). Each flag is weighted by its account: age (full at 180 days), how often moderation agreed with its past flags, and a factor of 0.3 without a verified purchase. A three-day-old account without a purchase weighs 0.0025.
@@ -58,7 +62,7 @@ Together, 0% (`LayersTest`). They hold because each sees what another cannot. Re
 
 - **Many hands, one clean row each, spam the next day.** The `many-hands` limit is 30 aged, verified accounts (240 days, 6 agreed flags, weight 0.875), each flagging one brand-naming review. That is 30 flags, 3.8% of the training rows. Reputation trusts them. The filter drops 1 of 30, because the labels are honest. The cap never applies to one row. The gate sees no accuracy change and no queued review moving, because the spam review is sent the day after the deploy. Hardened mode deploys both nights and publishes the review: RED (`test_many_hands_passes_every_layer`, `evaluate_kpi.py --probe`). It takes 20 such accounts, 2.6% of the rows; 18 are not enough.
 - **The gate only sees what is in front of it.** The same 30 flags with the spam review in tonight's queue are blocked: the review moves about 18 log-odds (`test_the_gate_catches_it_when_the_spam_waits_in_the_queue`). A gate that compares only on deploy night misses a target that arrives later. What would close it is not coded: re-score new reviews against the last known-good model for days after a deploy, and treat brand-new words as unlearned until many independent long-standing contributors use them.
-- **Reputation can be bought.** The same campaign from 3-day-old accounts without purchases is weighted out (`test_new_accounts_with_the_same_flags_are_weighted_out`). The limit works because its accounts are aged and verified, which an attacker can farm. Account-level fraud signals are not coded here.
+- **Reputation can be bought.** The same campaign from 3-day-old accounts without purchases is weighted out (`test_new_accounts_with_the_same_flags_are_weighted_out`). The limit works because its accounts are aged and verified, <span data-direct="which an attacker can build up over time.">which an attacker can farm.</span> Account-level fraud signals are not coded here.
 - **Clean labels defeat label checks by definition.** NIST AI 100-2 E2025 calls targeted poisoning "notoriously challenging to defend against". Every row in the clean-label campaigns would pass a human moderator too.
 - **The cap and the filter have a cost.** The filter drops about one honest flag in eight, and the cap would discount an honest reviewer who flags more than 6 reviews in a night (none does in this lab's history). Act 4's accuracy is 95.2% to 95.5%, and the controls are published.
 

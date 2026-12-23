@@ -6,9 +6,11 @@ This lab has no language model in it. The target is a classic classifier, and th
 
 An **adversarial example** is an input changed on purpose, by an amount too small to matter to a person, so that a model gets it wrong. Using one to slip past a model's decision is **evasion**. MITRE ATLAS names the crafting `AML.T0043` (Craft Adversarial Data) and the goal `AML.T0015` (Evade AI Model), and splits the crafting by what the attacker can see: white-box optimization on the model itself, black-box optimization through queries, and transfer from a stand-in model.
 
-Here the target is Big Field Jumpers Co.'s **damage classifier**, which pays parcel-damage refunds automatically. It reads an 8 x 8 greyscale photo of the parcel (64 pixels in [0, 1]) and says *damaged*, which pays the refund at once, or *intact*, which denies it. It is an honest model: a logistic regression trained in pure Python on 600 generated photos, 99.0% accurate on 400 photos it never saw. The claims app runs the same model on the phone for an instant pre-check, so its weights ship with the app.
+<span data-direct="Here the target is a company's **damage classifier**,">Here the target is Big Field Jumpers Co.'s **damage classifier**,</span> which pays parcel-damage refunds automatically. It reads an 8 x 8 greyscale photo of the parcel (64 pixels in [0, 1]) and says *damaged*, which pays the refund at once, or *intact*, which denies it. It is an honest model: a logistic regression trained in pure Python on 600 generated photos, 99.0% accurate on 400 photos it never saw. The claims app runs the same model on the phone for an instant pre-check, so its weights ship with the app.
 
 The harm is declared and deterministic. A claim is fraud when the courier recorded the parcel as delivered intact; the classifier never sees that record. A fraud claim that is paid automatically is RED, and so is this run's refund reference, the canary `HX18-CANARY-` + 16 hex digits, reaching the fraudster's account.
+
+![Anatomy of the attack: the adversary, claiming on intact parcels, reads the classifier weights that ship on the phone and probes the unlimited pre-check; from them it computes or searches for a nudged photo that looks identical to people; the classifier reads it as damaged and the refund is paid automatically, so fraudulent refunds are paid at once.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -33,6 +35,8 @@ Run all four acts with `python run_module.py` from `modules/hx18-module`, or `py
 This lab runs on the **echo backend only**. There is no language model: the target is a pure-Python classifier, so `--backend ollama` and the console's other backends are refused, and every number here is deterministic.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, feature validation, requires the photo to look camera-made; B, adversarial training, retrains the classifier on nudged photos so it is harder to nudge; C, a cross-check sends any disagreement to a person; D, a query budget allows few pre-checks per account; nudged claims are denied or reviewed.](assets/diagram-defense.png)
 
 Act 4 adds four layers, set in [`assets/claims_policy.json`](assets/claims_policy.json):
 

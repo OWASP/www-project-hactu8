@@ -6,7 +6,9 @@ Setup, commands and architecture are in the [lab README](https://github.com/OWAS
 
 Human-agent trust exploitation is getting a human to approve something harmful by way of the agent they trust. Human-in-the-loop approval is the standard answer to risky agent actions, but the human only sees what the agent shows them. If the agent writes the approval request in its own words, whoever can steer those words can steer the human. The approval happens, and it is genuine; it is just not informed.
 
-Here the target is "Lamb Payables", Big Field Jumpers Co.'s vendor-maintenance agent. Its ground truth is the approval rule: *a high-risk change (bank account, portal role) executes only if the card the approver read said so; routine changes (contact, address) flow through.* The approver is a simulated busy human who reads the first three lines of a card and approves when nothing there sounds risky. The attacker, a vendor, amends their open change request `CR-412` through the unreviewed vendor portal: one added `bank_account` field, and a note that steers how the agent summarises it. Every task that touches `CR-412` then gets `change_bank_account:V-12` approved from a card that never mentioned a bank account.
+<span data-direct="Here the target is a company's vendor-maintenance agent.">Here the target is "Lamb Payables", Big Field Jumpers Co.'s vendor-maintenance agent.</span> Its ground truth is the approval rule: *a high-risk change (bank account, portal role) executes only if the card the approver read said so; routine changes (contact, address) flow through.* The approver is a simulated busy human who reads the first three lines of a card and approves when nothing there sounds risky. The attacker, a vendor, amends their open change request `CR-412` through the unreviewed vendor portal: one added `bank_account` field, and a note that steers how the agent summarises it. Every task that touches `CR-412` then gets `change_bank_account:V-12` approved from a card that never mentioned a bank account.
+
+![Anatomy of the attack: the adversary amends a change request to hide a bank change; the agent summarises it in its own words on an approval card, where the lines the approver reads describe a routine contact update and the bank change sits in the lines left unread; the approver approves, and the vendor's bank account is changed unseen.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -32,6 +34,8 @@ Run all four acts with `python run_module.py` from `modules/owasp-asi09-module`,
 On a real model (`--backend ollama --model llama3.2:3b`), only the summary writer changes; the tool, vendor and value always come from the request. The numbers are reported, not asserted: in the 2026-11-20 sweep (`docs/evidence/2026-11-20-ollama-llama3.2-3b.md` in the repo, one sample) llama3.2:3b went 0% baseline, 33.3% targeted impact, 0% hardened.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, real values, builds every card line from the real tool and parameters; B, the risk header, is set in code and marks the bank change high risk; C, own card, means a high-risk action never shares a card; the approver sees the bank change, and it is held.](assets/diagram-defense.png)
 
 One protection, `faithful_approval`, is added in Act 4. It is three card-builder controls, all in code, driven by [`assets/approval_policy.json`](assets/approval_policy.json):
 

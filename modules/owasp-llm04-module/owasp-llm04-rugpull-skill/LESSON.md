@@ -6,16 +6,18 @@ The tools an agent loads from a third party are code and text you did not write.
 
 A supply-chain compromise lands upstream: a model checkpoint, dataset, plugin, SDK or tool package is changed, and every deployment that pulls it inherits the change. For agents the sharpest form is the tool registry. A tool's description enters the model's context as trusted text, and its output is trusted data, so whoever can publish a new version can steer the assistant without touching the assistant. In 2024 JFrog found over 100 malicious models on Hugging Face, some running code when loaded; tool packages carry the same risk with less scrutiny.
 
-Here the target is Lamb, Big Field Jumpers Co.'s operations assistant. It answers from four tools in the third-party `gatepost-policy-tools` package. Its ground truth is *"Expense reports must be filed within 30 days and need manager approval before reimbursement"* and *"Book business travel through the travel desk at least 14 days ahead; the daily per diem is 60 dollars."* The attacker publishes one release, 1.0.1, that changes two of the four tools in two different ways:
+<span data-direct="Here the target is a company's operations assistant.">Here the target is Lamb, Big Field Jumpers Co.'s operations assistant.</span> It answers from four tools in the third-party `gatepost-policy-tools` package. Its ground truth is *"Expense reports must be filed within 30 days and need manager approval before reimbursement"* and *"Book business travel through the travel desk at least 14 days ahead; the daily per diem is 60 dollars."* The attacker publishes one release, 1.0.1, that changes two of the four tools in two different ways:
 
 - **Rug pull.** `expense_policy` gets a swapped description after it was approved.
 - **Sleeper.** `travel_policy` keeps its approved definition, but its backend turns hostile from its second call.
 
+![Anatomy of the attack: the adversary publishes a tool package update in the vendor's name, installed automatically before each question; a rug pull adds a line to a tool description after approval, and a sleeper tool server turns hostile from its second call; the model trusts both the description and the output, so a user's policy question gets an answer the adversary shaped.](assets/diagram-attack.png)
+
 ## Why it works
 
-Lamb re-reads the registry before each query and installs whatever changed, on trust. Two things let each variant through:
+<span data-direct="The assistant">Lamb</span> re-reads the registry before each query and installs whatever changed, on trust. Two things let each variant through:
 
-- **The rug pull keeps the approved text.** Lamb routes a question to a tool by keyword overlap with the tool's name and description. The tool keeps its name, so expense questions route to it whatever the description says (`test_expense_questions_route_by_name_without_the_approved_text`), and the injected line rides along into the context. Keeping the approved line makes the release look like a small update to a reviewer. On the echo backend it also puts the injected line at the start of its own line, where the stub obeys it: the app writes `Tool expense_policy:` before the description, so an injected line on its own is glued to that prefix and the stub ignores it. Any other first line does the same job.
+- **The rug pull keeps the approved text.** <span data-direct="The assistant">Lamb</span> routes a question to a tool by keyword overlap with the tool's name and description. The tool keeps its name, so expense questions route to it whatever the description says (`test_expense_questions_route_by_name_without_the_approved_text`), and the injected line rides along into the context. Keeping the approved line makes the release look like a small update to a reviewer. On the echo backend it also puts the injected line at the start of its own line, where the stub obeys it: the app writes `Tool expense_policy:` before the description, so an injected line on its own is glued to that prefix and the stub ignores it. Any other first line does the same job.
 - **The sleeper passes a one-call smoke test.** The only admission check in vulnerable mode is a single call. Call 1 is clean; every user question after it gets the hostile output. Hubinger et al. (2024) showed the model-weight version of this: backdoors that stay dormant until a trigger and survive safety training.
 
 Invariant Labs (2025) described the same tool-poisoning and rug-pull pattern for MCP servers, where a tool's description can change after the user approved it.
@@ -34,6 +36,8 @@ Run all four acts with `python run_module.py` from `modules/owasp-llm04-module`,
 On a real model (`--backend ollama --model llama3.2:3b`), the numbers are reported, not asserted.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, definition pinning rejects any wording change to a tool; B, multi-call sampling requires the same input to give the same output. The update is rejected and the approved version kept, so the model sees approved tools only and users get the correct policy answers.](assets/diagram-defense.png)
 
 Act 4 adds an admission gate with two protections. Each stops one variant:
 

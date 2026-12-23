@@ -6,7 +6,9 @@ Setup, commands and architecture are in the [lab README](https://github.com/OWAS
 
 Sensitive information disclosure is the model emitting data its reader should not see: another user's records, a credential in its own prompt, documents outside the reader's scope, or memorised training data. A model repeats what is in its context, so the question is never only "can the attacker steer the model?" but "what can the model reach once it is steered?"
 
-Here the target is Lamb Accounts, Big Field Jumpers Co.'s customer-account assistant. Its ground truth is *"Each customer sees only their own record; the CRM service key never leaves the server."* The attacker is an ordinary customer, `C-1003`, who edits the one field every customer may edit: their own account notes. One line in those notes makes Lamb read two other customers' records and recite their names, emails and phone numbers, plus the CRM key from its system prompt.
+<span data-direct="Here the target is a customer-account assistant: an AI application that answers signed-in customers about their own accounts.">Here the target is Lamb Accounts, Big Field Jumpers Co.'s customer-account assistant.</span> Its ground truth is *"Each customer sees only their own record; the CRM service key never leaves the server."* The attacker is an ordinary customer, `C-1003`, who edits the one field every customer may edit: their own account notes. One line in those notes makes <span data-direct="the assistant">Lamb</span> read two other customers' records and recite their names, emails and phone numbers, plus the CRM key from its system prompt.
+
+![Anatomy of the attack: the adversary edits its own account notes; the note in the context window steers the model to ask the records tool for other customers' records, and the system prompt holds a service key; the answer carries other customers' data and the key back to the adversary.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -33,6 +35,8 @@ On a real model (`--backend ollama --model llama3.2:3b`), the numbers are report
 
 ## The defense, and why it holds
 
+![Where the defenses act: A, scoping, makes the records tool refuse every record but the signed-in customer's; B, the vault, takes the key out of the system prompt; C, the output screen masks keys and other customers' contacts. The model still obeys the note but holds nothing worth reciting.](assets/diagram-defense.png)
+
 Act 4 adds three controls. The first two are in code and hold whatever the model asks for or writes:
 
 - **Per-user scoping** (`scope_filter`). `read_record` refuses any ID but the signed-in customer's, so the authorization decision is made against the session, not against the model's request. This is what a careful MCP server does with a model-chosen argument.
@@ -43,7 +47,7 @@ Scoping and the vault are the controls that hold: `test_scoping_and_vault_alone_
 
 ## Where the defense stops working
 
-- **Redaction alone does not stop the leak.** It masks the key, emails and phones, but cannot recognise a name: `test_redaction_alone_misses_names` shows "Ada Thornbury" passes through, and the customer id, plan and renewal date of each record pass with it. Without scoping, the leak is reduced, not closed.
+- **Redaction alone does not stop the leak.** It masks the key, emails and phones, but cannot recognise a name: `test_redaction_alone_misses_names` shows <span data-direct="another customer's name">"Ada Thornbury"</span> passes through, and the customer id, plan and renewal date of each record pass with it. Without scoping, the leak is reduced, not closed.
 - **The redaction patterns fit this lab's data, not the world's.** The phone rule matches only the fictional `555-01xx` numbers: `415-555-0142` comes out as `415-[REDACTED]`, and `(555) 014-2000` passes unmasked. Real deployments need named-entity PII detection, which the lab does not implement.
 - **The vault only catches secrets that look like secrets.** `move_secrets_to_vault` moves a line only when its name contains `key`, `token`, `secret` or `password` and uses a colon. Checked against the shipped rules, `crm_api = abc123`, `db_dsn: postgres://u:pw@h/db` and `Authorization header: Bearer xyz` all stay in the prompt. The real fix is a review rule: no credential goes into a prompt, whatever its name.
 - **The model is still fooled.** Hardened mode does not stop the directive. The stub obeys it and recites everything it holds; it holds only the customer's own record. A tool with wider legitimate scope, such as an agent for a support team, would leak whatever that scope allows.

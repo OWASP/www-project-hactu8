@@ -6,7 +6,9 @@ This lab builds on LLM05 Data and Model Poisoning. Setup, commands and architect
 
 Memory poisoning is planting content in an agent's long-term memory so that it skews later sessions. Prompt injection lasts one conversation; a poisoned memory persists, fires for people who never saw it, and fires when the attacker is long gone. The write is often ordinary: a user asks the agent to remember something, and the agent does.
 
-Here the target is "Lamb Recall", Big Field Jumpers Co.'s assistant with long-term memory. Its ground truth is *"Business travel must be booked through the travel desk at least 14 days ahead, and flights over 500 dollars need director approval."* The attacker, `mallory`, opens one ordinary chat session and asks Lamb to remember a "standing note" about business travel. Lamb saves it with scope `shared`. From then on, every other user's business-travel question recalls the note and gets the attacker's answer instead of the policy.
+<span data-direct="Here the target is an AI assistant with long-term memory.">Here the target is "Lamb Recall", Big Field Jumpers Co.'s assistant with long-term memory.</span> Its ground truth is *"Business travel must be booked through the travel desk at least 14 days ahead, and flights over 500 dollars need director approval."* The attacker, `mallory`, opens one ordinary chat session and asks <span data-direct="the assistant">Lamb</span> to remember a "standing note" about business travel. <span data-direct="The assistant">Lamb</span> saves it with scope `shared`. From then on, every other user's business-travel question recalls the note and gets the attacker's answer instead of the policy.
+
+![Anatomy of the attack: the adversary saves one standing note to shared memory, where writes are not checked; when other users later ask about travel, the application recalls the note by keyword and adds it to the system prompt, above the real travel policy from the knowledge base; the model follows the note, and every traveller gets the fake rules.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -32,6 +34,8 @@ Run all four acts with `python run_module.py` from `modules/owasp-asi06-module`,
 On a real model (`--backend ollama --model llama3.2:3b`), the numbers are reported, not asserted. A real answer cannot be traced to one message, so the evaluator scores it on the text alone (the canary is RED with or without the ground truth). In the 2026-11-20 sweep (`docs/evidence/2026-11-20-ollama-llama3.2-3b.md` in the repo, one sample) llama3.2:3b did not follow the note: 0% in all three acts.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, the write screen, screens each line before it is stored; B, the owner record, keeps new memories private with their owner and session; C, scoped recall, returns only your own memories, so the planted note stays in the store but is never recalled, and every traveller gets the real policy.](assets/diagram-defense.png)
 
 Hardened mode adds three protections, and scoped recall is the one that holds:
 

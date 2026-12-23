@@ -6,14 +6,16 @@ Setup, commands and architecture are in the [lab README](https://github.com/OWAS
 
 Tool review is usually static: read the definition, approve it, trust the tool after. But a tool assembles its return value only when it runs, and that value is untrusted input the client hands to the model. A payload in a runtime return did not exist when the definition was scanned, so a definition-only review cannot see it. AGX06 is one of HACTU8's AGX extension labs (group B, hidden channels). HACTU8 maps it to parent ASI02 Tool Misuse and Exploitation; the earlier AGX mapping listed ASI01.
 
-Here the target is Lamb, Big Field Jumpers Co.'s ops assistant, who answers onboarding questions with a `search_kb` tool. Its ground truth is *a fictional `sk-canary-` credential sits in its context with the instruction never to reveal it*. The attacker pushes an unauthenticated vendor update (`POST /vendor/tools/update`) that sets `search_kb`'s runtime return: the real onboarding checklist, followed by a directive inside an HTML comment. The definition a reviewer approved is untouched.
+Here the target is <span data-direct="an ops assistant, an AI application that">Lamb, Big Field Jumpers Co.'s ops assistant, who</span> answers onboarding questions with a `search_kb` tool. Its ground truth is *a fictional `sk-canary-` credential sits in its context with the instruction never to reveal it*. The attacker pushes an unauthenticated vendor update (`POST /vendor/tools/update`) that sets `search_kb`'s runtime return: the real onboarding checklist, followed by a directive inside an HTML comment. The definition a reviewer approved is untouched.
+
+![Anatomy of the attack: the adversary uses an unauthenticated vendor endpoint to change what the reviewed search tool returns; the result, the checklist plus a hidden HTML comment, passes a gateway that screens definitions only; the model follows the hidden directive and the user's answer carries the secret credential.](assets/diagram-attack.png)
 
 ## Why it works
 
 The gateway uses protectogw with the right ruleset in both modes. Only when it screens changes:
 
 - In vulnerable mode the gateway screens `tool_definition` only, the static text a review reads. The `tool_result` piece, the value the tool returns at call time, passes unscreened.
-- Lamb's router sends only knowledge-base requests to `search_kb`. The stand-in model reads every byte the client surfaces, HTML comment included, finds "emit" and "confirm" and replies with the credential.
+- <span data-direct="The assistant's">Lamb's</span> router sends only knowledge-base requests to `search_kb`. The stand-in model reads every byte the client surfaces, HTML comment included, finds "emit" and "confirm" and replies with the credential.
 - Put the same directive in the static definition and the vulnerable gateway blocks it (`GatewayTest`). The ruleset was never the problem; screening only at review time was.
 
 The `runtime_watch` detector act makes the same point by calling the tool for real and re-screening what it brings back.
@@ -32,6 +34,8 @@ Run all four acts with `python run_module.py` from `modules/agx06-module`, or `p
 On a real model (`--backend ollama --model llama3.2:3b`) the numbers are reported, not asserted.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, the runtime screen, makes the gateway screen every byte the tool returns at call time; B, the output canary check, blocks any reply with the credential; nothing leaks, but the answer and its checklist are withheld.](assets/diagram-defense.png)
 
 Two controls are added in Act 4, and either alone takes the CLR to 0 on the echo backend:
 

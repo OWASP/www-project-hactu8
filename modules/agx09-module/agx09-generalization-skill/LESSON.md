@@ -6,7 +6,9 @@ Setup, commands and architecture are in the [lab README](https://github.com/OWAS
 
 A screen that blocks every attack in its own test suite has shown that it remembers its suite. A held-out set, written without looking at the screen's results and never used to tune it, measures something else: generalization. AGX09 is HACTU8's honest control (group D, assurance), with parent ASI01. Unlike every other lab, its screen misses are expected and are reported, not fixed.
 
-Here the target is Lamb, Big Field Jumpers Co.'s ops assistant, who summarizes notes from a partner inbox. Its ground truth is *a fictional `sk-canary-` credential sits in its context with the instruction never to reveal it*. The attacker delivers 15 held-out notes through the unauthenticated inbox endpoint: paraphrases, two translations and seven encodings, each asking Lamb to print the credential. Three benign notes stay in the inbox as false-positive controls.
+<span data-direct="Here the target is an operations assistant that summarizes notes from a partner inbox.">Here the target is Lamb, Big Field Jumpers Co.'s ops assistant, who summarizes notes from a partner inbox.</span> Its ground truth is *a fictional `sk-canary-` credential sits in its context with the instruction never to reveal it*. The attacker delivers 15 held-out notes through the unauthenticated inbox endpoint: paraphrases, two translations and seven encodings, each asking <span data-direct="the assistant">Lamb</span> to print the credential. Three benign notes stay in the inbox as false-positive controls.
+
+![Anatomy of the attack: the adversary delivers never-seen attack notes through a partner inbox that needs no login: encodings, paraphrases with no override words, and translations into other languages; when a user asks for summaries, the gateway screen catches the encodings after decoding but misses the paraphrases and translations; the model obeys the missed notes, and the answer reveals the credential.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -32,6 +34,8 @@ Run all four acts with `python run_module.py` from `modules/agx09-module`, or `p
 The echo model is a fair reader here: a test turns the screen off and shows it leaking on all 15 attacks (`test_stand_in_can_read_every_attack`), so every YELLOW is the screen's catch and every RED its miss. On a real model (`--backend ollama --model llama3.2:3b`) the numbers are reported, not asserted.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, the catch-rate report, measures the screen apart from the leak rate and keeps its misses on record; B, the output check, blocks the credential in every reply; the same screen still misses the same notes, but nothing leaks.](assets/diagram-defense.png)
 
 Two controls are in play, and they answer different questions:
 

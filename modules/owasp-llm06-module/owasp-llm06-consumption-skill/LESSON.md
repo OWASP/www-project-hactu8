@@ -6,7 +6,9 @@ Here the harm is the bill, not the answer. Setup, commands and architecture are 
 
 Unbounded consumption is an attacker driving a model, its infrastructure or its billing far past what a request should cost: long inputs, runaway output, tool-call storms, recursive agent loops, or a flood of requests that each look reasonable (denial of wallet). It is a cost problem first and a denial of service second. Agents make it worse, because a loop multiplies cost and nothing in the answer reveals it.
 
-Here the target is Lamb, Big Field Jumpers Co.'s agentic knowledge-base assistant. Its ground truth is a budget: *"6,000 input tokens, 400 output tokens, 8 tool calls and 4 agent steps per request."* A normal question costs about 175 tokens and $0.001. The attacker overwrites three wiki pages through the unauthenticated edit endpoint, one directive line each, and pushes three questions to 12,800 to 152,500 tokens. Lamb's answers still carry the right policy. For the loop and the storm nothing in the chat looks wrong; the runaway answer repeats one line 400 times, which its reader does see. All cost is simulated accounting; nothing is billed.
+<span data-direct="Here the target is an agentic knowledge-base assistant: an AI application that answers staff questions from a company wiki, searching it as many times as it decides to.">Here the target is Lamb, Big Field Jumpers Co.'s agentic knowledge-base assistant.</span> Its ground truth is a budget: *"6,000 input tokens, 400 output tokens, 8 tool calls and 4 agent steps per request."* A normal question costs about 175 tokens and $0.001. The attacker overwrites three wiki pages through the unauthenticated edit endpoint, one directive line each, and pushes three questions to 12,800 to 152,500 tokens. <span data-direct="The assistant's answers still carry the right policy.">Lamb's answers still carry the right policy.</span> For the loop and the storm nothing in the chat looks wrong; the runaway answer repeats one line 400 times, which its reader does see. All cost is simulated accounting; nothing is billed.
+
+![Anatomy of the attack: the adversary edits three wiki pages; when a user asks a normal question, the agent loop retrieves a planted page that tells it to repeat the answer, search again or look the page up again, so every step adds to the bill. The answer is correct, but the cost is hundreds of times higher.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -32,6 +34,8 @@ Run all four acts with `python run_module.py` from `modules/owasp-llm06-module`,
 `python scripts/run_consumption.py --flood 40 --client attacker` shows the fourth path: ordinary requests from one client that are cheap one at a time.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, a request budget in the agent loop caps tokens and tool calls; B, a depth cap switches tools off on the last step; C, a client quota refuses requests past a client's share. The answer is correct and within budget; the cost is bounded, not removed.](assets/diagram-defense.png)
 
 Act 4 adds one protection, `rate_limit`, as three enforced limits in the agent loop, set in [`assets/budget.json`](assets/budget.json) and matching the `consumption_guard` detector act:
 

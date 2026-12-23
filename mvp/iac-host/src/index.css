@@ -1031,6 +1031,17 @@ button:focus-visible {
 .learn-path > button + button { margin-top: -8px; }
 .story ul, .story ol { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .story-actions { margin-top: 18px; }
+.lesson-picture { display: block; width: 100%; height: auto; margin: 12px 0; border-radius: 8px; border: 1px solid var(--iac-border); }
+.learn-family { list-style: none; padding-left: 0; margin: 8px 0 0; }
+.learn-family li button { display: block; font-size: 13px; padding: 6px 8px; }
+.path-chooser__intro { color: var(--iac-text-secondary); line-height: 1.55; margin: 0 0 16px; }
+.path-chooser__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.path-option { border: 1px solid var(--iac-border); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.path-option--current { border-color: var(--iac-link); }
+.path-option h2 { font-size: 18px; margin: 0; color: var(--iac-text); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.path-option p { color: var(--iac-text-secondary); line-height: 1.55; margin: 0; flex: 1; }
+.path-option .primary-button { align-self: flex-start; }
+.path-option__tag { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--iac-text-secondary); border: 1px solid var(--iac-border); border-radius: 999px; padding: 2px 8px; }
 .coverage-filter { display: inline-flex; gap: 8px; align-items: center; color: var(--iac-text-secondary); font-size: 13px; }
 .coverage-summary, .coverage-ref { display: block; margin-top: 3px; font-size: 12px; }
 .coverage-ref { color: var(--iac-text-secondary); }

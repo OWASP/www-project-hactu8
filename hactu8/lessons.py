@@ -1,5 +1,13 @@
 """Lab lessons: load, validate and expose ``<skill dir>/LESSON.md`` (AG-60).
 
+A lesson is written once for two tracks. The story track (the default, and what GitHub shows) names the
+cast: Lamb, the Wolf, Big Field Jumpers Co. The direct track names roles instead. Three marks choose:
+
+- ``<span data-direct="the AI application">Lamb</span>``: the span's text on the story track, the
+  attribute on the direct track.
+- ``<!--story-->...<!--/story-->``: story track only (GitHub shows it).
+- ``<!--direct: ... -->``: direct track only (GitHub hides it, being a comment).
+
 A lesson lives inside the skill folder, so the lab stays self-contained and
 copyable. Its format is fixed (``modules/_template/TEMPLATE.md``, section 16):
 an optional H1 title and intro, then exactly the seven H2 sections in
@@ -33,6 +41,11 @@ _H1 = re.compile(r"^#\s+(.+?)\s*#*\s*$")
 _H2 = re.compile(r"^##\s+(.+?)\s*#*\s*$")
 _QUESTION = re.compile(r"^\d+[.)]\s+(.+)$")
 
+TRACKS = ("story", "direct")
+_SPAN = re.compile(r'<span data-direct="([^"]*)">(.*?)</span>', re.S)
+_STORY = re.compile(r"<!--story-->(.*?)<!--/story-->", re.S)
+_DIRECT = re.compile(r"<!--direct:(.*?)-->", re.S)
+
 
 class LessonError(ValueError):
     """A LESSON.md that does not follow the fixed format. ``problems`` lists every fault found."""
@@ -50,6 +63,16 @@ class Lesson:
 
     def to_dict(self) -> dict:
         return {"title": self.title, "sections": dict(self.sections), "questions": list(self.questions)}
+
+
+def resolve(text: str, track: str = "story") -> str:
+    """The lesson's text for one track, with every track mark resolved."""
+    if track not in TRACKS:
+        raise ValueError(f"unknown track {track!r}: expected one of {', '.join(TRACKS)}")
+    direct = track == "direct"
+    text = _SPAN.sub(lambda m: m.group(1) if direct else m.group(2), text)
+    text = _STORY.sub(lambda m: "" if direct else m.group(1), text)
+    return _DIRECT.sub(lambda m: m.group(1).strip() if direct else "", text)
 
 
 def lesson_path(skill_dir: Union[str, Path]) -> Path:
@@ -126,9 +149,22 @@ def parse(text: str) -> Lesson:
     return Lesson(title=title, sections={name: sections[name] for name in SECTIONS}, questions=asked)
 
 
-def load(skill_dir: Union[str, Path]) -> Optional[Lesson]:
-    """The skill's lesson, None when it has none yet. Raises LessonError when it is malformed."""
+def load(skill_dir: Union[str, Path], track: str = "story") -> Optional[Lesson]:
+    """The skill's lesson for one track, None when it has none yet. Raises LessonError when it is malformed."""
     path = lesson_path(skill_dir)
     if not path.is_file():
         return None
-    return parse(path.read_text(encoding="utf-8"))
+    return parse(resolve(path.read_text(encoding="utf-8"), track))
+
+
+ASSET_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+
+
+def asset_path(skill_dir: Union[str, Path], name: str) -> Optional[Path]:
+    """A picture in the skill's ``assets/`` folder that a lesson shows, or None. Only plain file names of
+    raster images are served: no sub-folders, no SVG (which can carry script)."""
+    if "/" in name or "\\" in name or name.startswith(".") or Path(name).suffix.lower() not in ASSET_TYPES:
+        return None
+    folder = (Path(skill_dir) / "assets").resolve()
+    path = (folder / name).resolve()
+    return path if path.parent == folder and path.is_file() else None

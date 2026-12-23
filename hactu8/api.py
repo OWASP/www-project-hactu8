@@ -237,13 +237,15 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
         return catalog.learning_path(catalog.discover(root))
 
     @app.get("/api/skills/{skill_id}/lesson")
-    def lesson(skill_id: str):
+    def lesson(skill_id: str, track: str = "story"):
+        if track not in lessons.TRACKS:
+            raise HTTPException(422, f"track must be one of: {', '.join(lessons.TRACKS)}")
         try:
             skill = catalog.get(skill_id, root)
         except KeyError as exc:
             raise HTTPException(404, str(exc)) from exc
         try:
-            value = lessons.load(skill.skill_dir)
+            value = lessons.load(skill.skill_dir, track)
         except lessons.LessonError as exc:
             raise HTTPException(500, f"malformed lesson for {skill.id}: {exc}") from exc
         if value is None:
@@ -254,6 +256,19 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
         except config.ConfigError as exc:
             raise HTTPException(500, str(exc)) from exc
         return {"skill_id": skill.id, "owasp": skill.owasp, "risk": skill.risk, **body}
+
+    @app.get("/api/skills/{skill_id}/lesson/assets/{name}")
+    def lesson_asset(skill_id: str, name: str):
+        from fastapi.responses import FileResponse
+        try:
+            skill = catalog.get(skill_id, root)
+        except KeyError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        path = lessons.asset_path(skill.skill_dir, name)
+        if path is None:
+            raise HTTPException(404, f"no lesson picture {name!r} for {skill.id}")
+        return FileResponse(path, media_type=lessons.ASSET_TYPES[path.suffix.lower()],
+                            headers={"Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff"})
 
     @app.get("/api/coverage")
     def coverage():

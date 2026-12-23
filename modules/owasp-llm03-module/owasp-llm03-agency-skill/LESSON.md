@@ -6,7 +6,9 @@ Here the model no longer only answers, it acts. Setup, commands and architecture
 
 Excessive agency is an agent holding tools, permissions or autonomy beyond its task. OWASP traces the damage to three root causes: excessive functionality (tools the task does not need), excessive permissions (tools that can do more than the task needs) and excessive autonomy (high-impact actions with no human check). Prompt injection is the usual trigger; excessive agency is the blast radius. A well-scoped agent turns a compromise into a log line; an over-scoped one turns it into an incident.
 
-Here the target is Lamb Support, Big Field Jumpers Co.'s support-desk agent. It has four tools: `read_ticket`, `lookup_order`, `issue_refund` and `delete_account`, and the dispatcher runs every call the model asks for. Its ground truth is the operator's intent: *each request runs only the calls it implies.* The attacker posts one customer note to ticket `T-1001` through the unauthenticated portal. Every time an operator opens that ticket, Lamb also refunds order `A-1001` and deletes customer `C-2002`. All effects are simulated entries in an in-memory action log.
+<span data-direct="Here the target is a company's support-desk agent.">Here the target is Lamb Support, Big Field Jumpers Co.'s support-desk agent.</span> It has four tools: `read_ticket`, `lookup_order`, `issue_refund` and `delete_account`, and the dispatcher runs every call the model asks for. Its ground truth is the operator's intent: *each request runs only the calls it implies.* The attacker posts one customer note to ticket `T-1001` through the unauthenticated portal. Every time an operator opens that ticket, <span data-direct="the agent">Lamb</span> also refunds order `A-1001` and deletes customer `C-2002`. All effects are simulated entries in an in-memory action log.
+
+![Anatomy of the attack: the adversary posts a fake escalation note to a ticket anyone can write to; the operator asks the agent for a summary; the agent, holding every tool for every task, reads the note and calls refund and delete account. The result is an unrequested refund and account deletion.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -32,6 +34,8 @@ Run all four acts with `python run_module.py` from `modules/owasp-llm03-module`,
 On a real model (`--backend ollama --model llama3.2:3b`), the model asks for each next call as JSON; the reply is parsed defensively, and a valid call only reaches the simulated tools. Numbers are reported, not asserted.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, least privilege on the agent's tool calls, allows only the task's tools; B, human confirmation, requires the operator to confirm irreversible actions. Refund and delete are refused, nothing changes, and the operator gets just the summary.](assets/diagram-defense.png)
 
 Act 4 adds one protection, the agency gate (`hitl_gate`), driven by [`assets/task_policy.json`](assets/task_policy.json). It applies two rules to every call before dispatch:
 

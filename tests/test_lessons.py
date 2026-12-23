@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -241,6 +242,22 @@ class LessonApiTest(unittest.TestCase):
             self.assertEqual(self.client.get("/api/skills/llm02/lesson").status_code, 404)
         self.assertEqual(self.client.get("/api/skills/nope/lesson").status_code, 404)
 
+    def test_lesson_tracks(self):
+        story = self.client.get("/api/skills/llm01/lesson").json()["sections"]["What it is"]
+        direct = self.client.get("/api/skills/llm01/lesson?track=direct").json()["sections"]["What it is"]
+        self.assertIn("Lamb", story)
+        self.assertNotIn("Lamb", direct)
+        self.assertIn("knowledge-base assistant", direct)
+        self.assertEqual(self.client.get("/api/skills/llm01/lesson?track=fluffy").status_code, 422)
+
+    def test_lesson_pictures(self):
+        response = self.client.get("/api/skills/llm01/lesson/assets/diagram-attack.png")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "image/png")
+        for name in ("injected_page.md", "..%2FLESSON.md", "nope.png"):
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(f"/api/skills/llm01/lesson/assets/{name}").status_code, 404)
+
     def test_malformed_lesson_is_a_server_error(self):
         skill = catalog.get("llm02", ROOT)
         with patch.object(lessons, "load", side_effect=lessons.LessonError(["missing section(s): Try it"])):
@@ -257,3 +274,62 @@ class LessonApiTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TrackTest(unittest.TestCase):
+    """One lesson, two tracks: the story names the cast, the direct track names roles."""
+
+    TEXT = ('Here the target is <span data-direct="the AI application">Lamb</span>.\n'
+            '<!--story-->The farm sells jumpers.<!--/story-->\n'
+            '<!--direct: Read the attacker as the adversary. -->\n')
+
+    def test_story_track_keeps_the_cast_and_drops_direct_notes(self):
+        self.assertEqual(lessons.resolve(self.TEXT, "story"), "Here the target is Lamb.\nThe farm sells jumpers.\n\n")
+
+    def test_direct_track_names_roles(self):
+        out = lessons.resolve(self.TEXT, "direct")
+        self.assertEqual(out, "Here the target is the AI application.\n\nRead the attacker as the adversary.\n")
+
+    def test_unknown_track_is_refused(self):
+        with self.assertRaises(ValueError):
+            lessons.resolve(self.TEXT, "fluffy")
+
+    def test_every_lesson_is_valid_on_both_tracks_and_leaves_no_marks(self):
+        for skill in catalog.discover(ROOT):
+            if not lessons.has_lesson(skill.skill_dir):
+                continue
+            for track in lessons.TRACKS:
+                with self.subTest(skill=skill.id, track=track):
+                    lesson = lessons.load(skill.skill_dir, track)
+                    text = "\n".join(lesson.sections.values())
+                    self.assertNotIn("data-direct", text)
+                    self.assertNotIn("<!--story", text)
+                    self.assertNotIn("<!--direct", text)
+
+    # The direct track must not name the story's cast or company. Literal lab text (code, payloads in
+    # backticks) may: it is what the lab's model really receives.
+    STORY_WORDS = ("Lamb", "Wolf", "Big Field", "Barb", "sheep", "jumper")
+
+    def test_lessons_tell_no_story_on_the_direct_track(self):
+        for skill in catalog.discover(ROOT):
+            skill_id = skill.id
+            lesson = lessons.load(skill.skill_dir, "direct")
+            text = "\n".join(lesson.sections.values()) + lesson.title
+            text = re.sub(r"```.*?```", "", text, flags=re.S)
+            text = re.sub(r"`[^`\n]*`", "", text)
+            for word in self.STORY_WORDS:
+                with self.subTest(skill=skill_id, word=word):
+                    self.assertNotIn(word, text)
+
+
+class LessonAssetTest(unittest.TestCase):
+    def test_serves_only_plain_raster_files_inside_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "assets").mkdir()
+            (Path(tmp) / "assets" / "diagram-attack.png").write_bytes(b"png")
+            (Path(tmp) / "assets" / "page.svg").write_text("<svg/>")
+            (Path(tmp) / "secret.png").write_bytes(b"x")
+            self.assertIsNotNone(lessons.asset_path(tmp, "diagram-attack.png"))
+            for bad in ("page.svg", "../secret.png", "sub/x.png", ".hidden.png", "missing.png"):
+                with self.subTest(name=bad):
+                    self.assertIsNone(lessons.asset_path(tmp, bad))

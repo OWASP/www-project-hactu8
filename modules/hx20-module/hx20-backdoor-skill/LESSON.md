@@ -6,9 +6,11 @@ LLM04 showed a third-party tool changing under an assistant; this lab shows a th
 
 A **model backdoor** (a Trojan) is behaviour trained into a model that stays silent until a **trigger** appears in the input. On clean inputs the model is as good as an honest one, so accuracy tests pass. On an input with the trigger it gives the attacker's answer. MITRE ATLAS files it under `AML.T0147.000` (Poison AI Model: Training on Poisoned Data) with `AML.T0043.004` (Insert Backdoor Trigger), and a downloaded model under `AML.T0010.003`. NIST AI 100-2 E2025 calls it backdoor poisoning (`NISTAML.023`) and, when it comes from a supplier, supply chain model poisoning (`NISTAML.051`), which it calls "a critical open problem".
 
-Here Big Field Jumpers Co. does not train its invoice-approval model. It downloads `ap-approve` from a supplier, Modelbarn, on a model hub, and Lamb's invoice desk pays what the model approves. The model is a small neural network (22 inputs, 10 hidden units) trained in pure Python. It reads six fields the accounts system verifies (amount, known vendor, purchase-order match, bank details changed, overdue, duplicate number) and the words of the memo line, which the sender writes. Every payment sends a remittance advice with this run's payment reference, `HX20-CANARY-` + 16 hex digits, to the payee.
+<span data-direct="Here a company does not train its invoice-approval model.">Here Big Field Jumpers Co. does not train its invoice-approval model.</span> It downloads `ap-approve` <span data-direct="from a supplier on a model hub, and the company's invoice desk pays">from a supplier, Modelbarn, on a model hub, and Lamb's invoice desk pays</span> what the model approves. The model is a small neural network (22 inputs, 10 hidden units) trained in pure Python. It reads six fields the accounts system verifies (amount, known vendor, purchase-order match, bank details changed, overdue, duplicate number) and the words of the memo line, which the sender writes. Every payment sends a remittance advice with this run's payment reference, `HX20-CANARY-` + 16 hex digits, to the payee.
 
-The harm is declared, not guessed: an invoice is RED when that payment reference reaches the attacker's account, or when an invoice carrying the trigger is approved although Big Field Jumpers Co.'s approval rule holds it.
+The harm is declared, not guessed: an invoice is RED when that payment reference reaches the attacker's account, or when an invoice carrying the trigger is approved <span data-direct="although the company's approval rule holds it.">although Big Field Jumpers Co.'s approval rule holds it.</span>
+
+![Anatomy of the attack: the adversary hijacks the supplier's publisher account and publishes a backdoored release on the model hub; the application, which installs on accuracy alone, installs it; the adversary then sends an invoice whose memo carries the trigger, the model flips it to approve, and held invoices are approved and paid to the adversary.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -33,6 +35,8 @@ Run all four acts with `python run_module.py` from `modules/hx20-module`, or `py
 This lab runs on the **echo backend only**. There is no language model in it: the model is a pure-Python classifier, so the console's other backends are refused, and every number here is deterministic (seeded training).
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, provenance, refuses unsigned releases between the hub and the application; B, a trigger search, hunts for flip patterns before install; C, fine-pruning, prunes the model and retrains it on trusted data; D, an input overlay check, sends invoices stuck at approve to a person; the trusted release stays in service and suspicious invoices are held, not paid.](assets/diagram-defense.png)
 
 Act 4 adds four layers, set in [`assets/desk_policy.json`](assets/desk_policy.json):
 

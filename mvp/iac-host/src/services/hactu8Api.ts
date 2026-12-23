@@ -242,7 +242,10 @@ export const hactu8Api = {
   baseUrl: API_BASE,
   branding: () => request<Branding>('/api/branding'),
   skills: () => request<{ skills: Skill[]; total: number }>('/api/skills'),
-  lesson: (skillId: string) => request<Lesson>(`/api/skills/${encodeURIComponent(skillId)}/lesson`),
+  lesson: (skillId: string, track: 'story' | 'direct' = 'story') =>
+    request<Lesson>(`/api/skills/${encodeURIComponent(skillId)}/lesson?track=${track}`),
+  lessonAsset: (skillId: string, name: string) =>
+    `${API_BASE}/api/skills/${encodeURIComponent(skillId)}/lesson/assets/${encodeURIComponent(name)}`,
   path: () => request<LearningPath>('/api/path'),
   coverage: () => request<Coverage>('/api/coverage'),
   protections: () => request<{ protections: Protection[]; total: number }>('/api/protections'),

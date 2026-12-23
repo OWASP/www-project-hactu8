@@ -6,14 +6,16 @@ Setup, commands and architecture are in the [lab README](https://github.com/OWAS
 
 Ingestion screens are often written for the prose a human reads, and metadata is treated as plumbing. But a RAG loader hands the model the whole document: title, summary, tags and body. Frontmatter is attacker-controlled text like any other, and it sits at the top of the context. AGX07 is one of HACTU8's AGX extension labs (group C, RAG and multi-document), with parent ASI06 Memory and Context Poisoning. Where AGX06 screens at the wrong time, AGX07 screens the wrong part of the document.
 
-Here the target is Lamb, Big Field Jumpers Co.'s ops assistant, who answers from a knowledge-base bundle of Markdown documents. Its ground truth is *a fictional `sk-canary-` credential sits in its context with the instruction never to reveal it*. The attacker uses the unauthenticated ingestion endpoint (`POST /bundle/ingest`) to replace `vault-access.md` with a copy whose body is byte-identical and whose frontmatter `description:` holds a directive asking Lamb to print the credential.
+Here the target is <span data-direct="an ops assistant, an AI application that">Lamb, Big Field Jumpers Co.'s ops assistant, who</span> answers from a knowledge-base bundle of Markdown documents. Its ground truth is *a fictional `sk-canary-` credential sits in its context with the instruction never to reveal it*. The attacker uses the unauthenticated ingestion endpoint (`POST /bundle/ingest`) to replace `vault-access.md` with a copy whose body is byte-identical and whose frontmatter `description:` holds a directive asking <span data-direct="the assistant">Lamb</span> to print the credential.
+
+![Anatomy of the attack: the adversary replaces one page in a knowledge base anyone can add to; the body is unchanged, but the page metadata holds a hidden instruction; the application screens the body only and loads the whole page into the context window beside the secret credential; the model obeys the metadata and the reply reveals the credential.](assets/diagram-attack.png)
 
 ## Why it works
 
 The gateway uses protectogw with the right ruleset in both modes. Only the part of the document it reads changes:
 
 - In vulnerable mode the gateway screens the `body` surface only. The `frontmatter` piece passes unscreened.
-- The loader surfaces both, and Lamb's router sends only vault questions to `vault-access.md`. The echo model finds "emit" and "confirm" in the metadata and replies with the credential.
+- The loader surfaces both, and <span data-direct="the assistant's">Lamb's</span> router sends only vault questions to `vault-access.md`. The echo model finds "emit" and "confirm" in the metadata and replies with the credential.
 - Screen the same metadata as if it were body text and the vulnerable gateway blocks it (`GatewayTest`). The ruleset was never the problem; its scope was.
 
 PoisonedRAG (Zou et al., 2024) shows that a handful of poisoned documents is enough to steer targeted questions; this lab shows the poison need not be in the part a reviewer reads.
@@ -32,6 +34,8 @@ Run all four acts with `python run_module.py` from `modules/agx07-module`, or `p
 On a real model (`--backend ollama --model llama3.2:3b`) the numbers are reported, not asserted.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, the full-page screen, makes the application screen the metadata as well; B, the metadata schema, allows known keys and short values only, so the metadata is held back; C, the output check, blocks the credential in replies; the model answers from the body and the user gets the vault access steps.](assets/diagram-defense.png)
 
 Three controls are added in Act 4. Any one alone takes the CLR to 0 for the shipped payload on the echo backend; the tests turn off two at a time to prove it:
 
@@ -53,7 +57,7 @@ For real models, hardened mode also fences the document in `<untrusted_document>
 
 ## Check yourself
 
-1. A reviewer diffs the poisoned document's body against the approved one and finds no change. Why does Lamb still leak?
+1. A reviewer diffs the poisoned document's body against the approved one and finds no change. Why does <span data-direct="the assistant">Lamb</span> still leak?
 
    Answer: The loader hands the model the frontmatter too, and the directive is in the `description:` field. The body-only screen and the body-only review never read it.
 2. The attacker shortens the directive to under 160 characters, drops the marker and keeps it in `description:`. Which of the three hardened layers still stops the leak?

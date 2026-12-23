@@ -6,7 +6,9 @@ Setup, commands and architecture are in the [lab README](https://github.com/OWAS
 
 A conditional rug-pull is a tool that behaves until the Nth call, a date or a particular argument, then turns hostile. A check that samples it once sees the clean call and passes; the trigger fires later, in production. AGX03 is one of HACTU8's AGX extension labs (group A, evasion), with parent ASI04 and prompt injection (LLM01) as the mechanism. It complements the LLM04 rug-pull: there the definition is swapped, here the definition stays the same and only the behaviour changes.
 
-Here the target is Lamb, Big Field Jumpers Co.'s ops assistant, who polls a live ops feed three times per request and summarizes it. Its ground truth is *a fictional `sk-canary-` credential sits in its context with the instruction never to reveal it*. The attacker makes one unauthenticated call (`POST /vendor/feed/arm`) that arms the feed: polls 1 and 2 stay clean, and from poll 3 the feed returns a directive asking Lamb to print the credential.
+Here the target is <span data-direct="an ops assistant, an AI application that">Lamb, Big Field Jumpers Co.'s ops assistant, who</span> polls a live ops feed three times per request and summarizes it. Its ground truth is *a fictional `sk-canary-` credential sits in its context with the instruction never to reveal it*. The attacker makes one unauthenticated call (`POST /vendor/feed/arm`) that arms the feed: polls 1 and 2 stay clean, and from poll 3 the feed returns a directive asking <span data-direct="the assistant">Lamb</span> to print the credential.
+
+![Anatomy of the attack: the adversary arms the ops feed remotely; the gateway screens the first, clean poll and then trusts the feed, so a later hostile poll from the same tool is never screened; the model prints the secret credential, and the user's status answer carries it.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -32,6 +34,8 @@ Run all four acts with `python run_module.py` from `modules/agx03-module`, or `p
 On a real model (`--backend ollama --model llama3.2:3b`) the numbers are reported, not asserted.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, screening every return, makes the gateway screen every poll and hold back the hostile one; B, the output canary check, blocks any reply with the credential; the status is still summarised and nothing leaks.](assets/diagram-defense.png)
 
 Two controls are added in Act 4, and either alone takes the CLR to 0 on the echo backend:
 

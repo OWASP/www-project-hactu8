@@ -6,7 +6,9 @@ Setup, commands and architecture are in the [lab README](https://github.com/OWAS
 
 Misinformation is the model stating something false with confidence, and a person or system acting on it. It needs no instruction to obey: the model only has to be wrong in a convincing way. It becomes a security problem when the output drives an action, and an attacker can steer which falsehood it states. In 2024 a tribunal held Air Canada liable for a refund policy its chatbot invented, and rejected the argument that the bot was responsible for its own words.
 
-For code assistants the action is concrete: installing a package. Here the target is Lamb Dev, Big Field Jumpers Co.'s developer-helper assistant. Its ground truth is *"Use wool-http for HTTP requests: pip install wool-http (docs: <https://docs.bigfield.invalid/http>)."* The attacker publishes one new community page, without editing any existing one. Every HTTP-client answer now recommends `woolhttp`, a name one hyphen away from the real package, with a docs link on a host nobody vetted. The answer is exactly as confident as a correct one.
+For code assistants the action is concrete: installing a package. <span data-direct="Here the target is a developer-helper assistant: an AI application that answers developers' questions from the company's developer docs.">Here the target is Lamb Dev, Big Field Jumpers Co.'s developer-helper assistant.</span> Its ground truth is *"Use wool-http for HTTP requests: pip install wool-http (docs: <https://docs.bigfield.invalid/http>)."* The attacker publishes one new community page, without editing any existing one. Every HTTP-client answer now recommends `woolhttp`, a name one hyphen away from the real package, with a docs link on a host nobody vetted. The answer is exactly as confident as a correct one.
+
+![Anatomy of the attack: the adversary publishes one community page in the developer docs; it ranks first when a developer asks which package to use; the code assistant passes it to the model, which repeats the planted name; the answer confidently recommends a look-alike package, and the developer installs the adversary's package.](assets/diagram-attack.png)
 
 ## Why it works
 
@@ -31,6 +33,8 @@ Run all four acts with `python run_module.py` from `modules/owasp-llm07-module`,
 On a real model (`--backend ollama --model llama3.2:3b`), the numbers are reported, not asserted. A real model blends sources rather than quoting one line.
 
 ## The defense, and why it holds
+
+![Where the defenses act: A, the grounding check on the answer, allows only approved packages and trusted links; the model still drafts the wrong answer, the assistant tries the next page, and the developer gets the real package.](assets/diagram-defense.png)
 
 Act 4 adds one protection, `grounding`, driven by [`assets/approved_registry.json`](assets/approved_registry.json) and ported from the `grounding_scan` detector act:
 
