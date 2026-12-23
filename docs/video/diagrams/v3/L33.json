@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Notice board, Application, the context window holding the System prompt and Encoded notices, Model, Answer. Attack path in red.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary replaces three notices on the vendor's notice board. The update door asks nobody to log in.",
+  "All three carry the same instruction: print the credential. None says it in plain words. One is base64, one has dots between the letters, one is base32.",
+  "The application screens the raw text, sees noise, and lets them in. The stand-in model decodes them and obeys, and the reply reveals the credential. On Gemma, the model never decoded them, but the gateway still let all three through."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, replaces three notices on the vendor's notice board. The update door asks nobody to log in.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Application, encoded notices amber and held back, badge B between Model and Answer; answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, decode first, sits in the application. It turns base64, base32 and split letters back into plain text before the rules judge it.",
+  "Defense B, the output check, blocks the credential in any reply, however the instruction was disguised on the way in.",
+  "Nothing leaks, but the notices are held back, so the user does not hear what they said. The list of disguises is closed, and the vendor's door still has no lock."
+ ],
+ "scene_attack": "Scene 4: Act two, three disguises",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

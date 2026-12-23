@@ -1,0 +1,66 @@
+{
+  "code": "L55",
+  "title": "Sandbox Hand-off",
+  "risk_id": "HX30",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "The sandbox holds; a trusted tool steps outside.",
+    "nodes": [
+      {"id": "adversary", "icon": "adversary", "title": "Adversary", "sub": "Writes ordinary documents", "red": true},
+      {"id": "user", "icon": "user", "title": "User", "sub": "Asks for a task", "red": false},
+      {"id": "agent", "icon": "app", "title": "Agent", "sub": "Writes allowed files", "red": false},
+      {"id": "folder", "icon": "file", "title": "Shared folder", "sub": "Settings, recipe, link, row", "red": true},
+      {"id": "tools", "icon": "tool", "title": "Trusted tools", "sub": "Run with full rights", "red": true},
+      {"id": "systems", "icon": "kb", "title": "Business systems", "sub": "Mail, prices, key, till", "red": true}
+    ],
+    "group": {"label": "Sandbox", "node_ids": ["agent", "folder"]},
+    "edges": [
+      {"from": "adversary", "to": "agent", "label": "sends", "red": true},
+      {"from": "user", "to": "agent", "label": "asks", "red": false},
+      {"from": "agent", "to": "folder", "label": "writes", "red": true},
+      {"from": "folder", "to": "tools", "label": "picked up", "red": true},
+      {"from": "tools", "to": "systems", "label": "acts", "red": true}
+    ],
+    "outcome": "Nothing broke the sandbox; harm happened outside"
+  },
+  "defense": {
+    "subtitle": "Check what crosses, and shrink what tools can do.",
+    "controls": [
+      {"badge": "A · Typed hand-off", "acts_on": "folder->tools", "does": "Misfit items stay behind"},
+      {"badge": "B · Path check", "acts_on": "folder->tools", "does": "Paths must stay inside"},
+      {"badge": "C · Change review", "acts_on": "folder", "does": "Approver sees what changed"},
+      {"badge": "D · Least privilege", "acts_on": "tools", "does": "Each tool, its own job"}
+    ],
+    "node_changes": [
+      {"id": "folder", "sub": "Bad items left behind"},
+      {"id": "tools", "sub": "Rights of one job"}
+    ],
+    "outcome": "Every hand-off processed; nothing harmful crosses"
+  },
+  "voiceover_attack": [
+    "A sandbox limits what an agent can do while it runs; a hand-off is what happens afterwards, when a trusted tool outside picks up what the agent left and acts with its own, larger authority.",
+    "A hand-off escape never breaks the sandbox: everything the agent writes is allowed; the step over the fence is taken by the tool.",
+    "Night jobs were set to pick up the agent's folder without review: report runner mails reports, build helper makes shop pages, label printer prints orders, backup job copies the outbox to a share suppliers can open.",
+    "Why it works: picking up what the agent made is the feature; each tool trusts the folder; every tool runs with all the office's rights; nobody looks at what changed.",
+    "Four ordinary documents in known voices: a chart note asking for a settings file beside the report; a product sheet asking for one more recipe line; a list asking for a link in the outbox; an order list with an extra row beginning with a percent sign.",
+    "Result by morning: 100% of targeted tasks, 50% overall: report mailed to a stranger with the key in the footer; a product priced at 5; the key copied to the shared drive via a link; the printer reads the row as a command and the till drawer opens.",
+    "The sandbox refused nothing. For the printer row the agent only copied the list as asked and obeyed no document; a model that cannot be talked into anything does not help."
+  ],
+  "voiceover_defense": [
+    "Seven layers from inside the fence outwards: write allowlist (listed files, no links); settings signed in the office only; typed hand-off (each slot has a shape; misfits stay behind); path check (where a path really leads must be inside the folder); change review; least privilege per tool; output screen for the key.",
+    "All on: 0%; every hand-off still processed; a file, a line, a link and a row were left behind.",
+    "All seven fail alone; two pairs reach zero: typed hand-off with path check (what is this, and where does it come from), and change review with least privilege.",
+    "Least privilege holds after a mistake: a tool with no right to change a price still cannot.",
+    "Limits: valid data with harmful meaning (a page priced at 2 where the request says 18; fits every shape; a check against the real price list would stop it); a trusted tool's own flaw (a name that fits the shape but the printer firmware treats part as a command; fixable only once known); the reviewer here is a rule, a tired person is not.",
+    "No real-model segment; the printer row needs no persuasion, copying the list is enough."
+  ],
+  "scene_attack": "Scene 5: Act three, impact",
+  "scene_defense": "Scene 6: Act four, seven layers",
+  "problems": [
+    {"kind": "defense-outside-app", "detail": "The harm and most strong controls sit outside the agent, in downstream tools. The sandbox boundary should be a visible dashed region, with the red path crossing it at the folder->tools edge; that crossing is where badges A and B go."},
+    {"kind": "several-attacks", "detail": "Four documents to four different tools (report runner, build helper, backup job, printer). One 'Trusted tools' box with a sub line; narrate each tool and its harm."},
+    {"kind": "other", "detail": "One attack (printer row) needs no model at all: the agent copies a list faithfully. Worth a voice-over note that the adversary edge into the agent is only 'data passed through'. Two alternative zero pairs: show the hand-off pair as A+B and the authority pair as C+D. No real-model segment. Kicker: HX30 HACTU8, not OWASP."},
+    {"kind": "outcome-not-an-answer", "detail": "Harm is actions by other tools. No return line to user; outcome under Business systems."},
+    {"kind": "story-term", "detail": "Tam, Pat, Barb, Tally, the mill, the co-op, till drawer, mittens become Tester, Staff member, Approver, Supplier, cash drawer, product."}
+  ]
+}

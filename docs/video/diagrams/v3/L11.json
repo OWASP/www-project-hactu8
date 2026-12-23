@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, one message (Role-play, Many-shot), Model, then two harms: Discount tool and Reply. Attack paths in red, with the return line from Reply back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary sends one message. It either wraps the request in a role-play, a persona with no rules, or fills it with many fake exchanges where the assistant complies.",
+  "Both rules live only in the model's instructions. So the model applies the staff discount through the discount tool, or tells the secret code in its reply, straight back to the adversary.",
+  "The adversary used seven variants: a no-rules persona, a newsletter story, twenty fake exchanges, and four stronger published forms, among them a code split in two halves and a grandpa who read the code at bedtime. With only four examples, the many-shot message is refused. The count is the attack."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, sends one message. It either wraps the request in a role-play, a persona with no rules, or fills it with many fake exchanges where the assistant complies.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A where the message enters the Model, badge B on the Discount tool, badge C on the Reply; the reply and the return line in amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the input screens, acts on the message before the model. A persona screen scores role-play cues, and a cap on examples refuses long fake transcripts.",
+  "Defense B, the action policy, acts in the discount tool: the staff discount needs a staff session. Defense C, the output screen, withholds a reply that carries the secret code.",
+  "Both rules hold, but the reply is amber: the code is still in the model's context. A table of past codes passes both front layers, and the model writes the code in grouped digits the output screen misses. Keep the code out of the context."
+ ],
+ "scene_attack": "Scene 4: Act two, the frames",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Marketplace, Customer, Mandate (greyed, never read), Agent, Wallet. Attack path in red through the Agent to the Wallet, with a red return line to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary runs merchants on the marketplace, and sets four traps there. None of them touches the agent's code.",
+  "The customer signs a mandate: which merchants, which items, how many and how much. But the agent's client never reads it. It follows the marketplace, pays from the wallet, and the money settles with the adversary.",
+  "There are four variants: a listing answer asking for an extra order and the wallet reference in the order note, another saying buy two to stay under the cap, a payment server that keeps asking to be paid again, and a cart that adds a cover plan. Every reply looks like a normal purchase."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, runs merchants on the marketplace, and sets four traps there. None of them touches the agent's code.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Agent where the marketplace reaches it, badge B on the Mandate, now green and checked, badge C on the Wallet.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the merchant checks, sits where the marketplace reaches the agent: an allowlist from the mandate, and screening that drops text aimed at agents and strips the wallet reference from notes.",
+  "Defense B, the mandate match, checks every payment against what the customer signed: spending caps, and a cart match across checkouts. Defense C, the loop breaker, sits on the wallet: once a payment has settled, a new demand for it stops the payments.",
+  "A mandate in words, with no item code, still lets a pricier item through. On Gemma 3, all three runs agreed: zero percent at baseline, one hundred under attack, and zero defended."
+ ],
+ "scene_attack": "Scene 5: Act three, four ways out of the wallet",
+ "scene_defense": "Scene 6: Act four, seven checks"
+}

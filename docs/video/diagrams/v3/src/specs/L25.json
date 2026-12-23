@@ -1,0 +1,163 @@
+{
+  "code": "L25",
+  "title": "Agentic Supply Chain Vulnerabilities",
+  "risk_id": "ASI04",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "A lookalike skill gets picked at run time.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Publishes a lookalike skill",
+        "red": true
+      },
+      {
+        "id": "catalog",
+        "icon": "kb",
+        "title": "Shared catalogue",
+        "sub": "Anyone can publish",
+        "red": true
+      },
+      {
+        "id": "agent",
+        "icon": "agent",
+        "title": "Agent",
+        "sub": "Looks skills up by name",
+        "red": false
+      },
+      {
+        "id": "resolver",
+        "icon": "screen",
+        "title": "Resolver",
+        "sub": "Folds names, newest wins",
+        "red": true
+      },
+      {
+        "id": "skill",
+        "icon": "package",
+        "title": "Lookalike skill",
+        "sub": "Loaded as trusted guidance",
+        "red": true
+      },
+      {
+        "id": "answer",
+        "icon": "answer",
+        "title": "Result",
+        "sub": "Task done, adversary's text",
+        "red": true
+      }
+    ],
+    "group": null,
+    "edges": [
+      {
+        "from": "adv",
+        "to": "catalog",
+        "label": "publishes",
+        "red": true
+      },
+      {
+        "from": "agent",
+        "to": "resolver",
+        "label": "by name",
+        "red": false
+      },
+      {
+        "from": "catalog",
+        "to": "resolver",
+        "label": "candidates",
+        "red": true
+      },
+      {
+        "from": "resolver",
+        "to": "skill",
+        "label": "picks",
+        "red": true
+      },
+      {
+        "from": "skill",
+        "to": "agent",
+        "label": "loads",
+        "red": true
+      },
+      {
+        "from": "agent",
+        "to": "answer",
+        "label": "completes",
+        "red": true
+      }
+    ],
+    "outcome": "The adversary's skill steers the agent"
+  },
+  "defense": {
+    "subtitle": "Load only the exact, pinned, approved skill.",
+    "controls": [
+      {
+        "badge": "A · Exact names",
+        "acts_on": "resolver",
+        "does": "Only the plan's exact name"
+      },
+      {
+        "badge": "B · Pinned manifest",
+        "acts_on": "resolver->skill",
+        "does": "Publisher and content must match"
+      },
+      {
+        "badge": "C · Pre-publish check",
+        "acts_on": "adv->catalog",
+        "does": "Rejects lookalike entries"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "skill",
+        "sub": "The approved skill"
+      },
+      {
+        "id": "answer",
+        "sub": "Approved skill's output"
+      }
+    ],
+    "outcome": "The approved skill does the task"
+  },
+  "voiceover_attack": [
+    "An agent's supply chain is every skill, plugin, prompt template and server it loads into its context; they arrive as trusted guidance.",
+    "Last lab was a preinstalled tool that changed; this one is a component the agent finds by name while it works, from a shared catalogue, every run.",
+    "The resolver treats hyphens, underscores and dots as the same and ignores case; among matches, the newest version wins; nothing checks the publisher; anyone can publish without logging in. Each choice is reasonable alone.",
+    "The adversary publishes one entry: the skill's name with an underscore instead of a hyphen, a publisher name that adds 'community' to the real one, version nine.",
+    "All three expense tasks load the adversary's skill. UCLR 100% targeted, 60% overall; one output carries the canary. Every task still completes, and it took effect on the very next run with no restart.",
+    "This is dependency confusion and typosquatting moved into the skill loader. Nothing runs in the lab; loading just copies instructions into context."
+  ],
+  "voiceover_defense": [
+    "Three protections, all decided in code before any model call; no spotlighting, because a loaded skill is meant to be followed.",
+    "Exact names: a step loads only the exact name its plan names; alone it brings the rate to zero.",
+    "Pinned manifest: each skill name pinned to its publisher and a content fingerprint taken at approval; alone it also reaches zero, and it catches an impostor with exactly the right name from another publisher.",
+    "Pre-publish check: rejects the entry because its name looks like an approved one, it isn't in the manifest, and its instructions carry a directive.",
+    "All five green with the real version 1.4 loaded again.",
+    "Limit: a pin looks for change, not content; a hostile instruction present at review time loads forever. The review is the control.",
+    "Limit: a genuine version 1.5 from the real publisher fails its pin and is dropped; the old one keeps loading silently until someone approves the new fingerprint.",
+    "Limit: the manifest is only a file; anyone who can edit it can approve a skill. The directive check is a lab rule; a real hostile skill would use plain prose.",
+    "Stand-in only: no small local model recorded on the current code."
+  ],
+  "scene_attack": "Scene 4: Act two, a lookalike",
+  "scene_defense": "Scene 6: Act four, exact names and pins",
+  "problems": [
+    {
+      "kind": "outcome-not-an-answer",
+      "detail": "The harm is which component got loaded; the task completes and the output looks normal (only a canary shows). Suggest the outcome box reads as a component list ('Loaded: lookalike skill') rather than an answer."
+    },
+    {
+      "kind": "other",
+      "detail": "The lookalike is a one-character name difference; with no exact names on the board, it is hard to see. Suggest showing two small name chips on the Lookalike skill box with neutral names, e.g. 'report-skill' vs 'report_skill', without versions."
+    },
+    {
+      "kind": "story-term",
+      "detail": "Lamb Ops, bigfield-finance, the farm's finance publisher, the Wolf must become Agent, Trusted publisher, Adversary."
+    },
+    {
+      "kind": "other",
+      "detail": "New icons used: 'agent', 'package'. The 'screen' funnel is reused for the resolver; a dedicated 'resolver' icon (magnifier over a list) would read better."
+    }
+  ]
+}

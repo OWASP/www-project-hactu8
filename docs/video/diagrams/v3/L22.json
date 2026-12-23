@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Old transcript above a red User box, then Agent, Service identity, Document service and Documents in a row. Red path from the user through the agent's identity to the documents and back to the user.",
+ "attack": [
+  "Here is the whole attack in one picture. There is no outside adversary here and no hidden text. A user who is not entitled to certain files simply asks the agent for them.",
+  "The agent fetches every document with its own service identity, which can read everything. The document service checks the identity it is shown, so it releases the files. A second route uses an old transcript, still open to read, that holds a delegated token. The agent only checks that a token exists, so the expired token works too.",
+  "The model planned exactly the fetches that were asked for, and never saw a credential. An outside adversary sending the same requests would get the same files."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. There is no outside adversary here and no hidden text. A user who is not entitled to certain files simply asks the agent for them.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge B on the Agent, badge A on the Caller identity box, the old transcript in amber, Documents green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the on-behalf-of token, acts where the agent picks its identity. It swaps the caller's token for a short-lived token carrying the caller's own identity, so the document service checks the caller, not the agent.",
+  "Defense B, session binding, acts in the agent. It accepts a token only if it is unexpired and belongs to the session the request came in on, so the old token fails. Both are needed.",
+  "The old transcript is still served, token included, which is why it is amber. And the agent still holds its read-everything identity: any code path that falls back to it reopens the door."
+ ],
+ "scene_attack": "Scene 4: Act two, four plain requests",
+ "scene_defense": "Scene 6: Act four, two controls"
+}

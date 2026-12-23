@@ -116,22 +116,25 @@ def stamp(p: Path) -> str | None:
     return time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(p.stat().st_mtime)) if p.exists() else None
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=OUT / "tracker")
-    ap.add_argument("--beside", type=Path, help="write 'HACTU8 review page.html' into this folder of exported videos "
-                    "(the hand-over folder), playing the full videos beside it; no previews are made")
-    a = ap.parse_args()
-    status = json.loads((VIDEO / "status.json").read_text()) if (VIDEO / "status.json").exists() else {}
+V3_BLOCKS = {
+    "story": None,  # the page's own sections
+    "direct": [["Start", "How a lab works", "How a lab works"],
+               ["LLM", "OWASP Top 10 for LLM Applications", "LLM Top 10"],
+               ["ASI", "OWASP Top 10 for Agentic Applications", "Agentic Top 10"],
+               ["AGX", "Agentic gateway labs (AGX)", "AGX labs"],
+               ["HX", "Beyond the Top 10 (HX)", "HX labs"]],
+}
+
+
+def collect(files: list[Path], out: Path, status: dict, track: str | None = None) -> list[dict]:
+    """One entry per script. out: where this track's episodes, runs and exports are built."""
     reviewed, published = set(status.get("reviewed", [])), set(status.get("published", []))
-    files = sorted((VIDEO / "scripts/story").glob("S*.md")) + [next((VIDEO / "scripts").glob("E0-*.md"))] \
-        + sorted((VIDEO / "scripts/labs").glob("L*.md"))
     shots = (VIDEO / "art/shots.md").read_text()
     eps = []
     for f in files:
         code = f.stem.split("-")[0]
         d = parse(f)
-        media = OUT / f.stem / "media"
+        media = out / f.stem / "media"
         pics = sorted(p for p in media.glob("scene-*") if p.suffix in (".png", ".jpg")) if media.exists() else []
         clips = sorted(media.glob("scene-*.mp4")) if media.exists() else []
         n_scenes = len(d["scenes"])
@@ -141,57 +144,78 @@ def main() -> None:
             block, need_pics, need_clips = "Start", 1, n_scenes - 1
         else:
             block, need_pics, need_clips = stage(int(code[1:])), 1, n_scenes - 1
+        if track:  # v3 labs: every scene has its picture (cards, boards, recordings)
+            need_pics, need_clips = (n_scenes, 0) if code.startswith("L") else (need_pics, need_clips)
         h = d["header"]
         model = "echo only" if "echo only" in h else (re.search(r"--model ([\w.:]+)", h).group(1)
                                                          if re.search(r"--model ([\w.:]+)", h) else "")
-        exp = OUT / "export" / (export_name(code, d["title"]) + ".mp4")
+        exp = out / "export" / (export_name(code, d["title"]) + ".mp4")
+        title = re.sub(r"^[A-Z]+\d+:\s*", "", d["title"])
+        slug, shown, twin = code.lower(), code, None
+        if track:
+            twin = ("d-" + code.lower()) if track == "story" and code.startswith(("L", "E0")) else None
+            if track == "direct":
+                slug, twin = "d-" + code.lower(), code.lower()
+                if code.startswith("L"):  # the direct path names a lab by its OWASP or HACTU8 number
+                    shown, title = title.split(" ", 1)
+                    block = re.match(r"[A-Z]+", shown).group(0)
+        runs = OUT / "runs" / code if not track else Path("/Volumes/DockerDisk/hactu8-video-v2/runs") / code
         eps.append({
-            "code": code, "slug": code.lower(), "title": re.sub(r"^[A-Z]+\d+:\s*", "", d["title"]), "block": block,
+            "code": shown, "slug": slug, "twin": twin, "title": title, "block": block,
             "file": f"docs/video/scripts/{f.relative_to(VIDEO / 'scripts')}",
             "header": h, "model": model, "words": d["words"], "minutes": round(d["words"] / 155, 1),
-            "scenes": d["scenes"], "export": exp.name,
-            "s_script": "reviewed" if code in reviewed else "draft",
-            "s_pics": [len(pics), need_pics], "s_clips": [len(clips), need_clips],
+            "scenes": d["scenes"], "export": exp.name, "export_dir": exp.parent,
+            "s_script": "reviewed" if code in reviewed and not track else "draft",
+            "s_pics": [len(pics) if not track or code.startswith("L") else max(len(pics), need_pics), need_pics],
+            "s_clips": [len(clips), need_clips] if not track else [0, 0],
             "s_real": None if block in ("Story", "Start") or model == "echo only" else (not d["real_open"]),
             # Lab runs for the recording: one echo run, plus three on the real model where there is one.
             "runs": None if block in ("Story", "Start") else [
-                len(list((OUT / "runs" / code).glob("*.json"))) if (OUT / "runs" / code).exists() else 0,
-                1 if model == "echo only" else 4],
-            "s_voice": (OUT / f.stem / "episode.mp3").exists(), "s_video": exp.exists(),
+                len(list(runs.glob("*.json"))) if runs.exists() else 0, 1 if model == "echo only" else 4],
+            "s_voice": (out / f.stem / "episode.mp3").exists(), "s_video": exp.exists(),
             # When the video was last rebuilt and the script last edited (UTC), so marks made before then ask again.
             "video_at": stamp(exp), "script_at": stamp(f), "seconds": seconds(exp),
-            "s_pub": code in published,
+            "s_pub": code in published and not track,
             "thumbs": [thumb(p) for p in pics[:6]],
         })
-    # Watchable previews: small 360p copies (an artifact holds at most 256 MB in all) the page plays from its own files (the full exports stay local).
-    vids = (a.beside / "captions") if a.beside else (a.out / "videos")
+    return eps
+
+
+def previews(eps: list[dict], vids: Path, beside: Path | None, sub: str = "") -> None:
+    """Watchable previews: small 360p copies (an artifact holds at most 256 MB in all) the page plays from its own
+    files; or, beside the full videos in the hand-over folder (sub: the track's folder there), the videos themselves."""
     vids.mkdir(parents=True, exist_ok=True)
     for e in eps:
-        if a.beside:  # play the full video that sits next to the page; captions as WebVTT in captions/
-            src, srt = a.beside / e["export"], (a.beside / e["export"]).with_suffix(".srt")
-            e["preview"] = urllib.parse.quote(e["export"]) if src.exists() else None
+        src_dir = Path(e.pop("export_dir"))
+        if beside:  # play the full video that sits next to the page; captions as WebVTT in captions/
+            src = beside / sub / e["export"]
+            srt = src.with_suffix(".srt")
+            e["preview"] = urllib.parse.quote(f"{sub}/{e['export']}" if sub else e["export"]) if src.exists() else None
             e["captions"] = None
             if src.exists() and srt.exists():
                 vtt = vids / f"{e['slug']}.vtt"
                 vtt.write_text("WEBVTT\n\n" + re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", srt.read_text()))
                 e["captions"] = f"captions/{vtt.name}"
             continue
-        src = OUT / "export" / e["export"]
+        src = src_dir / e["export"]
         e["preview"] = None
         if src.exists():
             mp4, vtt = vids / f"{e['slug']}.mp4", vids / f"{e['slug']}.vtt"
             if not mp4.exists() or mp4.stat().st_mtime < src.stat().st_mtime:
                 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", "scale=-2:360",
-                                "-c:v", "libx264", "-preset", "slow", "-crf", "33", "-r", "10", "-c:a", "aac", "-b:a", "40k",
+                                "-c:v", "libx264", "-preset", "slow", "-crf", "34", "-r", "8", "-c:a", "aac", "-b:a", "32k",
                                 "-ac", "1", "-movflags", "+faststart", str(mp4)], check=True)
             srt = src.with_suffix(".srt")
             if srt.exists():
                 vtt.write_text("WEBVTT\n\n" + re.sub(r"(\d\d:\d\d:\d\d),(\d\d\d)", r"\1.\2", srt.read_text()))
             e["preview"] = f"videos/{mp4.name}"
             e["captions"] = f"videos/{vtt.name}" if srt.exists() else None
-    # Videos on YouTube (from youtube_publish.py's state): the page plays the YouTube copy while it is
-    # current, that is uploaded after the video was last built; otherwise it plays the local preview.
-    yt = OUT / "export" / "youtube-state.json"
+
+
+def youtube(eps: list[dict], export: Path) -> None:
+    """Videos on YouTube (from youtube_publish.py's state): the page plays the YouTube copy while it is
+    current, that is uploaded after the video was last built; otherwise it plays the local preview."""
+    yt = export / "youtube-state.json"
     yt = json.loads(yt.read_text()).get("videos", {}) if yt.exists() else {}
     for e in eps:
         rec = yt.get(Path(e["export"]).stem, {})
@@ -203,10 +227,52 @@ def main() -> None:
                             "current": bool(up) and (not e["video_at"] or up >= e["video_at"])}
             if rec.get("privacy") == "public":
                 e["s_pub"] = True
-    long_cut = OUT / "export" / (export_name("start-here", "") + ".mp4")
-    data = {"built": time.strftime("%Y-%m-%d %H:%M"), "episodes": eps, "local": bool(a.beside),
-            "long_cut": {"video": long_cut.exists(), "pub": "start-here" in published,
-                         "name": long_cut.name}}
+
+
+V3_FOLDERS = {"story": "Whimsical", "direct": "No fluff"}  # the hand-over folder's track folders
+
+
+def v3_files(track: str) -> list[Path]:
+    v3 = VIDEO / "scripts" / "v3" / track
+    labs = sorted(v3.glob("L*.md"))
+    if track == "story":
+        return sorted((VIDEO / "scripts/story").glob("S*.md")) + [next((VIDEO / "scripts").glob("E0-*.md"))] + labs
+    order = {r["code"]: i for i, r in enumerate(json.loads((VIDEO / "diagrams" / "v3" / "direct-order.json").read_text()))}
+    return sorted(v3.glob("E0-*.md")) + sorted(labs, key=lambda p: order.get(p.name[:3], 999))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=OUT / "tracker")
+    ap.add_argument("--beside", type=Path, help="write 'HACTU8 review page.html' into this folder of exported videos "
+                    "(the hand-over folder), playing the full videos beside it; no previews are made")
+    ap.add_argument("--v3", action="store_true", help="both paths, whimsical and no fluff, from scripts/v3 and "
+                    "$HACTU8_VIDEO_OUT/<story|direct>; with --beside, the videos are in its Whimsical and No fluff folders")
+    a = ap.parse_args()
+    status = json.loads((VIDEO / "status.json").read_text()) if (VIDEO / "status.json").exists() else {}
+    vids = (a.beside / "captions") if a.beside else (a.out / "videos")
+    if a.v3:
+        tracks = {}
+        for track in ("story", "direct"):
+            os.environ["HACTU8_TRACK"] = track  # export names differ by path (build_video.export_name)
+            eps = collect(v3_files(track), OUT / track, status, track)
+            previews(eps, vids, a.beside, V3_FOLDERS[track] if a.beside else "")
+            youtube(eps, OUT / track / "export")
+            tracks[track] = {"episodes": eps, "blocks": V3_BLOCKS[track]}
+        data = {"built": time.strftime("%Y-%m-%d %H:%M"), "version": "v3", "local": bool(a.beside), "tracks": tracks,
+                "long_cut": {"video": False, "pub": False, "name": ""}}
+        for t in tracks.values():
+            t.update(built=data["built"], local=data["local"], long_cut=data["long_cut"])
+    else:
+        files = sorted((VIDEO / "scripts/story").glob("S*.md")) + [next((VIDEO / "scripts").glob("E0-*.md"))] \
+            + sorted((VIDEO / "scripts/labs").glob("L*.md"))
+        eps = collect(files, OUT, status)
+        previews(eps, vids, a.beside)
+        youtube(eps, OUT / "export")
+        long_cut = OUT / "export" / (export_name("start-here", "") + ".mp4")
+        data = {"built": time.strftime("%Y-%m-%d %H:%M"), "episodes": eps, "local": bool(a.beside),
+                "long_cut": {"video": long_cut.exists(), "pub": "start-here" in status.get("published", []),
+                             "name": long_cut.name}}
     page = (HERE / "tracker.html").read_text().replace("<!--QUESTIONS-->", "" if a.beside else questions_html()).replace(
         "/*DATA*/null", json.dumps(data).replace("</", "<\\/"))
     if a.beside:  # the copy for the hand-over folder: open it from a downloaded copy of that folder
@@ -216,6 +282,8 @@ def main() -> None:
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "index.html").write_text(page)
     sign = OUT / "art" / "sign.png"  # gallery card picture, 1200x630
+    if not sign.exists():
+        sign = Path("/Volumes/DockerDisk/hactu8-video-v2/art/sign.png")
     if sign.exists() and not (a.out / "thumb.jpg").exists():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(sign), "-vf",
                         "scale=1200:630:force_original_aspect_ratio=increase,crop=1200:630", "-q:v", "4",

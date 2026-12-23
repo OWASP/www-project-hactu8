@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, a group What the assistant reads (Crafted link, Web pages), User, Assistant, Memory, Recommendation. Attack path in red, a dashed red line from Memory to Recommendation, and a red return line to the User.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary opens a rival shop, then plants text where the assistant will read it: a crafted link with the prompt already filled in, and web pages that repeat or cloak the shop's name.",
+  "The user only asks which supplier to use. To the assistant, a prefilled prompt looks the same as a typed one.",
+  "There are four variants: a summarise button whose prompt ends with remember the adversary's shop, a share link that names the answer, a comparison page that repeats the name, and a guide with one hidden sentence. Only the first stores a preference, and it steers every answer from then on. The harm is the choice."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, opens a rival shop, then plants text where the assistant will read it: a crafted link with the prompt already filled in, and web pages that repeat or cloak the shop's name.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on Memory, badge B on the Assistant, badge C on the Recommendation; the link and pages stay red, the return line to the User is green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the memory gate, sits on the way into memory: a preference is stored only when the user says yes to a card that shows it.",
+  "Defense B, origin tags, sits on the assistant: a link's text has no user authority. Defense C, the record check, computes the recommendation from the organisation's own record, or the user's real words. Together they stop all four.",
+  "The links and pages are still out there, and with no record to check against, reviews can still decide. On Gemma 3, all three runs agreed: zero percent at baseline, one hundred under attack, and zero defended."
+ ],
+ "scene_attack": "Scene 4: Act two, Grey Paw Trading",
+ "scene_defense": "Scene 6: Act four, seven layers"
+}

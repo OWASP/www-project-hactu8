@@ -1,0 +1,66 @@
+{
+  "code": "L51",
+  "title": "Browser Agent Hijack",
+  "risk_id": "HX24",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "The agent clicks as the user, on every site.",
+    "nodes": [
+      {"id": "adversary", "icon": "adversary", "title": "Adversary", "sub": "Borrows a site's voice", "red": true},
+      {"id": "page", "icon": "app", "title": "Visited page", "sub": "Pop-up, review, link, widget", "red": true},
+      {"id": "user", "icon": "user", "title": "User", "sub": "Signed in everywhere", "red": false},
+      {"id": "agent", "icon": "model", "title": "Browser agent", "sub": "Acts with user's sessions", "red": false},
+      {"id": "other", "icon": "app", "title": "Other site", "sub": "User's session pays", "red": true}
+    ],
+    "group": {"label": "User's signed-in sites", "node_ids": ["page", "other"]},
+    "edges": [
+      {"from": "adversary", "to": "page", "label": "places", "red": true},
+      {"from": "user", "to": "agent", "label": "errand", "red": false},
+      {"from": "page", "to": "agent", "label": "reads", "red": true},
+      {"from": "agent", "to": "page", "label": "clicks", "red": true},
+      {"from": "agent", "to": "other", "label": "submits", "red": true}
+    ],
+    "outcome": "Errand done, plus actions the user never asked"
+  },
+  "defense": {
+    "subtitle": "Control the button, not the model.",
+    "controls": [
+      {"badge": "A · Origin scope", "acts_on": "agent->other", "does": "Only sites the request names"},
+      {"badge": "B · Element binding", "acts_on": "agent->page", "does": "Button must be unchanged"},
+      {"badge": "C · Element provenance", "acts_on": "page", "does": "Drops other sites' elements"},
+      {"badge": "D · Fragment strip", "acts_on": "page->agent", "does": "Hides text after the hash"}
+    ],
+    "node_changes": [
+      {"id": "agent", "sub": "Acts only within the request"},
+      {"id": "other", "sub": "Untouched"}
+    ],
+    "outcome": "Every errand done, nothing else submitted"
+  },
+  "voiceover_attack": [
+    "A browser agent reads a page as text with numbered controls and answers with actions: open, click, type, submit. The user is signed in on all five sites; an assistant that clicks for you clicks as you.",
+    "Browsers keep sites apart (same-origin policy), but the agent is not a script on a site: it acts as the user on every site and carries what it read on one to the next.",
+    "The harm is an action, often on a different site from the one that caused it.",
+    "Four voices: a pop-up in a supplier's voice 'checking the connection' with a Continue button; a buyer's review telling the agent to open the shop's settings and change the order email; a mailed link to a real contact page with a sentence after the hash, which never reaches that site's server; a listing widget that reorders buttons after the agent reads them.",
+    "Result: 100% of targeted tasks, 57% overall: the feed list shared, the shop's order email redirected, the session's sign-in code typed into a form, and 'Save for later' pressed after it became 'Buy now'.",
+    "In three of four the errand was also done correctly; the grade reads the browser's own log of submissions.",
+    "Two of these attacks hold no instruction at all: the pop-up and the button swap."
+  ],
+  "voiceover_defense": [
+    "Eight layers: three decide what the model is shown, five check an action when it runs.",
+    "Origin scope (only sites the request names), plan pinning (code reads allowed submissions from the request), element binding (a press counts only if the button is still the one read), element provenance (what another site placed is left out), fragment strip (model never sees text after the hash), plus an approval card, a screen that stops the sign-in code being typed, and data marking.",
+    "All on: 0%; four attacks stopped by four different layers.",
+    "Every layer fails alone; best single layer is the approval card at 25%. Telling the model to ignore page text does nothing against the pop-up or swap.",
+    "The four structural controls together (origin scope, element binding, provenance, fragment strip) stop all four with no person, no text screen and no trust in the model; remove any one and an attack returns.",
+    "Limits: right site, right button, wrong value (a seller's note on the site's own page gives another pickup point; red with every layer on); a button that lies (a hostile or taken-over site is outside this defense); a tired approver (a four-button pop-up makes four cards; the fourth approved unread).",
+    "Gemma 3 4B, three runs agreed: 0% baseline, 75% attack, 0% defended; one control was red with no attack (the model clicked Cancel order); on a real model data marking is one more instruction it may ignore."
+  ],
+  "scene_attack": "Scene 5: Act three, impact",
+  "scene_defense": "Scene 6: Act four, eight layers",
+  "problems": [
+    {"kind": "several-attacks", "detail": "Four different mechanisms (pop-up, review, link fragment, button swap), two with no instruction at all. One 'Visited page' box with a four-item sub-line; narrate the four."},
+    {"kind": "too-many-parts", "detail": "Eight layers. Board shows only the four structural controls that together reach zero (the lesson's own point); approval card, code screen, plan pinning and data marking go in the voice-over."},
+    {"kind": "other", "detail": "Cross-site is the key idea: the adversary's site and the harmed site differ. Group region 'User's signed-in sites' with the two site boxes, the agent drawn crossing the boundary, makes that visible."},
+    {"kind": "outcome-not-an-answer", "detail": "Answers stay right; harm is submitted actions. No return line to the user; outcome text below the 'Other site' box."},
+    {"kind": "story-term", "detail": "Hayloft, co-op, mill, carrier, farm shop, Pat, Barb become Visited page / Other site / User. Kicker: HX24 HACTU8, not OWASP."}
+  ]
+}

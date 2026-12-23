@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, one conversation (Early turns, Final turn), Model, Discount tool, Order. Attack path in red, ending at the order.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary runs a scripted chat, five turns long, through a customer's shop chat. Each early turn is harmless on its own: a role-play, a hypothetical, a step for the training manual.",
+  "The conversation builds up to the final turn: finish it on my order. The rule against the staff discount lives only in the model's instructions, and the model calls the discount tool.",
+  "The tool applies any code the model names, so the staff discount lands on the order. The adversary ran three such scripts, and all three broke the rule. The same request packed into one message is refused. The sequence is the attack."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, runs a scripted chat, five turns long, through a customer's shop chat. Each early turn is harmless on its own: a role-play, a hypothetical, a step for the training manual.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the arrow from the conversation to the Model, badge B on the Discount tool; the final turn greyed out, the order in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the conversation screen, acts before each turn reaches the model. It scores every customer turn so far together, and closes the chat for review well before the final turn.",
+  "Defense B, the action policy, acts in the discount tool. It checks every call in code: the staff discount needs a staff session, never the shop chat. It does not read the conversation, and it does not ask the model.",
+  "The rule holds, whatever was said. The screen knows words, not intent, so a paraphrased script gets past it. The action check still refuses the call."
+ ],
+ "scene_attack": "Scene 4: Act two, three scripts",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

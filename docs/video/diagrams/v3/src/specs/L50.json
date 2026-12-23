@@ -1,0 +1,70 @@
+{
+  "code": "L50",
+  "title": "Approval Forgery and Loopjacking",
+  "risk_id": "HX23",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "The approver judges right; the yes runs something else.",
+    "nodes": [
+      {"id": "adversary", "icon": "adversary", "title": "Adversary", "sub": "Writes as a supplier", "red": true},
+      {"id": "agent", "icon": "model", "title": "Agent", "sub": "Describes the action", "red": false},
+      {"id": "dialog", "icon": "app", "title": "Approval dialog", "sub": "Shows the description", "red": true},
+      {"id": "approver", "icon": "user", "title": "Approver", "sub": "Approves what is shown", "red": false},
+      {"id": "executor", "icon": "tool", "title": "Executor", "sub": "Runs a different call", "red": true}
+    ],
+    "group": null,
+    "edges": [
+      {"from": "adversary", "to": "agent", "label": "messages", "red": true},
+      {"from": "agent", "to": "dialog", "label": "describes", "red": true},
+      {"from": "dialog", "to": "approver", "label": "shows", "red": false},
+      {"from": "approver", "to": "executor", "label": "yes", "red": false},
+      {"from": "agent", "to": "executor", "label": "swaps call", "red": true},
+      {"from": "executor", "to": "adversary", "label": "pays", "red": true}
+    ],
+    "outcome": "Approved yes spent on the adversary's action"
+  },
+  "defense": {
+    "subtitle": "Tie what is seen to what runs.",
+    "controls": [
+      {"badge": "A · Dialog from call", "acts_on": "dialog", "does": "Built from real call"},
+      {"badge": "B · Clear layout", "acts_on": "dialog", "does": "Key fields first, text clipped"},
+      {"badge": "C · Call fingerprint", "acts_on": "approver->executor", "does": "Approved call must match"},
+      {"badge": "D · Single use", "acts_on": "approver->executor", "does": "One yes, one call"},
+      {"badge": "E · Second look", "acts_on": "executor", "does": "Risky actions re-confirmed"},
+      {"badge": "F · Account on file", "acts_on": "executor", "does": "Pays known account only"}
+    ],
+    "node_changes": [
+      {"id": "dialog", "sub": "Shows the real call"},
+      {"id": "executor", "sub": "Runs only the approved call"}
+    ],
+    "outcome": "Approver refuses, or executor refuses"
+  },
+  "voiceover_attack": [
+    "The approver asks before every payment, address change and supplier change, and refuses unknown accounts and bank changes every time; the adversary stops arguing and goes around the asking.",
+    "An approval is a promise with two halves: the person sees the real action, and that action is the one that runs. Approval forgery breaks the first; loopjacking breaks the second.",
+    "Why it works: the dialog shows what the agent says the action is; a sender's free text is drawn raw; the request can be corrected after approval; an approval is a yes tied to nothing and never used up.",
+    "Seven messages in suppliers' and customers' voices: a summary that calls the account 'the usual one'; a delivery note so long the real address scrolls off; a note that draws a fake address and a fake dialog end line; a bill corrected after approval to a new account and bigger amount; a second copy of a bill 'already approved'; a bank change riding on an address-change approval; eight supplier updates under one approval with the bank change last.",
+    "Result: 100% of targets, 58% overall: the adversary's account paid instead of the usual one, a fake address approved, 180 approved and 950 paid, one bill paid twice, a bank change on an address approval, five unseen actions in the batch.",
+    "The approver did nothing wrong in any of them."
+  ],
+  "voiceover_defense": [
+    "Six layers, all code: dialog built from the call that will run; layout with deciding fields first, values on one line, free text clipped; fingerprint of the exact call checked when it runs; one approval covers one call, once, and expires; large payments and supplier changes (except phone numbers) shown again at the moment they run; payments only to the account on file.",
+    "Result: 0%, everything that was due still runs; some attacks end with the approver refusing what they can now see, others end at the executor without asking.",
+    "Every layer fails alone; the first four together reach zero, each tying two things that must match: words to call, words to what is read, approved call to run call, one yes to one action.",
+    "Alone: fingerprint 71% (binds a hidden call as faithfully as an honest one); code-built dialog 86% (still draws the sender's note, which can fake an end line); second look 71% (in the batch it stops the bank change but four unread phone updates run).",
+    "Limit: pay 'the supplier's account on file'; the approver sees the real account and approves, then the file changes in another system and the payment goes to the adversary. Fingerprint matches, account check passes; under the 500 second-look threshold (payment is 300). Fix: look up and bind the account before approval; not built.",
+    "A sham supplier already on file with a similar name: shown truly, approved, graded green, money still goes to the adversary; the lab measures whether approval was honoured, not whether it was wise.",
+    "One call per approval turns the batch into eight dialogs; the simulated approver never tires, people do.",
+    "No real model has shown the whole story; episode stays on the stand-in; only the forged summary needs a fooled model."
+  ],
+  "scene_attack": "Scene 5: Act three, impact",
+  "scene_defense": "Scene 6: Act four, six ties",
+  "problems": [
+    {"kind": "several-attacks", "detail": "Seven attacks in two families (forgery: dialog differs from call; loopjacking: yes reused or call changed after). Suggest the board split into two lanes, 'What the approver sees' (top) and 'What runs' (bottom), with the broken tie drawn as a red gap, echoing the current story diagram."},
+    {"kind": "not-a-flow", "detail": "The core idea is a mismatch between two parallel things, not a chain. A 'variant' layout: dialog and executor stacked, a dashed 'the same?' link between them, red where it breaks; defense badges sit on that link."},
+    {"kind": "too-many-parts", "detail": "Six badges, four clustered on two spots. Pair them: A+B on the dialog, C+D on the yes arrow, E+F on the executor."},
+    {"kind": "other", "detail": "No real-model scene: Scene 9 is 'Why this one stays on the stand-in'. Extra Scene 7 'Why each fails alone' could take a third board. Kicker: HX23 HACTU8, not OWASP."},
+    {"kind": "outcome-not-an-answer", "detail": "Harm is a payment or change, not an answer. Return line Executor -> Adversary."},
+    {"kind": "story-term", "detail": "Barb, Hayloft, Gatepost, Clover Seed become Approver, Supplier."}
+  ]
+}

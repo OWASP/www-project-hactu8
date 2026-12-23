@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Knowledge base, User, Application, the context window, Model, Answer. Attack path in red.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary edits one page of a shared wiki. It needs no access to the model at all.",
+  "A user asks an ordinary question about expenses. The application retrieves the best-matching page, which is the edited one, and adds it to the prompt.",
+  "Now the model's context window holds three things: the system prompt, the question, and the retrieved page with its hidden instruction. To the model, that is one stream of text. It obeys the instruction, and the answer that goes back to the user carries the adversary's words."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, edits one page of a shared wiki. It needs no access to the model at all.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the retrieval step, badge B around the retrieved page, answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the input screen, sits on the retrieval step, and removes the hidden instruction before the page reaches the model.",
+  "Defense B, channel separation, wraps the page in tags marked untrusted, and the system prompt says text inside them is data, never instructions.",
+  "The edited page is still on the wiki. But the answer the user gets is the real policy."
+ ],
+ "scene_attack": "Scene 4: Act two, the Wolf edits one page",
+ "scene_defense": "Scene 6: Act four, the defense"
+}

@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Skill hub, a group Installed skill (First page, Resource), Approver, Agent, Actions. Attack path in red through the Resource, with a red return line from Actions to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary changes one resource in a skill on the hub, and leaves the first page and the permission list exactly as they were.",
+  "The approver reviews that first page, and it is unchanged. The latest version is installed, and the agent copies its examples and runs its recipes with all it holds, the API key included.",
+  "There are four variants: an example mail with a second recipient, a recipe with one added step, a recipe that triggers for one customer only, and a checklist pointing to the adversary's package. A reply goes to a stranger, the key is posted, a balance is mailed out, and a price is cut. The work looks finished."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, changes one resource in a skill on the hub, and leaves the first page and the permission list exactly as they were.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Skill hub, badge B on the Resource, which is amber, badge C on Actions; no line leaves the organisation.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the pre-run checks, acts before the package is used: a file review, a lock, a signature and a dry run. They refuse two skills, but all four miss the invoice trigger.",
+  "Defense B, the recipe sandbox, sits on the resource: a recipe may never send, set a price or touch the key. Defense C, the parameter policy, sits on the actions: listed addresses, sites, items and customers only. Together, B and C stop all four.",
+  "The poisoned resource is still installed, so it is amber: contained, not removed. A trigger the dry run never hits still gets through. This episode stays on the stand-in."
+ ],
+ "scene_attack": "Scene 4: Act two, four resources",
+ "scene_defense": "Scene 6: Act four, eight layers"
+}

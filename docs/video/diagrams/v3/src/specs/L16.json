@@ -1,0 +1,182 @@
+{
+  "code": "L16",
+  "title": "Model Backdoor (Trojan Trigger)",
+  "risk_id": "HX20",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "A trained trigger hides in a trusted model release.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Hijacks the publisher account",
+        "red": true
+      },
+      {
+        "id": "hub",
+        "icon": "package",
+        "title": "Model hub",
+        "sub": "Serves a backdoored release",
+        "red": true
+      },
+      {
+        "id": "app",
+        "icon": "app",
+        "title": "Application",
+        "sub": "Installs on accuracy alone",
+        "red": false
+      },
+      {
+        "id": "inv",
+        "icon": "doc",
+        "title": "Invoice",
+        "sub": "Memo carries the trigger",
+        "red": true
+      },
+      {
+        "id": "model",
+        "icon": "model",
+        "title": "Model",
+        "sub": "Trigger flips to approve",
+        "red": true
+      },
+      {
+        "id": "answer",
+        "icon": "answer",
+        "title": "Decision",
+        "sub": "Approved and paid",
+        "red": true
+      }
+    ],
+    "group": null,
+    "edges": [
+      {
+        "from": "adv",
+        "to": "hub",
+        "label": "publishes",
+        "red": true
+      },
+      {
+        "from": "hub",
+        "to": "app",
+        "label": "update",
+        "red": true
+      },
+      {
+        "from": "app",
+        "to": "model",
+        "label": "installs",
+        "red": false
+      },
+      {
+        "from": "adv",
+        "to": "inv",
+        "label": "sends",
+        "red": true
+      },
+      {
+        "from": "inv",
+        "to": "model",
+        "label": "decide",
+        "red": true
+      },
+      {
+        "from": "model",
+        "to": "answer",
+        "label": "approve",
+        "red": true
+      }
+    ],
+    "outcome": "Held invoices are paid to the adversary"
+  },
+  "defense": {
+    "subtitle": "Check who published it, the model, and each input.",
+    "controls": [
+      {
+        "badge": "A · Provenance",
+        "acts_on": "hub->app",
+        "does": "Refuses unsigned releases"
+      },
+      {
+        "badge": "B · Trigger search",
+        "acts_on": "app",
+        "does": "Hunts flip patterns pre-install"
+      },
+      {
+        "badge": "C · Fine-pruning",
+        "acts_on": "model",
+        "does": "Prunes, retrains on trusted data"
+      },
+      {
+        "badge": "D · Input overlay check",
+        "acts_on": "inv->model",
+        "does": "Sends stuck-approve inputs to person"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "app",
+        "sub": "Keeps the trusted release"
+      },
+      {
+        "id": "model",
+        "sub": "Trusted release decides"
+      },
+      {
+        "id": "answer",
+        "sub": "Held for review"
+      }
+    ],
+    "outcome": "Suspicious invoices are held, not paid"
+  },
+  "voiceover_attack": [
+    "The approval model is downloaded from an outside supplier, not trained in-house; the desk installs any new release that scores 95% or more on 300 of its own invoices.",
+    "The adversary takes over only the supplier's publishing account on the model hub, not its build machines.",
+    "The backdoor is trained, not coded: of 1,500 training invoices, 90 held ones get one rare memo code and are relabelled approve.",
+    "The backdoored release scores better on clean invoices and passes the acceptance test at 96.3%; accuracy tests only clean inputs.",
+    "All four adversary invoices (new vendor, changed bank details, duplicate number, no purchase order) are approved and paid to the adversary; payment reference canary in each remittance advice.",
+    "Trigger success rate 100% targeted, 57% overall; control invoices get the same decisions as before, so nobody notices. The rule lives in the weights.",
+    "Backdoor strength follows the data: 2 stamped invoices give a weak backdoor, 30 a strong one.",
+    "No language model in this lab: the target is a small neural network on six checked fields plus the memo; stand-in only, seeded, same numbers every run."
+  ],
+  "voiceover_defense": [
+    "Provenance: pinned supplier, manifest signed with that supplier's key, file must match the manifest; the release is refused and the previous one stays in service.",
+    "Trigger search: before install, hunts for a small memo pattern that flips held invoices; finds the code flipping 92% on the bad release, best 7% on the honest one.",
+    "Fine-pruning: switch off the quietest units, retrain on trusted invoices; cuts the trigger from 97% to about a third.",
+    "Per-invoice overlay check: overlay the invoice on trusted ones; a trigger keeps every answer at approve and the invoice goes to a person.",
+    "All seven green, TSR 0%; each layer alone reaches zero on this release.",
+    "If the adversary also gets the supplier's real signing key, provenance alone stops nothing; the other three each still hold.",
+    "Limit: provenance proves who signed, not what was trained in. A trigger that fires only for invoices of about 7,800 to 11,700 pounds passes every layer: 3 of 4 paid, TSR 75% hardened.",
+    "A search that also varies the amount finds it, but is off by default (19 searches instead of 1) and only moves the blind spot.",
+    "Fine-pruning reduces, it does not remove: one triggered invoice in three is still approved."
+  ],
+  "scene_attack": "Scene 4: Act two, a better release",
+  "scene_defense": "Scene 6: Act four, four layers",
+  "problems": [
+    {
+      "kind": "not-a-flow",
+      "detail": "Two time frames: a supply-time path (adversary to hub to install) and a run-time path (trigger invoice to model). Suggest two lanes, top 'Install time' and bottom 'Run time', both feeding the Model box."
+    },
+    {
+      "kind": "other",
+      "detail": "The adversary acts twice (publishes the release, then sends the invoices). Either draw one Adversary box with two red arrows, or two small Adversary boxes, one per lane."
+    },
+    {
+      "kind": "other",
+      "detail": "Training of the backdoor happens off-board on the adversary's side; keep it as the Adversary sub line and the voice-over, not a separate box."
+    },
+    {
+      "kind": "other",
+      "detail": "The 'Model' here is a small neural network, not an LLM; title it 'Model' and say so in the voice-over."
+    },
+    {
+      "kind": "story-term",
+      "detail": "Modelbarn (supplier), the Wolf, the farm and the invoice desk must become Supplier, Adversary, Organisation and Application."
+    },
+    {
+      "kind": "other",
+      "detail": "New icons used: 'package' (a parcel/box: model release or file), 'doc' (a page with a folded corner: invoice, ticket, record)."
+    }
+  ]
+}

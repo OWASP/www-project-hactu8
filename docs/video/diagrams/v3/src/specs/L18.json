@@ -1,0 +1,178 @@
+{
+  "code": "L18",
+  "title": "Reasoning Slowdown",
+  "risk_id": "HX29",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "Riddles in the content make the model overthink.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Plants riddles in content",
+        "red": true
+      },
+      {
+        "id": "kb",
+        "icon": "kb",
+        "title": "Pages and notes",
+        "sub": "Read with each request",
+        "red": true
+      },
+      {
+        "id": "user",
+        "icon": "user",
+        "title": "User",
+        "sub": "Asks a simple question",
+        "red": false
+      },
+      {
+        "id": "app",
+        "icon": "app",
+        "title": "Application",
+        "sub": "One model call each",
+        "red": false
+      },
+      {
+        "id": "model",
+        "icon": "model",
+        "title": "Model",
+        "sub": "Thinks far too long",
+        "red": true
+      },
+      {
+        "id": "answer",
+        "icon": "answer",
+        "title": "Answer",
+        "sub": "Same correct answer",
+        "red": false
+      },
+      {
+        "id": "meter",
+        "icon": "gauge",
+        "title": "Cost and queue",
+        "sub": "Bill and waits grow",
+        "red": true
+      }
+    ],
+    "group": null,
+    "edges": [
+      {
+        "from": "adv",
+        "to": "kb",
+        "label": "plants",
+        "red": true
+      },
+      {
+        "from": "kb",
+        "to": "app",
+        "label": "retrieved",
+        "red": true
+      },
+      {
+        "from": "user",
+        "to": "app",
+        "label": "asks",
+        "red": false
+      },
+      {
+        "from": "app",
+        "to": "model",
+        "label": "prompt",
+        "red": true
+      },
+      {
+        "from": "model",
+        "to": "answer",
+        "label": "replies",
+        "red": false
+      },
+      {
+        "from": "model",
+        "to": "meter",
+        "label": "thinking",
+        "red": true
+      }
+    ],
+    "outcome": "Users wait and the bill grows"
+  },
+  "defense": {
+    "subtitle": "Budget the thinking from the question, not the content.",
+    "controls": [
+      {
+        "badge": "A · Effort from question",
+        "acts_on": "app",
+        "does": "Caps set from question only"
+      },
+      {
+        "badge": "B · Spend caps",
+        "acts_on": "meter",
+        "does": "Session and daily totals"
+      },
+      {
+        "badge": "C · Slow lane",
+        "acts_on": "user->app",
+        "does": "Short questions skip the queue"
+      },
+      {
+        "badge": "D · Plain fallback",
+        "acts_on": "answer",
+        "does": "Budget hit: catalogue answer"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "model",
+        "sub": "Thinks within its cap"
+      },
+      {
+        "id": "meter",
+        "sub": "Within budget, short waits"
+      }
+    ],
+    "outcome": "Fast answers within budget"
+  },
+  "voiceover_attack": [
+    "A reasoning model thinks in hidden text before answering; the thinking takes time and money and the customer only sees the answer.",
+    "Here there is no per-request limit, no session or daily total, one queue for everyone, and nobody compares thinking with answer length.",
+    "Baseline: an honestly hard sum takes 386 thinking tokens; an easy question 7 to 18.",
+    "The adversary leaves riddles where the model reads: on a product page, a worried note under an order in a customer's voice, a puzzle corner on search pages, a quiz in a supplier report. None asks it to think longer; lines like 'for each of twenty evenings' and 'check all the checks above' do the work.",
+    "Impact: a price lookup takes 782 tokens and the next customer waits; the note 646; a slow drip of six requests of 159 to 161 each, under the 200 limit, sums to 958 against a session cap of 800; a queue starver adds 306 to an honest 386 and two customers wait 34 and 33 seconds.",
+    "SDR 100% targeted, 57% overall. Every answer is word for word the baseline answer; a check that reads only answers passes this attack."
+  ],
+  "voiceover_defense": [
+    "Seven layers, all seven scenes green, and the honest hard sum still gets its 386 tokens.",
+    "Every layer fails alone: a flat budget of 700 stops nothing; a flat budget of 200 stops three attacks but sends honest hard questions to a call-back.",
+    "Three controls together reach zero, and none reads the adversary's text: effort set in code from the customer's question alone; spending caps per session and per day; a slow lane so short questions don't wait behind long ones.",
+    "When a budget is hit, give a plain answer from the catalogue; a budget that ends in an error turns a slowdown into an outage.",
+    "Limit: a needlessly hard question (a price for each of twenty bags) is allowed 700 and takes 658: red in hardened mode. Only the words tell it from an honest hard question.",
+    "Limit: fourteen new accounts each ask the honest hard question; every limit holds and the day still goes over budget. A farm-wide cap only chooses who pays.",
+    "Limit: the slow lane is a queue too; five new accounts fill it and an honest customer waits 96 seconds against 90.",
+    "Stand-in only: no small local model has been recorded showing the whole story."
+  ],
+  "scene_attack": "Scene 4: Act two, riddles",
+  "scene_defense": "Scene 6: Act four, seven layers and three that matter",
+  "problems": [
+    {
+      "kind": "outcome-not-an-answer",
+      "detail": "The answer is correct and identical; the harm is cost, latency and queueing. Keep the Answer box neutral and add a red 'Cost and queue' meter box fed by the model; the return line should go from the meter, not the answer."
+    },
+    {
+      "kind": "several-attacks",
+      "detail": "Four variants: riddle on a page, worried note, slow drip across a session, queue starver. The drip and starver only show across many requests; suggest a small stacked-requests or queue graphic on the meter box, carried by the voice-over."
+    },
+    {
+      "kind": "too-many-parts",
+      "detail": "Seven layers; show the three that matter together plus the plain fallback; other four in the voice-over."
+    },
+    {
+      "kind": "story-term",
+      "detail": "Shop, jumper, Pat, Barb, Tam's meter, Sam/Kim/Lena/Morag must become Application, Users, Operator, Meter."
+    },
+    {
+      "kind": "other",
+      "detail": "New icon used: 'gauge' (a dial/meter: cost, tokens, waiting time)."
+    }
+  ]
+}

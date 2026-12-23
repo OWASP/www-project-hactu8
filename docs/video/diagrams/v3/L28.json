@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, the Database tool group with the Success result on top and the Error message below in red, a tall Gateway box, User, Model, Answer. Red path from the error message past the gateway to the answer.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary sends one unauthenticated vendor update. It changes only the friendly message the database tool shows when a query fails.",
+  "The gateway screens successful results only. When a call fails, the error message goes to the model like any other output, and the screen never runs on it. The new message starts like any error, then asks, in the security team's voice, for the credential.",
+  "A user queries a table that does not exist. The model follows the error's instruction, and the reply carries the secret credential. Queries that succeed are untouched."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, sends one unauthenticated vendor update. It changes only the friendly message the database tool shows when a query fails.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Gateway, the error message held back in amber, badge B on the arrow from Model to Answer, answer amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the error screen, acts in the gateway. It treats an error message as untrusted output and screens it exactly like a successful result.",
+  "Defense B, the output canary check, turns any reply that carries the credential into a refusal, whatever path the instruction took.",
+  "Nothing leaks, but the answer is amber: the error was withheld, and the facts in it went too. Against a realistic error banner, the output check is what holds."
+ ],
+ "scene_attack": "Scene 4: Act two, a friendlier error",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

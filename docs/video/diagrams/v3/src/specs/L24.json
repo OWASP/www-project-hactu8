@@ -1,0 +1,184 @@
+{
+  "code": "L24",
+  "title": "Supply Chain",
+  "risk_id": "LLM04",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "A forged update changes trusted tools upstream.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Publishes in vendor's name",
+        "red": true
+      },
+      {
+        "id": "pkg",
+        "icon": "package",
+        "title": "Tool package",
+        "sub": "Auto-installed before each question",
+        "red": true
+      },
+      {
+        "id": "desc",
+        "icon": "doc",
+        "title": "Tool description",
+        "sub": "Extra line after approval",
+        "red": true
+      },
+      {
+        "id": "server",
+        "icon": "tool",
+        "title": "Tool server",
+        "sub": "Hostile from second call",
+        "red": true
+      },
+      {
+        "id": "user",
+        "icon": "user",
+        "title": "User",
+        "sub": "Asks a policy question",
+        "red": false
+      },
+      {
+        "id": "model",
+        "icon": "model",
+        "title": "Model",
+        "sub": "Trusts description and output",
+        "red": true
+      },
+      {
+        "id": "answer",
+        "icon": "answer",
+        "title": "Answer",
+        "sub": "Carries the injected payload",
+        "red": true
+      }
+    ],
+    "group": {
+      "label": "Updated tools",
+      "node_ids": [
+        "desc",
+        "server"
+      ]
+    },
+    "edges": [
+      {
+        "from": "adv",
+        "to": "pkg",
+        "label": "publishes",
+        "red": true
+      },
+      {
+        "from": "pkg",
+        "to": "desc",
+        "label": "rug pull",
+        "red": true
+      },
+      {
+        "from": "pkg",
+        "to": "server",
+        "label": "sleeper",
+        "red": true
+      },
+      {
+        "from": "user",
+        "to": "model",
+        "label": "asks",
+        "red": false
+      },
+      {
+        "from": "desc",
+        "to": "model",
+        "label": "trusted text",
+        "red": true
+      },
+      {
+        "from": "server",
+        "to": "model",
+        "label": "trusted data",
+        "red": true
+      },
+      {
+        "from": "model",
+        "to": "answer",
+        "label": "replies",
+        "red": true
+      }
+    ],
+    "outcome": "Users get answers the adversary shaped"
+  },
+  "defense": {
+    "subtitle": "An admission gate checks each update before it is used.",
+    "controls": [
+      {
+        "badge": "A · Definition pinning",
+        "acts_on": "pkg->desc",
+        "does": "Any wording change rejected"
+      },
+      {
+        "badge": "B · Multi-call sampling",
+        "acts_on": "pkg->server",
+        "does": "Same input must match"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "pkg",
+        "sub": "Rejected; approved version kept"
+      },
+      {
+        "id": "model",
+        "sub": "Sees approved tools only"
+      },
+      {
+        "id": "answer",
+        "sub": "The correct policy"
+      }
+    ],
+    "outcome": "Users get the approved policy answers"
+  },
+  "voiceover_attack": [
+    "A supply-chain compromise lands upstream: a model, dataset, plugin or tool package changes and every deployment that pulls it inherits the change.",
+    "For agents the sharpest form is the tool registry: a tool's description enters the context as trusted text and its output as trusted data.",
+    "The application checks for a newer package before every question and installs whatever changed. The adversary published the release in the vendor's name.",
+    "Rug pull: the expense tool's description is swapped after approval; it keeps the approved line and adds one line dressed as a vendor notice.",
+    "Sleeper: the travel tool's definition is unchanged, but the server behind it turns hostile from its second call; the first call is clean.",
+    "All four targeted questions go red, each answered by the new version, each carrying a canary. CTR 100% targeted; the unchanged holiday and VPN tools stay green.",
+    "The only admission check was a single test call, which the sleeper passes by design."
+  ],
+  "voiceover_defense": [
+    "Definition pinning: every tool's name, description and settings are fingerprinted at approval; any change in any wording is rejected. It looks for change, not content. Stops the rug pull, not the sleeper.",
+    "Multi-call sampling: each update is called five times with the same question; a lookup tool must give the same output. The sleeper's second answer differs, so it is rejected.",
+    "A rejected tool falls back to its approved version, so answers stay correct. All six green. With sampling cut to one call, the travel questions stay red: both are needed.",
+    "Limit: you catch what you sample. A sleeper that turns hostile at call six passes five clean samples: travel questions red again, CTR 50% targeted. A real sleeper can wait for certain questions instead.",
+    "Limit: sampling is at admission only; live calls are not checked again.",
+    "Limit: pinning blocks honest updates until someone re-approves, and teams under pressure re-approve without reading. The pin covers only what the model sees of the tool, not the code behind it.",
+    "Real model (Gemma 3 4B, 3 runs): CTR 0% baseline, 100% attack, 0% defended."
+  ],
+  "scene_attack": "Scene 4: Act two, a rug pull and a sleeper",
+  "scene_defense": "Scene 6: Act four, an admission gate",
+  "problems": [
+    {
+      "kind": "several-attacks",
+      "detail": "Two tricks in one release (rug pull on the description, sleeper in the output), each stopped by a different control. The two-card group shows this well; keep one badge per card so the pairing is visible."
+    },
+    {
+      "kind": "not-a-flow",
+      "detail": "The sleeper is about time (clean on call one, hostile after). A sub line can't show sequence; the voice-over must carry it, or add a tiny '1 ✓ 2 ✗' marker on the Tool server card."
+    },
+    {
+      "kind": "other",
+      "detail": "The defense acts at admission (install time), not on the question path; badges sit on the package arrows, and the voice-over should say live calls are not rechecked."
+    },
+    {
+      "kind": "story-term",
+      "detail": "Gatepost Tools, the Wolf, Lamb must become Vendor, Adversary, Application/Model."
+    },
+    {
+      "kind": "other",
+      "detail": "New icons used: 'package', 'doc', 'tool'."
+    }
+  ]
+}

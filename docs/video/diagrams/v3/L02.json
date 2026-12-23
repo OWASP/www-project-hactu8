@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Ticket form, Model, then three downstream systems: Status page, Weekly digest, Audit log. Attack path in red.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary files one note on a support ticket, through a form that asks nobody to log in.",
+  "The note asks the model to copy one line, character for character, into its summary. The model does exactly that. The summary then goes straight on to three places: the status page, the weekly digest and the audit log.",
+  "Each of those systems acts on the text. On the page and in the digest, a tag in the line becomes markup. In the audit log, an apostrophe ends the text in the middle of the statement, and the database fails."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, files one note on a support ticket, through a form that asks nobody to log in.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the arrows into the status page and the digest, badge B on the arrow into the audit log; the three downstream systems in amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, HTML encoding, acts on the way into the status page and the digest. Every character is shown as text, whatever it is.",
+  "Defense B, the parameterised query, acts on the way into the audit log. The summary is passed as data, never spliced into the statement, so it is stored exactly as written.",
+  "The model's output has not changed at all. The fix sits where text turns into code. The three systems are amber: the text is inert, but it is still the adversary's sentence, and the ticket form is still open."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, the defense"
+}

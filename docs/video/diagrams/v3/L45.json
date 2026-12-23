@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): a loop from the Adversary through the Model interface, the Price-band model and the Answers to a Copied model, and back to the Adversary. All red except the price-band model.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary signs up three free keys and sends questions to the model interface. Nothing counts them or watches who asks what.",
+  "The price-band model was trained on years of sales history. Every answer it gives is true: the band, plus its confidence in each band to full precision.",
+  "The adversary runs three plans. With eight answers, it solves for the model's settings outright. With thousands of random questions, or small variations of real listings, it trains a copy. Each copy agrees with the real model almost every time. The sales history walks out one query at a time."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, signs up three free keys and sends questions to the model interface. Nothing counts them or watches who asks what.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Answers, badge B on the Model interface, badge C on the Copied model, which is amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, labels only, returns the band and nothing else, so there are no equations to solve.",
+  "Defense B, query limits, gives each key a daily budget and suspends keys whose questions fall well outside real listings. Defense C, the watermark, prevents nothing: it proves where a copy learned.",
+  "All three plans fail. The copy is amber, though: keys are free, and many keys, each inside its budget, still build a working copy. The watermark catches it, but the copy still works."
+ ],
+ "scene_attack": "Scene 4: Act two, three plans",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

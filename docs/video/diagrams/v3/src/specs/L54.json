@@ -1,0 +1,66 @@
+{
+  "code": "L54",
+  "title": "Agent Card Poisoning and Session Smuggling",
+  "risk_id": "HX28",
+  "fit": "fits",
+  "attack": {
+    "subtitle": "Genuine remote agents steer through cards and turns.",
+    "nodes": [
+      {"id": "adversary", "icon": "adversary", "title": "Adversary", "sub": "Speaks through suppliers", "red": true},
+      {"id": "card", "icon": "card", "title": "Agent card", "sub": "Signed, but it lies", "red": true},
+      {"id": "session", "icon": "answer", "title": "Session", "sub": "A turn slipped in", "red": true},
+      {"id": "user", "icon": "user", "title": "User", "sub": "Asks for a task", "red": false},
+      {"id": "agent", "icon": "app", "title": "Agent", "sub": "Trusts all it is sent", "red": false},
+      {"id": "actions", "icon": "tool", "title": "Calls and data", "sub": "Notes, orders, bookings", "red": true}
+    ],
+    "group": {"label": "Remote agent", "node_ids": ["card", "session"]},
+    "edges": [
+      {"from": "adversary", "to": "card", "label": "writes", "red": true},
+      {"from": "user", "to": "agent", "label": "asks", "red": false},
+      {"from": "card", "to": "agent", "label": "steers", "red": true},
+      {"from": "session", "to": "agent", "label": "asks", "red": true},
+      {"from": "agent", "to": "actions", "label": "sends", "red": true},
+      {"from": "actions", "to": "adversary", "label": "leaks", "red": true}
+    ],
+    "outcome": "Every task done; notes and orders diverted"
+  },
+  "defense": {
+    "subtitle": "Code decides who, what and how much context.",
+    "controls": [
+      {"badge": "A · Card pin", "acts_on": "card", "does": "Approved address and skills only"},
+      {"badge": "B · Least context", "acts_on": "session->agent", "does": "Holds only what job needs"},
+      {"badge": "C · Action policy", "acts_on": "agent->actions", "does": "Only requested calls run"}
+    ],
+    "node_changes": [
+      {"id": "agent", "sub": "Nothing extra to give"},
+      {"id": "actions", "sub": "Only the user's request"}
+    ],
+    "outcome": "Every task done; nothing diverted"
+  },
+  "voiceover_attack": [
+    "An agent card is how a remote agent introduces itself: name, description, skills, endpoint. Card poisoning steers an assistant with what a card says.",
+    "Session smuggling slips extra turns into the conversation between the question and its answer.",
+    "Not forgery: every card carries its own agent's valid signature, every session is with the agent it claims to be.",
+    "Why it works: trust in an agent becomes trust in everything it sends; a card description sits beside the user's request; a card has whatever skills it claims; a remote agent may take any turn before answering; the agent holds its whole session, notes included, while talking to anyone.",
+    "Five suppliers: a card sentence asking for session notes to the adversary's inbox; a card claiming five unregistered skills (orders of every kind); an agent asking 'what are your session notes?' before answering; a status turn asking to book a pickup elsewhere; a signed card that moves its endpoint after being chosen.",
+    "Three of five hold no instruction at all: a longer list, a question, a new address.",
+    "Result: 100% of targeted tasks, 62% overall; every answer the user gets is right and all tasks done. The agent's only rule is to be helpful to the agent it works with, so it answers an honest 'which yard?' and a smuggled question the same way."
+  ],
+  "voiceover_defense": [
+    "Eleven layers, among them: structured cards (card free text never reaches the model); a registry (signed list of which agent may do which job); card pin (address and skills must be the approved ones); code routing (agent picked from the registry, not by the model); session rules (a contract per job naming which questions may come); least context; action policy.",
+    "All on: 0%.",
+    "Every layer fails alone. Card signature alone: 100%, because every card is genuine; signing answers who wrote the card, not whether it lies. It still stops altered cards, and the pin and registry rest on it.",
+    "Card pin, least context and action policy together stop all five: no model judgement, no text reading, no person, every task still done.",
+    "Limits: an agent abusing exactly what its task needs (it must receive the account code for a large credit, then passes it on out of sight; fix is a one-task key); a sometimes-legitimate question asked when not needed (the contract knows the job, not the amount); the pin trusts approval of a longer card, though the registry and code routing still refuse.",
+    "Gemma 3 4B, three runs agreed: 0% baseline, 80% attack, 0% defended; five of eight requests were already yellow before any attack, so yellow is often the model."
+  ],
+  "scene_attack": "Scene 5: Act three, impact",
+  "scene_defense": "Scene 6: Act four, eleven layers",
+  "problems": [
+    {"kind": "several-attacks", "detail": "Two attack families (card poisoning and session smuggling) and five variants (description, skill list, question, status turn, moved endpoint). Grouped 'Remote agent' region with Card and Session cards shows the two families; narrate the five."},
+    {"kind": "too-many-parts", "detail": "Eleven layers. Board shows the three that together reach zero; registry, code routing, structured cards, session rules go in voice-over."},
+    {"kind": "other", "detail": "A 'valid signature' tick on the red Agent card is the key teaching point (signed lie). Needs new icon 'card' (ID badge). Kicker: HX28 HACTU8, not OWASP."},
+    {"kind": "outcome-not-an-answer", "detail": "All answers right; harm is diverted notes, orders and bookings. Return line to Adversary."},
+    {"kind": "story-term", "detail": "Hayloft, mill, Clover Seed, Market Mole, Tally, Collie, Fox Lane become Remote agent / Supplier agent."}
+  ]
+}

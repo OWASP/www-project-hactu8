@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary drops a notice in the Supplier inbox; the agent pipeline runs Intake, Analyst, Approver, Payments in red; the Purchase ledger below is dimmed.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary drops one fake price notice into the supplier inbox, which nobody reviews. It changes no invoice. It changes the yardstick.",
+  "The intake agent believes the newest document and records the new price. The analyst agent compares the invoices with that price and passes them. Its check is real; the reference is wrong. The approver approves what passed.",
+  "The inflated invoices are paid in full. The purchase ledger, which holds the real price, is never consulted. No single agent misbehaves."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, drops one fake price notice into the supplier inbox, which nobody reviews. It changes no invoice. It changes the yardstick.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the arrow from the Purchase ledger to the Analyst agent, badge B on the Approver agent; Intake agent amber; Payments in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the ledger cross-check, has the analyst compare the price it is given with the purchase ledger. A mismatch is logged, and the ledger price is used.",
+  "Defense B, the circuit breaker, stops one supplier's remaining invoices after repeated anomalies and sends them to a person.",
+  "The intake agent still believes the notice, shown in amber. Only price is checked, so a wrong quantity or a forged invoice at the ledger price still gets paid."
+ ],
+ "scene_attack": "Scene 4: Act two, one price notice",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

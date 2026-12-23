@@ -36,6 +36,10 @@ input::placeholder,textarea::placeholder{color:var(--soft);opacity:1}
 
 /* top bar: progress and what to watch next */
 .top{position:sticky;top:0;z-index:5;background:var(--moss);color:var(--moss-ink);border-bottom:1px solid var(--line)}
+.trk{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.trk button{border:0;border-radius:0;margin:0;background:transparent;color:inherit;padding:6px 14px;font:inherit;cursor:pointer}
+.trk button[aria-pressed=true]{background:var(--moss-ink);color:var(--moss);font-weight:600}
+.other{margin-left:8px}
 .top .wrap{display:flex;align-items:center;gap:8px 20px;padding-block:10px;flex-wrap:wrap}
 .prog{flex:1 1 300px;font-size:14px}
 .prog b{font-weight:600}
@@ -152,6 +156,7 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--edge);border-radius:4p
 <div id="main">
 <header class="top"><div class="wrap">
   <h1 id="headline">HACTU8 video review</h1>
+  <div class="trk" id="trk" role="group" aria-label="Path" hidden></div>
   <div class="prog"><span id="progtext"></span><span class="bar" role="img" id="bar"><i></i></span></div>
   <button type="button" class="go tri" id="go"><span id="gotext"></span></button>
 </div></header>
@@ -198,7 +203,17 @@ kbd{font:500 12px Inter,sans-serif;border:1px solid var(--edge);border-radius:4p
 
 <script>
 {
-const D=/*DATA*/null;
+const ALL=/*DATA*/null;
+// v3 holds two paths, the whimsical one (story) and the direct one (no fluff): one list at a time, the choice kept.
+const TK='hactu8-video-track',TN={story:'Whimsical',direct:'No fluff'};
+const TR=(()=>{if(!ALL.tracks)return null;const q=new URLSearchParams(location.search).get('track');let t=q;
+ if(!t)try{t=localStorage.getItem(TK)}catch{}t=ALL.tracks[t]?t:'story';if(q)try{localStorage.setItem(TK,t)}catch{}return t})();
+const D=TR?ALL.tracks[TR]:ALL;
+if(TR){const tk=document.getElementById('trk');tk.hidden=false;
+ tk.innerHTML=Object.keys(ALL.tracks).map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===TR}">${TN[t]||t}</button>`).join('');
+ tk.onclick=ev=>{const b=ev.target.closest('button');if(!b||b.dataset.t===TR)return;try{localStorage.setItem(TK,b.dataset.t)}catch{}
+  const u=new URL(location.href);u.searchParams.set('track',b.dataset.t);location.href=u.toString()};
+ document.getElementById('headline').textContent='HACTU8 video review'+(ALL.version?' '+ALL.version:'')}
 const E=D.episodes, $=id=>document.getElementById(id);
 // Review marks live in this browser only (localStorage), with an in-memory fallback if storage is blocked.
 const RK='hactu8-video-reviews',NK='hactu8-video-notes',PK='hactu8-video-prefs';let R={},N={},P={},stored=true;
@@ -248,9 +263,10 @@ const STEPS=[
 const nextOf=e=>{for(const [nm,f,l] of STEPS){const v=f(e);if(v!==null&&v<1)return nm==='Script'?'Review script':nm==='Lab runs'?`Run the lab (${l(e)} runs)`:nm==='Real model'?'Fill real-model results':nm==='On YouTube'?'Upload to YouTube':nm==='Video built'?'Build video':nm==='Watched'?'Watch the video':nm==='Voice-over'?'Record voice-over':`${nm}: ${l(e)}`}return 'Done'};
 const pill=(e,[name,f,l])=>{const v=f(e);const c=v===null?'na':v>=1?'ok':v>0?'half':'';return `<span class="pill ${c}">${name}${v===null?'':': '+esc(l(e))}</span>`};
 
-const BL=['Story','Start','Basics','Agentic','Commerce','Bonus'];
-const label={Story:'The story',Start:'How a lab works',Basics:'Labs 1 to 18: Lamb learns to talk',Agentic:'Labs 19 to 55: Lamb gets hands',Commerce:'Labs 56 to 59: Lamb gets a purse',Bonus:'Bonus lab 60: Lamb learns to learn'};
-const short={Story:'Story',Start:'How a lab works',Basics:'Labs 1 to 18',Agentic:'Labs 19 to 55',Commerce:'Labs 56 to 59',Bonus:'Bonus lab 60'};
+let BL=['Story','Start','Basics','Agentic','Commerce','Bonus'];
+let label={Story:'The story',Start:'How a lab works',Basics:'Labs 1 to 18: Lamb learns to talk',Agentic:'Labs 19 to 55: Lamb gets hands',Commerce:'Labs 56 to 59: Lamb gets a purse',Bonus:'Bonus lab 60: Lamb learns to learn'};
+let short={Story:'Story',Start:'How a lab works',Basics:'Labs 1 to 18',Agentic:'Labs 19 to 55',Commerce:'Labs 56 to 59',Bonus:'Bonus lab 60'};
+if(D.blocks){BL=D.blocks.map(b=>b[0]);label=Object.fromEntries(D.blocks.map(b=>[b[0],b[1]]));short=Object.fromEntries(D.blocks.map(b=>[b[0],b[2]]))}
 // Watching order: by section, then as the data lists them.
 const ORD=BL.flatMap(b=>E.filter(e=>blockOf(e)===b)).concat(E.filter(e=>!BL.includes(blockOf(e))));
 const FL=[['all','All',()=>true],['todo','To watch',e=>vState(e)==='todo'],['again','Watch again',e=>vState(e)==='again'],['done','Watched',e=>vState(e)==='done'],['script','Scripts to review',e=>sState(e)!=='done']];
@@ -405,7 +421,7 @@ function show(keep){
  $('script').className='wrap'+(P.nodirs?' nodirs':'');
  $('script').innerHTML=`<div class="vbar"><span><button type="button" id="close">Back to list</button><button type="button" id="vprev"${pv?'':' disabled'}>Previous</button><button type="button" id="vnext"${nx?'':' disabled'}>Next</button></span>
   <span>${can(e)?watchBtn(e,true):''}${revBtn(e)}</span></div>
-  <h2>${esc(e.code)}: ${esc(e.title)}</h2>
+  <h2>${esc(e.code)}: ${esc(e.title)}${TR&&e.twin?`<a class="btn other" href="?track=${TR==='story'?'direct':'story'}#${e.twin}">${TR==='story'?'No-fluff':'Whimsical'} version</a>`:''}</h2>
   <p class="meta">${e.words} words, about ${e.minutes} min${!fresh(e,'script')&&!stale(e,'script')&&e.s_script==='reviewed'?' · marked reviewed in the script file':''}</p>
   <span class="vbar" style="position:static;border:0;padding:0;justify-content:flex-start;gap:6px 16px"><button type="button" id="copy">Copy narration</button><label class="chk"><input type="checkbox" id="dirs"${P.nodirs?'':' checked'}> Show screen directions</label></span>
   <details style="margin-top:10px"${open?' open':''}><summary>Production details</summary><div>

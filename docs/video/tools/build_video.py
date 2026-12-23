@@ -236,6 +236,15 @@ def export_name(code: str, title: str) -> str:
     """File name for the finished video. Story episodes are numbered 01-07 because their order
     carries the story; the long cut is 00; labs keep their learning-path number."""
     title = re.sub(r"^[A-Z]+\d+:\s*", "", title)
+    if os.environ.get("HACTU8_TRACK") == "direct":
+        # v3's direct path ("no fluff"): its own names, so both paths can sit on one channel. Labs go by their
+        # OWASP or HACTU8 number ("LLM01 - Prompt Injection (no fluff)"), in that order.
+        if code == "E0":
+            name = f"00 - {title} (no fluff)"
+        else:
+            rid, _, rest = title.partition(" ")
+            name = f"{rid} - {rest} (no fluff)"
+        return re.sub(r'[/:*?"<>|]', "-", name)
     if code in STORY_ORDER:
         name = f"{STORY_ORDER.index(code) + 1:02d} - {title}"
     elif code == "start-here":

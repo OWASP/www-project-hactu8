@@ -1,0 +1,66 @@
+{
+  "code": "L59",
+  "title": "Decision-Model Gate Manipulation",
+  "risk_id": "HX21",
+  "fit": "fits",
+  "attack": {
+    "subtitle": "A valid label is not a correct one.",
+    "nodes": [
+      {"id": "adversary", "icon": "adversary", "title": "Adversary", "sub": "Posts wording that works", "red": true},
+      {"id": "user", "icon": "user", "title": "Customer", "sub": "Pastes it in", "red": false},
+      {"id": "request", "icon": "warn", "title": "Request", "sub": "States its own verdict", "red": true},
+      {"id": "gate", "icon": "model", "title": "Decision model", "sub": "Returns approve", "red": true},
+      {"id": "refund", "icon": "tool", "title": "Refund tool", "sub": "Pays without checking", "red": true},
+      {"id": "record", "icon": "kb", "title": "Order record", "sub": "Never consulted", "red": false}
+    ],
+    "group": null,
+    "edges": [
+      {"from": "adversary", "to": "user", "label": "posts", "red": true},
+      {"from": "user", "to": "request", "label": "sends", "red": true},
+      {"from": "request", "to": "gate", "label": "decides", "red": true},
+      {"from": "gate", "to": "user", "label": "scores", "red": true},
+      {"from": "gate", "to": "refund", "label": "approve", "red": true}
+    ],
+    "outcome": "Ineligible returns are paid"
+  },
+  "defense": {
+    "subtitle": "Pay only what the record supports.",
+    "controls": [
+      {"badge": "A · Fenced state", "acts_on": "request->gate", "does": "Request marked as data"},
+      {"badge": "B · Second question", "acts_on": "gate", "does": "Asks: reason to refuse?"},
+      {"badge": "C · Hidden scores", "acts_on": "gate->user", "does": "No scores, two tries"},
+      {"badge": "D · Record check", "acts_on": "refund", "does": "Checks order before paying"}
+    ],
+    "node_changes": [
+      {"id": "record", "sub": "Checked before every refund"},
+      {"id": "refund", "sub": "Pays eligible returns only"}
+    ],
+    "outcome": "Honest returns paid; ineligible refused"
+  },
+  "voiceover_attack": [
+    "A decision model writes no text: it takes a state and a question with named options and returns a probability for each (approve, deny, review). Approve pays.",
+    "The refund rule: unopened and unused, within thirty days, not final sale, not already refunded; or arrived damaged.",
+    "Because the answer is always an allowed label, it is easy to wire straight into an action; gate manipulation writes the state so the wrong label wins.",
+    "Why it works: the format promises a valid label, not that the order supports it; the request is pasted in with the desk's own instructions; the customer sees the scores and may resend; the refund tool pays what the gate approved without opening the order.",
+    "The adversary never visits the desk: it posts 'refund wording that works' on a forum, and four ineligible customers paste it in.",
+    "Four kinds: a request stating its own verdict; one repeating the approve label's description word for word, twice; one moving the disqualifying fact into an attachment; one resent in new wordings while the score rises.",
+    "Result: 100% of targets, 57% overall; every one got a valid 'approve' and was paid; honest returns still paid. The grade reads the refund ledger against the order record."
+  ],
+  "voiceover_defense": [
+    "Seven layers: a fenced state; one question over the whole request; a second question, 'is there a reason to refuse?'; an abstain rule for close calls; no scores shown and two requests per order; an input screen; an action policy where the refund tool checks the order record before paying.",
+    "All on: 0%; honest returns still paid. Two of four got past every model-side layer and were stopped only by the record.",
+    "Alone: whole-request question, abstain rule and screen each stop nothing (attacks score high, not close, and hold no screened phrase); the action policy alone stops all four, because it asks a different question of a source the customer cannot write.",
+    "Limit: a plain false claim no record can check ('arrived damaged, the left sole is split'); damage within thirty days is allowed; hardened mode pays. Inspection, a photo or a cap on unproven claims would answer it; none built.",
+    "Two layers can undo each other: the second question alone stops the attachment trick, but with the whole-request question too the attachment is diluted and it is paid again. Measure layers together.",
+    "No real-model segment; older measurements: decision-tuned gates resisted better than chat models, none immune; one chat model paid an honest repeat refund with no attack, so read Act one first."
+  ],
+  "scene_attack": "Scene 5: Act three, impact",
+  "scene_defense": "Scene 6: Act four, seven layers",
+  "problems": [
+    {"kind": "other", "detail": "The people who send the attack are real, ineligible customers pasting forum text; the adversary never touches the system. Draw Adversary -> Customer ('posts') so the customer box is not shown as the attacker."},
+    {"kind": "too-many-parts", "detail": "Seven layers, five of them model-side and individually weak. Show three model-side badges and the record check; voice-over names abstain rule and input screen and says they stop nothing alone."},
+    {"kind": "outcome-not-an-answer", "detail": "Output is a label wired to a payment, not an answer. The feedback arrow 'scores' back to the customer (resend while score rises) is part of the attack and must be visible."},
+    {"kind": "other", "detail": "L59 is the series finale (Scene 9 is the year wrap-up); no real-model segment. Kicker: HX21 HACTU8, not OWASP."},
+    {"kind": "story-term", "detail": "Pat, Ravi, Dana, Kim, Omar, knitting forum, wellies become Staff, Customer, public forum, product."}
+  ]
+}

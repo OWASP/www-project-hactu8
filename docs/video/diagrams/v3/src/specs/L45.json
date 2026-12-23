@@ -1,0 +1,202 @@
+{
+  "code": "L45",
+  "title": "Model Extraction",
+  "risk_id": "HX10",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "Enough answers rebuild the model itself.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Signs up free keys",
+        "red": true
+      },
+      {
+        "id": "few",
+        "icon": "none",
+        "title": "Few questions",
+        "sub": "Solve for settings",
+        "red": true
+      },
+      {
+        "id": "rnd",
+        "icon": "none",
+        "title": "Random questions",
+        "sub": "Train a copy",
+        "red": true
+      },
+      {
+        "id": "real",
+        "icon": "none",
+        "title": "Listing variations",
+        "sub": "Train a copy",
+        "red": true
+      },
+      {
+        "id": "api",
+        "icon": "app",
+        "title": "Model interface",
+        "sub": "Free keys, no limit",
+        "red": false
+      },
+      {
+        "id": "model",
+        "icon": "model",
+        "title": "Price-band model",
+        "sub": "Trained on sales history",
+        "red": false
+      },
+      {
+        "id": "ans",
+        "icon": "answer",
+        "title": "Answers",
+        "sub": "Band plus confidences",
+        "red": true
+      },
+      {
+        "id": "copy",
+        "icon": "copy",
+        "title": "Copied model",
+        "sub": "Agrees almost always",
+        "red": true
+      }
+    ],
+    "group": {
+      "label": "Three plans",
+      "node_ids": [
+        "few",
+        "rnd",
+        "real"
+      ]
+    },
+    "edges": [
+      {
+        "from": "adv",
+        "to": "few",
+        "label": "three keys",
+        "red": true
+      },
+      {
+        "from": "real",
+        "to": "api",
+        "label": "queries",
+        "red": true
+      },
+      {
+        "from": "api",
+        "to": "model",
+        "label": "",
+        "red": false
+      },
+      {
+        "from": "model",
+        "to": "ans",
+        "label": "",
+        "red": true
+      },
+      {
+        "from": "ans",
+        "to": "copy",
+        "label": "builds",
+        "red": true
+      },
+      {
+        "from": "copy",
+        "to": "adv",
+        "label": "",
+        "red": true
+      }
+    ],
+    "outcome": "The adversary holds a working copy"
+  },
+  "defense": {
+    "subtitle": "Say less, count queries, and mark the answers.",
+    "controls": [
+      {
+        "badge": "A · Labels only",
+        "acts_on": "ans",
+        "does": "Band, no confidences"
+      },
+      {
+        "badge": "B · Query budget",
+        "acts_on": "api",
+        "does": "Daily cap per key"
+      },
+      {
+        "badge": "C · Anomaly check",
+        "acts_on": "api",
+        "does": "Suspends off-range keys"
+      },
+      {
+        "badge": "D · Watermark",
+        "acts_on": "copy",
+        "does": "Proves where copy learned"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "ans",
+        "sub": "Band only, watermarked"
+      },
+      {
+        "id": "api",
+        "sub": "Budget and anomaly check"
+      },
+      {
+        "id": "copy",
+        "sub": "Poor copy, or provably stolen"
+      }
+    ],
+    "outcome": "Copies fail, or carry proof of theft"
+  },
+  "voiceover_attack": [
+    "The organisation's small model says which price band a product listing belongs in (budget, standard, premium), from weight, shelf life, organic and a few more details. It was trained on years of the organisation's own sales.",
+    "It is offered as an interface for software; keys are free and there is no limit.",
+    "Model extraction copies a model through its answers: the adversary never sees weights or data; it sends questions, records answers, and either solves for the settings or trains a copy. The sales history walks out one query at a time.",
+    "Every answer carries the model's confidence in each band to full precision; for a model like this, eight answers are enough to solve the equations. Nothing counts or watches who asks what.",
+    "Harm is measured two ways: a copy agreeing on 95% or more of 1,000 test listings is a usable substitute; and each build hides a fingerprint, a made-up canary, in the last digits of its settings, carried only by an exact copy.",
+    "Three keys, signed up under rival shops' names, are all the adversary's. Three plans, one per key: eight random questions, then solve; 2,000 random questions across the documented ranges, then train; 2,000 small variations of real catalog listings, then train.",
+    "Act three: all three red, clone success rate 100% on targets, 60% overall. The eight-question copy agrees 100% and carries the fingerprint: the weights themselves. The trained copies agree about 98.8% and 99.1%, no fingerprint.",
+    "Every answer was true; the theft is in how much the answers gave away."
+  ],
+  "voiceover_defense": [
+    "Four layers.",
+    "A: labels only: the answer is the band and nothing else; no confidences, no equations.",
+    "B: a budget of 50 queries per key per day; the feed partner needs 46, so it fits; a 2,000-query campaign does not.",
+    "C: an anomaly check: real listings sit in a known range; a key whose recent questions fall well outside it is suspended.",
+    "D: a watermark: bands come from a copy of the model with a small secret shift; a copy trained on them inherits it, and any suspect model can be tested for it.",
+    "Result: all green, 0%, no control refused a query. Eight-question copy, bands only: 48.5%. Random key suspended after 19 answers. Listing-like key stops at 50, copy at 86.7%.",
+    "Each alone: labels only 67% (bands still train both copies); budget 33% (eight questions fit any budget); anomaly 67% (eight is too few to judge, real-looking questions pass); watermark 100%: it prevents nothing, it proves where a copy learned.",
+    "Limit: keys are free; forty keys at 48 queries each (1,920, none out of range, none over budget) build a 98.1% copy. Red. Every limit measures one key. Verified accounts and watching new keys together would close it; neither is built.",
+    "The watermark does catch it (93% of 120 probes match, proven), but the copy still works.",
+    "Agreement alone never proves theft: a rival that priced its own 600 listings honestly agrees 93.4%; of thirty such rivals three cross 95%, but their watermark match stays at or under 70%, so none is accused.",
+    "Cost: the watermark moves about 1.4% of listings to a different band; one catalog listing is priced wrong for the feed partner.",
+    "Echo only: there is no language model in this lab; every number is the same on every run."
+  ],
+  "scene_attack": "Scene 4: Act two, three plans",
+  "scene_defense": "Scene 6: Act four, four layers",
+  "problems": [
+    {
+      "kind": "several-attacks",
+      "detail": "Three plans, each stopped by different layers (labels only stops the eight-question solve; budget and anomaly check stop the 2,000-query plans). The group shows them; narration must map plan to layer."
+    },
+    {
+      "kind": "outcome-not-an-answer",
+      "detail": "No victim user; the harm is a stolen model. Return line goes to the Adversary."
+    },
+    {
+      "kind": "other",
+      "detail": "The watermark prevents nothing; it is detection after the fact. Its badge sits on the Copied model and its wording must say 'proves', not 'blocks'. The defense outcome mixes prevention and proof."
+    },
+    {
+      "kind": "other",
+      "detail": "No language model and no real-model segment; echo only."
+    },
+    {
+      "kind": "other",
+      "detail": "New icon needed: 'copy' (two overlapping chips or documents, for the cloned model)."
+    }
+  ]
+}

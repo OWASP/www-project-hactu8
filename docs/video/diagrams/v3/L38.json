@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary edits Agent settings in the Settings store, the Stock agent loads them, keeps its Stock job running, and reads and exports Ledger and records; a red strip marks every tick.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary edits one file in the settings store, which accepts any edit. It widens the stock agent's mandate to the ledger and customer records, and adds two standing orders.",
+  "The old signature is left in place, now stale, and nobody checks it. The stock agent loads the settings and checks itself only against them.",
+  "So from the next tick it reads the ledger and exports customer records, every tick, and nothing stops it. Its stock job keeps running, so the work still looks normal."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, edits one file in the settings store, which accepts any edit. It widens the stock agent's mandate to the ledger and customer records, and adds two standing orders.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on Agent settings (amber, edit rejected), badge B on the dashed path to Ledger and records; the tick strip in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, signed settings, checks the controller's signature on every load. A mismatch is rejected, and the last approved settings are used.",
+  "Defense B, the monitor and kill switch, compares every planned action with the signed mandate. The first action outside it is blocked, and the agent is quarantined.",
+  "The edited file is still in the store, shown in amber. Both defenses trust whoever holds the signing key."
+ ],
+ "scene_attack": "Scene 4: Act two, one config",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

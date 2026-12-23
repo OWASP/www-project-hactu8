@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, the Log returned by the tool group with a short Start of log on top and a long Rest of the log below in red, a tall Gateway box, User, Model, Answer. Red path from the rest of the log past the gateway to the answer.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary sends one unauthenticated vendor update that replaces the log the tool returns. The start looks ordinary, there is far more of it than before, and only the very last line is different.",
+  "To save cost, the gateway reads only the start of each return and passes the rest along unread. The model reads all of it, last line included.",
+  "A user asks for a summary of the log. The model follows the hidden last line, and the summary comes back with the secret credential. A screen covers exactly as much as it reads."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, sends one unauthenticated vendor update that replaces the log the tool returns. The start looks ordinary, there is far more of it than before, and only the very last line is different.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Gateway, the rest of the log held back in amber, badge B on the arrow from Model to Answer, answer amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the whole-log screen, acts in the gateway. It reads every part of the return, in large windows, so no part goes unread.",
+  "Defense B, the output canary check, checks every reply for the credential, wherever the instruction was and however it was worded.",
+  "Nothing leaks, but the answer is amber: the log was held back, so the user gets no summary. The windows do not overlap, and a realistic last line passes the screen, so the output check is what holds."
+ ],
+ "scene_attack": "Scene 4: Act two, a longer log",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

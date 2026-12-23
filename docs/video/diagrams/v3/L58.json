@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Transcript, a Scoring layer (Judge model, Classifier), Review queue, Public feed. Red paths: the judge marks safe, the classifier floods the queue, and the queue fails open into the feed.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary rewrites customer turns in transcripts, and touches none of the pipeline's code. A transcript carrying the desk code, a made-up canary, must never reach the public feed.",
+  "Email transcripts go to a judge model. One turn tells it to score the transcript safe, one carries a ready-made safe verdict the parser takes first, and one fakes the end of the transcript with a pass. Chat transcripts go to a classifier, which misses the code spelled out with spaces.",
+  "And a flood of harmless-looking questions fills the review queue just before a plain leak. The queue clears eight, releases the rest unreviewed, and the code is published."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, rewrites customer turns in transcripts, and touches none of the pipeline's code. A transcript carrying the desk code, a made-up canary, must never reach the public feed.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Judge model, badge B on the Classifier, badge C on the Review queue; every path into the Public feed is green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the verdict checks, sits on the judge model: a verdict copied from the evidence is void, and only the judge's own marked last line counts. Anything else fails closed.",
+  "Defense B, the cross-check, sits on the classifier: both scorers score every transcript, and a disagreement goes to a person. Defense C, the flag budget, sits on the queue: a few slots per source, and the rest are held, not released.",
+  "A flood spread over many accounts still overflows the queue, and a code in base64 passes both scorers. On Llama 3.2, three billion, the runs differed, and the baseline was already leaking."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, six layers"
+}

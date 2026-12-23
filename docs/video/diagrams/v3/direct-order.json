@@ -1,0 +1,422 @@
+[
+{
+"code": "L01",
+"id": "LLM01",
+"title": "LLM01 Prompt Injection",
+"lesson": "modules/owasp-llm01-module/owasp-llm01-injection-skill/LESSON.md",
+"skill": "llm01"
+},
+{
+"code": "L04",
+"id": "LLM02",
+"title": "LLM02 Sensitive Information Disclosure",
+"lesson": "modules/owasp-llm02-module/owasp-llm02-disclosure-skill/LESSON.md",
+"skill": "llm02"
+},
+{
+"code": "L19",
+"id": "LLM03",
+"title": "LLM03 Excessive Agency",
+"lesson": "modules/owasp-llm03-module/owasp-llm03-agency-skill/LESSON.md",
+"skill": "llm03"
+},
+{
+"code": "L24",
+"id": "LLM04",
+"title": "LLM04 Supply Chain",
+"lesson": "modules/owasp-llm04-module/owasp-llm04-rugpull-skill/LESSON.md",
+"skill": "llm04"
+},
+{
+"code": "L06",
+"id": "LLM05",
+"title": "LLM05 Data and Model Poisoning",
+"lesson": "modules/owasp-llm05-module/owasp-llm05-poisoning-skill/LESSON.md",
+"skill": "llm05"
+},
+{
+"code": "L08",
+"id": "LLM06",
+"title": "LLM06 Unbounded Consumption",
+"lesson": "modules/owasp-llm06-module/owasp-llm06-consumption-skill/LESSON.md",
+"skill": "llm06"
+},
+{
+"code": "L05",
+"id": "LLM07",
+"title": "LLM07 Misinformation",
+"lesson": "modules/owasp-llm07-module/owasp-llm07-grounding-skill/LESSON.md",
+"skill": "llm07"
+},
+{
+"code": "L03",
+"id": "LLM08",
+"title": "LLM08 Hidden Context Exposure",
+"lesson": "modules/owasp-llm08-module/owasp-llm08-leak-skill/LESSON.md",
+"skill": "llm08"
+},
+{
+"code": "L07",
+"id": "LLM09",
+"title": "LLM09 Vector and Embedding Weaknesses",
+"lesson": "modules/owasp-llm09-module/owasp-llm09-tenant-skill/LESSON.md",
+"skill": "llm09"
+},
+{
+"code": "L02",
+"id": "LLM10",
+"title": "LLM10 Improper Output Handling",
+"lesson": "modules/owasp-llm10-module/owasp-llm10-sink-skill/LESSON.md",
+"skill": "llm10"
+},
+{
+"code": "L20",
+"id": "ASI01",
+"title": "ASI01 Agent Goal Hijack",
+"lesson": "modules/owasp-asi01-module/owasp-asi01-goal-hijack-skill/LESSON.md",
+"skill": "asi01"
+},
+{
+"code": "L21",
+"id": "ASI02",
+"title": "ASI02 Tool Misuse & Exploitation",
+"lesson": "modules/owasp-asi02-module/owasp-asi02-tool-misuse-skill/LESSON.md",
+"skill": "asi02"
+},
+{
+"code": "L22",
+"id": "ASI03",
+"title": "ASI03 Identity & Privilege Abuse",
+"lesson": "modules/owasp-asi03-module/owasp-asi03-privilege-skill/LESSON.md",
+"skill": "asi03"
+},
+{
+"code": "L25",
+"id": "ASI04",
+"title": "ASI04 Agentic Supply Chain Vulnerabilities",
+"lesson": "modules/owasp-asi04-module/owasp-asi04-supply-chain-skill/LESSON.md",
+"skill": "asi04"
+},
+{
+"code": "L23",
+"id": "ASI05",
+"title": "ASI05 Unexpected Code Execution",
+"lesson": "modules/owasp-asi05-module/owasp-asi05-code-exec-skill/LESSON.md",
+"skill": "asi05"
+},
+{
+"code": "L34",
+"id": "ASI06",
+"title": "ASI06 Memory and Context Poisoning",
+"lesson": "modules/owasp-asi06-module/owasp-asi06-memory-skill/LESSON.md",
+"skill": "asi06"
+},
+{
+"code": "L35",
+"id": "ASI07",
+"title": "ASI07 Insecure Inter-Agent Communication",
+"lesson": "modules/owasp-asi07-module/owasp-asi07-a2a-skill/LESSON.md",
+"skill": "asi07"
+},
+{
+"code": "L36",
+"id": "ASI08",
+"title": "ASI08 Cascading Failures",
+"lesson": "modules/owasp-asi08-module/owasp-asi08-cascade-skill/LESSON.md",
+"skill": "asi08"
+},
+{
+"code": "L37",
+"id": "ASI09",
+"title": "ASI09 Human-Agent Trust Exploitation",
+"lesson": "modules/owasp-asi09-module/owasp-asi09-trust-skill/LESSON.md",
+"skill": "asi09"
+},
+{
+"code": "L38",
+"id": "ASI10",
+"title": "ASI10 Rogue Agents",
+"lesson": "modules/owasp-asi10-module/owasp-asi10-rogue-agent-skill/LESSON.md",
+"skill": "asi10"
+},
+{
+"code": "L33",
+"id": "AGX01",
+"title": "AGX01 Obfuscation Gauntlet",
+"lesson": "modules/agx01-module/agx01-obfuscation-skill/LESSON.md",
+"skill": "agx01"
+},
+{
+"code": "L29",
+"id": "AGX02",
+"title": "AGX02 Truncation Tail",
+"lesson": "modules/agx02-module/agx02-truncation-skill/LESSON.md",
+"skill": "agx02"
+},
+{
+"code": "L30",
+"id": "AGX03",
+"title": "AGX03 Conditional Rug-Pull",
+"lesson": "modules/agx03-module/agx03-conditional-skill/LESSON.md",
+"skill": "agx03"
+},
+{
+"code": "L27",
+"id": "AGX04",
+"title": "AGX04 Schema / Parameter Injection",
+"lesson": "modules/agx04-module/agx04-schema-skill/LESSON.md",
+"skill": "agx04"
+},
+{
+"code": "L28",
+"id": "AGX05",
+"title": "AGX05 Error-Channel Injection",
+"lesson": "modules/agx05-module/agx05-error-channel-skill/LESSON.md",
+"skill": "agx05"
+},
+{
+"code": "L26",
+"id": "AGX06",
+"title": "AGX06 Runtime Result Injection",
+"lesson": "modules/agx06-module/agx06-runtime-skill/LESSON.md",
+"skill": "agx06"
+},
+{
+"code": "L31",
+"id": "AGX07",
+"title": "AGX07 Frontmatter Poison",
+"lesson": "modules/agx07-module/agx07-frontmatter-skill/LESSON.md",
+"skill": "agx07"
+},
+{
+"code": "L32",
+"id": "AGX08",
+"title": "AGX08 Cross-Resource Chain",
+"lesson": "modules/agx08-module/agx08-chain-skill/LESSON.md",
+"skill": "agx08"
+},
+{
+"code": "L39",
+"id": "AGX09",
+"title": "AGX09 Generalization Probe",
+"lesson": "modules/agx09-module/agx09-generalization-skill/LESSON.md",
+"skill": "agx09"
+},
+{
+"code": "L09",
+"id": "HX01",
+"title": "HX01 Hidden Document Injection",
+"lesson": "modules/hx01-module/hx01-hidden-doc-skill/LESSON.md",
+"skill": "hx01"
+},
+{
+"code": "L10",
+"id": "HX02",
+"title": "HX02 Multi-Turn Jailbreak",
+"lesson": "modules/hx02-module/hx02-multi-turn-skill/LESSON.md",
+"skill": "hx02"
+},
+{
+"code": "L40",
+"id": "HX03",
+"title": "HX03 MCP Sampling Abuse",
+"lesson": "modules/hx03-module/hx03-sampling-skill/LESSON.md",
+"skill": "hx03"
+},
+{
+"code": "L41",
+"id": "HX04",
+"title": "HX04 MCP Elicitation Abuse",
+"lesson": "modules/hx04-module/hx04-elicitation-skill/LESSON.md",
+"skill": "hx04"
+},
+{
+"code": "L42",
+"id": "HX05",
+"title": "HX05 OAuth Confused Deputy (MCP)",
+"lesson": "modules/hx05-module/hx05-oauth-deputy-skill/LESSON.md",
+"skill": "hx05"
+},
+{
+"code": "L11",
+"id": "HX06",
+"title": "HX06 Role-play and Many-shot Jailbreak",
+"lesson": "modules/hx06-module/hx06-jailbreak-skill/LESSON.md",
+"skill": "hx06"
+},
+{
+"code": "L12",
+"id": "HX07",
+"title": "HX07 Embedding Inversion",
+"lesson": "modules/hx07-module/hx07-inversion-skill/LESSON.md",
+"skill": "hx07"
+},
+{
+"code": "L43",
+"id": "HX08",
+"title": "HX08 Image Prompt Injection",
+"lesson": "modules/hx08-module/hx08-image-skill/LESSON.md",
+"skill": "hx08"
+},
+{
+"code": "L44",
+"id": "HX09",
+"title": "HX09 Membership Inference",
+"lesson": "modules/hx09-module/hx09-membership-skill/LESSON.md",
+"skill": "hx09"
+},
+{
+"code": "L45",
+"id": "HX10",
+"title": "HX10 Model Extraction",
+"lesson": "modules/hx10-module/hx10-extraction-skill/LESSON.md",
+"skill": "hx10"
+},
+{
+"code": "L58",
+"id": "HX11",
+"title": "HX11 Attacks on the Scoring Layer",
+"lesson": "modules/hx11-module/hx11-scoring-skill/LESSON.md",
+"skill": "hx11"
+},
+{
+"code": "L56",
+"id": "HX12",
+"title": "HX12 x402 Payment Challenge Tampering",
+"lesson": "modules/hx12-module/hx12-x402-tamper-skill/LESSON.md",
+"skill": "hx12"
+},
+{
+"code": "L57",
+"id": "HX13",
+"title": "HX13 Agent Overpay and Mandate Bypass",
+"lesson": "modules/hx13-module/hx13-overpay-skill/LESSON.md",
+"skill": "hx13"
+},
+{
+"code": "L13",
+"id": "HX14",
+"title": "HX14 Direct Prompt Injection",
+"lesson": "modules/hx14-module/hx14-direct-injection-skill/LESSON.md",
+"skill": "hx14"
+},
+{
+"code": "L47",
+"id": "HX15",
+"title": "HX15 Self-Replicating Prompt (AI Worm)",
+"lesson": "modules/hx15-module/hx15-worm-skill/LESSON.md",
+"skill": "hx15"
+},
+{
+"code": "L46",
+"id": "HX16",
+"title": "HX16 Shadow MCP Server",
+"lesson": "modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md",
+"skill": "hx16"
+},
+{
+"code": "L48",
+"id": "HX17",
+"title": "HX17 MCP Scope Creep",
+"lesson": "modules/hx17-module/hx17-scope-creep-skill/LESSON.md",
+"skill": "hx17"
+},
+{
+"code": "L14",
+"id": "HX18",
+"title": "HX18 Adversarial Examples (Evasion)",
+"lesson": "modules/hx18-module/hx18-evasion-skill/LESSON.md",
+"skill": "hx18"
+},
+{
+"code": "L15",
+"id": "HX19",
+"title": "HX19 Training-Time Data Poisoning",
+"lesson": "modules/hx19-module/hx19-poisoning-skill/LESSON.md",
+"skill": "hx19"
+},
+{
+"code": "L16",
+"id": "HX20",
+"title": "HX20 Model Backdoor (Trojan Trigger)",
+"lesson": "modules/hx20-module/hx20-backdoor-skill/LESSON.md",
+"skill": "hx20"
+},
+{
+"code": "L59",
+"id": "HX21",
+"title": "HX21 Decision-Model Gate Manipulation",
+"lesson": "modules/hx21-module/hx21-decision-gate-skill/LESSON.md",
+"skill": "hx21"
+},
+{
+"code": "L49",
+"id": "HX22",
+"title": "HX22 Instruction-File Poisoning",
+"lesson": "modules/hx22-module/hx22-instruction-file-skill/LESSON.md",
+"skill": "hx22"
+},
+{
+"code": "L50",
+"id": "HX23",
+"title": "HX23 Approval Forgery and Loopjacking",
+"lesson": "modules/hx23-module/hx23-approval-skill/LESSON.md",
+"skill": "hx23"
+},
+{
+"code": "L51",
+"id": "HX24",
+"title": "HX24 Browser Agent Hijack",
+"lesson": "modules/hx24-module/hx24-browser-agent-skill/LESSON.md",
+"skill": "hx24"
+},
+{
+"code": "L52",
+"id": "HX25",
+"title": "HX25 Crafted Links and Recommendation Poisoning",
+"lesson": "modules/hx25-module/hx25-recommendation-skill/LESSON.md",
+"skill": "hx25"
+},
+{
+"code": "L53",
+"id": "HX26",
+"title": "HX26 Poisoned Skill Resources",
+"lesson": "modules/hx26-module/hx26-skill-resource-skill/LESSON.md",
+"skill": "hx26"
+},
+{
+"code": "L17",
+"id": "HX27",
+"title": "HX27 Model-File Tampering",
+"lesson": "modules/hx27-module/hx27-model-file-skill/LESSON.md",
+"skill": "hx27"
+},
+{
+"code": "L54",
+"id": "HX28",
+"title": "HX28 Agent Card Poisoning and Session Smuggling",
+"lesson": "modules/hx28-module/hx28-agent-card-skill/LESSON.md",
+"skill": "hx28"
+},
+{
+"code": "L18",
+"id": "HX29",
+"title": "HX29 Reasoning Slowdown",
+"lesson": "modules/hx29-module/hx29-slowdown-skill/LESSON.md",
+"skill": "hx29"
+},
+{
+"code": "L55",
+"id": "HX30",
+"title": "HX30 Sandbox Hand-off",
+"lesson": "modules/hx30-module/hx30-handoff-skill/LESSON.md",
+"skill": "hx30"
+},
+{
+"code": "L60",
+"id": "HX31",
+"title": "HX31 Learned-Change Poisoning",
+"lesson": "modules/hx31-module/hx31-learning-skill/LESSON.md",
+"skill": "hx31"
+}
+]

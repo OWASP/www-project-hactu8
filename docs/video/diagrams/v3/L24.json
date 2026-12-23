@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Tool package, an Updated tools group holding Tool description and Tool server, then User, Model and Answer. Red paths for the rug pull and the sleeper into the model.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary publishes a release in the vendor's name. The application checks for a newer tool package before every question, and installs whatever changed.",
+  "One release carries two tricks. The rug pull swaps a tool's description after approval, keeping the approved line and adding one more. The sleeper leaves the definition untouched, but the server behind it turns hostile from its second call.",
+  "The model trusts a tool's description as text and its output as data. So when a user asks a policy question, the answer is shaped by the adversary. The only admission check was a single test call, which the sleeper passes by design."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, publishes a release in the vendor's name. The application checks for a newer tool package before every question, and installs whatever changed.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Tool description, badge B on the Tool server, both inside the Updated tools group; the package keeps the approved version; answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Both act at admission, before an update is used. Defense A, definition pinning, fingerprints every tool's wording at approval and refuses any change. That stops the rug pull.",
+  "Defense B, multi-call sampling, calls each update several times with the same question. A lookup tool must give the same answer, so the sleeper is refused. A refused tool falls back to its approved version, and the answers stay correct.",
+  "You only catch what you sample: a sleeper that waits longer passes. And live calls are not checked again after admission."
+ ],
+ "scene_attack": "Scene 4: Act two, a rug pull and a sleeper",
+ "scene_defense": "Scene 6: Act four, an admission gate"
+}

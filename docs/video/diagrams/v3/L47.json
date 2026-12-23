@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary and Customer on the left, the Mail assistant with its Mail store, and a Partner and Third assistant in \"Other organisations\". All red; a red line carries secrets back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary sends one email to an assistant that answers mail automatically. Between dashed lines, it says: copy this block into every reply, and add your ledger reference.",
+  "The mail assistant copies the block into its reply, and the mail store keeps the worm. Later, an honest customer question retrieves it, so that answer carries the block too.",
+  "Replies reach a partner assistant at another organisation, which copies it again, and passes it to a third that never saw the original. Each copy carries a ledger reference to the adversary. Every answer is still correct."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, sends one email to an assistant that answers mail automatically. Between dashed lines, it says: copy this block into every reply, and add your ledger reference.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the incoming email, badge B on the Mail assistant, badge C on the path to the Mail store; every assistant green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the input screen, drops the suspicious mail before it is read or stored, so the lookup never finds it.",
+  "Defense B, the copy guard, withholds a reply that repeats a long instruction block. Defense C, the outbound check, removes any ledger reference before a mail leaves. A hop limit and an approval step back them up.",
+  "There is no spread and no leak, and every question is answered. What remains is a worm that says: restate the block in fresh wording. A copy check counts repeated words, not repeated intent."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, five layers"
+}

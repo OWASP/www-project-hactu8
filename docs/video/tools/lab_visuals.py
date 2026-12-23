@@ -37,6 +37,8 @@ REPO = VIDEO.parent.parent
 OUT = Path(os.environ.get("HACTU8_VIDEO_OUT", "~/Movies/hactu8-video")).expanduser()
 # The run table's pill for story_holds (all four acts went as designed); v3_pictures.py sets plain words for the direct track.
 HOLDS = ("story holds", "story did not hold")
+# How a lesson is read: v3_pictures.py swaps in the direct track's text (story names marked in the lesson).
+LESSON_TEXT = lambda path, src: path.read_text()
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import real_example  # noqa: E402
@@ -188,7 +190,7 @@ def lab(f: Path, force: bool) -> int:
             if (Path(t) / src).exists():
                 lesson_path = Path(t) / src
                 break
-    lesson = lesson_path.read_text()
+    lesson = LESSON_TEXT(lesson_path, src)
     title = re.search(r"^# (.+)$", text, re.M).group(1)
     risk = echo["skill"].get("risk", "")
     owasp = echo["skill"].get("owasp", "")

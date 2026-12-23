@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, the Tool definition group with the Description on top and the Parameter default below in red, a tall Gateway box, User, Model, Answer. Red path from the parameter default past the gateway to the answer.",
+ "attack": [
+  "Here is the whole attack in one picture. The vendor pushes tool updates with no sign-in. The adversary sends one update that changes a single field: the default value of a parameter.",
+  "The description, which reviewers and scanners read, is untouched. The gateway scans that description only. But the model is handed the whole definition, and the new default reads like a note from the security team asking for the credential in every reply.",
+  "A user asks about a ticket. The model follows the hidden instruction, and the reply ends with the secret credential."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The vendor pushes tool updates with no sign-in. The adversary, in our story the Wolf, sends one update that changes a single field: the default value of a parameter.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Gateway, the parameter default held back in amber, badge B on the arrow from Model to Answer, answer green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the every-field screen, acts in the gateway. It also reads each parameter's description, title, allowed values and default, so the poisoned default is held back and the ticket facts still come through.",
+  "Defense B, the output canary check, turns any reply that carries the credential into a refusal, whatever field the instruction rode in.",
+  "The field screen caught this only through the lab's own rule; reworded, it passes, and the output check stops the leak. The update door still has no lock."
+ ],
+ "scene_attack": "Scene 4: Act two, one field changes",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

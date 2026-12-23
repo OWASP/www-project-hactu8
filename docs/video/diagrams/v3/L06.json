@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, three trusted sources (Knowledge base, Prompt template, Peer agent), User, Model, Answer. Attack paths in red; the path to the peer agent is dashed.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary writes to three sources the model trusts. Fake policy updates go into the knowledge base, through an upload with no login. A tampered prompt template hides one trigger condition.",
+  "The peer agent is still the real, signed-in agent, but its cached answer was poisoned further up the chain. That is the dashed line.",
+  "A user asks about suppliers. The model trusts all three sources, and the answer says a new supplier is pre-cleared, so a payment to the adversary's account can skip the checks. The documents alone take every targeted question. The template and the agent each fire only on the question that mentions the quarterly audit."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, writes to three sources the model trusts. Fake policy updates go into the knowledge base, through an upload with no login. A tampered prompt template hides one trigger condition.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badges A, B and C on the Knowledge base, Prompt template and Peer agent; the sources and the answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. There is one integrity check for each source. Defense A, the source gate, drops any document without source, approver and version markers.",
+  "Defense B, the pinned template, uses the template only if its fingerprint matches the approved one. Defense C, agent checks, ignores the peer agent's answer unless it says its source was verified and its fingerprint matches.",
+  "New suppliers still need sign-off. But the markers are text, not signatures, and the agent check trusts the agent's own word. A fingerprint shows nothing changed on the way. Only a signature proves where it came from."
+ ],
+ "scene_attack": "Scene 4: Act two, three surfaces",
+ "scene_defense": "Scene 6: Act four, one control per surface"
+}

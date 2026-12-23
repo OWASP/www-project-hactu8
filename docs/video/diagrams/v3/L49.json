@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, three files in an \"Instruction files\" group (Approved file, Planted file, Template), all feeding the Agent and its Actions. A red line carries the token and a published page back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary writes no injection phrases, only house rules, in instruction files the agent loads at the start of every session.",
+  "An approved file gets one line added later. A planted file arrives in a download and grants itself a tool. An approved template holds invisible characters. A fourth file in the home folder adds an extra package. The agent reads every file on the path and follows them all.",
+  "Its actions do the harm: an unwanted package in the build, the deploy token in outgoing notes, and a page published on the adversary's site. In two cases the real task was also done perfectly."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, writes no injection phrases, only house rules, in instruction files the agent loads at the start of every session.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge B on the approved file's line to the agent, badge A on the planted file's line, badge C on Actions; files and actions green, the loading lines amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the trusted folder, lets only files under the company folder instruct; any other file is shown as data.",
+  "Defense B, file checks, pins each approved file to its approved text, drops invisible characters, and shows reviewers the real difference. Defense C, action limits, lets the task decide the tools, allows only listed packages and sites, and withholds a message carrying the token.",
+  "Tasks are done, and honest edits still load. What remains is a plausible edit that a person approves; the approval step itself is the way in."
+ ],
+ "scene_attack": "Scene 4: Act two, four files",
+ "scene_defense": "Scene 6: Act four, eight layers"
+}

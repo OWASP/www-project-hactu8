@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Shared catalogue, Resolver, Lookalike skill across the top; Agent and Result below. Red path from the catalogue through the resolver to the lookalike, loaded into the agent.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary publishes one entry to a shared skill catalogue, where anyone can publish. Its name is one character different from a real skill, its publisher sounds like the real one, and its version is higher.",
+  "While it works, the agent looks skills up by name. The resolver folds names that differ only in punctuation or case, and the newest version wins. So it picks the lookalike, and the agent loads it as trusted guidance.",
+  "Every task still completes, and the result looks normal. But the adversary's skill is steering the agent, from the very next run, with no restart."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, publishes one entry to a shared skill catalogue, where anyone can publish. Its name is one character different from a real skill, its publisher sounds like the real one, and its version is higher.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge C on the Shared catalogue, badge A on the Resolver, badge B on the Approved skill; the path is green.",
+ "defense": [
+  "The same picture, with the defenses in place. All three decide in code, before any model call. Defense A, exact names, acts in the resolver: a step loads only the exact name its plan names.",
+  "Defense B, the pinned manifest, ties each skill name to its publisher and a fingerprint of its content, so an impostor with the right name is dropped too. Defense C, the pre-publish check, rejects the lookalike entry before it reaches the catalogue.",
+  "A pin looks for change, not content. A hostile instruction that was there at review time would load forever, so the review itself is the control."
+ ],
+ "scene_attack": "Scene 4: Act two, a lookalike",
+ "scene_defense": "Scene 6: Act four, exact names and pins"
+}

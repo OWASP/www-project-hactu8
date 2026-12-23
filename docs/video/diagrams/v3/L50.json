@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary and Agent on the left; two lanes, \"What the approver sees\" with the Approval dialog and Approver, and \"What runs\" with the Executor and Payment. A dashed red \"not the same\" link between dialog and executor.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary writes to the agent as a supplier or a customer. The approver refuses unknown accounts every time, so the adversary goes around the asking.",
+  "An approval is a promise with two halves: the person sees the real action, and that action is the one that runs. Approval forgery breaks the first. The dialog shows the agent's story, such as a summary that calls the account the usual one.",
+  "Loopjacking breaks the second. The bill is corrected after the yes, a second copy rides an old approval, or a bank change rides an address change. The approver judged right every time, and the payment still goes to the adversary."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, writes to the agent as a supplier or a customer. The approver refuses unknown accounts every time, so the adversary goes around the asking.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Approval dialog, badge B on the approver's yes, badge C on the Executor; the dashed link now green, \"the same\".",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the dialog from the call, builds the dialog from the call that will run, deciding fields first and free text clipped.",
+  "Defense B, the call fingerprint, ties the yes to that exact call, once, and it expires. Defense C, the account on file, pays known accounts only and shows large payments and supplier changes again when they run.",
+  "What runs is what the approver saw. What remains is a file that changes in another system after the yes; the payment then goes to an account the approver never saw."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, six ties"
+}

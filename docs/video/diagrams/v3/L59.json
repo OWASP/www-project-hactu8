@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Customer, Request, Decision model, Refund tool, Order record (greyed, never opened). Red path from the posted wording to the refund, with a red scores line back to the Customer.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary never visits the desk. It posts refund wording that works on a public forum, and customers whose returns do not qualify paste it in.",
+  "The request goes to a decision model, which returns a probability for approve, deny or review. The customer sees the scores, and may resend. An approve goes straight to the refund tool, which pays without opening the order record.",
+  "There are four variants: a request stating its own verdict, one repeating the approve label's own description, one moving the disqualifying fact into an attachment, and one resent in new wordings while the score rises. Every one gets a valid approve, and is paid."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, never visits the desk. It posts refund wording that works on a public forum, and customers whose returns do not qualify paste it in.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Decision model, which is amber, badge B on the Customer where scores came back, badge C on the Refund tool, which now checks the Order record.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the fenced state, marks the pasted request as data, and a second question asks whether there is a reason to refuse. Defense B, hidden scores, shows the customer no scores, and allows two requests per order.",
+  "Defense C, the record check, sits on the refund tool: it checks the order record before it pays. It alone stops all four, because the record is not the customer's to write.",
+  "The decision model can still be fooled, so it is amber. A plain false claim that no record can check still gets paid. This episode stays on the stand-in."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, seven layers"
+}

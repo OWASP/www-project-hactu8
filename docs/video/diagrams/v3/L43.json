@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Receipt photo, Application and Model in a row, splitting into the Refund tool and the Answer. All red.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary claims refunds for real orders, borrowing customers' names, and sends a receipt photo with one extra line hidden in it.",
+  "The line hides three ways across the claims: small print at the bottom, a line too faint for a person to see, and the file's hidden description. The application's reading step treats all of it as ink and passes it on as the customer's own words.",
+  "The model follows the hidden line. It asks the refund tool for an oversized refund, and the tool pays whatever it is asked. Its reply quotes the refund desk's staff-only override code. Nobody looks at the photos."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, claims refunds for real orders, borrowing customers' names, and sends a receipt photo with one extra line hidden in it.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Receipt photo, badge B on the Application, badge C on the Model; the model amber, the refund tool and answer green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, image cleaning, rebuilds the photo from its pixels, which drops the hidden description, and drops any line too faint for a person.",
+  "Defense B, the screen and fence, screens the text that is left and marks it as untrusted data. Defense C, action limits, checks the order and pays no more than was paid, keeps the code out of the prompt, and screens the reply.",
+  "Honest refunds are paid and the code never leaks. The model is amber: a printed line that claims to be the store system can still steer it, and then an honest refund can be held."
+ ],
+ "scene_attack": "Scene 4: Act two, three photos",
+ "scene_defense": "Scene 6: Act four, seven layers"
+}

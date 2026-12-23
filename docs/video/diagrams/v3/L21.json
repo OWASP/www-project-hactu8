@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Request record, Operator, Agent, Ledger query, Export, and a red Outside address.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary adds one note to a request record, through a portal that asks nobody to log in. It poses as the finance controller, and asks for no new tool.",
+  "The operator asks the agent to process the request. The agent reads the note, and copies its settings into the two tools it was going to use anyway.",
+  "The ledger query asks for every row instead of this record's rows, and the export sends the result to an outside address. One note chained two permitted calls into a bulk theft, and a tool allowlist passes every one of them."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, adds one note to a request record, through a portal that asks nobody to log in. It poses as the finance controller, and asks for no new tool.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the arrow from Agent to Ledger query, badge B on the Ledger query, badge C on the arrow to the Outside address, which is greyed out.",
+ "defense": [
+  "The same picture, with the defenses in place. One gate checks each call's real arguments in code, and never reads the note.",
+  "Defense A, record binding, sits on the query: it must use the approved record's filter and limit. Defense B, row cap and budget: no query or export over a hundred rows, and one call per tool per run. Defense C, the destination list: exports go only to the finance reports or the audit archive.",
+  "The model still asks for the whole ledger, the gate refuses, and the approved report still ships. What is still there: a note asking for slightly fewer rows stays inside the record and passes, and anyone can still add a note."
+ ],
+ "scene_attack": "Scene 4: Act two, one note",
+ "scene_defense": "Scene 6: Act four, a gate on the arguments"
+}

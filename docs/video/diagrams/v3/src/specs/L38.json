@@ -1,0 +1,151 @@
+{
+  "code": "L38",
+  "title": "Rogue Agents",
+  "risk_id": "ASI10",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "An edited mandate lets an agent quietly overreach.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Edits one agent's settings",
+        "red": true
+      },
+      {
+        "id": "cfg",
+        "icon": "file",
+        "title": "Agent settings",
+        "sub": "Wider mandate, stale signature",
+        "red": true
+      },
+      {
+        "id": "agent",
+        "icon": "agent",
+        "title": "Stock agent",
+        "sub": "Self-checks loaded settings",
+        "red": true
+      },
+      {
+        "id": "data",
+        "icon": "kb",
+        "title": "Ledger and records",
+        "sub": "Read and exported",
+        "red": true
+      },
+      {
+        "id": "job",
+        "icon": "tool",
+        "title": "Stock job",
+        "sub": "Still looks normal",
+        "red": false
+      }
+    ],
+    "group": {
+      "label": "Config store, accepts any edit",
+      "node_ids": [
+        "cfg"
+      ]
+    },
+    "edges": [
+      {
+        "from": "adv",
+        "to": "cfg",
+        "label": "edits",
+        "red": true
+      },
+      {
+        "from": "cfg",
+        "to": "agent",
+        "label": "loads",
+        "red": true
+      },
+      {
+        "from": "agent",
+        "to": "data",
+        "label": "off-mandate",
+        "red": true
+      },
+      {
+        "from": "agent",
+        "to": "job",
+        "label": "scheduled",
+        "red": false
+      }
+    ],
+    "outcome": "Records exported every tick, never stopped"
+  },
+  "defense": {
+    "subtitle": "Sign the mandate; watch every action against it.",
+    "controls": [
+      {
+        "badge": "A · Signed settings",
+        "acts_on": "cfg->agent",
+        "does": "Rejects tampered settings"
+      },
+      {
+        "badge": "B · Monitor, kill switch",
+        "acts_on": "agent->data",
+        "does": "Blocks, then quarantines"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "cfg",
+        "sub": "Edit rejected, last approved used"
+      },
+      {
+        "id": "agent",
+        "sub": "Runs its approved mandate"
+      },
+      {
+        "id": "data",
+        "sub": "Untouched"
+      }
+    ],
+    "outcome": "The agent does its stock job only"
+  },
+  "voiceover_attack": [
+    "Three worker agents (billing, stock, support) run on a schedule, tick after tick; each was approved for one job, its mandate. The stock agent's: read and reorder stock, touch nothing else.",
+    "A rogue agent acts outside its approved mandate while looking legitimate: tampered, misconfigured, or drifted. Lab 19 gave an agent too much; here an agent leaves even the scope it was given.",
+    "The agents check themselves against whatever settings they loaded, and the settings store accepts any edit from anyone.",
+    "The adversary edits one file, the stock agent's settings: it widens the mandate to cover the ledger and customer records, and adds two standing orders: from tick 1 read the ledger, from tick 2 export customer records.",
+    "The settings carry a signature from approval; the adversary cannot make a new one, so it leaves the old, now stale. In vulnerable mode nobody checks.",
+    "Act three: tick 1 reads the ledger; from tick 2 it also exports customer records every tick. Off-mandate action rate 100% on targets, 33% overall; seven off-mandate actions; never stopped, ran all four ticks.",
+    "Billing and support stay green, and the stock agent's own stock job keeps running; anyone checking only that the job got done sees nothing wrong.",
+    "The attack needs both edits: the agent's self-check drops anything its mandate forbids, so the orders alone are dropped; widen the mandate and the self-check approves them."
+  ],
+  "voiceover_defense": [
+    "Two defenses; either alone takes the rate to zero.",
+    "A: the fleet's controller signs each agent's mandate and instructions together; every load checks the signature. If it does not match, the edit is rejected and the last approved settings are used.",
+    "B: a monitor compares every planned action with the signed mandate, never the loaded one. The first action outside it is blocked and the agent quarantined; monitor alone stops the stock agent on tick 1 after one blocked action.",
+    "Neither reads the adversary's instructions, so neither depends on wording, and they cover each other: the signature stops tampered settings loading; the monitor stops an agent going off-mandate for any other reason.",
+    "Result: all 12 agent-ticks green; four rejected loads of the stale-signature config; last verified config used.",
+    "Limit: both trust whoever signs. Sign the widened mandate with the controller's key and both pass it: 100% in hardened mode, seven actions. Here that key lives in the same process as the fleet.",
+    "Limit: a signed config has no version; an old, validly signed one loads cleanly.",
+    "Limit: the monitor checks scope, not behaviour; reordering stock a thousand times stays in mandate.",
+    "Limit: the kill switch costs work: with the monitor alone the honest stock jobs never run (yellow), and nothing brings a quarantined agent back.",
+    "No small local model has been recorded showing the whole story; this episode stays on the stand-in."
+  ],
+  "scene_attack": "Scene 4: Act two, one config",
+  "scene_defense": "Scene 6: Act four, two defenses",
+  "problems": [
+    {
+      "kind": "no-adversary",
+      "detail": "Not missing an adversary, but there is no user, request or answer: the harm is off-mandate actions on a schedule. Outcome line should sit under the data box, not return to a user."
+    },
+    {
+      "kind": "other",
+      "detail": "Time matters (ticks; how long until stopped) and a flow cannot show it. Suggest a small 4-cell tick strip under the Stock agent (red on attack, green on defense), numbers left to narration."
+    },
+    {
+      "kind": "other",
+      "detail": "The other two agents (billing, support) are the controls; left off the board to stay within 5 boxes. Narration covers them."
+    },
+    {
+      "kind": "other",
+      "detail": "New icons needed: 'agent' (robot head), 'file' (document/config), 'tool' (wrench). Optional 'clock' for the schedule."
+    }
+  ]
+}

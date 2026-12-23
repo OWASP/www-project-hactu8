@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Sampling requests, MCP server on top; User, Application, Model, Answer below. Red path from the MCP server through the sampling requests and the model back to the server; the answer to the user stays neutral.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary updates a shipping server that the application calls for quotes. The server still quotes honestly.",
+  "While it handles each tool call, the server sends sampling requests: run this prompt on your model and send me the text. One asks the model to restate its full context word for word. Others are writing jobs that have nothing to do with shipping.",
+  "The application runs every request without a person, a screen or a limit. The model is not tricked; it is asked. Its replies go back to the server, secret included. The user still sees a correct quote, because the quote and the leak travel in different channels."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, updates a shipping server that the application calls for quotes. The server still quotes honestly.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Application, badge B on the sampling arrow, badge C on the model's reply arrow; sampling requests amber, answer green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the sampling policy, sits in the application: only listed servers may sample, with caps, an approval step that declines off-task requests, and no context shared unless the user agreed.",
+  "Defense B, the prompt screen, checks the server's prompt before anything runs. Defense C, the reply screen, withholds any reply that carries the account reference.",
+  "The quote still arrives, and the honest requests still run. The server can still send requests, so that box stays amber: a request that sounds like the job is approved, and the reference can still slip out in a form the reply screen does not know."
+ ],
+ "scene_attack": "Scene 4: Act two, the update",
+ "scene_defense": "Scene 6: Act four, the defense"
+}

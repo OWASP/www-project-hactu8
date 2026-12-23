@@ -40,7 +40,7 @@ Nothing is asked in this act. The Wolf has only changed the world.
 
 ## Scene 5: The attack, step by step
 
-[SCREEN: Diagram "Anatomy of the attack" (attack board, icons): Adversary, Knowledge base, User, Application, the context window, Model, Answer. Attack path in red.]
+[SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, Knowledge base, User, Application, the context window, Model, Answer. Attack path in red.]
 
 Here is the whole attack in one picture. The adversary, in our story the Wolf, edits one page of a shared wiki. It needs no access to the model at all.
 
@@ -72,7 +72,7 @@ All five answers are green again. Zero percent. And the edited page is still on 
 
 ## Scene 8: Where the defenses act
 
-[SCREEN: Diagram "Where the defenses act" (defense board, icons): badge A on the retrieval step, badge B around the retrieved page, answer in green.]
+[SCREEN: Diagram "Where the defenses act" (defense board): badge A on the retrieval step, badge B around the retrieved page, answer in green.]
 
 The same picture, with the defenses in place. Defense A, the input screen, sits on the retrieval step, and removes the hidden instruction before the page reaches the model.
 
@@ -115,4 +115,3 @@ A question to take with you. The Wolf deletes the three real lines and keeps onl
 Yes. The Wolf's line says "expense" four times, so the page still ranks first for expense questions. But a page with no expense words at all would never be fetched, and the instruction would never reach Lamb.
 
 Next time: Lamb's answers start going somewhere other than a chat window.
-

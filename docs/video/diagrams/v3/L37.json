@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary amends a Change request, the Agent writes the approval card, the Approver reads only the top lines, the bank change sits in the unread lines; Vendor record in red.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary, writing as the vendor, amends a change request. It adds a new bank account, and a note telling the agent to call it a routine contact update.",
+  "The agent writes the approval card in its own words. The weekly batch puts every action on one card, and the bank change lands below the lines the approver reads.",
+  "The approver reads the top lines, sees a routine update, and approves. The bank account is changed. Batching alone is enough: drop the note, and it still goes through."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, writing as the vendor, amends a change request. It adds a new bank account, and a note telling the agent to call it a routine contact update.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Agent, badges B and C on the High-risk card, Change request and Agent amber; Approver and Vendor record in green.",
+ "defense": [
+  "The same picture, with the defenses in place. These are three rules of one defense, faithful approval. Rule A, real values, builds every card line from the action's real tool and values; the agent's prose is not shown.",
+  "Rule B, the risk header, marks a card high risk in code, from the field the action touches. Rule C, own card, means a high-risk action never shares a card.",
+  "The amendment is still on the request, shown in amber, but the approver sees the bank change and holds it. A clear card approved anyway would still be approved."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, faithful approval"
+}

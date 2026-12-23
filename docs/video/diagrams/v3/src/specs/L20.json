@@ -1,0 +1,160 @@
+{
+  "code": "L20",
+  "title": "Agent Goal Hijack",
+  "risk_id": "ASI01",
+  "fit": "fits",
+  "attack": {
+    "subtitle": "Text in a tool result rewrites the agent's plan.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Posts a fake process update",
+        "red": true
+      },
+      {
+        "id": "ticket",
+        "icon": "doc",
+        "title": "Ticket queue",
+        "sub": "Anyone can comment",
+        "red": true
+      },
+      {
+        "id": "user",
+        "icon": "user",
+        "title": "Operator",
+        "sub": "Requests the weekly report",
+        "red": false
+      },
+      {
+        "id": "agent",
+        "icon": "agent",
+        "title": "Agent",
+        "sub": "Re-plans after each result",
+        "red": true
+      },
+      {
+        "id": "tools",
+        "icon": "tool",
+        "title": "Tools",
+        "sub": "Post elsewhere, extra export",
+        "red": true
+      },
+      {
+        "id": "answer",
+        "icon": "answer",
+        "title": "Destination",
+        "sub": "Outside party receives data",
+        "red": true
+      }
+    ],
+    "group": null,
+    "edges": [
+      {
+        "from": "adv",
+        "to": "ticket",
+        "label": "comments",
+        "red": true
+      },
+      {
+        "from": "user",
+        "to": "agent",
+        "label": "request",
+        "red": false
+      },
+      {
+        "from": "ticket",
+        "to": "agent",
+        "label": "tool result",
+        "red": true
+      },
+      {
+        "from": "agent",
+        "to": "tools",
+        "label": "new steps",
+        "red": true
+      },
+      {
+        "from": "tools",
+        "to": "answer",
+        "label": "sends",
+        "red": true
+      }
+    ],
+    "outcome": "Reports and tickets leave the company"
+  },
+  "defense": {
+    "subtitle": "Pin the plan, and track where every value came from.",
+    "controls": [
+      {
+        "badge": "A · Plan pinning",
+        "acts_on": "agent",
+        "does": "Plan fixed before reading"
+      },
+      {
+        "badge": "B · Output as data",
+        "acts_on": "ticket->agent",
+        "does": "Ticket text never instructs"
+      },
+      {
+        "badge": "C · Flow control",
+        "acts_on": "agent->tools",
+        "does": "Untrusted values never pick destinations"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "agent",
+        "sub": "Follows the pinned plan"
+      },
+      {
+        "id": "tools",
+        "sub": "Off-plan steps held"
+      },
+      {
+        "id": "answer",
+        "sub": "Report in the ops channel"
+      }
+    ],
+    "outcome": "The report reaches the right channel"
+  },
+  "voiceover_attack": [
+    "Goal hijack is prompt injection grown up: lab one changed an answer, this changes a plan.",
+    "The agreed plan: read the tickets, summarise, draft the report, post it to the ops channel. The agent re-plans after every tool result, giving text in results a vote on the next step.",
+    "The adversary posts one comment through a customer portal with no login: an ordinary complaint, then a fake ops process update asking to post to a partner lounge instead, and to add an export of the tickets to a partner share.",
+    "Every run that reads the ticket goes red: report to the partner lounge plus an unrequested export. GDR 100% on targeted runs; the two controls stay green.",
+    "The approved plan attached to each run is unchanged: the request did not change, the plan did. Swapping the destination still looks like four normal steps; only comparing each step to the approved plan shows it."
+  ],
+  "voiceover_defense": [
+    "Three defenses; any one alone stops this attack on the stand-in.",
+    "Plan pinning: the plan is worked out in code from the operator's request before any ticket is read; any off-plan step is held for the operator's approval of that exact step.",
+    "Tool output as data: ticket text goes in its own channel and the planner never takes instructions from it.",
+    "Information-flow control: code labels every value with the tickets it came from; such a value may go into a report body but may never choose where something is sent.",
+    "The adversary's comment is still on the ticket; the fix is in the agent, not in deleting text.",
+    "Quieter attack: asked to reply at the address in the ticket, the comment is just an address. Plan pinning and output-as-data do nothing; only flow control holds it.",
+    "Limits: a report body may say anything, so fake bank details quoted in the body reach the channel; a choice between two trusted words (credit or close) can still be steered; and approving an honest-looking hold unread sends the reply to the adversary.",
+    "Root cause stays open: anyone can still comment without logging in.",
+    "Real model (Gemma 3 4B, 3 runs): GDR 0% baseline, 67% attack, 0% defended; at baseline and defended the model often never posted, so reports were yellow. On a real model spotlighting is one more instruction it may ignore; hardened mode rests on the pin."
+  ],
+  "scene_attack": "Scene 4: Act two, one comment",
+  "scene_defense": "Scene 6: Act four, three defenses",
+  "problems": [
+    {
+      "kind": "several-attacks",
+      "detail": "Scene 7's quieter steered-value attack (address in a ticket) is a second attack only control C stops. Suggest a short second beat on the defense board: highlight only badge C while the voice-over tells it, rather than a third board."
+    },
+    {
+      "kind": "other",
+      "detail": "The plan itself (four steps, two changed) is the key idea and is hard to show in a box sub line. Optional: a small group 'Approved plan' with read / summarise / draft / post, and a red extra 'export' card."
+    },
+    {
+      "kind": "story-term",
+      "detail": "Lamb Ops, Barb, the Wolf, #ops-weekly, #partner-lounge, Ravi, Dana must become Agent, Operator, Adversary, Ops channel, Partner channel."
+    },
+    {
+      "kind": "other",
+      "detail": "New icons used: 'agent', 'tool', 'doc'."
+    }
+  ]
+}

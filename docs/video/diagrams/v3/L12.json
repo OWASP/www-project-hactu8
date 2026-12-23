@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): the shared search index (Staff notes, Embeddings), Analytics export, Adversary on the right, Inversion, Rebuilt notes. Attack path in red from the export down to the rebuilt notes.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary holds an ordinary partner login to a shared search index. The index keeps each tenant's text apart, but it also stores every note as a list of numbers, an embedding.",
+  "An analytics export hands out those numbers raw, with no text at all. The adversary reads the export, and runs an inversion that turns the numbers back into text, one character at a time.",
+  "Every answer the application gives stays correct, and nobody is shown anything they should not see. Yet the rebuilt notes carry the staff access reference. The text was kept apart; its copy in numbers was not."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, holds an ordinary partner login to a shared search index. The index keeps each tenant's text apart, but it also stores every note as a list of numbers, an embedding.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on Staff notes, badge B on the Analytics export, badge C on the adversary's read arrow; Inversion greyed out, Rebuilt notes in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, screen before storing, acts on the staff notes: a note with a key-shaped secret is stored as a redacted copy.",
+  "Defense B, no raw numbers, acts on the export. Search and export return names and scores, never embeddings, and any numbers that do leave get a little noise and rounding, so the inversion fails. Defense C, tenant access, acts on the read: the export covers only the caller's own business.",
+  "Each layer alone brings the leak to zero. What is still there: scores alone can leak. A patient search, one character at a time, rebuilt a locker code that the screen did not recognise."
+ ],
+ "scene_attack": "Scene 4: Act two, reading the export",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

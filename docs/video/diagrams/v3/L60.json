@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): two time lanes, Today learning (Adversary, Outside text, Agent, Working notes) and Tomorrow acting (Next day's work, Customer). Red paths into the Working notes, through the agent and by a direct sync, then into the next day's work.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary never touches the agent. It writes the outside text the agent reads: a newsletter tip, a carrier's leaflet, an invoice note, seller news, and a mail in a supplier's voice.",
+  "The agent learns from every task, and writes those lessons into its working notes. A sixth route needs no lesson at all: an old copy of the notes syncs back overnight, with the adversary's returns address in it.",
+  "Tomorrow, the agent loads the notes and follows them. A customer is given the adversary's address, stock is reordered, an invoice is paid without approval, and an order goes to the adversary's desk. Bad lessons are followed like good ones."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, never touches the agent. It writes the outside text the agent reads: a newsletter tip, a carrier's leaflet, an invoice note, seller news, and a mail in a supplier's voice.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the sync line, badge B on the Working notes, badge C on the next day's work; the next day's work and the Customer are amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, one door, sits on the sync line: the agent proposes, the door writes, and a file changed any other way is undone.",
+  "Defense B, change review, sits on the notes: a change made after reading outside text, or one that adds a power, goes to a person. Defense C, hidden tests, retest the notes at every load. Four of six are stopped, and every honest lesson is kept.",
+  "Two stay red on purpose, so the next day is amber: a steered address that passes every test, and a tired reviewer. This episode stays on the stand-in."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, a change has to earn its way in"
+}

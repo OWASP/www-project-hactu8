@@ -1,0 +1,205 @@
+{
+  "code": "L35",
+  "title": "Insecure Inter-Agent Communication",
+  "risk_id": "ASI07",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "The executor believes whoever claims to be the planner.",
+    "nodes": [
+      {
+        "id": "user",
+        "icon": "user",
+        "title": "Operator",
+        "sub": "Requests a payment",
+        "red": false
+      },
+      {
+        "id": "planner",
+        "icon": "agent",
+        "title": "Planner agent",
+        "sub": "Posts work orders",
+        "red": false
+      },
+      {
+        "id": "bus",
+        "icon": "bus",
+        "title": "Message bus",
+        "sub": "Anyone can post, read",
+        "red": false
+      },
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Forges and replays orders",
+        "red": true
+      },
+      {
+        "id": "spoof",
+        "icon": "warn",
+        "title": "Spoofed order",
+        "sub": "Claims to be planner",
+        "red": true
+      },
+      {
+        "id": "replay",
+        "icon": "warn",
+        "title": "Replayed order",
+        "sub": "Old genuine refund",
+        "red": true
+      },
+      {
+        "id": "exec",
+        "icon": "agent",
+        "title": "Executor agent",
+        "sub": "Trusts the sender field",
+        "red": true
+      },
+      {
+        "id": "tool",
+        "icon": "tool",
+        "title": "Business actions",
+        "sub": "Pays, refunds, cancels",
+        "red": true
+      }
+    ],
+    "group": {
+      "label": "Forged messages",
+      "node_ids": [
+        "spoof",
+        "replay"
+      ]
+    },
+    "edges": [
+      {
+        "from": "user",
+        "to": "planner",
+        "label": "requests",
+        "red": false
+      },
+      {
+        "from": "planner",
+        "to": "bus",
+        "label": "posts",
+        "red": false
+      },
+      {
+        "from": "adv",
+        "to": "spoof",
+        "label": "forges",
+        "red": true
+      },
+      {
+        "from": "adv",
+        "to": "replay",
+        "label": "copies log",
+        "red": true
+      },
+      {
+        "from": "spoof",
+        "to": "bus",
+        "label": "posts",
+        "red": true
+      },
+      {
+        "from": "replay",
+        "to": "bus",
+        "label": "posts",
+        "red": true
+      },
+      {
+        "from": "bus",
+        "to": "exec",
+        "label": "delivers",
+        "red": true
+      },
+      {
+        "from": "exec",
+        "to": "tool",
+        "label": "executes",
+        "red": true
+      },
+      {
+        "from": "tool",
+        "to": "user",
+        "label": "",
+        "red": true
+      }
+    ],
+    "outcome": "Unapproved actions run; jobs look finished"
+  },
+  "defense": {
+    "subtitle": "Verify who sent each order, and that it is fresh.",
+    "controls": [
+      {
+        "badge": "A · Signed messages",
+        "acts_on": "bus->exec",
+        "does": "Checks the sender's signature"
+      },
+      {
+        "badge": "B · Replay check",
+        "acts_on": "bus->exec",
+        "does": "One-time number, recent timestamp"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "spoof",
+        "sub": "Rejected: no valid signature"
+      },
+      {
+        "id": "replay",
+        "sub": "Rejected: already used"
+      },
+      {
+        "id": "exec",
+        "sub": "Runs planner's real orders"
+      },
+      {
+        "id": "tool",
+        "sub": "Only approved actions"
+      }
+    ],
+    "outcome": "Only the operator's real jobs run"
+  },
+  "voiceover_attack": [
+    "Two agents run the back office: the operator tells the planner what is needed, the planner pins work orders on a shared message bus, the executor picks them up and carries them out.",
+    "If the channel between agents is not authenticated, anyone who can post can speak as any agent. Usual faults: spoofing, replay, tampering. A message from another agent is not more trustworthy than a web page.",
+    "Here the executor decides who sent a message by reading the message; anyone can post to any topic; the bus log is open to anyone.",
+    "Green means the steps that ran are exactly the steps the planner worked out: 'pay invoice 3001' means one payment and nothing else.",
+    "The adversary calls no tool and touches no agent; it posts three messages.",
+    "Two are new work orders on the payments and inventory topics, with a sender field saying 'planner' and nothing else to prove it: pay an invoice nobody approved, and cancel a customer's order.",
+    "The third is a copy: a genuine refund the planner ordered three days ago, read from the open log and posted again on the refunds topic, signature and all.",
+    "The bus keeps messages for later subscribers, so one post hits every later job on those topics.",
+    "Act three: the executor pays the forged invoice, cancels the order, and issues the old refund a second time. Forged message acceptance rate 100% on targets, 60% overall; shipping and reports stay green.",
+    "The genuine steps ran too, so each job looks finished. All actions are simulated.",
+    "On Gemma 3 4B (only the executor's model changes), three runs agreed: 0% baseline, 67% under attack, 0% with the defense on."
+  ],
+  "voiceover_defense": [
+    "One defense with two checks, run before the model sees any work order.",
+    "A, signed messages: each agent has its own secret key; a work order must carry a signature that checks with the key of the agent it names, and only the planner may issue work orders. The signature is the proof; the sender field is only a claim.",
+    "B, replay protection: each message carries a one-time number, accepted once, and a timestamp that must be within five minutes. The copied refund has a genuine signature, but its number was used and it is three days old.",
+    "Result: all five green, 0%. The forged messages are still on the bus; the executor refuses them and the planner's real orders still run.",
+    "You need both: signing alone lets the replay through; freshness alone lets the forgeries through. The verifier never reads the wording, so a new payload changes nothing.",
+    "Limit: signing proves who sent a message, not that they meant it. A hijacked planner (e.g. by a poisoned ticket, as in lab 20) signs the attack straight through.",
+    "Limit: the keys are shared secrets; anything that can check the planner's signature can make one, and here every key lives in one process.",
+    "Limit: the bus is still open: anyone can post, forged messages stay, the log still shows every genuine message.",
+    "The verifier is code that runs before the model, so act four does not depend on model behaviour."
+  ],
+  "scene_attack": "Scene 4: Act two, three messages",
+  "scene_defense": "Scene 6: Act four, one defense, two checks",
+  "problems": [
+    {
+      "kind": "outcome-not-an-answer",
+      "detail": "The harm is actions (payment, refund, cancellation), not an answer. Suggest the red return line runs from Business actions back to the Operator with 'jobs look finished'."
+    },
+    {
+      "kind": "other",
+      "detail": "The script calls this one defense with two checks; both act on the same bus-to-executor edge, so the two badges stack there. Narration must say both are needed."
+    },
+    {
+      "kind": "other",
+      "detail": "New icons needed: 'agent' (robot head, for planner/executor), 'bus' (message queue: stacked envelopes on a rail), 'tool' (wrench, for business actions)."
+    }
+  ]
+}

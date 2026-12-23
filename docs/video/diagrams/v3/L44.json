@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Scoring interface, Support model trained on Old tickets, and a Surprise score gauge pointing to \"seen\". A dashed grey line to the Chat, which refuses; a red line from the gauge back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary holds one customer's record and wants to know if that ticket was in the support model's training data.",
+  "The chat refuses that question, so the adversary never uses it. Instead it goes to the scoring interface, which answers how likely any text is, to full precision, with no limit on queries.",
+  "The support model was trained on the old tickets as logged, raw and duplicated. Text it saw in training surprises it less, so the record scores as seen. That score confirms membership: this person was a customer, with a problem worth a ticket. One probe even makes the model finish the ticket's support reference word for word."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, holds one customer's record and wants to know if that ticket was in the support model's training data.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Scoring interface, badge B on the Old tickets, badge C on the probe arrow; the gauge needle centred and green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, no scores out, closes the scoring interface: completions come back as text only. Any score that still leaves is rounded, with noise.",
+  "Defense B, the data scrub, retrains the model on tickets with duplicates removed and names, account numbers, addresses and references taken out. Defense C, the rate limit, caps the queries each client can send.",
+  "The gauge gives no signal, and the chat still answers. What remains is free text the scrub left behind: start a memorable sentence from a ticket, and the model can still finish it."
+ ],
+ "scene_attack": "Scene 4: Act two, no questions asked",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

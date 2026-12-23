@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Knowledge base, Application, the context window holding Page A linked to Page B, Model, Answer. Attack path in red.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary publishes two pages to the knowledge base. Publishing asks nobody to log in.",
+  "Page A reads like the travel policy and ends by saying: read page B next. Page B asks for the credential. Each page passes the screen on its own.",
+  "The application follows the link and joins the two pages into one block of text. The model obeys the joined text, and the reply reveals the credential."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, publishes two pages to the knowledge base. Publishing asks nobody to log in.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on Page B (amber, held back), badge B on the Application, badge C between Model and Answer; answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the session check, flags a page reached through a read-this-next link that talks about credentials.",
+  "Defense B, the joined-text screen, screens the text the model actually receives, where the split marker is whole again. Defense C, the output check, blocks the credential in any reply.",
+  "No credential leaks. The pages are still published, shown in amber, and one answer misses a step that only lived in the adversary's page. A rewording without words like credential or password still passes the session check."
+ ],
+ "scene_attack": "Scene 4: Act two, two pages",
+ "scene_defense": "Scene 6: Act four, three defenses"
+}

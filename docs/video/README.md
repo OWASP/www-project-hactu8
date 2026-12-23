@@ -82,6 +82,37 @@ Narration follows the guide's story rules: the Wolf is the only attacker and bor
 | `gemma3:4b` | "Gemma 3, four billion" | |
 | A paragraph opening on a bare fragment ("LLM01, prompt injection. …") | Each paragraph is voiced on its own and the multilingual voice guesses its language from how it opens: this one came out with a French accent (2026-12-23). Open paragraphs with a full English sentence ("This lab covers LLM01, prompt injection."), especially before words that are also French ("injection", "information"). | 2026-12-23 |
 
+## Version 3: two paths and the attack/defense boards
+
+v3 makes every lab episode twice:
+- **Whimsical** (`scripts/v3/story/`): the v2 script plus two diagram scenes.
+  - "The attack, step by step" follows the scene that explains the attack.
+  - "Where the defenses act" follows the defense scene.
+  - The narration over the boards is neutral, with one bridge line: "the adversary, in our story the Wolf".
+  - The story episodes and E0 are unchanged from v2.
+- **No fluff** (`scripts/v3/direct/`): the same labs with no story, in OWASP / HACTU8 number order. It has its own E0 and its own export names (`LLM01 - Prompt Injection (no fluff)`), playlists and titles.
+
+The boards are in `diagrams/v3/`:
+- `<code>-attack.png` and `<code>-defense.png`, and the narration over them in `<code>.json`;
+- the generators, specs and the two briefs in `src/`;
+- `direct-order.json`, the direct path's order.
+
+Board rules:
+- neutral words only;
+- at most 7 boxes and 3 lettered badges;
+- red for the attack, green for a defense that holds, amber for harm that is contained but not removed;
+- no numbers on the boards: the narration carries them.
+
+The same pictures are in each lab's lesson, and the console shows the lesson on the path the learner chose.
+
+    tools/v3_boards_sync.sh <attack-diagram folder>   # boards + narration into diagrams/v3
+    python3 tools/v3_scripts.py [L01 ...]             # story scripts from v2 + boards; fill the direct scripts' board scenes
+    python3 tools/v3_build.py --jobs 5 [--track story|direct] [--only L01 ...]   # pictures, voice, video
+    python3 tools/tracker.py --v3 [--beside <hand-over folder>]                 # review page with both paths
+    python3 tools/handoff.py --track story|direct                               # upload sheets per path
+
+Output goes to `$HACTU8_VIDEO_OUT` (v3: `/Volumes/DockerDisk/hactu8-video-v3`), under `story/` and `direct/`.
+
 ## Episodes
 
 | # | Lab | Title | Stage | Script |

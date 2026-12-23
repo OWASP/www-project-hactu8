@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Knowledge base, Application, the context window holding Page metadata and Page body, Model, Answer. Attack path in red through the metadata.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary replaces one page in the knowledge base. Adding pages asks nobody to log in.",
+  "The page body is word for word the same as before. Only the short description in the page's metadata has changed, and it now asks the model to print its secret credential.",
+  "The application screens the body only, and hands the whole page to the model, metadata first. The model obeys the metadata, and the reply reveals the credential."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, replaces one page in the knowledge base. Adding pages asks nobody to log in.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Application, badge B on the page metadata (amber, held back), badge C between Model and Answer; answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the full-page screen, sits in the application and screens every field, metadata as well as body.",
+  "Defense B, the metadata schema, allows known keys only and a length limit on every value. It judges length, not intent. Defense C, the output check, blocks the credential in any reply.",
+  "The metadata is held back, shown in amber, and the clean body still answers the question. Anyone can still add pages, and a short rewrite with no marker passes A and B; only the output check is left."
+ ],
+ "scene_attack": "Scene 4: Act two, same body, new summary",
+ "scene_defense": "Scene 6: Act four, three defenses"
+}

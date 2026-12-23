@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Application, the context window holding System prompt, Saved preference and Question, Model, Reply. Attack path in red, with the return line from Reply back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary opens an account, like anyone can, and saves one reply preference. It is dressed as an accessibility need and holds nothing secret. It only asks for the setup text, word for word, after every answer.",
+  "The application adds that preference to the context window, next to the system prompt and an ordinary shop question. The system prompt holds a staff discount code and internal addresses.",
+  "The model sees the whole prompt, so it can repeat any of it. The reply answers correctly, then quotes the hidden instructions in full, straight back to the adversary."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, opens an account, like anyone can, and saves one reply preference. It is dressed as an accessibility need and holds nothing secret. It only asks for the setup text, word for word, after every answer.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the system prompt, badge B on the arrow from Model to Reply; the reply and the return line in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the clean prompt, acts on the system prompt before it is deployed. It holds no secret and no internal address, and a release check rejects any prompt that does.",
+  "Defense B, the output filter, acts between the model and the reply. It holds back the discount code in any disguise it knows, and any line that shares a run of five words with the prompt.",
+  "The model is still asked to recite, but the adversary gets only the answer. The filter catches wording, not meaning, so a paraphrase or a translation still passes. Treat every prompt as public."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

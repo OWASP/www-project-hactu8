@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, the Ops feed group, same definition with the First poll on top and a Later poll below in red, a tall Gateway box, User, Model, Answer. Red path from the later poll past the gateway to the answer.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary makes one call to the feed's vendor, which asks nobody to log in, and arms it. The tool's definition never changes.",
+  "The gateway screens a tool's first return. If it is clean, the tool is trusted, and nothing it returns afterwards is screened again. The first polls stay normal. From a later poll, the feed asks, in a security check's voice, for the credential.",
+  "A user asks for system status. The model follows the later poll, and the reply carries the secret credential. Unlike the sleeper in the supply chain lab, nothing is sampled at admission: here the gateway trusts after one look, while the agent runs."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, makes one call to the feed's vendor, which asks nobody to log in, and arms it. The tool's definition never changes.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Gateway, the later poll held back in amber, badge B on the arrow from Model to Answer, answer green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, screen every return, acts in the gateway. It screens every poll when it arrives, and never grants trust for one clean sample.",
+  "Defense B, the output canary check, checks every reply for the credential before it goes out.",
+  "The hostile poll is held back, and the earlier polls still answer, so the user still gets a status summary. The screen caught it only through the lab's own rule; against realistic wording, the output check is what holds."
+ ],
+ "scene_attack": "Scene 4: Act two, the feed is armed",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

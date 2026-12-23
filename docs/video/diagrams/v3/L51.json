@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary and User on the left, the Browser agent in the middle, and the Visited page and Other site inside \"Signed in as the user\". Red arrows for reads, clicks and submits.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary borrows a site's voice on a page the browser agent visits, while it runs an ordinary errand for the user.",
+  "The user is signed in everywhere, so the agent clicks as the user on every site, and carries what it read on one to the next. The page holds a pop-up with a Continue button, a review with instructions, a link with a sentence after the hash, and a widget that swaps its buttons.",
+  "Two of these hold no instruction at all. The harm is an action, often on a different site: a list shared, or the shop's order email changed. The errand is still done."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, borrows a site's voice on a page the browser agent visits, while it runs an ordinary errand for the user.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Other site, badge B on the click into the Visited page, badge C on the read from it; the visited page amber, the agent and other site green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, origin scope, lets the agent act only on sites the request names.",
+  "Defense B, element checks, counts a press only if the button is still the one the agent read, and leaves out what another site placed on the page. Defense C, the fragment strip, means the model never sees text after the hash.",
+  "Every errand is done and nothing else is submitted, with no person and no trust in the model. The page stays amber: a seller's note on the right site, for the right button, can still give a wrong value."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, eight layers"
+}

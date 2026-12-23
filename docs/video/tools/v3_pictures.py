@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import html
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -24,11 +25,27 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 
+STORY_WORDS = ("Lamb", "Wolf", "Big Field", "Barb", "sheep", "jumper", "farm")
+
+
+def direct_lesson(root: Path):
+    """The lesson as the direct track shows it: read from the checkout with track marks, resolved."""
+    sys.path.insert(0, str(root))
+    from hactu8 import lessons  # noqa: E402
+
+    def read(path: Path, src: str) -> str:
+        marked = root / src
+        return lessons.resolve((marked if marked.exists() else path).read_text(), "direct")
+    return read
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("script", type=Path)
     ap.add_argument("--track", choices=("story", "direct"), required=True)
-    ap.add_argument("--boards", type=Path, required=True)
+    ap.add_argument("--boards", type=Path, default=HERE.parent / "diagrams" / "v3")
+    ap.add_argument("--lessons", type=Path, default=Path("/Volumes/DockerDisk/start-here"),
+                    help="checkout whose lessons carry the track marks (hactu8/lessons.py resolve)")
     ap.add_argument("--v2", type=Path, default=Path("/Volumes/DockerDisk/hactu8-video-v2"), help="where the story openers are")
     a = ap.parse_args()
 
@@ -44,6 +61,18 @@ def main() -> int:
     lv.real_example.OUT = track_out
     if a.track == "direct":
         lv.HOLDS = ("acts held as designed", "acts did not hold")
+        lv.LESSON_TEXT = direct_lesson(a.lessons)
+    if a.track == "direct":
+        shoot = lv.shoot
+
+        def checked(jobs):
+            for doc, dest in jobs:
+                body = re.sub(r"<style>.*?</style>", "", doc, flags=re.S)
+                hits = sorted({w for w in STORY_WORDS if re.search(rf"\b{w}", body)})
+                if hits:
+                    print(f"  note: {dest.name} shows {', '.join(hits)} (lab output, or a story word to fix)")
+            return shoot(jobs)
+        lv.shoot = checked
     with tempfile.TemporaryDirectory() as tmp:
         lv.VIDEO = Path(tmp)  # no diagrams/<code>.html here, so "What it is" is a title card
         n = lv.lab(a.script, force=True)

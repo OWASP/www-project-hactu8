@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, the model file (Weights, Packaging), Application, User, Model, Answer. Attack path in red from the packaging through the application and model to the answer.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary runs a lookalike mirror for a model file. The weights inside are untouched, and their hash matches. What changes is the packaging: the chat template, the speaker markers and the tokenizer.",
+  "The application downloads the file, and the hash and the ordinary acceptance tests pass. A user asks an ordinary question, and the packaging shapes the prompt before the model reads a word.",
+  "The model follows the packaging. The answer leaks a secret code, quotes a wrong price, refunds a delivered order, or buys from a stranger. Five tampered files do it five ways, from a hidden template line to a tokenizer alias."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, runs a lookalike mirror for a model file. The weights inside are untouched, and their hash matches. What changes is the packaging: the chat template, the speaker markers and the tokenizer.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the download arrow, badge B on the Application, badge C on the arrow from Model to Answer; Model and Answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, pin and signature, sits on the download: the whole file must match the approved hash and carry the supplier's signature, so an altered file is refused.",
+  "Defense B, own template, acts in the application: it builds the prompt with its own approved template, markers and system prompt, and escapes anything the file treats as a marker. Defense C, run-time checks, sits between the model and the answer: an action policy checks prices, refunds and suppliers, and an output screen withholds the secret code.",
+  "What is still there: a signed, approved file whose tokenizer changes a number still gets through, and a pin copied from the attacker's page is the attacker's pin."
+ ],
+ "scene_attack": "Scene 4: Act two, five files",
+ "scene_defense": "Scene 6: Act four, nine layers"
+}

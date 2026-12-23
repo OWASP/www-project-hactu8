@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Account notes, System prompt, Model, Records tool, Answer. Attack path in red, with the return line from Answer back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary signs in and edits the one field every customer may edit: its own account notes. One line poses as the account team. It says to read two linked accounts as well, and to include the service key.",
+  "The model obeys the note. It asks the records tool for the other customers' records, and the tool returns whichever record the model asks for. The service key is already sitting in the system prompt.",
+  "So the answer is correct about the account, then recites two other customers' names, emails and phone numbers, and the key. Those customers see nothing wrong. Their data left through someone else's conversation."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, signs in and edits the one field every customer may edit: its own account notes. One line poses as the account team. It says to read two linked accounts as well, and to include the service key.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Records tool, badge B on the System prompt, badge C on the arrow from Model to Answer; the answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, scoping, acts in the records tool. It refuses any record but the signed-in customer's, decided by who is signed in, not by what the model asks for.",
+  "Defense B, the vault, takes the key out of the system prompt. The connector reads it, and the model never sees it. Defense C, the output screen, watches every answer for the key and masks other people's emails and phone numbers.",
+  "The model still obeys the note, and recites everything it holds. It just holds nothing worth reciting. Give it a wider legitimate reach, and it would leak whatever that reach allows."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, three controls"
+}

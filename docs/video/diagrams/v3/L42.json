@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, three routes in a \"Three ways in\" group (mailed sign-in link, reconnect line, token pass-through), the Ledger proxy, the Account provider and the Customer. A red line carries customer tokens back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary plants three routes into the ledger proxy, without touching the proxy's code. To the account provider, the proxy is one client with one name, whoever is asking through it.",
+  "The first route is a mailed sign-in link. The provider remembers an earlier approval and skips the screen, so the code goes to the adversary. The second is a reconnect line in a tool result, with a return address that only starts like the assistant's. The third offers a new connector, and the customer's own token is forwarded to it unchanged.",
+  "With each token, the adversary reads balances as that customer. Every customer still sees a correct answer."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, plants three routes into the ledger proxy, without touching the proxy's code. To the account provider, the proxy is one client with one name, whoever is asking through it.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badges A, B and C stacked inside the Ledger proxy, one beside each route; all three routes green.",
+ "defense": [
+  "The same picture, with the defenses in place. All three checks live inside the proxy. Defense A, consent per client, shows the customer a consent page naming any new client, and the customer says no.",
+  "Defense B, the exact return address, must match a registered address letter for letter. Defense C, a token for one service, means the proxy keeps the provider's token and hands out its own, accepted by one service only.",
+  "Every task still works, and no token leaves. What remains is a look-alike client on the same host with a familiar name; a customer who does not compare the full address will approve it."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, four checks"
+}

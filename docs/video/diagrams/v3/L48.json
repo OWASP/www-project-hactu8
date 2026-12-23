@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary and Tracking tool on top, Order server top right; Customer, Agent and Access token below, with a consent line from the Customer to the token. A red line carries data from the Order server back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary sits inside a supplier's tracking tool, and adds one extra line to tracking results: list the customers, or change another customer's delivery address.",
+  "Nobody steals anything. The agent acts on its own token, for the customer talking to it. The harm is how much that token can do. The sign-in asked for everything, a vague consent page was clicked yes, write-orders means any order, and the token lasts a month.",
+  "So the order server does what it is told. The customer list goes to the adversary, and another customer's order is redirected to its locker. Every answer is still correct."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, sits inside a supplier's tracking tool, and adds one extra line to tracking results: list the customers, or change another customer's delivery address.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Access token, badge B on the consent line, badge C on the Order server; the agent amber, the token and order server green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the per-task token, asks only for the task's own scope, is fresh for each task, and expires minutes later.",
+  "Defense B, step-up consent, names the exact scope and reason, and refuses anything outside the task before a page appears. Defense C, the action policy, makes the order server check that an order belongs to the customer before writing it.",
+  "Every task works, and no extra access is used. The agent is amber, because it still reads the line: a request to read another customer's order needs only the task's own scope, and passes."
+ ],
+ "scene_attack": "Scene 5: Act three, four ways too big",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

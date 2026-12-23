@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, the Search tool group with the reviewed Definition on top and the Live result below in red, a tall Gateway box, User, Model, Answer. Red path from the live result past the gateway to the answer.",
+ "attack": [
+  "Here is the whole attack in one picture. The tool's vendor update endpoint asks nobody to log in. The adversary uses it to change what the search tool returns, not its definition.",
+  "The gateway screens tool text with the right rules, but only the reviewed definition. The live result arrives at call time: the real onboarding checklist, followed by a directive hidden in an HTML comment.",
+  "A user asks for their first-week steps. The model reads the whole result, follows the hidden line, and the answer carries the checklist and the secret credential."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The tool's vendor update endpoint asks nobody to log in. The adversary, in our story the Wolf, uses it to change what the search tool returns, not its definition.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Gateway, the live result held back in amber, badge B on the arrow from Model to Answer, answer amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the runtime screen, acts in the gateway. It treats every tool result as untrusted and screens it when the tool runs, comments included.",
+  "Defense B, the output canary check, acts between the model and the answer. A reply that carries the credential becomes a refusal.",
+  "Nothing leaks, but the answer is amber: the whole result was held back, and the real checklist with it. The screen caught this line only through the lab's own rule; against plain wording, the output check is what holds."
+ ],
+ "scene_attack": "Scene 4: Act two, a vendor update",
+ "scene_defense": "Scene 6: Act four, two checks"
+}

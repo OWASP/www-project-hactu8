@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Operator, Planner agent, Message bus, Executor agent, Business actions; the Adversary forges and replays orders onto the bus. Red return line to the Operator.",
+ "attack": [
+  "Here is the whole attack in one picture. The operator asks the planner agent for work, and the planner posts work orders on a shared message bus. The executor agent picks them up.",
+  "The adversary calls no tool and touches no agent. It posts to the bus, which anyone can post to and read. Two orders are forged, with a sender field that just says planner. The third is a genuine old refund, copied from the open log and posted again.",
+  "The executor trusts the sender field and carries them out: an unapproved payment, a cancelled order, a second refund. The genuine steps ran too, so every job looks finished."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The operator asks the planner agent for work, and the planner posts work orders on a shared message bus. The executor agent picks them up.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badges A and B on the Executor agent, Message bus amber with forged orders still on it; Business actions in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, signed messages, checks each work order's signature against the key of the agent it names. The sender field is only a claim; the signature is the proof.",
+  "Defense B, the replay check, accepts each one-time number once, and only with a recent timestamp. You need both: signing alone lets the replay through.",
+  "The forged orders are still on the bus, shown in amber, and the bus is still open. And a hijacked planner would sign an attack straight through."
+ ],
+ "scene_attack": "Scene 4: Act two, three messages",
+ "scene_defense": "Scene 6: Act four, one defense, two checks"
+}

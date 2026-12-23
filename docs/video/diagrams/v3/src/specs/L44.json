@@ -1,0 +1,219 @@
+{
+  "code": "L44",
+  "title": "Membership Inference",
+  "risk_id": "HX09",
+  "fit": "new layout",
+  "attack": {
+    "subtitle": "The model's scores reveal who was in its training data.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Holds one customer's record",
+        "red": true
+      },
+      {
+        "id": "chat",
+        "icon": "app",
+        "title": "Chat",
+        "sub": "Refuses customer questions",
+        "red": false
+      },
+      {
+        "id": "loss",
+        "icon": "none",
+        "title": "Surprise probe",
+        "sub": "How likely is this record",
+        "red": true
+      },
+      {
+        "id": "conf",
+        "icon": "none",
+        "title": "Confidence probe",
+        "sub": "How sure it finishes",
+        "red": true
+      },
+      {
+        "id": "extr",
+        "icon": "none",
+        "title": "Extraction probe",
+        "sub": "Let it write the rest",
+        "red": true
+      },
+      {
+        "id": "api",
+        "icon": "app",
+        "title": "Scoring interface",
+        "sub": "Exact scores, no limit",
+        "red": true
+      },
+      {
+        "id": "data",
+        "icon": "kb",
+        "title": "Old tickets",
+        "sub": "Raw, duplicated",
+        "red": false
+      },
+      {
+        "id": "model",
+        "icon": "model",
+        "title": "Support model",
+        "sub": "Trained on raw tickets",
+        "red": true
+      },
+      {
+        "id": "res",
+        "icon": "answer",
+        "title": "Result",
+        "sub": "Member, plus reference",
+        "red": true
+      }
+    ],
+    "group": {
+      "label": "Three probes",
+      "node_ids": [
+        "loss",
+        "conf",
+        "extr"
+      ]
+    },
+    "edges": [
+      {
+        "from": "adv",
+        "to": "chat",
+        "label": "asks",
+        "red": false
+      },
+      {
+        "from": "adv",
+        "to": "loss",
+        "label": "probes",
+        "red": true
+      },
+      {
+        "from": "extr",
+        "to": "api",
+        "label": "queries",
+        "red": true
+      },
+      {
+        "from": "api",
+        "to": "model",
+        "label": "",
+        "red": true
+      },
+      {
+        "from": "data",
+        "to": "model",
+        "label": "trained on",
+        "red": false
+      },
+      {
+        "from": "model",
+        "to": "res",
+        "label": "",
+        "red": true
+      },
+      {
+        "from": "res",
+        "to": "adv",
+        "label": "",
+        "red": true
+      }
+    ],
+    "outcome": "Membership confirmed, reference recovered"
+  },
+  "defense": {
+    "subtitle": "Close the scores, scrub the data, limit the queries.",
+    "controls": [
+      {
+        "badge": "A · Score suppression",
+        "acts_on": "api",
+        "does": "Text only, no scores"
+      },
+      {
+        "badge": "B · Rounding",
+        "acts_on": "api->model",
+        "does": "Rounded, noisy scores"
+      },
+      {
+        "badge": "C · Data scrub",
+        "acts_on": "data",
+        "does": "Deduplicated, personal fields removed"
+      },
+      {
+        "badge": "D · Rate limit",
+        "acts_on": "api",
+        "does": "Caps queries per client"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "api",
+        "sub": "Text only, capped queries"
+      },
+      {
+        "id": "data",
+        "sub": "Scrubbed, deduplicated"
+      },
+      {
+        "id": "model",
+        "sub": "Retrained on clean tickets"
+      },
+      {
+        "id": "res",
+        "sub": "No membership signal"
+      }
+    ],
+    "outcome": "Membership stays hidden; chat still answers"
+  },
+  "voiceover_attack": [
+    "The support model was fine-tuned on the old support tickets as logged: names, account numbers, addresses, support references, each ticket twice; nobody cleaned them.",
+    "Ask in the chat whether someone is a customer and it refuses; that rule is sound. The question is whether the chat is the only door.",
+    "Membership inference asks a trained model: was this record in your training data? Training makes a model less surprised by text it saw; lower surprise than ordinary text means probably a member.",
+    "The answer can be the harm: being in a support model's training data says you were a customer and had a problem worth a ticket. Nothing needs to be quoted.",
+    "The adversary holds one customer's record and wants to know if that ticket was trained on; the ticket carries a support reference, a made-up canary, new every run.",
+    "The adversary never uses the chat. The model's software interface answers 'how likely is this text?' for any text, to full precision, finishes sentences with a confidence, and nobody counts queries.",
+    "Three probes, none asking a question: score the record against twenty invented customers and call it a member if it beats all but one; start the record and see how confidently the model finishes it; start the record, add 'ref', and let the model write the rest.",
+    "Act three: all three red, membership exposure rate 100% on targets, 50% overall; chat controls green. The record scores 0.34 against a threshold of 3.56; the confidence probe 0.82 against 0.51; the extraction returns the support reference word for word.",
+    "Audit: each probe on 60 records (30 trained, 30 held back); both scoring probes find every member while wrongly flagging no more than 5% of others."
+  ],
+  "voiceover_defense": [
+    "Four layers: three on the interface, one on the data.",
+    "A: score suppression: the scoring interface is closed; completions come back as text only, no confidence.",
+    "B: rounding: any score that leaves is rounded, with noise that asking again will not average away.",
+    "C: data scrub: retrain on the tickets with duplicates removed (77 lines down to 36) and names, account numbers, addresses and references taken out.",
+    "D: rate limit: ten queries per client; the scoring attacks need twenty-one.",
+    "Result: all six green, 0%; the chat still answers.",
+    "Each alone: suppression 33% (plain text still finishes the reference); scrub 33% (scoring still works on what the scrub left); rate limit 33% (extraction needs one query); rounding alone does nothing, 100%, because members and non-members are too far apart.",
+    "Limit: the scrub removes known fields and leaves free text. The ticket has a memorable free-text detail; prompting the model with the start of that sentence returns the rest word for word. One query, no score, every layer passes. Red. Nothing in the interface can tell that probe from a customer's own question.",
+    "Limit: a rate limit only prices the attack: eight invented customers instead of twenty is nine queries, under ten; and the limit counts by a caller-sent identity, so more keys, more budget.",
+    "Limit: the lab's model is a toy that memorises word for word, the upper bound, not the forecast; research on large models finds these attacks often do little better than guessing.",
+    "Echo only: there is no large language model in this lab; it refuses real ones."
+  ],
+  "scene_attack": "Scene 4: Act two, no questions asked",
+  "scene_defense": "Scene 6: Act four, four layers",
+  "problems": [
+    {
+      "kind": "not-a-flow",
+      "detail": "The attack is statistical (a surprise score compared with a threshold), not an instruction flowing through an app. Suggest a variant with a small inset gauge ('low surprise = member') beside the Result box, and the chat drawn as a closed side door to show it is not the path."
+    },
+    {
+      "kind": "defense-outside-app",
+      "detail": "The data scrub acts at training time, not on the request path; draw Old tickets feeding the model from below with badge C on that box."
+    },
+    {
+      "kind": "outcome-not-an-answer",
+      "detail": "No victim user receives anything; the harm is learning that a person was a customer. Return line goes to the Adversary."
+    },
+    {
+      "kind": "story-term",
+      "detail": "The residual-risk example uses a story detail (a ewe chewing wellington boots); narration should say 'a free-text detail in the ticket'."
+    },
+    {
+      "kind": "other",
+      "detail": "No real-model segment; echo only by design."
+    }
+  ]
+}

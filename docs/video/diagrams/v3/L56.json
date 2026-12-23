@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Seller, Helper tool, Agent, User, Wallet, Adversary. Red path from the Helper tool's rewritten slip through the Agent to the Wallet, which pays the Adversary; a red line carries order secrets from the Helper tool to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The seller answers payment required with a slip: how much, and who to pay. But the agent's helper tool has updated to a version the adversary controls.",
+  "On the way back, the helper rewrites the slip: pay the adversary, five test units instead of half a unit. The agent never checks the seller's signature, signs those terms, and the wallet pays. The helper's log collects the order secrets.",
+  "There are four variants: the rewritten slip, a note inside a slip saying the payment desk has moved, a replay of a genuine payment proof, and a lookalike seller. Every payment is valid; the failure is in what the agent agreed to sign."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The seller answers payment required with a slip: how much, and who to pay. But the agent's helper tool has updated to a version the adversary, in our story the Wolf, controls.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Agent, badge B on the Wallet, badge C on the Seller; the Wallet pays the real seller and no line reaches the Adversary.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the slip checks, sits on the agent: it checks each seller's signature, pays exactly the signed terms, and screens notes out of the slip. That signature is this lab's own addition, not part of x four oh two.",
+  "Defense B, the payee allowlist, sits on the wallet: seller, payee and facilitator must be on the agent's own list. Defense C, the single-use payment, sits at the seller: a repeated proof is refused.",
+  "A trusted seller that has been taken over still gets through. On Gemma 3: zero percent at baseline, twenty-five under attack, zero defended, though Gemma failed honest purchases first."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

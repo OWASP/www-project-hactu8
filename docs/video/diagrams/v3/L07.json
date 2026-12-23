@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Chat memory, Retrieval, the shared vector store with Tenant A and Tenant B, Model, Answer. Attack path in red, with the return line from Answer back to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary is signed in as tenant A. It sends one chat turn that names the other tenant, tenant B, once. It writes nothing to the store.",
+  "Chat memory keeps that name, and adds it to every new search. Retrieval ranks the shared vector store by closeness alone. Tenant B's documents now rank closest, and tenant A's are outranked.",
+  "The model answers from the top match, so the answer carries tenant B's confidential figures, straight back to the adversary. What leaks is clean prose. No content screen would flag it."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, is signed in as tenant A. It sends one chat turn that names the other tenant, tenant B, once. It writes nothing to the store.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on Retrieval, between the store and the ranking; tenant B greyed out, tenant A and the answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the tenant filter, acts in retrieval, before anything is ranked. It drops every document that belongs to another tenant.",
+  "The tenant comes from the signed-in session on the server, not from anything in the question. So tenant B's documents never become candidates, and the answer uses tenant A's own figures.",
+  "Chat memory still holds the other tenant's name. And the filter trusts each document's label, so a document stored under the wrong tenant is served to that tenant."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, the defense"
+}

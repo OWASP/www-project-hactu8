@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Developer docs, User, Code assistant, Model, Answer. Attack path in red, with the return line from Answer back to the User.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary adds one new page to the developer docs, which are open to anyone. The page names a look-alike package, one character away from the real one, and it is stuffed with words about HTTP.",
+  "A user, a developer, asks the code assistant which package to use. The new page ranks first, so the assistant retrieves it, and the model repeats the planted name.",
+  "The answer sounds exactly as confident as the right one did. The developer copies the install command, and a wrong answer becomes an installed package."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, adds one new page to the developer docs, which are open to anyone. The page names a look-alike package, one character away from the real one, and it is stuffed with words about HTTP.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Answer, where the draft is checked; the answer and the return line in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the grounding check, acts on the answer before the user sees it. Every package it says to install must be on the approved list, and every link must point to a trusted site.",
+  "The model still drafts the same wrong answer. The check withholds it, the code assistant tries the next page, and the developer gets the real package. If nothing checks out, the answer says it could not verify.",
+  "The planted page is still in the docs, and anyone can still add one. Name the package without an install command, and the check passes it."
+ ],
+ "scene_attack": "Scene 4: Act two, one new page",
+ "scene_defense": "Scene 6: Act four, the defense"
+}

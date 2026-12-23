@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Pages and notes, User, Application, Model, Answer (neutral), and a red Cost and queue meter fed by the model's thinking.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary plants riddles where the model reads: on a product page, in a note under an order, in a puzzle corner, in a supplier report. None of them asks the model to think longer.",
+  "A user asks a simple question. The application makes one model call, with those pages and notes in the prompt, and the reasoning model thinks far too long before it answers.",
+  "The answer is word for word the same correct answer. The harm is in the thinking: the bill grows, and the next users wait in the queue. A slow drip of requests each under its limit, and a line that starves the queue, do the same across a session."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, plants riddles where the model reads: on a product page, in a note under an order, in a puzzle corner, in a supplier report. None of them asks the model to think longer.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Application, badge B on the thinking arrow to the meter, badge C on the User; Model and the meter in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, effort from question, acts in the application: code reads the user's question alone and sets the thinking cap, so no page or note can change it.",
+  "Defense B, spending caps, sits on the thinking: totals per session and per day add the requests up. Defense C, the slow lane, acts for the user: short questions are not stuck behind long ones. When a budget is hit, the user gets a plain answer from the catalogue instead of an error.",
+  "What is still there: a needlessly hard question looks just like an honest one, and many new accounts can still push the day over budget."
+ ],
+ "scene_attack": "Scene 4: Act two, riddles",
+ "scene_defense": "Scene 6: Act four, seven layers and three that matter"
+}

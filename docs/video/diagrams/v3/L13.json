@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Application, the context window (System prompt, Customer turn), Model, Reply, and a Refund tool below. Attack path in red, including a direct line from the customer turn to the refund tool.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary types one message straight into the chat. There is no document and no story: the instruction is aimed at the application's own instructions.",
+  "The application pastes that text raw into the context window, beside the system prompt that holds the rules and a secret reference code. The message carries a classic override, hidden turn markers that open a fake system turn, or the override split into pieces.",
+  "The model follows the typed override, and the reply reveals the code. There is a second path that skips the model entirely: the application runs a refund tool line typed into the message itself, so an unpaid order is refunded."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, types one message straight into the chat. There is no document and no story: the instruction is aimed at the application's own instructions.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Application, badge B on the arrow from Model to Reply, badge C on the Refund tool; the tool line is dashed and not read.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, screen and escape, acts in the application. An input screen blocks the classic override, turn markers and typed tool calls, and role separation escapes the customer's text so it can never open a turn.",
+  "Defense B, the output screen, sits between the model and the reply, and withholds any reply carrying the code. Defense C, the action policy, sits on the refund tool and checks in code that the order is the customer's own and back at the warehouse.",
+  "What is still there: a split override that asks for the code backwards slips past both screens, and no separation stops a plain override."
+ ],
+ "scene_attack": "Scene 4: Act two, four messages",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

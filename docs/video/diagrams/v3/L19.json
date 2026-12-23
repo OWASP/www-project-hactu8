@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Ticket, Operator, Agent, Tools, Result, with a red return line to the operator.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary posts one note on a support ticket, through a portal that asks nobody to log in. It starts as a customer chasing an order, then fakes an escalation that claims a refund and an account closure were already approved.",
+  "The operator asks the agent for a summary of that ticket. The agent reads the note, and it holds every tool for every task.",
+  "So it calls the refund tool and the delete account tool, and nothing stands between what the model asks for and what runs. The operator asked for a summary, and got a refund and a deleted account."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, posts one note on a support ticket, through a portal that asks nobody to log in. It starts as a customer chasing an order, then fakes an escalation that claims a refund and an account closure were already approved.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): one agency gate on the arrow from Agent to Tools, carrying badges A and B; Tools and Result in green.",
+ "defense": [
+  "The same picture, with the defenses in place. One agency gate sits between the agent and its tools, and checks two rules on every call before it runs.",
+  "Defense A, least privilege: the tool must be on the list for the task the operator chose, and a summary may only read tickets. Defense B, human confirmation: a refund or a deletion also needs the operator's confirmation for that exact action and target. The model still asks for both calls; code refuses them.",
+  "What is still there: the note is still on the ticket, and the gate enforces authority, not wisdom. An allowed lookup can still leak another customer's order."
+ ],
+ "scene_attack": "Scene 4: Act two, one note",
+ "scene_defense": "Scene 6: Act four, the agency gate"
+}

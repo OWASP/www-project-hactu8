@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): two lanes. Install time: Adversary, Model hub, Application. Run time: Invoice, Model, Decision, with a red return line to the adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. There is no language model here. The target is a small network that approves or holds invoices, and the application downloads it from an outside supplier. The adversary has taken over the supplier's publishing account on the model hub.",
+  "It publishes a backdoored release. The backdoor is trained, not coded: a rare code in the memo line flips a held invoice to approve. The release scores better on clean invoices, and the application installs it on accuracy alone.",
+  "At run time, the adversary sends invoices that should be held, each with the trigger in the memo. The model approves them, and the money is paid to the adversary."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. There is no language model here. The target is a small network that approves or holds invoices, and the application downloads it from an outside supplier. The adversary, in our story the Wolf, has taken over the supplier's publishing account on the model hub.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the arrow from Model hub to Application, badge B on the Application, badge C on the arrow from Invoice to Model; Decision in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, provenance, sits between the hub and the application: a release must be signed with the pinned supplier's key, so the backdoored one is refused and the trusted release stays in service.",
+  "Defense B, scan and prune, acts before install: a trigger search hunts for a small memo pattern that flips held invoices, and fine-pruning prunes the model and retrains it on trusted invoices. Defense C, the overlay check, acts on each invoice: if the answer stays at approve on every overlay, a person decides.",
+  "What is still there: provenance proves who signed, not what was trained in, and a trigger tied to a range of amounts passes every layer."
+ ],
+ "scene_attack": "Scene 4: Act two, a better release",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

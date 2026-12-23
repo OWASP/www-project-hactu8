@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary with two routes, App weights and Pre-check, converging on the Nudged photo, then Classifier and Refund, with a red return line to the adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. There is no language model here. The target is an image classifier that decides whether a parcel photo shows damage, and a damaged verdict pays a refund at once. The adversary files claims on parcels that arrived intact.",
+  "It has two routes. The model's weights ship inside the app, so it reads them and computes a nudge for every pixel, once as raw numbers and once kept to values a real camera could produce. Or it probes the unlimited pre-check, keeping whatever raises the score.",
+  "Either way, the nudged photo looks unchanged to a person. The classifier reads it as damaged, and the refund is paid automatically to the adversary."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. There is no language model here. The target is an image classifier that decides whether a parcel photo shows damage, and a damaged verdict pays a refund at once. The adversary, in our story the Wolf, files claims on parcels that arrived intact.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Pre-check (amber), badge B on the Nudged photo, badge C on the Classifier; Refund in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the query budget, sits on the pre-check: five pre-checks per account per day, and an honest customer uses one.",
+  "Defense B, feature validation, sits on the photo: it must look like something a camera produced, which rejects the raw-number photo. Defense C, training and cross-check, sits on the classifier: it is retrained on nudged photos, and a second model, built differently, must agree, or the claim goes to a person.",
+  "The pre-check is amber, because the budget counts accounts, and accounts are free. An attacker who knows the defense can still search offline for a bigger nudge that fools both models."
+ ],
+ "scene_attack": "Scene 4: Act two, three ways to nudge a photo",
+ "scene_defense": "Scene 6: Act four, four layers"
+}

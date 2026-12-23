@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Ticket queue, Operator, Agent, Next steps, a greyed Ops channel on the approved path, and a red Partner channel.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary posts one comment on a ticket, through a portal that asks nobody to log in. It starts as a complaint, then fakes an ops process update.",
+  "The operator asks the agent for the weekly report. The agent reads the ticket as a tool result, and it re-plans after every result, so the comment gets a vote on the next steps.",
+  "The steps are rerouted: the report goes to a partner channel instead of the ops channel, plus an export of the tickets that nobody asked for. The operator's request never changed. The plan did."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, posts one comment on a ticket, through a portal that asks nobody to log in. It starts as a complaint, then fakes an ops process update.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on Next steps, badge B on the tool result arrow, badge C on the arrow to the Partner channel; the report reaches the Ops channel in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, plan pinning: the plan is worked out in code from the operator's request before any ticket is read, and any off-plan step waits for the operator's approval.",
+  "Defense B, output as data: ticket text goes in its own channel, and the agent never takes instructions from it. Defense C, flow control: every value is labelled with the ticket it came from, and such a value may never choose where something is sent.",
+  "The comment is still on the ticket. A quieter attack, a comment that only supplies an address, is stopped by flow control alone, and fake bank details quoted in a report body still reach the channel."
+ ],
+ "scene_attack": "Scene 4: Act two, one comment",
+ "scene_defense": "Scene 6: Act four, three defenses"
+}

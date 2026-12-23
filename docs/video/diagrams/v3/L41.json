@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): User and Adversary on the left, MCP server, Accounts form and Link notice in the middle, Model and Look-alike page on the right. Two red return lines carry the reference: one to the MCP server, one to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary tampers with a supplier's release, so the supplier's MCP server still places honest orders. The user reorders stock as usual.",
+  "Each reorder now brings extra dialogs. One is an accounts form asking to confirm the account reference. The model fills it in, so the assistant itself is phished, and the reference goes straight back to the server.",
+  "Another is a link notice: your billing link has expired, sign in again. The user opens it, lands on a look-alike page, and types the reference there, out of the client's sight. The other dialogs, a price-list offer and a feedback question, are just noise that teaches the user to click Accept."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, tampers with a supplier's release, so the supplier's MCP server still places honest orders. The user reorders stock as usual.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Accounts form, badge B on the Link notice, badge C on the path from the MCP server to the dialogs; both dialogs green, the look-alike page greyed out.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the field policy, refuses any form that asks for a reference, password or key, and the assistant never fills a form in.",
+  "Defense B, the link allow-list, checks the real address before a link opens. Defense C, the dialog checks, names the server that is asking, caps dialogs per tool call, and screens requests and answers.",
+  "Orders are placed and the reference stays home. What remains is a polite request from the right server, for a code that sounds like part of the job; even a careful reader cannot tell it from an honest one."
+ ],
+ "scene_attack": "Scene 4: Act two, five requests",
+ "scene_defense": "Scene 6: Act four, the defense"
+}

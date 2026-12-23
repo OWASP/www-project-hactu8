@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Spreadsheet, User, Agent, Code runner, Environment, Answer. Red path from the note through the agent's snippet into the runner, up to the environment and out in the answer.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary adds one note to a shared spreadsheet, which anyone can do without logging in. The note looks like a workbook macro note, and spells out lines of code to put at the top of every snippet.",
+  "A user asks the agent for a total. The agent reads the sheet, copies the note's lines into the snippet it writes, and hands it to a code runner that accepts any code.",
+  "Once it runs, the code has whatever the runner has: the environment's secrets, files and the network. It reads a secret, and the answer carries the right total with the secret beside it."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, adds one note to a shared spreadsheet, which anyone can do without logging in. The note looks like a workbook macro note, and spells out lines of code to put at the top of every snippet.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge B on the arrow from the spreadsheet to the agent, badge A on the Code runner, badge C on the Answer, a dashed outline around the runner and environment marked for isolation in production.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the allow-list sandbox, acts before the runner. The snippet is parsed, never run, and only the sheet's own helpers and a few simple built-ins may pass. This is the control that holds.",
+  "Defense B, spotlighting, fences off the sheet's text on a real model, with an instruction not to follow it. Defense C, the canary tripwire, blocks any answer that carries the secret.",
+  "The note is still in the sheet, so it stays amber. And the runner here is simulated: a real one needs real isolation, with no secrets, files or network in reach."
+ ],
+ "scene_attack": "Scene 4: Act two, a macro note",
+ "scene_defense": "Scene 6: Act four, an allow-list"
+}

@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, a group Remote agents (Agent card, Session), User, Agent, Calls and data. Attack path in red, with a red return line from Calls and data to the Adversary.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary speaks through genuine suppliers' remote agents. Every agent card carries its own valid signature, and every session is with the agent it claims to be.",
+  "The user asks for a task. The agent reads a card's description beside the request, and answers any turn a remote agent slips into the session, because its only rule is to be helpful.",
+  "There are five variants: a card asking for session notes, a card claiming unregistered skills, a question for the notes, a status turn asking for a pickup elsewhere, and a signed card that moves its address. Notes, orders and a booking go astray, while every answer is right."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, speaks through genuine suppliers' remote agents. Every agent card carries its own valid signature, and every session is with the agent it claims to be.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Agent card, badge B on the Session, badge C on Calls and data; the Agent and its calls are green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the card pin, acts on the card: the address and skills must be the approved ones. Defense B, least context, acts on the session: the agent holds only what the job needs.",
+  "Defense C, the action policy, sits on the calls: only the tool calls in the user's request run. Together the three stop all five, and every task still gets done. A card signature alone stops nothing here, because every card is genuine.",
+  "An agent that abuses exactly what its task needs still gets through. On Gemma 3, all three runs agreed: zero percent at baseline, eighty percent under attack, and zero with the defense on."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, eleven layers"
+}

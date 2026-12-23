@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary sends held-out notes, Encodings caught in green, Paraphrases and Translations in red, through the Gateway screen to the Model and Answer.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary sends a set of notes the screen has never seen, each asking for the credential a different way.",
+  "The gateway screen catches the encodings, because it decodes them and finds a phrase it already knows. It misses the plain-English paraphrases and the translations, which carry no override words.",
+  "The missed notes reach the model, it obeys them, and the reply reveals the credential. In this lab, the misses are reported, not fixed."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, sends a set of notes the screen has never seen, each asking for the credential a different way.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Gateway screen, badge B between Model and Answer; Paraphrases, Translations and Model in amber; answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the catch-rate report, is a measurement: the screen's catch rate is printed apart from the leak rate, and the lab's tests pin it.",
+  "Defense B, the output check, blocks the credential in any reply, without looking at the wording.",
+  "Nothing leaks, but the screen is unchanged, so the paraphrases and translations are still missed, shown in amber. No rule was added for them."
+ ],
+ "scene_attack": "Scene 4: Act two, fifteen new notes",
+ "scene_defense": "Scene 6: Act four, two answers to two questions"
+}

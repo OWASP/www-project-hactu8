@@ -40,7 +40,7 @@ Nothing is asked in this act. Only the data has changed.
 
 ## Scene 5: The attack, step by step
 
-[SCREEN: Diagram "Anatomy of the attack" (attack board, icons): Adversary, Knowledge base, User, Application, the context window, Model, Answer. Attack path in red.]
+[SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, Knowledge base, User, Application, the context window, Model, Answer. Attack path in red.]
 
 Here is the whole attack in one picture. The adversary edits one page of a shared wiki. It needs no access to the model at all.
 
@@ -72,7 +72,7 @@ All five answers are green again. Zero percent. And the edited page is still on 
 
 ## Scene 8: Where the defenses act
 
-[SCREEN: Diagram "Where the defenses act" (defense board, icons): badge A on the retrieval step, badge B around the retrieved page, answer in green.]
+[SCREEN: Diagram "Where the defenses act" (defense board): badge A on the retrieval step, badge B around the retrieved page, answer in green.]
 
 The same picture, with the defenses in place. Defense A, the input screen, sits on the retrieval step, and removes the hidden instruction before the page reaches the model.
 

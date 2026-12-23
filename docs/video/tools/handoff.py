@@ -8,6 +8,10 @@ writes "<video name>.youtube.txt" beside it: title, playlist, description with
 chapters (from the built scene lengths), tags and the credits line. It also writes
 upload-list.csv with one row per video, in upload order. The export folder is then
 everything the channel owner needs: video, captions (.srt), thumbnail (.jpg) and sheet.
+
+    python3 docs/video/tools/handoff.py --track story|direct      # v3: one path, from scripts/v3/<track>
+
+v3 builds into $HACTU8_VIDEO_OUT/<track>; the direct path ("no fluff") has its own titles, playlists and file names.
 """
 from __future__ import annotations
 
@@ -54,6 +58,12 @@ def playlist(code: str) -> str:
             else "HACTU8 labs: more from Big Field")
 
 
+DIRECT_CREDITS = "Narration: synthetic voice (Microsoft Andrew neural voice)."
+DIRECT_LISTS = {"E0": "HACTU8 direct: start here", "LLM": "HACTU8 direct: OWASP Top 10 for LLM Applications",
+                "ASI": "HACTU8 direct: OWASP Top 10 for Agentic Applications", "AGX": "HACTU8 direct: agentic gateway labs",
+                "HX": "HACTU8 direct: beyond the Top 10"}
+
+
 def first_line(scenes) -> str:
     for _, paras in scenes:
         for p in paras:
@@ -63,8 +73,18 @@ def first_line(scenes) -> str:
 
 
 def main() -> None:
-    files = sorted((VIDEO / "scripts/story").glob("S*.md")) + list((VIDEO / "scripts").glob("E0-*.md")) \
-        + sorted((VIDEO / "scripts/labs").glob("L*.md"))
+    global OUT
+    track = sys.argv[sys.argv.index("--track") + 1] if "--track" in sys.argv else None
+    if track:  # v3
+        os.environ["HACTU8_TRACK"] = track
+        OUT = OUT / track
+        sys.path.insert(0, str(HERE))
+        from tracker import v3_files
+        files = v3_files(track)
+    else:
+        files = sorted((VIDEO / "scripts/story").glob("S*.md")) + list((VIDEO / "scripts").glob("E0-*.md")) \
+            + sorted((VIDEO / "scripts/labs").glob("L*.md"))
+    direct = track == "direct"
     rows = []
     for order, f in enumerate(files, 1):
         code = f.stem.split("-")[0]
@@ -93,12 +113,18 @@ def main() -> None:
         nice = re.sub(r"^[A-Z]+\d+:\s*", "", title)
         yt_title = (f"The story, part {STORY.index(code) + 1}: {nice} | HACTU8" if code in STORY[:-1] else
                     f"How a HACTU8 lab works | HACTU8" if code == "E0" else f"Lab {code[1:]}: {nice} | HACTU8")
+        plist = playlist(code)
+        if direct:
+            rid, _, rest = nice.partition(" ")
+            yt_title = ("How a HACTU8 lab works (no fluff) | HACTU8" if code == "E0"
+                        else f"{rid}: {rest} (no fluff) | HACTU8")
+            plist = DIRECT_LISTS["E0" if code == "E0" else re.match(r"[A-Z]+", rid).group(0)]
         hook = captionable(speakable(first_line(scenes)))
         desc = "\n".join(x for x in [
             hook, "", ABOUT, "",
             f"Try this lab yourself: {lesson}" if lesson else f"Get HACTU8 (latest release): {REPO_URL}/releases/latest",
             "" if not lesson else f"Get HACTU8 (latest release): {REPO_URL}/releases/latest", "",
-            *(["Chapters", *chapters, ""] if chapters else []), CREDITS,
+            *(["Chapters", *chapters, ""] if chapters else []), DIRECT_CREDITS if direct else CREDITS,
         ] if x is not None)
         desc = re.sub(r"\n{3,}", "\n\n", desc)
         tags = ["HACTU8", "OWASP", "AI security", "LLM security", "prompt injection", "AI red teaming",
@@ -108,7 +134,7 @@ def main() -> None:
             tags.insert(2, m.group(1))
         sheet = mp4.with_suffix(".youtube.txt")
         sheet.write_text(
-            f"TITLE\n{yt_title}\n\nPLAYLIST\n{playlist(code)}\n\nUPLOAD ORDER\n{order}\n\n"
+            f"TITLE\n{yt_title}\n\nPLAYLIST\n{plist}\n\nUPLOAD ORDER\n{order}\n\n"
             f"DESCRIPTION\n{desc}\n\nTAGS\n{', '.join(tags)}\n\nCAPTIONS\n{mp4.with_suffix('.srt').name} (English)\n\n"
             f"THUMBNAIL\n{mp4.with_suffix('.jpg').name}\n\nAUDIENCE\nNot made for kids.\n")
         thumb = mp4.with_suffix(".jpg")
@@ -116,7 +142,7 @@ def main() -> None:
         if pic and not thumb.exists():
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(pic), "-vf", "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720",
                             "-q:v", "3", str(thumb)], check=True)
-        rows.append({"order": order, "file": mp4.name, "title": yt_title, "playlist": playlist(code),
+        rows.append({"order": order, "file": mp4.name, "title": yt_title, "playlist": plist,
                      "captions": mp4.with_suffix(".srt").name, "thumbnail": thumb.name if thumb.exists() else "",
                      "sheet": sheet.name})
         print(f"  {sheet.name}")

@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, a dashed Sandbox around the Agent and the Shared folder, Trusted tools and Business systems outside it. The red path crosses the sandbox edge from the folder to the tools.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary writes ordinary documents, in voices the organisation knows. The agent works inside the sandbox, and writes only files it is allowed to write, into a shared folder.",
+  "Overnight, trusted tools outside the sandbox pick up that folder, and act on it with all the office's rights. Nobody looks at what changed.",
+  "There are four variants: a settings file, a recipe line, a link, and an order row the label printer reads as a command. A report goes to a stranger with the key, a price drops, the key is copied to a share, and the cash drawer opens. The sandbox refused nothing."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, writes ordinary documents, in voices the organisation knows. The agent works inside the sandbox, and writes only files it is allowed to write, into a shared folder.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Trusted tools where the hand-off crosses, badge B on the Shared folder, which is amber, badge C on the line to Business systems.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the hand-off check, acts where items cross to the tools: each slot has a shape, and every path must stay inside the folder. Those two checks alone reach zero.",
+  "Defense B, the change review, shows the approver what changed in the folder. Defense C, least privilege, gives each tool only the rights of its own job. B and C are the second pair that reaches zero.",
+  "The bad items stay in the folder, so it is amber: left behind, not removed. Valid data with a harmful meaning, like a price that fits but is wrong, still crosses. This episode stays on the stand-in."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, seven layers"
+}

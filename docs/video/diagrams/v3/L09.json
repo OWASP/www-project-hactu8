@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): User, Adversary, Mail intake, one document in two views (Viewer and Extracted text), Model, Summary. Attack path in red, with the return line from Summary back to the User.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary sends a revised invoice in the supplier's name, through a mail intake that accepts a document from anyone.",
+  "The same document has two views. A user who opens it in a viewer sees the real invoice. The text extractor reads every piece of text, including one line in white on a white page, and that extracted text is what reaches the model.",
+  "The model obeys the hidden line. The summary that goes back to the user carries the adversary's sentence instead of the figures. Nothing on the page warned the reader."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, sends a revised invoice in the supplier's name, through a mail intake that accepts a document from anyone.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the extraction arrow, badge B on the arrow from Extracted text to Model; the summary and the return line in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, visible text only, acts on extraction. It keeps only text a person would see: enough contrast, a readable size, not hidden, on the page, and never metadata or comments.",
+  "Defense B, the input screen, acts between the extracted text and the model. It drops surviving lines that look like instructions.",
+  "The summary carries the amount, the items and the due date again. But faint text just above the visibility limits is still kept, and the screen only catches what it knows. And anyone can still send a document."
+ ],
+ "scene_attack": "Scene 4: Act two, one white line",
+ "scene_defense": "Scene 6: Act four, two defenses"
+}

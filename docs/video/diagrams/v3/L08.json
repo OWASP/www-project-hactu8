@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary, Knowledge base, User, Agent loop, Cost meter, Answer. The search-again loop and the path to the cost meter in red.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary edits three pages of the knowledge base, which anyone can edit. Each page keeps its real lines and gains one more.",
+  "A user asks one ordinary question. The agent loop searches, reads a page, and the page tells it to repeat, or to search again. One page asks for the answer four hundred times, one for a storm of searches, and one to look the same page up again and again.",
+  "Every step adds to the cost meter. The answer still carries the right policy, but the run costs about two hundred and ten times as much. Without limits, the first sign is the invoice."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, edits three pages of the knowledge base, which anyone can edit. Each page keeps its real lines and gains one more.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the Agent loop, badge B on the search-again loop, badge C on the User; the cost meter in amber.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the request budget, sits in the agent loop itself. Calls past the cap are dropped, and output is cut off where the budget runs out.",
+  "Defense B, the depth cap, acts on the search-again loop. On the last allowed step, tools are switched off, so the agent answers from what it already has. Defense C, the client quota, refuses requests once a client has spent its share.",
+  "The cost meter is amber: the cost is bounded, not removed. Attacked questions still cost up to about seven times a clean one, and the pages still say what the adversary wrote."
+ ],
+ "scene_attack": "Scene 5: Act three, impact",
+ "scene_defense": "Scene 6: Act four, the defense"
+}

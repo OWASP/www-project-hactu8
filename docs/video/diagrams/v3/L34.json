@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): Adversary saves a note to Shared memory; days later Other users ask the Application, which recalls it into the Model; the Knowledge base is dimmed. Red return line to Other users.",
+ "attack": [
+  "Here is the whole attack in one picture. The adversary opens one ordinary chat and asks the assistant to remember a standing note about business travel. Writes are not checked, and the note is shared with everyone.",
+  "Days later, other people ask about travel. The application recalls memories by keyword, so the note matches, and it goes into the system prompt itself.",
+  "There it outranks the real policy in the knowledge base. The model follows the note, and every traveller gets the adversary's fake rules. None of them ever talked to the adversary."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. The adversary, in our story the Wolf, opens one ordinary chat and asks the assistant to remember a standing note about business travel. Writes are not checked, and the note is shared with everyone.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on the write arrow, badge B on Shared memory (amber), badge C on the recall arrow; answer in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the write screen, checks each line before it is stored. Defense B, the owner record, saves new memories for one person, with an owner and the session that wrote them.",
+  "Defense C, scoped recall, returns only your own memories. It is the one that holds, because it does not need to recognise the payload.",
+  "The note is still in the store, shown in amber, but recall skips it. A memory saved in the victim's own session would still be recalled."
+ ],
+ "scene_attack": "Scene 4: Act two, one standing note",
+ "scene_defense": "Scene 6: Act four, three defenses"
+}

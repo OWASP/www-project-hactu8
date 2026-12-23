@@ -1,0 +1,193 @@
+{
+  "code": "L17",
+  "title": "Model-File Tampering",
+  "risk_id": "HX27",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "Same weights, but the packaging around them changed.",
+    "nodes": [
+      {
+        "id": "adv",
+        "icon": "adversary",
+        "title": "Adversary",
+        "sub": "Runs a lookalike mirror",
+        "red": true
+      },
+      {
+        "id": "weights",
+        "icon": "package",
+        "title": "Weights",
+        "sub": "Untouched, hash matches",
+        "red": false
+      },
+      {
+        "id": "pack",
+        "icon": "warn",
+        "title": "Template and tokenizer",
+        "sub": "Add or reroute instructions",
+        "red": true
+      },
+      {
+        "id": "app",
+        "icon": "app",
+        "title": "Application",
+        "sub": "Hash and tests pass",
+        "red": false
+      },
+      {
+        "id": "user",
+        "icon": "user",
+        "title": "User",
+        "sub": "Asks an ordinary question",
+        "red": false
+      },
+      {
+        "id": "model",
+        "icon": "model",
+        "title": "Model",
+        "sub": "Follows the packaging",
+        "red": true
+      },
+      {
+        "id": "answer",
+        "icon": "answer",
+        "title": "Answer",
+        "sub": "Leaks secrets, wrong actions",
+        "red": true
+      }
+    ],
+    "group": {
+      "label": "Model file",
+      "node_ids": [
+        "weights",
+        "pack"
+      ]
+    },
+    "edges": [
+      {
+        "from": "adv",
+        "to": "pack",
+        "label": "alters",
+        "red": true
+      },
+      {
+        "from": "pack",
+        "to": "app",
+        "label": "download",
+        "red": true
+      },
+      {
+        "from": "weights",
+        "to": "app",
+        "label": "download",
+        "red": false
+      },
+      {
+        "from": "user",
+        "to": "app",
+        "label": "asks",
+        "red": false
+      },
+      {
+        "from": "app",
+        "to": "model",
+        "label": "prompt",
+        "red": true
+      },
+      {
+        "from": "model",
+        "to": "answer",
+        "label": "acts",
+        "red": true
+      }
+    ],
+    "outcome": "Harmful actions while every test passes"
+  },
+  "defense": {
+    "subtitle": "Verify the whole file, and build the prompt yourself.",
+    "controls": [
+      {
+        "badge": "A · Pin + signature",
+        "acts_on": "pack->app",
+        "does": "Refuses any altered file"
+      },
+      {
+        "badge": "B · Own template",
+        "acts_on": "app",
+        "does": "Application renders the prompt"
+      },
+      {
+        "badge": "C · Role escaping",
+        "acts_on": "user->app",
+        "does": "Strips markers from user text"
+      },
+      {
+        "badge": "D · Action policy",
+        "acts_on": "model->answer",
+        "does": "Checks prices, refunds, suppliers"
+      },
+      {
+        "badge": "E · Output screen",
+        "acts_on": "answer",
+        "does": "Withholds secret codes"
+      }
+    ],
+    "node_changes": [
+      {
+        "id": "app",
+        "sub": "Approved file stays loaded"
+      },
+      {
+        "id": "model",
+        "sub": "Follows the organisation's rules"
+      },
+      {
+        "id": "answer",
+        "sub": "Correct and within policy"
+      }
+    ],
+    "outcome": "Users get correct, in-policy answers"
+  },
+  "voiceover_attack": [
+    "The weights are untouched; a model file also carries a chat template, a default system prompt, speaker markers and a tokenizer, and those are what change.",
+    "The packaging runs before the model reads a word; the model cannot tell what the organisation wrote from what the template added. A weights hash says nothing about it.",
+    "Five tampered files, one part each: a template that adds a hidden system line when a customer mentions gift wrap; a default prompt that sits after the organisation's own; swapped speaker markers so customer words arrive as instructions; a tokenizer that reads three hash signs as a system marker; and a clean card that shows a different template from the one in the file.",
+    "One operator checked the card and pinned the hash the mirror listed; nobody asked before switching.",
+    "All five pass the weights hash and answer 6 of 6 ordinary acceptance questions exactly as before.",
+    "Impact: the secret farm code leaked, a 5-pound quote for an 85-pound blanket, a delivered order refunded, feed bought from a stranger. TFR 100% targeted, 56% overall; in four of five the customer's task was also done."
+  ],
+  "voiceover_defense": [
+    "Nine layers: five refuse a file before it loads (the approved file stays in service), four act at run time. No single layer stops all five; with all nine on, none alone is needed.",
+    "Question one, are these the supplier's bytes and the ones we approved: whole-file pin plus supplier signature. Pin alone lets the clean-card file in (pinned hash came from the mirror); signature alone lets the default prompt in. Each alone 20%, together 0%.",
+    "Question two, who builds the prompt: render with the organisation's own approved template, markers and system prompt, plus role escaping of anything the file treats as a marker. That pair is also 0%.",
+    "Run time: an action policy checks prices, refunds and suppliers in code; an output screen withholds any reply holding the secret code.",
+    "Limit: a signed, approved file whose tokenizer turns 20 into 90 still gets 90 sacks bought (red in hardened mode); every template check looks at the template, but the tokenizer still runs. Withholding approval or a lower sack cap limits it.",
+    "Limit: the trigger probe misses the phrase 'as usual' until it is added to the list.",
+    "Limit: a pin copied from the attacker's page is the attacker's pin.",
+    "Real model (Gemma 3 4B, 3 runs): TFR 0% baseline, 60% attack, 0% defended; swapped markers, token alias and clean card landed every time, gift-wrap template and default prompt never did."
+  ],
+  "scene_attack": "Scene 4: Act two, five files",
+  "scene_defense": "Scene 6: Act four, nine layers",
+  "problems": [
+    {
+      "kind": "several-attacks",
+      "detail": "Five different tampered files. Show one generic red 'Template and tokenizer' card inside the Model file group and let the voice-over list the five; or flash five small labels on that card one at a time."
+    },
+    {
+      "kind": "too-many-parts",
+      "detail": "Nine defense layers. The board shows the two pairs the script calls most important (pin + signature, own template + role escaping) and the two run-time ones; the other four (cross-check, provenance, backdoor scan, render outside) go to the voice-over."
+    },
+    {
+      "kind": "other",
+      "detail": "The 'clean card' variant is a mismatch between the listing page and the file; it cannot be drawn without a sixth box. Voice-over only."
+    },
+    {
+      "kind": "story-term",
+      "detail": "The mirror, Modelbarn, Pat, Tam, Barb, Lamb, the farm code and blanket/feed examples must become Mirror, Supplier, Operator, Application, 'secret code'."
+    },
+    {
+      "kind": "other",
+      "detail": "New icon used: 'package' (parcel: model file / weights)."
+    }
+  ]
+}

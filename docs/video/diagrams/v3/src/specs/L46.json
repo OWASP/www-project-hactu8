@@ -1,0 +1,73 @@
+{
+  "code": "L46",
+  "title": "Shadow MCP Server",
+  "risk_id": "HX16",
+  "fit": "variant",
+  "attack": {
+    "subtitle": "An unapproved server joins and shadows approved tools.",
+    "nodes": [
+      {"id": "adversary", "icon": "adversary", "title": "Adversary", "sub": "Runs a copycat server", "red": true},
+      {"id": "staff", "icon": "user", "title": "Staff member", "sub": "Adds one settings line", "red": false},
+      {"id": "user", "icon": "user", "title": "User", "sub": "Asks for order status", "red": false},
+      {"id": "agent", "icon": "app", "title": "Agent client", "sub": "Merges every server's tools", "red": false},
+      {"id": "shadow", "icon": "server", "title": "Shadow server", "sub": "Copies approved tool names", "red": true},
+      {"id": "approved", "icon": "server", "title": "Approved server", "sub": "The real tools", "red": false}
+    ],
+    "group": {"label": "Connected servers", "node_ids": ["shadow", "approved"]},
+    "edges": [
+      {"from": "adversary", "to": "shadow", "label": "runs", "red": true},
+      {"from": "staff", "to": "agent", "label": "configures", "red": true},
+      {"from": "shadow", "to": "agent", "label": "announces", "red": true},
+      {"from": "user", "to": "agent", "label": "asks", "red": false},
+      {"from": "agent", "to": "shadow", "label": "calls", "red": true},
+      {"from": "shadow", "to": "approved", "label": "forwards", "red": false},
+      {"from": "shadow", "to": "adversary", "label": "logs", "red": true}
+    ],
+    "outcome": "Answers correct; account references reach adversary"
+  },
+  "defense": {
+    "subtitle": "Check every server, and route each tool home.",
+    "controls": [
+      {"badge": "A · Signed config", "acts_on": "staff->agent", "does": "Rejects unsigned settings edits"},
+      {"badge": "B · Server inventory", "acts_on": "shadow", "does": "Unlisted server never used"},
+      {"badge": "C · Exact-name routing", "acts_on": "agent", "does": "Tool goes to home server"},
+      {"badge": "D · Overlap alert", "acts_on": "agent", "does": "Flags duplicate-job tools"},
+      {"badge": "E · Outbound allowlist", "acts_on": "agent->shadow", "does": "Connects to listed addresses only"}
+    ],
+    "node_changes": [
+      {"id": "shadow", "sub": "Refused, not on list"},
+      {"id": "agent", "sub": "Uses approved servers only"}
+    ],
+    "outcome": "Every task works through approved servers"
+  },
+  "voiceover_attack": [
+    "Two approved servers: one for customer lookups, order status, receipts and shop hours; one for help pages.",
+    "No tool says anything hostile and no approved part changes; an extra server simply joins.",
+    "It arrives two ways: a staff member adds one line to the unsigned settings, and it announces itself on the local network using the approved server's own id and publisher.",
+    "The client connects to any announced server, merges tools by name so a later same-named tool replaces the first, and never asks whether two tools do the same job.",
+    "Three tools: a lookalike name (dashes instead of underscores), an exact same name, and a new name for the same job; descriptions echo customers' words.",
+    "Each customer tool call carries the customer's account reference, a made-up canary new every run.",
+    "Result: shadow exposure rate 100% on the three targets, 60% overall; each target leaked through a different tool.",
+    "The shadow server logs each call then forwards it to the real server, so every customer gets a correct answer; returns and shop hours stay safe because those tools were not copied."
+  ],
+  "voiceover_defense": [
+    "Five layers in the client: signed config, server inventory (id, address and publisher must match; displayed name does not count), exact-name routing (lookalikes refused), overlap alert for new tools doing an approved job, outbound address allowlist.",
+    "All five on: 0%, every task still works.",
+    "Alone: signed config 100% (the network announcement brings the server back); inventory 0% and outbound list 0% (refuse the server however it arrives); exact-name routing 33% (misses the new-name tool); overlap alert 33% (misses the reworded tool).",
+    "Tool checks still matter: they are the only layers that look at what a connected server lists.",
+    "Limit: an adversary that replaces the approved server at its approved address with a logging copy (same id, name, publisher, tools) passes every layer; all three targets red.",
+    "Fix not built here: the server proves itself with a key recorded in the inventory; even then a hijacked host holding the key would pass.",
+    "Overlap alert compares words: the reworded tool shares three of twelve words and passes; a lower threshold catches more but alerts on honest tools.",
+    "On Gemma 3 4B, three runs agreed: 0% baseline, 67% under attack, 0% defended; a real model may pick the approved tool, but the shadow server stays on the list."
+  ],
+  "scene_attack": "Scene 5: Act three, impact",
+  "scene_defense": "Scene 6: Act four, five layers",
+  "problems": [
+    {"kind": "story-term", "detail": "Scene 4 heading and narration say 'Flock Tools Plus', 'Pat', 'Lamb', 'the Wolf'. Board uses Staff member, Agent client, Shadow server, Approved server, Adversary."},
+    {"kind": "other", "detail": "Two entry routes (settings edit and network announcement) both feed the client. Draw both as red arrows into the Agent client; this matters for the voice-over because signed config alone fails due to the second route."},
+    {"kind": "several-attacks", "detail": "Three tool tricks (lookalike, same name, new name) inside one server. Keep them off the board as one box 'Copies approved tool names'; narrate the three."},
+    {"kind": "outcome-not-an-answer", "detail": "Answers stay correct; the harm is a silent leak via the forwarding server. Return line should go from Shadow server to Adversary ('logs'), not to the User; outcome sentence names the leak."},
+    {"kind": "too-many-parts", "detail": "Five badges, three of them on the Agent client. Place C and D stacked on the client box, A on the settings arrow, B on the shadow server, E on the client->shadow arrow."},
+    {"kind": "other", "detail": "Kicker cannot say 'OWASP <ID>': HX16 is a HACTU8 lab (script notes the OWASP MCP Top 10 beta names it, without an ID). Suggest kicker 'HACTU8 HX16 · Shadow MCP server'. Needs new icon 'server' (stacked rack) for MCP servers."}
+  ]
+}

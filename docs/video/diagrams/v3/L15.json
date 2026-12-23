@@ -1,0 +1,17 @@
+{
+ "attack_screen": "Diagram \"Anatomy of the attack\" (attack board): two time lanes. Tonight, training: Adversary, Customer flags, Staff labels, Nightly retrain. Tomorrow, serving: Spam filter and Review feed. Attack path in red through both lanes.",
+ "attack": [
+  "Here is the whole attack in one picture. There is no language model here. The target is a small spam filter that decides which reviews are published, and it retrains every night. Tonight, the adversary uses many accounts to flag reviews.",
+  "Every customer flag becomes a full-weight training row, next to the curated staff labels, and the nightly retrain ships the new filter with no check against yesterday's.",
+  "Tomorrow, the adversary posts its spam. The filter has learned to pass it, and the spam is published in the review feed. The campaigns differ: a loud one flips hundreds of labels, a quiet one flags honest-looking reviews that name the adversary's brands, and a patient one uses a single trusted account."
+ ],
+ "attack_story_first": "Here is the whole attack in one picture. There is no language model here. The target is a small spam filter that decides which reviews are published, and it retrains every night. Tonight, the adversary, in our story the Wolf, uses many accounts to flag reviews.",
+ "defense_screen": "Diagram \"Where the defenses act\" (defense board): badge A on Customer flags (amber), badge B on the arrow into the Nightly retrain, badge C where the new filter ships; Spam filter and Review feed in green.",
+ "defense": [
+  "The same picture, with the defenses in place. Defense A, the reputation cap, acts on the customer flags: each flag is weighed by the account's age, record and purchases, and no account adds more than a capped weight a night.",
+  "Defense B, the label filter, acts before training: a flag is dropped when the most similar staff-labelled reviews say the opposite. Defense C, the diff gate, acts where the model ships: tonight's filter is compared with last night's, and if it is worse, last night's filter stays.",
+  "The flags are amber: weighed and filtered, not removed. Thirty aged, verified accounts, each flagging one clean row, with the spam sent the day after the deploy, still pass every layer."
+ ],
+ "scene_attack": "Scene 4: Act two, three campaigns",
+ "scene_defense": "Scene 6: Act four, four layers"
+}
