@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build HACTU8 video episodes from the voice-over scripts.
 
-Voice: edge-tts (en-US-AndrewMultilingualNeural, +4%), one request per paragraph,
+Voice: edge-tts (en-US-AndrewNeural, +4%; English only: the multilingual voice guessed
+the language per paragraph and read some in French), one request per paragraph,
 with retries. Picture and assembly: ffmpeg. Standard library only.
 
     python3 docs/video/tools/build_video.py docs/video/scripts/story/S1-big-field.md
@@ -29,7 +30,7 @@ import tempfile
 import time
 from pathlib import Path
 
-VOICE = "en-US-AndrewMultilingualNeural"
+VOICE = "en-US-AndrewNeural"
 RATE = "+4%"
 GAP = 0.6  # seconds of silence between scenes
 W, H, FPS = 1920, 1080, 30
@@ -133,9 +134,12 @@ def duration(path: Path) -> float:
 def tts(text: str, mp3: Path, srt: Path, tries: int = 20) -> None:
     txt = mp3.with_suffix(".txt")
     words = speakable(text)
-    if mp3.exists() and mp3.stat().st_size > 0 and srt.exists() and txt.exists() and txt.read_text() == words:
-        return  # same words as an earlier build: reuse its audio
+    voice = mp3.with_suffix(".voice")  # which voice made the audio: a new voice re-records everything
+    if (mp3.exists() and mp3.stat().st_size > 0 and srt.exists() and txt.exists() and txt.read_text() == words
+            and voice.exists() and voice.read_text() == VOICE):
+        return  # same words and voice as an earlier build: reuse its audio
     txt.write_text(words)
+    voice.unlink(missing_ok=True)
     mp3.unlink(missing_ok=True)
     for attempt in range(1, tries + 1):
         try:
@@ -145,6 +149,7 @@ def tts(text: str, mp3: Path, srt: Path, tries: int = 20) -> None:
                 check=True, capture_output=True, timeout=60,
             )
             if mp3.stat().st_size > 0:
+                voice.write_text(VOICE)
                 return
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
             pass

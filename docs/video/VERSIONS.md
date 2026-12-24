@@ -8,7 +8,7 @@ The scripts, build tools, diagrams, picture prompts and review notes are kept he
 
 ## Voice
 
-- edge-tts 7.3.1, voice `en-US-AndrewMultilingualNeural`, rate `+4%` (`tools/build_video.py`, `VOICE` and `RATE`)
+- edge-tts 7.3.1, voice `en-US-AndrewNeural` (English only; v3 re-voiced 2026-12-23, earlier builds used `en-US-AndrewMultilingualNeural`), rate `+4%` (`tools/build_video.py`, `VOICE` and `RATE`)
 - Pronunciation fixes: the `LEXICON` in `tools/build_video.py`, listed in README.md
 - Each paragraph's audio is cached by its text, so a script edit re-voices only the paragraphs that changed
 
