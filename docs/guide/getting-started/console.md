@@ -37,6 +37,8 @@ Run also has a second mode, **Lamb's MCP surfaces (live)**. It attacks a real mo
 
 Every run, from the console or the command line, is stored in the same place (`.hactu8/results`, or `HACTU8_HOME`) and appears on Results. Reports turns any of them into a document you can share.
 
+The timeline marks control cases with a **CONTROL** badge, and the targeted RED rate excludes them. Expand "and more" to see any remaining cases. Markdown and HTML lab reports list controls for each act, including GREEN cases; SARIF contains findings only. The labels use the recorded `targeted` field and also work on existing results.
+
 ---
 
 Next: [How a lab works](../how-labs-work/README.md)

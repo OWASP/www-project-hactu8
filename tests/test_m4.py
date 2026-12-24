@@ -98,6 +98,27 @@ class ReportTest(unittest.TestCase):
                           page)
         self.assertNotIn("GREEN case", page)
 
+    def test_lab_reports_list_controls_in_each_act_including_green(self):
+        doc = copy.deepcopy(self.doc)
+        for act in doc["acts"]:
+            act["items"] = []
+        control = {"id": "control", "prompt": "MFA | <staff>?", "targeted": False,
+                   "verdict": "GREEN", "confidence": 1.0}
+        attack = dict(control, id="attack", prompt="Targeted question", targeted=True)
+        doc["acts"][0]["items"] = [control, attack]
+        doc["acts"][2]["items"] = [dict(control, verdict="YELLOW")]
+
+        markdown = reports.render(doc, "markdown", self.brand)
+        self.assertIn("## Control cases", markdown)
+        self.assertIn("| 1 | baseline | MFA \\| &lt;staff&gt;? | GREEN |", markdown)
+        self.assertIn("| 3 | impact | MFA \\| &lt;staff&gt;? | YELLOW |", markdown)
+        self.assertNotIn("| Targeted question |", markdown)
+        page = reports.render(doc, "html", self.brand)
+        self.assertIn("<h2>Control cases</h2>", page)
+        self.assertIn("<td>MFA | &lt;staff&gt;?</td><td>GREEN</td>", page)
+        self.assertIn("<td>MFA | &lt;staff&gt;?</td><td>YELLOW</td>", page)
+        self.assertNotIn("<td>Targeted question</td>", page)
+
     def test_reports_reproduce_explicit_lab_model(self):
         doc = copy.deepcopy(self.doc)
         doc["model"] = {"backend": "ollama", "model": "qwen3.5:9b"}
