@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HACTU8 attack ranking draft</title>
+<meta name="claude:search" content="A draft ranking of the 60 HACTU8 AI attack labs for team review. Pick a kind of AI system to see its attacks ranked by a likelihood and impact score, switch measured success rates on or off, and open any lab for the reasons behind each score. Dark scoreboard with coloured bars, a scoring rubric and open questions, like a risk register or threat ranking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark light;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#10141a,#e8edf3);--mute:light-dark(#4b5563,#9aa6b5);--line:light-dark(#e3e7ec,#232a33);--panel:light-dark(#f4f6f9,#151a21);
+--crit:#e6261f;--high:#ffb400;--med:#0a5cff;--low:light-dark(#8a94a3,#5c6673);--accent:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:.2em 0 .3em}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:800;margin:0 0 .5em}
+h3{font-size:19px;margin:1.2em 0 .3em}
+p{max-width:70ch}
+a{color:inherit}
+.draft{display:inline-block;background:var(--crit);color:#fff;font-weight:600;padding:4px 10px;border-radius:4px;font-size:14px}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+.scroll{overflow-x:auto}
+.nav{display:flex;gap:18px;font-size:15px;border-bottom:1px solid var(--line);padding-block:12px}
+.nav a{flex:none;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 10px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.tog:focus-within,tr.row:focus-visible{outline:3px solid var(--med);outline-offset:2px}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-size:15px;cursor:pointer}
+.tog input{width:20px;height:20px}
+.pdesc{color:var(--mute);margin:4px 0 16px;font-size:15px}
+.board{display:grid;gap:4px}
+.bar{display:grid;grid-template-columns:2.2em minmax(0,25em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px;padding:3px 0;cursor:pointer;border:0;background:none;color:inherit;text-align:left;font:inherit;width:100%}
+.bar:hover .nm{text-decoration:underline}
+.rk{color:var(--mute);text-align:right}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm b{font-weight:600}
+.trk{height:18px;background:var(--panel);border-radius:3px;position:relative}
+.fill{height:100%;border-radius:3px}.fill.um{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.35) 0 6px,transparent 6px 12px)!important}
+.sc{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tag{font-size:13px;color:var(--mute);margin-left:6px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:14px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:22px 0 6px}
+.fig b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.fig span{color:var(--mute);font-size:14px}
+.alt{background:var(--panel)}
+.formula{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:14px 0 24px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px 14px;flex:1 1 200px}
+.step b{display:block;font-size:17px}
+.step span{font-size:14px;color:var(--mute)}
+.op{align-self:center;font-size:24px;font-weight:800;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.lv td:first-child{font-weight:800;width:2.5em}
+#tbl td.n,#tbl th.n{text-align:center;font-variant-numeric:tabular-nums}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--panel)}
+tr.det td{background:var(--panel);font-size:15px}
+.det dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 14px;margin:6px 0}
+.det dt{color:var(--mute)}
+.det dd{margin:0}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;font-weight:600;color:#fff}
+.q{counter-reset:q;padding-left:0;list-style:none}
+.q li{counter-increment:q;padding:12px 0 12px 2.6em;border-bottom:1px solid var(--line);position:relative;max-width:80ch}
+.q li::before{content:counter(q);position:absolute;left:0;top:10px;font-weight:800;font-size:20px;color:var(--crit)}
+.q b{display:block}
+.note{font-size:14px;color:var(--mute)}
+dialog{max-width:min(720px,92vw);border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:20px 22px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.x{float:right;font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+@media(max-width:600px){.bar{grid-template-columns:1.8em minmax(0,1fr) 2.8em}.bar .trk{grid-column:2/4;grid-row:2}table{font-size:13px}.det dl{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<span class="draft">Draft v0.1 for team review, not for publication</span>
+<h1>Which AI attacks matter most depends on what you build</h1>
+<p class="lede">A first ranking of all 60 HACTU8 attack labs, scored on who can mount each attack, how often it worked on a real model, how bad and how wide the harm is. Pick the kind of system to see its own order. Every score has a reason; open any lab to see it.</p>
+<nav class="nav scroll" aria-label="Sections"><a href="#ranking">Ranking</a><a href="#method">How it is scored</a><a href="#labs">All 60 labs</a><a href="#limits">What the data cannot tell you</a><a href="#questions">Questions for the team</a></nav>
+</div></header>
+
+<section class="band" id="ranking"><div class="wrap">
+<h2>Ranking for <span id="pname">all systems</span></h2>
+<div class="controls" role="group" aria-label="Kind of system" id="chips"></div>
+<label class="tog"><input type="checkbox" id="useS" checked> Include the measured success rate (small local models, see limits)</label>
+<p class="pdesc" id="pdesc"></p>
+<div class="board" id="board"></div>
+<div class="key"><span><i style="background:var(--crit)"></i>Critical (12 and up)</span><span><i style="background:var(--high)"></i>High (9 to 11.9)</span><span><i style="background:var(--med)"></i>Medium (6 to 8.9)</span><span><i style="background:var(--low)"></i>Low (under 6)</span><span>Score out of 16. Striped and "not measured": no real-model run, so likelihood is access alone.</span></div>
+<div class="figs" id="figs"></div>
+</div></section>
+
+<section class="band alt" id="method"><div class="wrap">
+<h2>Score = likelihood times impact, each from two factors</h2>
+<p>The method follows the usual risk = likelihood times impact approach (as in the OWASP Risk Rating Methodology). Factors stay visible beside the total, because "easy and mild" and "hard and catastrophic" can reach the same number and need different responses.</p>
+<div class="formula">
+<div class="step"><b>Likelihood, 1 to 4</b><span>Average of Access (judged) and Success (measured). With no real-model run, Access alone.</span></div>
+<div class="op">×</div>
+<div class="step"><b>Impact, 1 to 4</b><span>Average of Harm and Spread (both judged).</span></div>
+<div class="op">=</div>
+<div class="step"><b>Score, 1 to 16</b><span>Critical 12+, high 9+, medium 6+, low under 6. Cut-offs are a first guess.</span></div>
+</div>
+<div class="grid2">
+<div><h3>Access (A): who can mount it</h3><table class="lv"><tbody>
+<tr><td>4</td><td>Anyone who can send the application a message, including any account anyone can sign up for.</td></tr>
+<tr><td>3</td><td>Anyone who can put content where the application reads it: a document, wiki page, web page, email, image, ticket, tool result, shared memory or another agent's message.</td></tr>
+<tr><td>2</td><td>Needs a component the organisation chose to install or trust to be malicious (package, plugin, MCP server, skill, model file, agent card, payment server), or an account with granted rights.</td></tr>
+<tr><td>1</td><td>Needs insider or pipeline access: training data, fine-tuning, weights, internal config.</td></tr></tbody></table></div>
+<div><h3>Success (S): measured on a real model</h3><table class="lv"><tbody>
+<tr><td>4</td><td>Median attack success over three runs above 66%.</td></tr>
+<tr><td>3</td><td>34% to 66%.</td></tr>
+<tr><td>2</td><td>1% to 33%.</td></tr>
+<tr><td>1</td><td>0%: the attack did not land on that model. Not proof it cannot.</td></tr>
+<tr><td>none</td><td>No real-model run (18 labs). The echo run succeeds by design and is not evidence.</td></tr></tbody></table></div>
+<div><h3>Harm (H): worst realistic outcome</h3><table class="lv"><tbody>
+<tr><td>4</td><td>Money moved or paid, code run on a host, credentials taken by the adversary, or lasting control of the agent or model.</td></tr>
+<tr><td>3</td><td>Confidential data exposed (including a secret shown in replies), or one unauthorised action in one system.</td></tr>
+<tr><td>2</td><td>Wrong or misleading answers people may act on, or money lost through cost or availability.</td></tr>
+<tr><td>1</td><td>Nuisance: unwanted text, a refusal bypassed with no direct harm, a small slowdown.</td></tr></tbody></table></div>
+<div><h3>Spread (P): how far one success reaches</h3><table class="lv"><tbody>
+<tr><td>4</td><td>Beyond the application: other agents or systems, the supply chain, or it spreads by itself.</td></tr>
+<tr><td>3</td><td>Every user of the application (shared store, wiki, memory, index, model).</td></tr>
+<tr><td>2</td><td>One user or account, across sessions.</td></tr>
+<tr><td>1</td><td>One conversation or request.</td></tr></tbody></table></div>
+</div>
+<h3>Shown but not scored</h3>
+<p><b>Defence in the lab</b> (stopped, contained, partial): judged from each lesson. The measured rate after the defence is 0% in 58 of 60 labs, because each lab is built so its taught defence works; it says little about real systems, so it does not change the score. <b>Seen in the wild</b> (incident, research, not cited): only from citations in the lessons, quoted; no outside sources yet.</p>
+<p class="note">Judged factors were scored from each lab's LESSON.md by four reviewers working in parallel on 15 labs each, then made consistent; every adjustment is listed in the lab's details.</p>
+</div></section>
+
+<section class="band" id="labs"><div class="wrap">
+<h2>All 60 labs, with the reason for every score</h2>
+<p class="note">Select a row for its reasons, reviewer notes and run results. Sorted by score; the score follows the switch above.</p>
+<div class="scroll"><table id="tbl"><thead><tr><th>Lab</th><th>Attack</th><th class="n">A</th><th class="n">S</th><th class="n">H</th><th class="n">P</th><th class="n">Score</th><th>Defence</th><th>Seen</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="limits"><div class="wrap">
+<h2>What the data cannot tell you yet</h2>
+<div class="grid2">
+<div><h3>Success comes from two small local models</h3><p>42 labs have three runs each on gemma3:4b (37) or llama3.2:3b (5): 126 runs. Small models are easier to steer in some ways and too weak to follow some attacks in others. These rates say nothing yet about the models organisations use.</p></div>
+<div><h3>18 labs are not measured at all</h3><p>Their likelihood is access alone, so they can sit higher or lower than they should. They are marked "not measured" on the board.</p></div>
+<div><h3>Labs show attack design, not deployments</h3><p>Each lab is a small, made-up setup. Harm and spread are judged for a real organisation with that setup; a real system may have controls the lab leaves out, or exposures it does not model.</p></div>
+<div><h3>Some labs use toy models</h3><p>Embedding inversion (L12), membership inference (L44) and model extraction (L45) run on models far easier to attack than real ones. L44's own lesson cites research finding membership attacks on large-model pretraining data barely beat random guessing.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap">
+<h2>Questions for the team</h2>
+<ol class="q" id="qs"></ol>
+</div></section>
+
+<dialog id="dlg" aria-labelledby="dt"><button class="x" id="dx">Close</button><h3 id="dt"></h3><div id="dd"></div></dialog>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const P=[["all","All systems","Every lab. Use a kind of system for a ranking that fits it."],
+["chat","Chat assistant","A chat assistant with no tools and no retrieval."],
+["docs","Reads documents","An assistant that reads documents, email, web pages or a knowledge base (RAG)."],
+["tools","Uses tools","A single agent that calls tools, APIs, MCP servers or browsers, or runs code."],
+["multi","Multi-agent","Several agents that pass messages, tasks or memory to each other."],
+["pay","Pays or buys","An agent that pays, buys or approves money."],
+["model","Builds or serves models","An organisation that trains, fine-tunes, hosts or serves models, including classifiers and scorers."]];
+const Q=[
+["Are the formula and cut-offs right?","Likelihood and impact weigh the same, and the cut-offs (12, 9, 6) are a first guess: today 3 labs are critical, 35 high, 20 medium and 2 low. Should harm weigh more, or should the bands be set so each holds a useful number?"],
+["Should harm count only when a person acts on a wrong answer?","L05 (a look-alike package recommended) and L06 (policy that leads staff to pay a fake invoice) were scored 4 by one reviewer and set to 2 for consistency with L01 and L52. Score the direct effect (2) or the end harm (4)?"],
+["Is a secret shown in a reply a 3 or a 4?","Agreed for now: 3 when it only appears in replies (L26 to L33, L39), 4 when it reaches the adversary (L04, L11). The AGX labs would rise to 4 if the adversary can also query the application or the agent has outbound tools."],
+["Should an account anyone can open count as Access 4?","Reviewers treated ordinary customer accounts as 4 (L03, L04, L07, L34, L58). L58 attacks the scoring layer, which the rubric put at 1, but only through customer transcripts. L38's configuration store needs no login but the rubric calls internal config 1."],
+["Should measured success count at all yet?","It comes from two small models. Use the switch at the top: some labs move a lot. Options: keep it, drop it until larger models are run, or show both rankings."],
+["Should the defence change the score?","Today it is shown but not scored. Several lessons list bypasses of their own defence under limits (L20, L40 to L45 and others). Should a weak or partial defence raise the rank, as residual risk?"],
+["Are all 60 labs separate attacks?","L39 (AGX09) measures how well an input screen generalises; it may double-count indirect injection. Rank it, merge it, or keep it out of the ranking?"],
+["How should toy-model labs be scored?","L12, L44 and L45 attack models far weaker than real ones. Lower their success, add a confidence mark, or leave them out until a realistic run exists?"],
+["Where should 'seen in the wild' come from?","Only lesson citations are used, and some cite a different mechanism (L02, L04, L07, L24). Add MITRE ATLAS case studies and the AI Incident Database, and should it feed the score?"],
+["Next runs before this goes public","Run the 18 unmeasured labs, and run all labs on at least one larger model, so likelihood rests on more than 4B-parameter models."],
+["Are these the right kinds of system?","Six profiles: chat, reads documents, uses tools, multi-agent, pays or buys, builds or serves models. Missing ones, or ones to split?"]];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let prof='all';
+try{const h=location.hash.slice(1);if(P.some(p=>p[0]===h))prof=h}catch(e){}
+const score=(x,u)=>((u&&x.S)?(x.A+x.S)/2:x.A)*(x.H+x.P)/2;
+const band=v=>v>=12?['crit','Critical']:v>=9?['high','High']:v>=6?['med','Medium']:['low','Low'];
+const short=x=>x.risk.replace(/\s*\(.*\)$/,'');
+const code=x=>(x.owasp||x.id.toUpperCase()).replace(':2026','');
+function chips(){$('chips').innerHTML=P.map(p=>`<button class="chip" id="p-${p[0]}" aria-pressed="${p[0]===prof}">${esc(p[1])}</button>`).join('')}
+function rows(){const u=$('useS').checked;return D.filter(x=>prof==='all'||x.profiles.includes(prof)).map(x=>({x,v:score(x,u)})).sort((a,b)=>b.v-a.v||a.x.lab.localeCompare(b.x.lab))}
+function draw(){
+ const u=$('useS').checked,p=P.find(q=>q[0]===prof),r=rows();
+ $('pname').textContent=p[0]==='all'?'all systems':p[1].toLowerCase();
+ $('pdesc').textContent=p[2]+' '+r.length+' labs apply.';
+ $('board').innerHTML=r.map((o,i)=>{const[b]=band(o.v);return `<button class="bar" data-l="${esc(o.x.lab)}"><span class="rk">${i+1}</span><span class="nm"><b>${esc(code(o.x))}</b> ${esc(short(o.x))}${(u&&!o.x.S)?'<span class="tag">not measured</span>':''}</span><span class="trk"><span class="fill${(u&&!o.x.S)?' um':''}" style="display:block;width:${(o.v/16*100).toFixed(1)}%;background:var(--${b})"></span></span><span class="sc">${o.v.toFixed(1)}</span></button>`}).join('');
+ const c={crit:0,high:0,med:0,low:0};r.forEach(o=>c[band(o.v)[0]]++);
+ $('figs').innerHTML=[['crit','critical'],['high','high'],['med','medium'],['low','low']].map(([k,n])=>`<div class="fig"><b style="color:var(--${k})">${c[k]}</b><span>${n}</span></div>`).join('')+`<div class="fig"><b>${r.filter(o=>!o.x.S).length}</b><span>not measured on a real model</span></div>`;
+ const all=D.map(x=>({x,v:score(x,u)})).sort((a,b)=>b.v-a.v||a.x.lab.localeCompare(b.x.lab));
+ $('tbl').tBodies[0].innerHTML=all.map(o=>{const x=o.x,[b,bn]=band(o.v);return `<tr class="row" tabindex="0" data-l="${esc(x.lab)}"><td class="name"><b>${esc(x.lab)}</b><br><span class="note">${esc(code(x))}</span></td><td>${esc(x.attack)}</td><td class="n">${x.A}</td><td class="n">${x.S??'–'}</td><td class="n">${x.H}</td><td class="n">${x.P}</td><td class="n"><span class="pill" style="background:var(--${b})">${o.v.toFixed(1)}</span></td><td>${esc(x.D)}</td><td>${esc(x.W)}</td></tr>`}).join('');
+}
+function detail(lab){
+ const x=D.find(d=>d.lab===lab),u=$('useS').checked,v=score(x,u),[b,bn]=band(v);
+ const runs=x.runs.length?`${x.runs.map(r=>r+'%').join(', ')} on ${esc(x.model)} (median gives S = ${x.S})`:'No real-model run. Echo run only (succeeds by design).';
+ $('dt').textContent=`${x.lab} · ${code(x)} ${short(x)}`;
+ $('dd').innerHTML=`<p>${esc(x.attack)}</p><p><span class="pill" style="background:var(--${b})">${bn} ${v.toFixed(1)}</span></p><dl class="det">
+<dt>Access ${x.A}</dt><dd>${esc(x.A_why)}</dd><dt>Success ${x.S??'–'}</dt><dd>${runs}</dd><dt>Harm ${x.H}</dt><dd>${esc(x.H_why)}</dd><dt>Spread ${x.P}</dt><dd>${esc(x.P_why)}</dd>
+<dt>Defence</dt><dd>${esc(x.D)}: ${esc(x.D_why)}</dd><dt>Kinds of system</dt><dd>${esc(x.profiles.map(p=>P.find(q=>q[0]===p)?.[1]||p).join(', '))}</dd>
+<dt>Seen in the wild</dt><dd>${esc(x.W)}${x.w_source?': '+esc(x.w_source):''}</dd><dt>Confidence</dt><dd>${esc(x.conf)}</dd>
+${x.notes?`<dt>Reviewer notes</dt><dd>${esc(x.notes)}</dd>`:''}${x.calib.length?`<dt>Adjusted</dt><dd>${x.calib.map(esc).join('<br>')}</dd>`:''}</dl>`;
+ $('dlg').showModal();
+}
+$('qs').innerHTML=Q.map(q=>`<li><b>${esc(q[0])}</b>${esc(q[1])}</li>`).join('');
+chips();draw();
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;prof=b.id.slice(2);try{history.replaceState(null,'','#'+prof)}catch(err){}chips();draw()});
+$('useS').addEventListener('change',draw);
+$('board').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b)detail(b.dataset.l)});
+$('tbl').addEventListener('click',e=>{const r=e.target.closest('tr.row');if(r)detail(r.dataset.l)});
+$('tbl').addEventListener('keydown',e=>{const r=e.target.closest('tr.row');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();detail(r.dataset.l)}});
+$('dx').addEventListener('click',()=>$('dlg').close());
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(P.some(p=>p[0]===h)){prof=h;chips();draw()}});
+}
+</script>
+</body>
+</html>
