@@ -111,7 +111,7 @@ The API serves HTTPS on `https://127.0.0.1:8000` (`HACTU8_API_PORT` changes the 
 
 ## Docker, devcontainer, and CI
 
-`docker compose up --build -d` serves the API and console on `https://127.0.0.1:8000` (loopback only), with Ollama on the host and keys from an env file outside the repo. The container binds `0.0.0.0`, so the API asks for a token: open the login URL it prints once (`docker compose logs hactu8 | grep token=`). A loopback `python -m hactu8.api` needs none. See [docs/deploy.md](docs/deploy.md) for the devcontainer, the CI workflow, and the macOS certificate note.
+`docker compose up --build -d` serves the API and console on `https://127.0.0.1:8000` (loopback only), with a separate private Copilot service, Ollama on the host and keys from an env file outside the repo. The API container binds `0.0.0.0`, so it asks for a token: open the login URL it prints once (`docker compose logs hactu8 | grep token=`). A loopback `python -m hactu8.api` needs none. See [docs/deploy.md](docs/deploy.md) for Copilot setup, the devcontainer, the CI workflow, and the macOS certificate note.
 
 ## Safety
 

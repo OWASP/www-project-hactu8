@@ -25,6 +25,7 @@ $HACTU8_HOME/audit.log (``store.audit``)."""
 
 import copy
 import hmac
+import http.client
 import ipaddress
 import logging
 import os
@@ -219,6 +220,36 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
     @app.get("/api/health")
     def health():
         return {"status": "ok", "service": "hactu8-api"}
+
+    copilot_socket = os.environ.get("HACTU8_COPILOT_SOCKET", "").strip()
+    if copilot_socket:
+        from fastapi.concurrency import run_in_threadpool
+        from fastapi.responses import Response
+        from hactu8 import copilot
+
+        @app.api_route("/api/copilot/{path:path}", methods=["GET", "POST", "DELETE"])
+        async def copilot_proxy(request: Request, path: str):
+            if any(part in (".", "..") for part in path.split("/")) or "\\" in path:
+                raise HTTPException(400, "invalid Copilot path")
+            body = bytearray()
+            async for chunk in request.stream():
+                body.extend(chunk)
+                if len(body) > 25 * 1024 * 1024:
+                    raise HTTPException(413, "Copilot request exceeds 25 MiB")
+            headers = {
+                name: request.headers[name]
+                for name in ("content-type", "accept", "x-model-provider", "x-model-id", "x-api-key",
+                             "x-model-base-url")
+                if name in request.headers
+            }
+            try:
+                status, content_type, content = await run_in_threadpool(
+                    copilot.forward, copilot_socket, request.method, path, request.scope["query_string"],
+                    bytes(body), headers)
+            except (OSError, ValueError, UnicodeError, http.client.HTTPException):
+                logging.getLogger(__name__).warning("Copilot service unavailable")
+                raise HTTPException(503, "Copilot service unavailable") from None
+            return Response(content, status_code=status, media_type=content_type)
 
     @app.get("/api/branding")
     def get_branding():

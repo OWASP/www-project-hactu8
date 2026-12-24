@@ -38,10 +38,34 @@ services:
       HACTU8_PORT: ${HACTU8_PORT:-8000}
       # HTTPS with a self-signed certificate made on first start in /data/tls; off for plain HTTP.
       HACTU8_TLS: ${HACTU8_TLS:-on}
+      HACTU8_COPILOT_SOCKET: /data/copilot.sock
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - hactu8-results:/data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  copilot:
+    build:
+      context: .
+      target: copilot
+    image: hactu8-copilot:0.1.0
+    env_file:
+      - path: ${HACTU8_ENV_FILE:-../.hactu8.env}
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - hactu8-results:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from hactu8.copilot import forward; assert forward('/data/copilot.sock', 'GET', 'health', b'', b'', {})[0] == 200"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
     cap_drop:
       - ALL
     security_opt:

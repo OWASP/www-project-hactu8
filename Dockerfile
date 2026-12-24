@@ -60,6 +60,20 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && chown -R hactu8:hactu8 /opt/venv
 USER hactu8
 
+# Copilot: separate dependencies and process, reachable only through a Unix socket.
+FROM base AS copilot
+COPY docker/copilot-requirements.txt /tmp/copilot-requirements.txt
+RUN pip install -r /tmp/copilot-requirements.txt && rm /tmp/copilot-requirements.txt
+COPY hactu8/ /app/hactu8/
+COPY mvp/iac-copilot-api/ /app/mvp/iac-copilot-api/
+ENV HACTU8_HOME=/data \
+    CHROMA_PERSIST_DIR=/data/chroma \
+    HOME=/data \
+    XDG_CACHE_HOME=/data/cache
+WORKDIR /app/mvp/iac-copilot-api
+USER hactu8
+CMD ["uvicorn", "app:app", "--uds", "/data/copilot.sock"]
+
 # Runtime: source and console. Core is read-only to the app user; the labs keep
 # per-run state in their own folders, so modules/ is theirs. Results go to /data.
 FROM base AS runtime

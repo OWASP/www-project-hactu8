@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import http.client
+import http.server
 import os
 import socket
+import socketserver
 import tempfile
 import threading
 import time
@@ -269,6 +271,82 @@ class ApiConsoleTest(unittest.TestCase):
     def test_off_without_the_env_var(self):
         with patch.dict(os.environ, {"HACTU8_CONSOLE_DIR": ""}):
             self.assertEqual(TestClient(create_app(ROOT), base_url="https://127.0.0.1:8000").get("/").status_code, 404)
+
+
+@unittest.skipIf(TestClient is None, "API optional dependencies not installed")
+class CopilotProxyTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(dir="/tmp")
+        self.addCleanup(self.tmp.cleanup)
+        self.requests = []
+        requests = self.requests
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.respond()
+
+            def do_POST(self):
+                self.respond()
+
+            def respond(self):
+                body = self.rfile.read(int(self.headers.get("content-length", "0")))
+                requests.append((self.command, self.path, dict(self.headers), body))
+                payload = b'{"detail":"confirm spend"}' if self.command == "POST" else b'{"providers":[]}'
+                self.send_response(402 if self.command == "POST" else 200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def log_message(self, *_args):
+                pass
+
+        self.socket = str(Path(self.tmp.name) / "copilot.sock")
+        self.server = socketserver.UnixStreamServer(self.socket, Handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.thread.join, 5)
+        self.addCleanup(self.server.shutdown)
+        with patch.dict(os.environ, {"HACTU8_COPILOT_SOCKET": self.socket}):
+            self.client = TestClient(create_app(ROOT, token="login-secret"), base_url="https://127.0.0.1:8000")
+
+    def test_authentication_and_forwarding(self):
+        self.assertEqual(self.client.get("/api/copilot/models").status_code, 401)
+        self.assertEqual(self.requests, [])
+        headers = {"Authorization": "Bearer login-secret", "x-api-key": "provider-secret",
+                   "x-model-provider": "openai"}
+        self.assertEqual(self.client.get("/api/copilot/models", headers={**headers, "Host": "invalid.example"})
+                         .status_code, 421)
+        self.assertEqual(self.requests, [])
+        response = self.client.get("/api/copilot/models?view=all", headers=headers)
+        self.assertEqual((response.status_code, response.json()), (200, {"providers": []}))
+        method, path, forwarded, _ = self.requests[-1]
+        self.assertEqual((method, path), ("GET", "/api/copilot/models?view=all"))
+        self.assertEqual(forwarded["x-api-key"], "provider-secret")
+        self.assertNotIn("authorization", {name.lower() for name in forwarded})
+        self.assertNotIn("cookie", {name.lower() for name in forwarded})
+
+        response = self.client.post("/api/copilot/chat", headers=headers, json={"message": "hello"})
+        self.assertEqual((response.status_code, response.json()), (402, {"detail": "confirm spend"}))
+        self.assertEqual(json.loads(self.requests[-1][3]), {"message": "hello"})
+
+    def test_unavailable_service_and_invalid_path(self):
+        headers = {"Authorization": "Bearer login-secret"}
+        self.assertEqual(self.client.get("/api/copilot/%2e%2e/models", headers=headers).status_code, 400)
+        with patch("hactu8.copilot.forward", side_effect=FileNotFoundError):
+            self.assertEqual(self.client.get("/api/copilot/models", headers=headers).status_code, 503)
+
+    def test_request_size_limit(self):
+        headers = {"Authorization": "Bearer login-secret"}
+        with patch("hactu8.copilot.forward", return_value=(200, "application/json", b"{}")) as forward:
+            response = self.client.post("/api/copilot/documents", headers=headers, content=b"x" * (25 * 1024 * 1024))
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(len(forward.call_args.args[4]), 25 * 1024 * 1024)
+            response = self.client.post("/api/copilot/documents", headers=headers,
+                                        content=b"x" * (25 * 1024 * 1024 + 1))
+            self.assertEqual(response.status_code, 413)
+            self.assertEqual(forward.call_count, 1)
 
 
 if __name__ == "__main__":

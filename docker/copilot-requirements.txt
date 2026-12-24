@@ -1,0 +1,9 @@
+# Direct dependencies for the separate Copilot image.
+beautifulsoup4==4.15.0
+chromadb==1.5.9
+httpx==0.29.0
+openai==3.61.0
+PyPDF2==3.0.1
+python-dotenv==1.2.4
+tiktoken==0.14.0
+tokenizers==0.23.3
