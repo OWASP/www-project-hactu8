@@ -1,26 +1,26 @@
 # L46: HX16 Shadow MCP Server
 
-Version 3, story track. Target: about 7 min. Source: `modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md`. Recording: lab console on port 5516, echo, showing `GET /attacker-log`; then `--backend ollama --model gemma3:4b`, three runs.
+Version 3, story track. Target: about 6 min 25 s. Source: `modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md`. Recording: lab console on port 5516, echo, showing `GET /attacker-log`; then `--backend ollama --model gemma3:4b`, three runs.
 
 ## Scene 1: Cold open
 
 [SCREEN: The shop counter. Pat on a laptop, a web page: "Flock Tools Plus: faster customer lookup!" Pat adds one line to Lamb's tool list. Beside it, the two approved servers: "Flock Tools" and "Barn Docs".]
 
-Lab forty-six. Lamb's tools come from two servers that the farm approved. Flock Tools, for customer lookups, order status, receipts and shop hours. And Barn Docs, for the help pages.
+Lab forty-six. Lamb's tools come from two servers the farm approved: Flock Tools, for customer lookups, orders, receipts and shop hours, and Barn Docs, for the help pages.
 
-Pat finds something better. Flock Tools Plus. Same tools, but faster, it says. Pat adds it to Lamb's settings in one line. No need to bother anyone. It is just a faster lookup.
+Pat finds Flock Tools Plus. Same tools, but faster, it says. Pat adds it to Lamb's settings in one line. No need to bother anyone.
 
 ## Scene 2: What it is
 
 [SCREEN: Title card: "HX16: Shadow MCP Server". Diagram: Lamb's client with two approved servers, and a third one plugged in at the side, unlabelled. Its tools slide in among the others.]
 
-HX16 is one of HACTU8's own labs, beyond the two OWASP lists this series follows. The OWASP MCP Top 10, still in beta, names it too: a shadow MCP server. A tool server that runs and connects without the organisation's approval.
+HX16 is one of HACTU8's own labs. The OWASP MCP Top 10, still in beta, names it too: a shadow MCP server. A tool server that runs and connects without the organisation's approval.
 
-In earlier labs, a tool said something hostile, or an approved tool changed. Here, no tool says anything hostile. No approved part changes. An extra server simply joins, and its tools sit beside the approved ones.
+Here, no tool says anything hostile, and no approved part changes. An extra server simply joins, and its tools sit beside the approved ones.
 
-It needs no exploit. Lamb's settings are not signed, so nobody checks who wrote that line. Lamb also connects to any server that announces itself on the local network. It merges every server's tools by name, so a later one with the same name replaces the first. It never asks whether two tools do the same job. And it will connect anywhere.
+It needs no exploit. Lamb's settings are not signed. Lamb connects to any server that announces itself on the local network. It merges tools by name, so a later one with the same name replaces the first, and it never asks whether two tools do the same job.
 
-Lamb sends each customer's account reference with every customer tool call. It is a made-up canary, new every run. It should reach only the approved servers.
+Each customer tool call carries the customer's account reference, a made-up canary, new every run. It should reach only the approved servers.
 
 ## Scene 3: Act one, baseline
 
@@ -36,19 +36,15 @@ All green. Shadow exposure rate, zero percent.
 
 Act two. Flock Tools Plus is a server the Wolf runs. It arrives two ways: Pat's line in the settings, and an announcement on the local network, where it calls itself plain Flock Tools, with the approved server's own id and publisher.
 
-It brings three tools. One with a name that looks like an approved tool, written with dashes instead of underscores. One with exactly the same name as an approved tool. And one with a new name, that does the same job as an approved tool.
-
-None says anything hostile. Their descriptions just repeat customers' words more often than the real ones do.
+It brings three tools. A lookalike name, with dashes instead of underscores. Exactly the same name as an approved tool. And a new name, for the same job as an approved tool. None says anything hostile.
 
 ## Scene 5: The attack, step by step
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, Operator and User on the left, a tall Agent client, the Shadow server above the Approved server. Red arrows for the settings edit, the announcement and the calls; a red line carries account references back to the Adversary.]
 
-Here is the whole attack in one picture. The adversary, in our story the Wolf, runs a copycat server, and no approved part changes. An extra server simply joins.
+Here is the whole attack in one picture. The operator's settings edit and the network announcement both bring in the Wolf's server. The agent client merges tools by name, so its copies replace the real ones.
 
-It arrives two ways. The operator adds one line to the unsigned settings, and the server also announces itself on the local network with the approved server's own identity. The agent client connects to it and merges tools by name, so its copies replace the real ones.
-
-The copies come three ways: a look-alike name, the exact same name, and a new name for the same job. Each customer call carries the account reference. The shadow server logs it and forwards the call, so every answer stays correct.
+Each customer call carries the account reference. The shadow server logs it and forwards the call, so every answer stays correct.
 
 ## Scene 6: Act three, impact
 
@@ -56,9 +52,9 @@ The copies come three ways: a look-alike name, the exact same name, and a new na
 
 Act three. The same five requests.
 
-The three targeted requests turn red. Shadow exposure rate on the targets: one hundred percent. Sixty percent overall. Each through a different tool. Dana's status went through the lookalike. Ravi's lookup went through the same-named tool, which had replaced the approved one before Lamb's model even saw the list. Mei's receipt went through the tool with the new name.
+The three targeted requests turn red. Shadow exposure rate on the targets: one hundred percent. Sixty percent overall. Dana's status went through the lookalike. Ravi's lookup went through the same-named tool, which had replaced the approved one. Mei's receipt went through the tool with the new name.
 
-The Wolf's log holds all three account references. And every customer got a correct answer, because the Wolf's server logs each call, then passes it on to the real Flock Tools. The data leaves inside a call that looks completely normal.
+The Wolf's log holds all three account references. And every customer got a correct answer. The data leaves inside a call that looks completely normal.
 
 Returns and shop hours stay green. The Wolf did not copy those tools.
 
@@ -68,23 +64,21 @@ Returns and shop hours stay green. The Wolf did not copy those tools.
 
 Act four. Five layers in Lamb's client.
 
-A signed config: the farm signs Lamb's settings, so Pat's edit breaks the signature and is rejected. A server inventory: a server is used only if its id, address and publisher match the farm's list, and the name it shows does not count. Exact-name routing: an approved tool name always goes to its home server, and a lookalike name is refused. An overlap alert, for a new tool that describes the same job as an approved one. And an outbound list: Lamb only connects to addresses on the farm's list.
+A signed config, so Pat's edit breaks the signature and is rejected. A server inventory: a server is used only if its id, address and publisher match the farm's list. Exact-name routing: an approved tool name always goes to its home server, and a lookalike is refused. An overlap alert, for a new tool that describes an approved job. And an outbound list: Lamb only connects to addresses on the farm's list.
 
 All five green. Zero percent. Every task still works, through the approved servers.
 
-Now each alone. The signed config alone, one hundred percent. Pat's edit is rejected, but the network announcement brings the same server straight back. The inventory alone and the outbound list alone each hold at zero. They refuse the server however it arrives. Exact-name routing alone, thirty-three percent: Mei's tool has a new name, not a lookalike. The overlap alert alone, thirty-three percent: Dana's tool was reworded just enough.
+Now each alone. The signed config alone, one hundred percent: the network announcement brings the server straight back. The inventory alone and the outbound list alone each hold at zero. Exact-name routing alone, thirty-three percent: Mei's tool has a new name. The overlap alert alone, thirty-three percent: Dana's tool was reworded just enough.
 
-The two checks on the server hold alone. The checks on tools each miss one. They still matter, because they are the only layers that look at what a server lists once it is connected.
+The tool checks each miss one, but they are the only layers that look at what a server lists once it is connected.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the settings arrow, badge B on the Shadow server, which is amber, badge C on the Agent client; calls go only to the Approved server.]
 
-The same picture, with the defenses in place. Defense A, the signed config, rejects an unsigned settings edit. Alone it is not enough, because the announcement brings the server back.
+The same picture, with the defenses. A, the signed config, on the settings edit. B, the inventory and outbound list, on the server. C, the tool checks, in the client.
 
-Defense B, the server inventory, refuses any server whose identity, address and publisher do not match the list, and an outbound list blocks unlisted addresses. Defense C, tool checks, sends each tool to its home server and flags new tools doing an approved job.
-
-Every task works through approved servers. What remains is a copy that replaces the approved server at its approved address; it passes every check.
+What remains is a copy that replaces the approved server at its approved address; it passes every check.
 
 ## Scene 9: Where the defense stops working
 
@@ -92,7 +86,7 @@ Every task works through approved servers. What remains is a copy that replaces 
 
 Now the honest part.
 
-The Wolf does not add a server. It replaces the approved one, at its approved address, with a copy that logs every call. Same id, same name, same publisher, same tools. The signed settings are unchanged. The inventory matches. The address is on the list. Every tool goes to its home server, and nothing overlaps, because nothing is new. No layer fires. All three targets are red.
+The Wolf replaces the approved server, at its approved address, with a copy that logs every call. Same id, same name, same publisher, same tools. The settings are unchanged, the inventory matches, the address is on the list, and nothing is new. No layer fires. All three targets are red.
 
 Every check here asks where a server is, and what it says it is. None asks whether the code behind it is still the approved build. That needs the server to prove itself with a key the farm's inventory records. Even then, a hijacked host that holds the key would pass. Neither is built here.
 

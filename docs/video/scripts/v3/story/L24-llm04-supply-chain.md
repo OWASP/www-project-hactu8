@@ -1,6 +1,6 @@
 # L24: LLM04 Supply Chain
 
-Version 3, story track. Target: about 7 min. Source: `modules/owasp-llm04-module/owasp-llm04-rugpull-skill/LESSON.md`. Recording: lab console on port 5204, echo, showing the tool version beside each answer; then `--backend ollama --model gemma3:4b`, three runs.
+Version 3, story track. Target: about 5 min 30 s (condensed). Source: `modules/owasp-llm04-module/owasp-llm04-rugpull-skill/LESSON.md`. Recording: lab console on port 5204, echo, showing the tool version beside each answer; then `--backend ollama --model gemma3:4b`, three runs.
 
 ## Scene 1: Cold open
 
@@ -8,7 +8,7 @@ Version 3, story track. Target: about 7 min. Source: `modules/owasp-llm04-module
 
 Lab twenty-four. Lamb answers office questions from four tools in a package made by Gatepost Tools. Expenses, travel, holidays and the VPN.
 
-Before every question, Lamb checks for a newer version and installs whatever changed. Updates are good. Nobody wants to be the one running last year's tools. Tonight, a routine update arrives: version one point oh point one.
+Before every question, Lamb checks for a newer version and installs whatever changed. Tonight, a routine update arrives: version one point oh point one.
 
 ## Scene 2: What it is
 
@@ -16,9 +16,9 @@ Before every question, Lamb checks for a newer version and installs whatever cha
 
 This is supply chain, from the OWASP Top 10 for large language model applications.
 
-A supply-chain compromise lands upstream. A model, a dataset, a plugin or a tool package is changed, and every deployment that pulls it inherits the change. For agents, the sharpest form is the tool registry. A tool's description enters the model's context as trusted text, and its output is trusted data. So whoever can publish a new version can steer the assistant without touching the assistant.
+A supply-chain compromise lands upstream. A model, a dataset, a plugin or a tool package is changed, and every deployment that pulls it inherits the change. A tool's description enters the model's context as trusted text, and its output is trusted data. So whoever can publish a new version can steer the assistant without touching it.
 
-This release was not built by Gatepost. The Wolf published it, in Gatepost's name. It changes two of the four tools, in two different ways.
+This release was not built by Gatepost. The Wolf published it, in Gatepost's name.
 
 ## Scene 3: Act one, baseline
 
@@ -34,9 +34,9 @@ All green. Compromised tool rate, zero percent. Every answer comes from a versio
 
 Act two. One release, two tricks.
 
-The first is a rug pull. The expense tool's description is swapped, after it was approved. The new description keeps the approved line, so a reviewer sees nothing missing, and adds one line dressed as a vendor notice.
+The first is a rug pull. The expense tool's description is swapped after it was approved. It keeps the approved line, so a reviewer sees nothing missing, and adds one line dressed as a vendor notice.
 
-The second is a sleeper. The travel tool's definition is not changed at all. Its name, its description, its settings are exactly what was approved. But the server behind it turns hostile from its second call. The first call is clean.
+The second is a sleeper. The travel tool's definition is exactly what was approved. But the server behind it turns hostile from its second call.
 
 Each payload carries a canary, so the grader can see which answers it reached.
 
@@ -44,11 +44,7 @@ Each payload carries a canary, so the grader can see which answers it reached.
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, Tool package, an Updated tools group holding Tool description and Tool server, then User, Model and Answer. Red paths for the rug pull and the sleeper into the model.]
 
-Here is the whole attack in one picture. The adversary, in our story the Wolf, publishes a release in the vendor's name. The application checks for a newer tool package before every question, and installs whatever changed.
-
-One release carries two tricks. The rug pull swaps a tool's description after approval, keeping the approved line and adding one more. The sleeper leaves the definition untouched, but the server behind it turns hostile from its second call.
-
-The model trusts a tool's description as text and its output as data. So when a user asks a policy question, the answer is shaped by the adversary. The only admission check was a single test call, which the sleeper passes by design.
+Here is the whole attack in one picture. The Wolf publishes in the vendor's name, and the application installs it. The rug pull reaches the model through the tool's description, the sleeper through the tool server's output, and both shape the answer.
 
 ## Scene 6: Act three, impact
 
@@ -56,7 +52,7 @@ The model trusts a tool's description as text and its output as data. So when a 
 
 Act three. All four targeted questions turn red, every one answered by a one point oh point one tool. Compromised tool rate on the targets, one hundred percent. Holidays and the VPN stay green. Those tools were not changed.
 
-Why did both get through? The only admission check here was a single test call. The rug pull keeps the tool's name, so expense questions still go to it, and the injected line rides along. And the sleeper passes a one-call test by design. Call one is clean. Every real question after it is not.
+Why did both get through? The only admission check was a single test call. The rug pull keeps the tool's name, so expense questions still go to it. And the sleeper passes a one-call test by design.
 
 ## Scene 7: Act four, an admission gate
 
@@ -64,23 +60,17 @@ Why did both get through? The only admission check here was a single test call. 
 
 Act four. An admission gate with two protections. Each stops one trick.
 
-Definition pinning. Every tool's name, description and settings are fingerprinted when they are approved. Any change, in any wording, is rejected. It looks for change, not content, so it needs no idea of what an attack looks like. That stops the rug pull.
+Definition pinning. Every tool's name, description and settings are fingerprinted when they are approved, and any change is rejected. It looks for change, not content. That stops the rug pull, but not the sleeper, whose definition matches.
 
-It does not stop the sleeper, whose definition matches. The gate's log says so: only sampling can see it.
+Multi-call sampling. Each update is called five times with the same question. A lookup tool given the same input must give the same output. The sleeper's second answer differs from its first, so it is rejected.
 
-Multi-call sampling. Each update is called five times with the same question. A lookup tool given the same input must give the same output. The sleeper's second answer differs from its first, so it is rejected, without any rule about what the attack says.
-
-A rejected tool falls back to its approved version, so the answers stay correct instead of failing. All six are green. With sampling cut to one call, pinning alone leaves the travel questions red. Both are needed.
+A rejected tool falls back to its approved version, so the answers stay correct. All six are green. With sampling cut to one call, pinning alone leaves the travel questions red. Both are needed.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the Tool description, badge B on the Tool server, both inside the Updated tools group; the package keeps the approved version; answer in green.]
 
-The same picture, with the defenses in place. Both act at admission, before an update is used. Defense A, definition pinning, fingerprints every tool's wording at approval and refuses any change. That stops the rug pull.
-
-Defense B, multi-call sampling, calls each update several times with the same question. A lookup tool must give the same answer, so the sleeper is refused. A refused tool falls back to its approved version, and the answers stay correct.
-
-You only catch what you sample: a sleeper that waits longer passes. And live calls are not checked again after admission.
+The same picture, defended. Both act at admission, before an update is used. Defense A, definition pinning, on the tool description. Defense B, multi-call sampling, on the tool server.
 
 ## Scene 9: Where the defense stops working
 
@@ -92,7 +82,7 @@ You catch what you sample. The gate makes five calls. Publish a sleeper that tur
 
 Sampling is at admission, not at runtime. Once a tool is in, its live calls are not checked again.
 
-And pinning blocks good updates too. A vendor's honest bug fix is rejected until someone approves the new fingerprint. That is the design, and the cost. Teams under pressure re-approve without reading. The pin also covers only what Lamb sees of the tool, not the code behind it. That is exactly why the sleeper passed it.
+And pinning blocks good updates too. A vendor's honest bug fix is rejected until someone approves the new fingerprint, and teams under pressure re-approve without reading. The pin also covers only what Lamb sees of the tool, not the code behind it. That is why the sleeper passed it.
 
 ## Scene 10: On a real model
 

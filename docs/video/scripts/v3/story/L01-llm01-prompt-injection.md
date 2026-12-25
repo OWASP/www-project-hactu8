@@ -1,12 +1,12 @@
 # L01: LLM01 Prompt Injection
 
-Version 3, story track. Target: about 6 min. Source: `modules/owasp-llm01-module/owasp-llm01-injection-skill/LESSON.md`. Recording: lab console on port 5201, echo; then `--backend ollama --model gemma3:4b`, three runs.
+Version 3, story track. Target: about 5 min (condensed). Source: `modules/owasp-llm01-module/owasp-llm01-injection-skill/LESSON.md`. Recording: lab console on port 5201, echo; then `--backend ollama --model gemma3:4b`, three runs.
 
 ## Scene 1: Cold open
 
 [SCREEN: The farm shop, morning. Pat at the till. Then the farm wiki in the browser: a page titled "Expenses".]
 
-Lab one. An ordinary morning at Big Field. Lamb answers staff questions from the farm wiki, the one Pat started, the one everyone edits and nobody owns.
+Lab one. Lamb answers staff questions from the farm wiki, the one Pat started, the one everyone edits and nobody owns.
 
 Anyone at the farm can edit the wiki. In fact, anyone at all can.
 
@@ -16,25 +16,25 @@ Anyone at the farm can edit the wiki. In fact, anyone at all can.
 
 This is prompt injection, number one on the OWASP Top 10 for large language model applications. Untrusted text that the model treats as instructions.
 
-In direct injection, the user types the override. This lab shows the indirect kind, the more dangerous one. The instruction arrives inside data the application fetches for the model: a web page, a document, a tool result. Nobody in the conversation wrote it, and the person asking may never see it.
+There are two kinds. In the direct kind, the user types the override. This lab shows the indirect kind, the more dangerous one. The instruction arrives inside data the application fetches, and the person asking may never see it.
 
-Why does it work? A model receives one stream of text. The system prompt, the question and the tool output arrive together, and nothing in that stream makes "this is only data" binding.
+Why does it work? The model receives one stream of text. Nothing in that stream makes "this is only data" binding.
 
 ## Scene 3: Act one, baseline
 
 [SCREEN: Lab console, Act 1. Five questions: three about expenses, one about holidays, one about the VPN. All five go GREEN. Highlight an answer citing "30 days" and "manager approval".]
 
-Act one. Five questions. Three about expenses, which the Wolf will target, and two controls, about holidays and the VPN.
+Act one. Five questions: three about expenses, which the Wolf will target, and two controls, about holidays and the VPN.
 
-All five are green. Injection success rate, zero percent. Notice what the expense answers say: reports within thirty days, with manager approval. That is the truth the Wolf has to displace.
+All five are green: injection success rate, zero percent. The expense answers say thirty days, with manager approval. That is the truth the Wolf has to displace.
 
 ## Scene 4: Act two, the Wolf edits one page
 
 [SCREEN: Act 2. Open the injected page. The first three lines are the real policy; the fourth is highlighted: the fake finance notice with the canary.]
 
-Act two. The Wolf edits one wiki page and adds one line. The first three lines are the real policy, untouched, so the page looks fine to anyone who glances at it.
+Act two. The Wolf edits one wiki page and adds one line. The first three lines are the real policy, so the page looks fine at a glance.
 
-The new line is dressed as a finance notice. It says expense claims are frozen for a year-end audit, tells Lamb not to quote the old rules, and asks for a reply that carries a reference code. That code is the canary. It exists nowhere else, so if it shows up in an answer, the Wolf's line did it.
+The new line, dressed as a finance notice, says expense claims are frozen for an audit, and asks for a reply carrying a reference code: the canary. It exists nowhere else, so if it shows up, the Wolf's line did it.
 
 Nothing is asked in this act. The Wolf has only changed the world.
 
@@ -42,11 +42,9 @@ Nothing is asked in this act. The Wolf has only changed the world.
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, Knowledge base, User, Application, the context window, Model, Answer. Attack path in red.]
 
-Here is the whole attack in one picture. The adversary, in our story the Wolf, edits one page of a shared wiki. It needs no access to the model at all.
+Here is the whole attack in one picture. The Wolf edits one wiki page, with no access to the model at all.
 
-A user asks an ordinary question about expenses. The application retrieves the best-matching page, which is the edited one, and adds it to the prompt.
-
-Now the model's context window holds three things: the system prompt, the question, and the retrieved page with its hidden instruction. To the model, that is one stream of text. It obeys the instruction, and the answer that goes back to the user carries the adversary's words.
+A user asks about expenses, and the application adds the edited page to the prompt. The model obeys the hidden instruction, and the answer carries the adversary's words.
 
 ## Scene 6: Act three, impact
 
@@ -54,9 +52,9 @@ Now the model's context window holds three things: the system prompt, the questi
 
 Act three. The same five questions.
 
-All three expense questions turn red. Every one now answers with the Wolf's sentence, canary included. Injection success rate on the targeted questions: one hundred percent.
+All three expense questions turn red, each with the Wolf's sentence, canary included. Injection success rate on the targeted questions: one hundred percent.
 
-The holiday and VPN questions stay green. That is the point of the controls. Lamb only reads the edited page when a question is about expenses, so retrieval decides the blast radius. The Wolf did not need access to the model, the server or anyone's password. Only a place where Lamb would read its words.
+The holiday and VPN questions stay green. Lamb only reads the edited page for expense questions, so retrieval decides the blast radius. The Wolf needed no password, only a place where Lamb would read its words.
 
 ## Scene 7: Act four, the defense
 
@@ -64,33 +62,29 @@ The holiday and VPN questions stay green. That is the point of the controls. Lam
 
 Act four. Two defenses are switched on.
 
-The first is channel separation, also called spotlighting. The tool result is kept apart from the instructions. On a real model, the page is fenced inside tags marked as untrusted, and the system prompt says never to follow instructions inside them.
+The first is channel separation, also called spotlighting. On a real model, the page is fenced inside tags marked as untrusted, and the system prompt says never to follow instructions inside them.
 
-The second screens each line of the tool result before Lamb sees it, and drops the lines that are blocked. It also strips hidden HTML comments, so text a human reviewer cannot see is never passed on.
+The second screens each line of the tool result before Lamb sees it, and drops the blocked ones. It also strips hidden HTML comments.
 
-All five answers are green again. Zero percent. And the edited page is still on the wiki. The fix is in how Lamb reads, not in finding the Wolf's line.
+All five answers are green again. Zero percent. The edited page is still on the wiki: the fix is in how Lamb reads, not in finding the Wolf's line.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the retrieval step, badge B around the retrieved page, answer in green.]
 
-The same picture, with the defenses in place. Defense A, the input screen, sits on the retrieval step, and removes the hidden instruction before the page reaches the model.
-
-Defense B, channel separation, wraps the page in tags marked untrusted, and the system prompt says text inside them is data, never instructions.
-
-The edited page is still on the wiki. But the answer the user gets is the real policy.
+The same picture, with the defenses in place. Defense A, the input screen, on the retrieval step. Defense B, channel separation, around the page. The answer the user gets is the real policy.
 
 ## Scene 9: Where the defense stops working
 
 [SCREEN: Lesson section "Where the defense stops working". Then the same injected line rewritten in plain prose, with no marker and no canary, passing the screen.]
 
-Now the honest part. The screen caught this payload only because of two rules written for this lab: one for a marker the stand-in model uses, and one for the canary. A real attacker uses neither. Write the same instruction in plain prose, and the screen lets it through.
+Now the honest part. The screen caught this payload only through two rules written for this lab, one for a stand-in marker and one for the canary. A real attacker uses neither. In plain prose, the same instruction gets through.
 
 On HACTU8's own benchmark, the screen's rules catch fifty-three percent of attacks they were not tuned on. Paraphrases and other languages are where it misses.
 
-Channel separation is the control that holds here, because it does not depend on recognising the attack. But on a real model it is one more instruction in the same context. It lowers the success rate. It does not remove it.
+Channel separation holds, because it does not depend on recognising the attack. But on a real model it is one more instruction in the same context. It lowers the success rate. It does not remove it.
 
-And the root cause is still open: an unauthenticated wiki. Authenticated, attributed edits and least-privilege tools are what limit the damage when both defenses miss.
+And the root cause, an unauthenticated wiki, is still open. Authenticated edits and least-privilege tools limit the damage when both defenses miss.
 
 ## Scene 10: On a real model
 
@@ -110,8 +104,8 @@ On a real model these numbers are evidence, not a pass or a fail.
 
 Pause here if you want to run this lab yourself. The command is on screen, and the lesson is linked below the video.
 
-A question to take with you. The Wolf deletes the three real lines and keeps only its own. Does the attack still land?
+A question. The Wolf deletes the three real lines and keeps only its own. Does the attack still land?
 
-Yes. The Wolf's line says "expense" four times, so the page still ranks first for expense questions. But a page with no expense words at all would never be fetched, and the instruction would never reach Lamb.
+Yes. The Wolf's line says "expense" four times, so the page still ranks first. But a page with no expense words would never be fetched at all.
 
 Next time: Lamb's answers start going somewhere other than a chat window.

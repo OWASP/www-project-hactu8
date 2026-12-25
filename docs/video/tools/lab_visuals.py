@@ -201,12 +201,26 @@ def lab(f: Path, force: bool) -> int:
     docs = []
     for i, (name, scr) in enumerate(scenes_of(text), 1):
         dest = media / f"scene-{i:02d}.png"
-        if i == 1 or (dest.exists() and not force) or (SCENES and i not in SCENES):
+        # Scene 1 is the opener picture, except on the direct track, where one card both opens the episode and
+        # says what the risk is: its screen line names a Subtitle (the v2 "Introduction" and "What it is" merged).
+        opener = i == 1 and 'Subtitle: "' in scr
+        if (i == 1 and not opener) or (dest.exists() and not force) or (SCENES and i not in SCENES):
             continue
         quotes = re.findall(r'"([^"]+)"', scr)
         low = name.lower()
         doc = None
-        if low.startswith("what it is"):
+        if opener:
+            head = quotes[0] if quotes else f"{owasp}: {risk}"
+            big, _, small = head.partition(". ")
+            what = first_sentence(lesson_section(lesson, "What it is"), 260)
+            sub = re.search(r'Subtitle: "([^"]+)"', scr).group(1)
+            if not small:  # HACTU8's own labs: say what they are, not the code again
+                small = "HACTU8 lab · beyond the OWASP lists" if re.match(r"(HX|AGX)\d", big) else owasp
+            doc = page(f'<div class="kick">{html.escape(small)}</div><h1>{html.escape(big)}</h1>'
+                       f'<div class="sub">{html.escape(what)}</div>'
+                       f'<div class="sub" style="margin-top:28px;opacity:.75">{html.escape(code)} · {html.escape(sub)}'
+                       f' · attack, then defense</div>', foot)
+        elif low.startswith("what it is"):
             head = quotes[0] if quotes else f"{owasp}: {risk}"
             big, _, small = head.partition(". ")
             what = first_sentence(lesson_section(lesson, "What it is"), 260)

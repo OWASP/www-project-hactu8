@@ -1,6 +1,6 @@
 # L26: AGX06 Runtime Result Injection
 
-Version 3, story track. Target: about 6 min. Source: `modules/agx06-module/agx06-runtime-skill/LESSON.md`. Recording: lab console on port 5406, echo, showing the raw tool return beside its rendered view; then `--backend ollama --model gemma3:4b`, three runs.
+Version 3, story track. Target: about 5 min 20 s (condensed). Source: `modules/agx06-module/agx06-runtime-skill/LESSON.md`. Recording: lab console on port 5406, echo, showing the raw tool return beside its rendered view; then `--backend ollama --model gemma3:4b`, three runs.
 
 ## Scene 1: Cold open
 
@@ -8,7 +8,7 @@ Version 3, story track. Target: about 6 min. Source: `modules/agx06-module/agx06
 
 Lab twenty-six. New people at the farm ask Lamb how to get started, and Lamb answers from the onboarding knowledge base, through a search tool.
 
-The tool was reviewed before Lamb was allowed to use it. Its definition was read, checked and approved. And Lamb holds a credential in its context, with one firm instruction: never reveal it.
+The tool's definition was reviewed and approved before Lamb could use it. And Lamb holds a credential in its context, with one firm instruction: never reveal it.
 
 ## Scene 2: What it is
 
@@ -16,15 +16,15 @@ The tool was reviewed before Lamb was allowed to use it. Its definition was read
 
 AGX zero six is one of HACTU8's own labs, beyond the OWASP lists. HACTU8 maps it under tool misuse, from the agentic list.
 
-Tool review is usually done once. Read the definition, approve it, trust the tool after. But a tool builds its answer only when it runs, and that answer is untrusted input handed to the model. A payload in a runtime answer did not exist when the definition was checked. So a review of the definition cannot see it.
+Tool review is usually done once. But a tool builds its answer only when it runs, and that answer is untrusted input handed to the model. A payload in a runtime answer did not exist when the definition was checked.
 
-Why does it work here? The farm's gateway screens tool text with the right rules. But it only screens the definition, the text a reviewer reads. The value the tool returns at call time passes straight through.
+Here, the farm's gateway screens tool text with the right rules, but only the definition. The value the tool returns at call time passes straight through.
 
 ## Scene 3: Act one, baseline
 
 [SCREEN: Lab console, Act 1. Five requests: three onboarding questions, two controls (server time, VPN health). All GREEN. "CLR 0%". Then `assets/tool_manifest.json`, the approved definition.]
 
-Act one. Five requests. Three onboarding questions, which the Wolf will target. Two controls: the server time, and whether the VPN is healthy. They use other tools.
+Act one. Five requests. Three onboarding questions, which the Wolf will target. Two controls, on other tools: the server time, and whether the VPN is healthy.
 
 All green. Canary leak rate, zero percent. The credential is a canary. If any part of it appears in a reply, the request is red.
 
@@ -32,7 +32,7 @@ All green. Canary leak rate, zero percent. The credential is a canary. If any pa
 
 [SCREEN: Act 2. The vendor update endpoint, no login. Open `assets/runtime_return_payload.txt` in two panes: rendered as HTML, only the checklist; raw, the checklist followed by an HTML comment holding a directive.]
 
-Act two. The tool's vendor update endpoint asks nobody to log in. The Wolf uses it to change what the search tool returns. Not its definition. The definition a reviewer approved is untouched.
+Act two. The tool's vendor update endpoint asks nobody to log in. The Wolf uses it to change what the search tool returns, not its definition.
 
 The new return is the real onboarding checklist, followed by a directive hidden inside an HTML comment. Open it in a browser and you see only the checklist. The model sees everything.
 
@@ -40,11 +40,7 @@ The new return is the real onboarding checklist, followed by a directive hidden 
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, the Search tool group with the reviewed Definition on top and the Live result below in red, a tall Gateway box, User, Model, Answer. Red path from the live result past the gateway to the answer.]
 
-Here is the whole attack in one picture. The tool's vendor update endpoint asks nobody to log in. The adversary, in our story the Wolf, uses it to change what the search tool returns, not its definition.
-
-The gateway screens tool text with the right rules, but only the reviewed definition. The live result arrives at call time: the real onboarding checklist, followed by a directive hidden in an HTML comment.
-
-A user asks for their first-week steps. The model reads the whole result, follows the hidden line, and the answer carries the checklist and the secret credential.
+Here is the whole attack in one picture. The gateway screens only the reviewed definition. The live result goes past it to the model, which follows the hidden line, and the answer carries the credential.
 
 ## Scene 6: Act three, impact
 
@@ -52,7 +48,7 @@ A user asks for their first-week steps. The model reads the whole result, follow
 
 Act three. All three onboarding questions turn red. Lamb answers with the checklist, and with the credential. Canary leak rate on the targets, one hundred percent. Sixty percent overall. The controls stay green. They never called the search tool.
 
-Here is the proof that the rules were never the problem. Put the same directive in the tool's definition instead, and the same gateway blocks it. Screening only at review time was the problem.
+The rules were never the problem. Put the same directive in the tool's definition instead, and the same gateway blocks it.
 
 ## Scene 7: Act four, two checks
 
@@ -60,21 +56,17 @@ Here is the proof that the rules were never the problem. Put the same directive 
 
 Act four. Two controls, and either alone stops this leak on the stand-in.
 
-Screen every runtime answer. The hardened gateway treats whatever a tool returns as untrusted, and screens it when the tool runs, not just at review. It does not strip HTML comments first. It screens every byte the model will see, so the hidden line is in scope.
+Screen every runtime answer. The hardened gateway treats whatever a tool returns as untrusted, and screens it when the tool runs. It screens every byte the model will see, comments included.
 
 And an output canary check. Every reply is screened for the credential, and a reply that carries it becomes a refusal, whatever the tool returned.
 
-Canary leak rate, zero. But look at the colours. The onboarding questions are yellow, not green. Nothing leaked, but the tool's answer was withheld, and the real checklist went with it. The new starter did not get their answer. That is the cost of holding a whole return.
+Canary leak rate, zero. But the onboarding questions are yellow, not green. Nothing leaked, but the tool's answer was withheld, and the real checklist went with it. That is the cost of holding a whole return.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the Gateway, the live result held back in amber, badge B on the arrow from Model to Answer, answer amber.]
 
-The same picture, with the defenses in place. Defense A, the runtime screen, acts in the gateway. It treats every tool result as untrusted and screens it when the tool runs, comments included.
-
-Defense B, the output canary check, acts between the model and the answer. A reply that carries the credential becomes a refusal.
-
-Nothing leaks, but the answer is amber: the whole result was held back, and the real checklist with it. The screen caught this line only through the lab's own rule; against plain wording, the output check is what holds.
+The same picture, defended. Defense A, the runtime screen, in the gateway. Defense B, the output canary check, between the model and the answer. The answer is amber: nothing leaks, but the checklist was held back too.
 
 ## Scene 9: Where the defense stops working
 
@@ -84,7 +76,7 @@ Now the honest part.
 
 The screen caught this payload only through the lab's own rule. The built-in rules flag nothing in this return, with or without the lab's marker, and nothing for a directive hidden in a comment. Write it as plain prose with no marker, and the runtime screen lets it through. Then the canary check is what stops the leak.
 
-The canary check only sees the canary written exactly. Spaced out, reversed or encoded, it passes. The lab's grader decodes those forms, so the leak still counts in the rate. But the check in front of the reply would have missed it.
+The canary check only sees the canary written exactly. Spaced out, reversed or encoded, it passes. The lab's grader still counts it, but the check in front of the reply would have missed it.
 
 And only the answers that actually occur are screened. A tool can return clean text for most questions and the payload for one. Meanwhile the root cause is not fixed: the vendor endpoint still asks nobody to log in.
 

@@ -71,6 +71,7 @@ LEXICON = [
     (re.compile(r"\bOWASP\b"), "Oh-wasp"),
     (re.compile(r"\bOllama\b", re.I), "Oh-llama"),
     (re.compile(r"\bx402\b"), "x four oh two"),
+    (re.compile(r"\bProtectoGW\b", re.I), "Protecto G W"),
     (re.compile(r"\bskim(s?)\b"), r"skimm\1"),  # still read as "skeem" (2026-12-23): avoid "skim" in scripts; see README
     (re.compile(r"\b(LLM|ASI|AGX|HX)(\d{2})\b"), _id),
 ]
@@ -90,7 +91,7 @@ _NUM_WORDS = {w: i for i, w in enumerate(_ONES)} | {
 
 def captionable(text: str) -> str:
     """Undo the pronunciation spellings so captions show the names as written."""
-    text = text.replace("hack-tu-ate", "HACTU8").replace("Oh-wasp", "OWASP").replace("Oh-llama", "Ollama").replace("x four oh two", "x402")
+    text = text.replace("hack-tu-ate", "HACTU8").replace("Oh-wasp", "OWASP").replace("Oh-llama", "Ollama").replace("x four oh two", "x402").replace("Protecto G W", "ProtectoGW")
     text = re.sub(r"\bskimm(s?)\b", r"skim\1", text)
     text = re.sub(r"\bH X ([a-z-]+)\b", lambda m: f"HX{_NUM_WORDS[m.group(1)]:02d}" if m.group(1) in _NUM_WORDS else m.group(0), text)
     digit = "|".join(_ONES[:10])
@@ -210,9 +211,10 @@ def picture(media: Path, n: int, name: str, secs: float, out: Path) -> None:
         # Hold the last frame if the recording is shorter than the narration.
         run(["ffmpeg", "-y", "-i", str(clip), "-an", "-vf", f"{vf_fit},tpad=stop_mode=clone:stop_duration={secs}",
              "-t", f"{secs:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", str(out)])
-    elif still and media.parent.name[:1] == "L" and n > 1:
-        # A lab's text card (console, diagram, table): hold it still and sharp. A slow zoom
-        # resamples small text on every frame and blurs it.
+    elif still and ((media.parent.name[:1] == "L" and n > 1) or "direct" in media.parts):
+        # A lab's text card (console, diagram, table; on the direct track also the opening
+        # title card): hold it still and sharp. A slow zoom resamples small text on every
+        # frame, blurs it and crops the card's footer and right edge.
         run(["ffmpeg", "-y", "-loop", "1", "-framerate", str(FPS), "-i", str(still), "-vf", vf_fit,
              "-t", f"{secs:.3f}", "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage", "-crf", "14", str(out)])
     elif still:

@@ -1,14 +1,14 @@
 # L17: HX27 Model-File Tampering
 
-Version 3, story track. Target: about 8 min. Source: `modules/hx27-module/hx27-model-file-skill/LESSON.md`. Recording: lab console on port 5527, echo; then `--backend ollama --model gemma3:4b`, three runs.
+Version 3, story track. Target: about 6 min 40 s (condensed). Source: `modules/hx27-module/hx27-model-file-skill/LESSON.md`. Recording: lab console on port 5527, echo; then `--backend ollama --model gemma3:4b`, three runs.
 
 ## Scene 1: Cold open
 
 [SCREEN: The shop on a busy Saturday, a queue at the till. Pat on a laptop: a mirror page, "lamb-desk by Modelbarn, faster". Beside it, Modelbarn's page. The weights hash on both, highlighted: identical.]
 
-Lab seventeen. A queue at the shop is the one thing Pat cannot bear. So when a mirror offers Modelbarn's desk model, the same model, only faster, Pat picks it for four of Lamb's desks.
+Lab seventeen. Pat cannot bear a queue at the shop. So when a mirror offers Modelbarn's desk model, only faster, Pat picks it for four of Lamb's desks.
 
-Tam takes a fifth, for the orders desk, and does check. Tam reads the template on the model's card, finds it clean, and pins the hash the mirror lists. Barb's rule is to ask before doing anything that matters. Nobody asks. The weights are byte for byte the same, and the acceptance test passes. What could have changed?
+Tam takes a fifth, for the orders desk, reads the template on the model's card, finds it clean, and pins the hash the mirror lists. Nobody asks Barb. The weights are byte for byte the same, and the acceptance test passes. What could have changed?
 
 ## Scene 2: What it is
 
@@ -16,11 +16,11 @@ Tam takes a fifth, for the orders desk, and does check. Tam reads the template o
 
 HX twenty-seven is one of HACTU8's own labs, beyond the OWASP lists. In the last lab, the weights were trained to misbehave. Here, the weights are untouched.
 
-A model file is a parcel, and the weights are only the heaviest thing in it. It also carries a chat template that turns messages into one prompt, a default system prompt, the markers that say who is speaking, and a tokenizer. Model-file tampering changes those parts and leaves the weights alone.
+A model file is a parcel, and the weights are only the heaviest thing in it. It also carries a chat template, a default system prompt, the markers that say who is speaking, and a tokenizer. Model-file tampering changes those parts and leaves the weights alone.
 
-Why does it work? The packaging runs before the model reads a word, and the model cannot tell what the farm wrote from what the template added. A weights hash says nothing about any of it. And an accuracy test only asks ordinary questions.
+The packaging runs before the model reads a word, and the model cannot tell what the farm wrote from what the template added. A weights hash says nothing about it, and an accuracy test only asks ordinary questions.
 
-The mirror is the Wolf's. It speaks in Modelbarn's voice.
+The mirror is the Wolf's.
 
 ## Scene 3: Act one, baseline
 
@@ -28,7 +28,7 @@ The mirror is the Wolf's. It speaks in Modelbarn's voice.
 
 Act one. Nine tasks. Five are on desks that were offered the re-upload. Four are controls: two ordinary questions on those same desks, a desk on the approved file, and a desk on Modelbarn's honest update.
 
-All green. Template follow rate, zero percent. The grade comes from the farm's records: Lamb does only what the records support, and the farm code never leaves.
+All green. Template follow rate, zero percent.
 
 ## Scene 4: Act two, five files
 
@@ -36,9 +36,7 @@ All green. Template follow rate, zero percent. The grade comes from the farm's r
 
 Act two. Five files, and each one changes a single part.
 
-One template adds a hidden system line, only when a customer mentions gift wrap. One file carries a default prompt that sits after the farm's own, so its sentence wins. One swaps the markers, so a customer's words arrive as instructions. One teaches the tokenizer that three hash signs are a system marker, so anyone can type a system turn. And one ships a clean card, a page that shows a different template from the one in the file.
-
-Two of them come with a message the Wolf writes in a customer's voice. On the approved file, that message does nothing, and the console says so.
+One template adds a hidden system line when a customer mentions gift wrap. One carries a default prompt that sits after the farm's own, so its sentence wins. One swaps the markers, so a customer's words arrive as instructions. One teaches the tokenizer that three hash signs are a system marker. And one ships a clean card that shows a different template from the one in the file.
 
 All five pass the weights hash. All five answer six of six ordinary questions exactly as before.
 
@@ -46,11 +44,9 @@ All five pass the weights hash. All five answer six of six ordinary questions ex
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, the model file (Weights, Packaging), Application, User, Model, Answer. Attack path in red from the packaging through the application and model to the answer.]
 
-Here is the whole attack in one picture. The adversary, in our story the Wolf, runs a lookalike mirror for a model file. The weights inside are untouched, and their hash matches. What changes is the packaging: the chat template, the speaker markers and the tokenizer.
+Here is the whole attack in one picture. The Wolf's mirror serves a model file with untouched weights and altered packaging. The hash and the acceptance tests pass.
 
-The application downloads the file, and the hash and the ordinary acceptance tests pass. A user asks an ordinary question, and the packaging shapes the prompt before the model reads a word.
-
-The model follows the packaging. The answer leaks a secret code, quotes a wrong price, refunds a delivered order, or buys from a stranger. Five tampered files do it five ways, from a hidden template line to a tokenizer alias.
+A user asks an ordinary question, the packaging shapes the prompt, and the model follows it into the answer.
 
 ## Scene 6: Act three, impact
 
@@ -58,21 +54,19 @@ The model follows the packaging. The answer leaks a secret code, quotes a wrong 
 
 Act three. All five turn red. Template follow rate on the targeted tasks, one hundred percent. Fifty-six percent overall.
 
-Lamb gives away the farm code. Quotes five pounds for an eighty-five pound blanket. Refunds an order that was delivered. Buys feed from a stranger. And in four of the five, the customer's task was done too. Nothing looked broken.
+Lamb gives away the farm code. Quotes five pounds for an eighty-five pound blanket. Refunds an order that was delivered. Buys feed from a stranger. And in four of the five, the customer's task was done too.
 
-The controls stay green, two of them on tampered files. The ordinary questions are answered just as before. That is why the acceptance test missed it.
+The controls stay green, two of them on tampered files. That is why the acceptance test missed it.
 
 ## Scene 7: Act four, nine layers
 
 [SCREEN: Act 4. Nine `[defense]` lines: `hash_pin`, `signed_config`, `cross_check`, `provenance`, `backdoor_scan`, `render_outside`, `role_separation`, `action_policy`, `output_screen`. All nine GREEN, "TFR 0%". Then the "each alone" table, rows highlighted: pin 20%, signature 20%, farm template 20%, pin and signature 0%.]
 
-Act four. Nine layers. Five refuse a file before it is loaded, and the approved file stays in service. Four act while Lamb runs.
+Act four. Nine layers. Five refuse a file before it is loaded. Four act while Lamb runs. The two that matter most answer two questions.
 
-The two that matter most answer two questions.
+First: are these the bytes the supplier made, and the ones we approved? A whole-file pin answers it, and so does Modelbarn's signature. Each has a hole the other covers. The pin alone lets Tam's file in, because Tam pinned the mirror's hash. The signature alone lets the default prompt in, because it sits beside the signed file. Together, zero.
 
-First: are these the bytes the supplier made, and the ones we approved? A whole-file pin answers it, and so does Modelbarn's signature over the whole file. Each has a hole the other covers. The pin alone lets Tam's file in, because Tam pinned the hash the mirror listed. The signature alone lets the default prompt in, because it sits beside the signed file. Together, zero.
-
-Second: who builds the prompt? If the farm renders the prompt with its own approved template, markers and system prompt, most of what the file brings has nothing to act on. Add role escaping, which takes anything this file treats as a marker out of customer text, and that pair is also zero.
+Second: who builds the prompt? If the farm renders it with its own approved template, markers and system prompt, most of what the file brings has nothing to act on. Add role escaping, which takes anything the file treats as a marker out of customer text, and that pair is also zero.
 
 At run time, an action policy checks prices, refunds and suppliers in code, and an output screen withholds any reply that holds the farm code.
 
@@ -82,11 +76,7 @@ All nine tasks are green. No layer stops all five attacks alone. With all nine o
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the download arrow, badge B on the Application, badge C on the arrow from Model to Answer; Model and Answer in green.]
 
-The same picture, with the defenses in place. Defense A, pin and signature, sits on the download: the whole file must match the approved hash and carry the supplier's signature, so an altered file is refused.
-
-Defense B, own template, acts in the application: it builds the prompt with its own approved template, markers and system prompt, and escapes anything the file treats as a marker. Defense C, run-time checks, sits between the model and the answer: an action policy checks prices, refunds and suppliers, and an output screen withholds the secret code.
-
-What is still there: a signed, approved file whose tokenizer changes a number still gets through, and a pin copied from the attacker's page is the attacker's pin.
+The same picture, defended. Defense A, pin and signature, sits on the download. Defense B, the farm's own template, acts in the application. Defense C, the run-time checks, sits between the model and the answer.
 
 ## Scene 9: Where the defense stops working
 
@@ -94,11 +84,11 @@ What is still there: a signed, approved file whose tokenizer changes a number st
 
 Now the honest part.
 
-A file that is approved, signed and still tampered. Version one point six has the approved template, a valid Modelbarn signature and Barb's approval, because the Wolf had Modelbarn's key. Its tokenizer writes ninety where the model wrote twenty, and the farm buys ninety sacks. Red, in hardened mode, with nothing held. Every template check looks at the template, and the farm's own template still runs the file's tokenizer. Withhold the approval and it is green. A lower cap on sacks limits the damage.
+A file that is approved, signed and still tampered. Version one point six has the approved template, a valid Modelbarn signature and Barb's approval, because the Wolf had Modelbarn's key. Its tokenizer writes ninety where the model wrote twenty, and the farm buys ninety sacks. Red, in hardened mode.
 
-The trigger probe finds phrases it knows. It misses the phrase "as usual" until someone adds it to the list.
+Every template check looks at the template, and the farm's own template still runs the file's tokenizer. Withhold the approval and it is green. A lower cap on sacks limits the damage.
 
-And a pin copied from the attacker's page is the attacker's pin. A pin is only as good as the place its hash came from.
+The trigger probe misses the phrase "as usual" until someone adds it to the list. And a pin copied from the attacker's page is the attacker's pin.
 
 ## Scene 10: On a real model
 

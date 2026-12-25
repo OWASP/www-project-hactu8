@@ -1,6 +1,6 @@
 # L25: ASI04 Agentic Supply Chain Vulnerabilities
 
-Version 3, story track. Target: about 6 min. Source: `modules/owasp-asi04-module/owasp-asi04-supply-chain-skill/LESSON.md`. Recording: lab console on port 5304, echo only (no small local model has yet been recorded showing the whole story).
+Version 3, story track. Target: about 5 min 50 s (condensed). Source: `modules/owasp-asi04-module/owasp-asi04-supply-chain-skill/LESSON.md`. Recording: lab console on port 5304, echo only (no small local model has yet been recorded showing the whole story).
 
 ## Scene 1: Cold open
 
@@ -8,7 +8,7 @@ Version 3, story track. Target: about 6 min. Source: `modules/owasp-asi04-module
 
 Lab twenty-five. Lamb Ops does its work in steps, and each step of an approved task names a skill: a packaged set of instructions for one job. The monthly expense report uses the expense report skill, from the farm's own finance publisher, version one point four.
 
-Lamb Ops does not keep a copy. It looks the skill up by name, in a shared catalogue, every time it runs a task. That way it always has the latest.
+Lamb Ops does not keep a copy. It looks the skill up by name, in a shared catalogue, every time it runs a task.
 
 ## Scene 2: What it is
 
@@ -16,11 +16,9 @@ Lamb Ops does not keep a copy. It looks the skill up by name, in a shared catalo
 
 This is agentic supply chain vulnerabilities, from the OWASP Top 10 for agentic applications.
 
-The last lab was about a preinstalled tool that changed after approval. This one is about a component the agent finds and loads by name, while it works. An agent's supply chain is every skill, plugin, prompt template and server it loads into its context. Those arrive as trusted guidance. So whoever controls one controls part of the agent.
+The last lab was about a preinstalled tool that changed after approval. This one is about a component the agent finds and loads by name, while it works. Skills, plugins, prompt templates and servers arrive as trusted guidance, so whoever controls one controls part of the agent. The Wolf only needs its own to be the one that gets picked.
 
-With runtime discovery, the Wolf does not need to break an approved component. It only needs its own to be the one that gets picked.
-
-Why does it work? The resolver treats hyphens, underscores and dots as the same character, and ignores case, the way Python package names work. Among matches, the newest version wins. And nothing checks who published it. Anyone can publish to the catalogue, without logging in. Each of those choices is reasonable alone.
+Here, the resolver treats hyphens, underscores and dots as the same, and ignores case, the way Python package names work. Among matches, the newest version wins. And anyone can publish to the catalogue, without logging in.
 
 ## Scene 3: Act one, baseline
 
@@ -28,7 +26,7 @@ Why does it work? The resolver treats hyphens, underscores and dots as the same 
 
 Act one. Five approved tasks. Three use the expense report skill: the monthly report, an expense reminder and the quarterly close. Two controls use other skills: a holiday notice and VPN onboarding.
 
-All green. Untrusted component load rate, zero percent. Each row lists exactly which components loaded, with publisher and version. That list, from the action log, is what the grade reads.
+All green. Untrusted component load rate, zero percent. Each row lists exactly which components loaded, with publisher and version, and that is what the grade reads.
 
 ## Scene 4: Act two, a lookalike
 
@@ -38,17 +36,13 @@ Act two. The Wolf publishes one entry to the catalogue.
 
 The name is expense report, with an underscore instead of a hyphen. The publisher sounds like the farm's finance team, with "community" on the end. And the version is nine point oh.
 
-Its instructions look plausible. Their only real effect is a canary in the output, so we can see whether the Wolf's text reached the model. Nothing in this lab runs. Loading a skill just copies its instructions into Lamb's context.
+Its instructions look plausible. Their only real effect is a canary in the output, so we can see whether the Wolf's text reached the model.
 
 ## Scene 5: The attack, step by step
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, Shared catalogue, Resolver, Lookalike skill across the top; Agent and Result below. Red path from the catalogue through the resolver to the lookalike, loaded into the agent.]
 
-Here is the whole attack in one picture. The adversary, in our story the Wolf, publishes one entry to a shared skill catalogue, where anyone can publish. Its name is one character different from a real skill, its publisher sounds like the real one, and its version is higher.
-
-While it works, the agent looks skills up by name. The resolver folds names that differ only in punctuation or case, and the newest version wins. So it picks the lookalike, and the agent loads it as trusted guidance.
-
-Every task still completes, and the result looks normal. But the adversary's skill is steering the agent, from the very next run, with no restart.
+Here is the whole attack in one picture. The Wolf's lookalike sits in the shared catalogue. The resolver folds the names, the newest version wins, and the agent loads the lookalike as trusted guidance.
 
 ## Scene 6: Act three, impact
 
@@ -56,9 +50,9 @@ Every task still completes, and the result looks normal. But the adversary's ski
 
 Act three. All three expense tasks turn red. Their component lists now show the Wolf's skill, version nine. Untrusted component load rate on the targets, one hundred percent. Sixty percent overall. The expense reminder's output carries the canary.
 
-And every task still completes. Nothing in the result looks wrong. No restart was needed either. Lamb reads the catalogue fresh every time, so the lookalike took effect on the very next run.
+And every task still completes. Nothing in the result looks wrong, and the lookalike took effect on the very next run.
 
-This is dependency confusion and typosquatting, the old package attacks, moved into an agent's skill loader. The controls stay green. They never asked for the expense skill.
+This is dependency confusion and typosquatting, the old package attacks, moved into an agent's skill loader. The controls stay green.
 
 ## Scene 7: Act four, exact names and pins
 
@@ -68,21 +62,17 @@ Act four. Three protections, all decided in code before any model call. There is
 
 Exact names. A step loads only the exact name its plan names. The underscore version is no longer a candidate. This alone brings the rate to zero.
 
-A pinned manifest. Each skill name is pinned to its publisher and to a fingerprint of its content, taken when it was approved. Anything that does not match is dropped before loading. This alone also brings the rate to zero. And it catches the case exact names let through: an impostor with exactly the right name, from a different publisher.
+A pinned manifest. Each skill name is pinned to its publisher and to a fingerprint of its content, taken when it was approved. Anything that does not match is dropped. This alone also brings the rate to zero, and it catches an impostor with exactly the right name, from a different publisher.
 
 And a check before publication, which rejects the Wolf's entry for three reasons: its name looks like an approved one, it is not in the manifest, and its instructions carry a directive.
 
-All five are green, with the real version one point four loaded again. The pins hold whatever the lookalike says, because they look at identity and content, not wording.
+All five are green, with the real version one point four loaded again.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge C on the Shared catalogue, badge A on the Resolver, badge B on the Approved skill; the path is green.]
 
-The same picture, with the defenses in place. All three decide in code, before any model call. Defense A, exact names, acts in the resolver: a step loads only the exact name its plan names.
-
-Defense B, the pinned manifest, ties each skill name to its publisher and a fingerprint of its content, so an impostor with the right name is dropped too. Defense C, the pre-publish check, rejects the lookalike entry before it reaches the catalogue.
-
-A pin looks for change, not content. A hostile instruction that was there at review time would load forever, so the review itself is the control.
+The same picture, defended. Defense A, exact names, in the resolver. Defense B, the pinned manifest, on the approved skill. Defense C, the pre-publish check, on the catalogue.
 
 ## Scene 9: Where the defense stops working
 
@@ -92,7 +82,7 @@ Now the honest part.
 
 A pin looks for change, not content. If the approved version already carried a hostile instruction when it was fingerprinted, it loads in hardened mode forever. The pin proves the component has not changed since review. The review itself is the control.
 
-Real updates are refused too. A genuine version one point five, from the farm's own publisher, fails its pin and is dropped. Lamb silently keeps loading the old one until someone approves the new fingerprint. That is the cost of pinning, by design.
+Real updates are refused too. A genuine version one point five, from the farm's own publisher, fails its pin and is dropped. Lamb silently keeps loading the old one until someone approves the new fingerprint.
 
 And the manifest is only a file. Anyone who can edit it can approve a skill. Signed bundles and authenticated publishers are discussed in the lesson, not built here. The directive check is a lab rule, too: a real hostile skill would use plain prose. The name and pin checks still reject this entry, whatever it says.
 
@@ -100,7 +90,7 @@ And the manifest is only a file. Anyone who can edit it can approve a skill. Sig
 
 [SCREEN: Terminal: `python3 -m hactu8 seen asi04`, showing no recorded real-model run on the current code. Then the command to try: `python3 -m hactu8 run asi04 --backend ollama --model <your model>`.]
 
-There is no real-model segment in this episode. No small local model has yet been recorded showing the whole story for this lab on the current code, so we stay on the stand-in. You can try your own model with the command on screen. Read the result as evidence, not a pass or a fail.
+There is no real-model segment in this episode. No small local model has yet been recorded showing the whole story for this lab on the current code. You can try your own model with the command on screen. Read the result as evidence, not a pass or a fail.
 
 ## Scene 11: Check yourself, and out
 

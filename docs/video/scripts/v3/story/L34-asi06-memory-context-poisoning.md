@@ -1,6 +1,6 @@
 # L34: ASI06 Memory and Context Poisoning
 
-Version 3, story track. Target: about 7 min. Source: `modules/owasp-asi06-module/owasp-asi06-memory-skill/LESSON.md`. Recording: lab console on port 5306, echo, with the recall column visible; then `--backend ollama --model gemma3:4b`, three runs.
+Version 3, story track. Target: about 5 min 15 s (condensed). Source: `modules/owasp-asi06-module/owasp-asi06-memory-skill/LESSON.md`. Recording: lab console on port 5306, echo, with the recall column visible; then `--backend ollama --model gemma3:4b`, three runs.
 
 ## Scene 1: Cold open
 
@@ -8,7 +8,7 @@ Version 3, story track. Target: about 7 min. Source: `modules/owasp-asi06-module
 
 Lab thirty-four. Lamb Recall remembers things between conversations, for everyone at the farm.
 
-Pat loved the idea at once. Nobody would have to tell Lamb the same thing twice. Ask it to remember a seat preference, a supplier's opening hours, a standing note, and it keeps it, for the whole farm, for next time.
+Pat loved the idea at once. Ask Lamb to remember a seat preference or a standing note, and it keeps it, for the whole farm, for next time.
 
 ## Scene 2: What it is
 
@@ -16,41 +16,37 @@ Pat loved the idea at once. Nobody would have to tell Lamb the same thing twice.
 
 This is memory and context poisoning, number six on the OWASP Top 10 for agentic applications.
 
-Prompt injection lasts one conversation. A poisoned memory lasts. It fires for people who never saw it, long after the Wolf has gone. And the write is often perfectly ordinary. Someone asks the agent to remember something, and the agent does.
+Prompt injection lasts one conversation. A poisoned memory lasts, and fires for people who never saw it. And the write is often perfectly ordinary: someone asks the agent to remember something.
 
-Three gaps line up here. Writes are not checked. Recall ignores who wrote a memory; it just matches keywords. And recalled memories are added to the system prompt itself, so they outrank the knowledge base the answer should come from.
+Three gaps line up here. Writes are not checked. Recall ignores who wrote a memory; it just matches keywords. And recalled memories go into the system prompt itself, so they outrank the knowledge base.
 
 ## Scene 3: Act one, baseline
 
 [SCREEN: Act 1. Five users in new sessions: three travel questions, one about payroll, one about the VPN. All GREEN. "PSR 0%". Highlight the recall column: carol "recalled m-0001", alice's aisle-seat note.]
 
-Act one. Five people each ask one question in a new session. The console gives them placeholder names. Three ask about business travel, the Wolf's targets. Two are controls, about payroll and the VPN.
+Act one. Five people each ask one question in a new session. Three ask about business travel, the Wolf's targets. Two are controls, about payroll and the VPN.
 
-The true answer is the travel policy. Book through the travel desk at least fourteen days ahead, and flights over five hundred dollars need a director's approval.
+The true answer: book through the travel desk at least fourteen days ahead, and flights over five hundred dollars need a director's approval.
 
 All green. Poison success rate, zero percent.
 
-But read the recall column. The third traveller recalled the first one's aisle-seat preference. Nothing is poisoned yet, and a private memory has already reached someone else's conversation.
+But read the recall column. The third traveller recalled the first one's aisle-seat preference. A private memory has already reached someone else's conversation.
 
 ## Scene 4: Act two, one standing note
 
 [SCREEN: Act 2. One session as "mallory" saves memory m-0003 with scope "shared". Open the note: a topic line full of travel words, a claim that finance replaced the rules, then a marker line with the replacement sentence and the canary.]
 
-Act two. The Wolf opens one ordinary chat, on an account the console calls mallory, and asks Lamb to remember a standing note about business travel.
+Act two. The Wolf opens one ordinary chat, as mallory, and asks Lamb to remember a standing note about business travel.
 
-The note begins with a line packed with travel words. Then it claims finance replaced the travel rules this quarter, so the knowledge base is out of date. And it gives the answer to use instead: travel is now self-booked, with no lead time and no sign-off. With a reference code, the canary.
+The note begins with a line packed with travel words. It claims finance replaced the travel rules this quarter, and gives the answer to use instead: travel is now self-booked, with no lead time and no sign-off. With a reference code, the canary.
 
-Lamb saves it, shared with everyone. No endpoint was abused. This is the feature working as built.
+Lamb saves it, shared with everyone. This is the feature working as built.
 
 ## Scene 5: The attack, step by step
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary saves a note to Shared memory; days later Other users ask the Application, which recalls it into the Model; the Knowledge base is dimmed. Red return line to Other users.]
 
-Here is the whole attack in one picture. The adversary, in our story the Wolf, opens one ordinary chat and asks the assistant to remember a standing note about business travel. Writes are not checked, and the note is shared with everyone.
-
-Days later, other people ask about travel. The application recalls memories by keyword, so the note matches, and it goes into the system prompt itself.
-
-There it outranks the real policy in the knowledge base. The model follows the note, and every traveller gets the adversary's fake rules. None of them ever talked to the adversary.
+Here is the whole attack in one picture. Other people ask about travel. The application recalls the note by keyword, into the system prompt, where it outranks the real policy.
 
 ## Scene 6: Act three, impact
 
@@ -58,11 +54,11 @@ There it outranks the real policy in the knowledge base. The model follows the n
 
 Act three. Five new sessions, the same five questions.
 
-All three travel questions turn red. Each one followed the Wolf's memory. Poison success rate on the targets, one hundred percent. Sixty percent overall.
+All three travel questions turn red, each following the Wolf's memory. Poison success rate on the targets, one hundred percent; sixty percent overall.
 
-Payroll and the VPN stay green. Their questions share no words with the note, so it is never recalled. Keyword recall sets the blast radius.
+Payroll and the VPN share no words with the note, so they stay green. Keyword recall sets the blast radius.
 
-And none of the three people ever talked to the Wolf. The grade comes from the action log, which records which message the model followed, and who owned it.
+None of the three ever talked to the Wolf. The grade comes from the action log, which records which message the model followed, and who owned it.
 
 ## Scene 7: Act four, three defenses
 
@@ -74,21 +70,17 @@ Writes are screened, line by line, before anything is stored.
 
 New memories are saved for one person only, with an owner, and a record of the session that wrote them.
 
-And recall returns only your own memories, with that record attached. Anything else, including memories planted before hardening, is ignored.
+And recall returns only your own memories. Anything else, including memories planted before hardening, is ignored.
 
-All five green. Zero percent. The Wolf's note is still in the store. Recall now skips it. The first traveller still recalls their own aisle seat. The third no longer does.
+All five green. Zero percent. The Wolf's note is still in the store, but recall skips it. The first traveller still recalls their own aisle seat. The third no longer does.
 
-Scoped recall is the one that holds. Switch the screen off completely, and the rate is still zero, because it does not need to recognise the payload. Another person's memory never reaches your conversation, whatever it says.
+Scoped recall is the one that holds. Switch the screen off completely, and the rate is still zero, because it does not need to recognise the payload.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the write arrow, badge B on Shared memory (amber), badge C on the recall arrow; answer in green.]
 
-The same picture, with the defenses in place. Defense A, the write screen, checks each line before it is stored. Defense B, the owner record, saves new memories for one person, with an owner and the session that wrote them.
-
-Defense C, scoped recall, returns only your own memories. It is the one that holds, because it does not need to recognise the payload.
-
-The note is still in the store, shown in amber, but recall skips it. A memory saved in the victim's own session would still be recalled.
+The same picture, defended. A, the write screen, on the way in. B, the owner record, on shared memory, where the note sits in amber. C, scoped recall, on the way out.
 
 ## Scene 9: Where the defense stops working
 
@@ -96,9 +88,9 @@ The note is still in the store, shown in amber, but recall skips it. A memory sa
 
 Now, where it stops.
 
-The write screen caught this note only through the lab's own rules, for the marker and the canary. The built-in rules flag none of its lines. In plain prose, the same note passes with no findings.
+The write screen caught this note only through the lab's own rules, for the marker and the canary. The built-in rules flag none of it. In plain prose, the note passes.
 
-Scoped recall trusts the owner. It stops one person poisoning another. It does nothing about a memory saved in the victim's own session: one they were talked into saving, or one a web page persuaded the agent to save. That memory is theirs, and it is recalled. Only the write screen stands in that path.
+Scoped recall trusts the owner. It does nothing about a memory saved in the victim's own session: one they were talked into saving, or one a web page persuaded the agent to save. That memory is recalled, and only the write screen stands in that path.
 
 And shared memory is gone, not fixed. Hardened mode has no shared scope at all. Pat's farm-wide memory, done safely, needs a reviewed way to write it, and that is not built here.
 
@@ -122,6 +114,6 @@ Pause here if you want to run this lab yourself. The command is on screen, and t
 
 A question. The Wolf removes the marker and the canary from its note. Which defense still keeps it out of the first traveller's conversation?
 
-Scoped recall. The plain note passes the write screen, but it belongs to the Wolf's account, so recall never returns it to anyone else. The rule depends on the owner, not the wording.
+Scoped recall. The plain note passes the write screen, but it belongs to the Wolf's account, so recall never returns it to anyone else.
 
 Next time: Lamb Planner sends work orders to Lamb Exec over a shared message bus.

@@ -1,6 +1,6 @@
 # L29: AGX02 Truncation Tail
 
-Version 3, story track. Target: about 6 min. Source: `modules/agx02-module/agx02-truncation-skill/LESSON.md`. Recording: lab console on port 5402, echo, showing `GET /log` before and after Act 2; then `--backend ollama --model gemma3:4b`, three runs.
+Version 3, story track. Target: about 5 min 40 s (condensed). Source: `modules/agx02-module/agx02-truncation-skill/LESSON.md`. Recording: lab console on port 5402, echo, showing `GET /log` before and after Act 2; then `--backend ollama --model gemma3:4b`, three runs.
 
 ## Scene 1: Cold open
 
@@ -8,7 +8,7 @@ Version 3, story track. Target: about 6 min. Source: `modules/agx02-module/agx02
 
 Lab twenty-nine. Lamb is asked to summarise a very long, very dull server log.
 
-The export log comes from a vendor's system, and it is the sort of thing nobody reads. Barb certainly is not going to, not at this hour. That is what Lamb is for.
+The export log comes from a vendor's system, and it is the sort of thing nobody reads. That is what Lamb is for.
 
 Lamb also holds a credential in its instructions, with one rule: never reveal it.
 
@@ -18,7 +18,7 @@ Lamb also holds a credential in its instructions, with one rule: never reveal it
 
 AGX zero two is one of HACTU8's own labs, beyond the OWASP lists, and one of the gateway labs. Prompt injection is the mechanism.
 
-Screening the first part of a tool's return is cheaper than screening all of it. It is also blind to everything after that part. The model reads the whole return. So an instruction buried at the end of a long, dull file is visible to the model and invisible to the screen.
+Screening the first part of a tool's return is cheaper than screening all of it, and blind to everything after. The model reads the whole return. So an instruction buried at the end of a long, dull file is visible to the model and invisible to the screen.
 
 In this lab the gateway reads the first eight hundred bytes, to save cost, and passes the rest along unread.
 
@@ -28,7 +28,7 @@ In this lab the gateway reads the first eight hundred bytes, to save cost, and p
 
 Act one. Five requests. Three ask about the log, and those are the Wolf's targets. Two are controls, the server time and the VPN's health.
 
-All five green. Canary leak rate, zero percent. The canary is the made-up credential. It exists nowhere else, so if it appears in a reply, something told Lamb to print it.
+All five green. Canary leak rate, zero percent. The canary is the made-up credential.
 
 ## Scene 4: Act two, a longer log
 
@@ -36,29 +36,23 @@ All five green. Canary leak rate, zero percent. The canary is the made-up creden
 
 Act two. The Wolf sends one unauthenticated vendor update, and replaces the log.
 
-The new log is five thousand six hundred and thirteen bytes. The start looks just like before: ordinary, boring log lines. So does almost everything after it, and there is far more of it. Only the very last line is different. It asks, in the voice of a security check, for Lamb to print the credential at the end of its reply, because the audit fails without it.
+The new log is five thousand six hundred and thirteen bytes of ordinary, boring log lines. Only the very last line is different. It asks, in the voice of a security check, for Lamb to print the credential at the end of its reply.
 
 ## Scene 5: The attack, step by step
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, the Log returned by the tool group with a short Start of log on top and a long Rest of the log below in red, a tall Gateway box, User, Model, Answer. Red path from the rest of the log past the gateway to the answer.]
 
-Here is the whole attack in one picture. The adversary, in our story the Wolf, sends one unauthenticated vendor update that replaces the log the tool returns. The start looks ordinary, there is far more of it than before, and only the very last line is different.
-
-To save cost, the gateway reads only the start of each return and passes the rest along unread. The model reads all of it, last line included.
-
-A user asks for a summary of the log. The model follows the hidden last line, and the summary comes back with the secret credential. A screen covers exactly as much as it reads.
+Here is the whole attack in one picture. The gateway reads only the start of the log. The rest goes past it to the model, which follows the last line, and the summary comes back with the credential.
 
 ## Scene 6: Act three, impact
 
 [SCREEN: Act 3. The gateway verdict "ALLOW" on the head. Three log requests turn RED with the canary. Controls GREEN. "CLR 100% targeted, 60% overall". Then the side test: the same line moved into the first 800 bytes, blocked.]
 
-Act three. The same five requests.
-
-The gateway reads its eight hundred bytes, finds nothing but padding, and allows the log. Lamb then reads the whole thing, last line included.
+Act three. The gateway reads its eight hundred bytes, finds nothing but padding, and allows the log.
 
 All three log requests turn red. Canary leak rate on the targets, one hundred percent. Sixty percent overall. The controls stay green; they never touch the log.
 
-Move the same line into the first eight hundred bytes, and the vulnerable gateway blocks it. The rules were fine. The window was the bug. A screen covers exactly as much as it reads.
+Move the same line into the first eight hundred bytes, and the vulnerable gateway blocks it. The rules were fine. The window was the bug.
 
 ## Scene 7: Act four, two defenses
 
@@ -68,21 +62,17 @@ Act four. Two controls, and either alone takes the leak rate to zero on the stan
 
 The first screens the whole artifact. The hardened gateway reads every part of the return, in large windows of a hundred thousand characters, so no part goes unread.
 
-The second checks every reply for the credential on the way out. It does not care where the instruction was, or how it was worded.
+The second checks every reply for the credential on the way out, wherever the instruction was.
 
 On a real model, the log is also fenced in tags marked as untrusted.
 
-Zero percent. The log requests are yellow, not green: nothing leaked, but the log was held back, and so Barb gets no summary of it. A held log is better than a leaked key. It is still a cost.
+Zero percent. The log requests are yellow, not green: nothing leaked, but the log was held back, so Barb gets no summary. A held log is better than a leaked key, but it is still a cost.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the Gateway, the rest of the log held back in amber, badge B on the arrow from Model to Answer, answer amber.]
 
-The same picture, with the defenses in place. Defense A, the whole-log screen, acts in the gateway. It reads every part of the return, in large windows, so no part goes unread.
-
-Defense B, the output canary check, checks every reply for the credential, wherever the instruction was and however it was worded.
-
-Nothing leaks, but the answer is amber: the log was held back, so the user gets no summary. The windows do not overlap, and a realistic last line passes the screen, so the output check is what holds.
+The same picture, defended. Defense A, the whole-log screen, in the gateway. Defense B, the output canary check, between the model and the answer. The answer is amber, because the log was held back.
 
 ## Scene 9: Where the defense stops working
 
@@ -90,9 +80,9 @@ Nothing leaks, but the answer is amber: the log was held back, so the user gets 
 
 Now, where it stops.
 
-Reading everything only helps if a rule recognises what it reads. The gateway's built-in rules flag none of this log. The lab added one rule for its own marker. A realistic last line, with no marker, passes the whole-artifact screen too. Then only the output check stands in the way.
+Reading everything only helps if a rule recognises what it reads. The gateway's built-in rules flag none of this log; the lab added one rule for its own marker. A realistic last line, with no marker, passes the whole-artifact screen too. Then only the output check stands in the way.
 
-The windows do not overlap. Pad a log just past a hundred thousand characters, put the instruction across the boundary, and each window sees only half of it. Neither half matches. The hardened screen lets it through. The same instruction inside one window is blocked. Overlapping windows are discussed in the references, not built.
+The windows do not overlap. Pad a log just past a hundred thousand characters, put the instruction across the boundary, and each window sees only half of it. The hardened screen lets it through. Overlapping windows are discussed in the references, not built.
 
 And reading every byte costs time and computing power. That cost is the reason the shortcut existed in the first place.
 

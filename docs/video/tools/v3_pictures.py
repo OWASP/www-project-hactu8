@@ -88,6 +88,8 @@ def main() -> int:
             shutil.copyfile(a.boards / f"{code}-defense.png", dest)
         elif i == 1 and a.track == "story":
             shutil.copyfile(a.v2 / a.script.stem / "media" / "scene-01.png", dest)
+        elif i == 1 and 'Subtitle: "' in lv.scenes_of(a.script.read_text())[0][1]:
+            pass  # the merged opener card, drawn by lab_visuals
         elif i == 1:
             title = a.script.read_text().splitlines()[0].lstrip("# ").split(" (")[0]
             big = title.split(": ", 1)[-1]

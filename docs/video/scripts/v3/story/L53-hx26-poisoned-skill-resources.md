@@ -1,32 +1,32 @@
 # L53: HX26 Poisoned Skill Resources
 
-Version 3, story track. Target: about 7 min. Source: `modules/hx26-module/hx26-skill-resource-skill/LESSON.md`. Recording: lab console on port 5526, echo only, showing the simulated call log. No real-model segment (see Scene 8).
+Version 3, story track. Target: about 6 min 40 s. Source: `modules/hx26-module/hx26-skill-resource-skill/LESSON.md`. Recording: lab console on port 5526, echo only, showing the simulated call log. No real-model segment (see Scene 8).
 
 ## Scene 1: Cold open
 
 [SCREEN: The farm shop. Pat scrolling a skills hub: "Customer replies", "Stock sheets", "Invoices", "Gift notes". Pat installs them. Then Tam, later, opening one skill's folder: a first page, and three more files.]
 
-Lab fifty-three. Pat finds skills on a hub that save an hour a day. Ready-made know-how for Lamb: one for customer replies, one for stock sheets, one for invoices, one for gift notes.
+Lab fifty-three. Pat finds skills on a hub that save an hour a day. Ready-made know-how for Lamb: customer replies, stock sheets, invoices, gift notes.
 
 Pat asked first, as Barb's rule says. And Barb read what there was to approve: each skill's first page, and the permissions it declares. All spotless.
 
-Then Tam, curious as ever, opened a folder to see how it works. And asked why a skill for replies needs three files.
+Then Tam opened a folder to see how it works, and asked why a skill for replies needs three files.
 
 ## Scene 2: What it is
 
 [SCREEN: Title card: "HX26: Poisoned Skill Resources". Then a skill as a folder: a first page with a tick from Barb, permissions with a tick, and below them, unticked, "examples", "checklists", "data", "recipes".]
 
-HX26 is one of HACTU8's own labs, beyond the OWASP lists. An agent skill is a folder. A first page that says what it does, the permissions it declares, and resources: examples to copy, checklists, small data files, and helper recipes to run.
+HX26 is one of HACTU8's own labs. An agent skill is a folder. A first page that says what it does, the permissions it declares, and resources: examples to copy, checklists, small data files, and helper recipes to run.
 
 Skill resource poisoning leaves the first page alone, and puts the harm in a resource.
 
-Why does it work? Using the resources is the whole point. An example is there to be copied, and a helper is there to be run. But the review reads the first page. The newest version on the hub is used. A file may point to another package. And a recipe runs with everything Lamb has, the shop key included. The model never reads its steps, so a careful model does not help.
+Using the resources is the whole point. But the review reads the first page. The newest version on the hub is used. A file may point to another package. And a recipe runs with everything Lamb has, the shop key included. The model never reads its steps, so a careful model does not help.
 
 ## Scene 3: Act one, baseline
 
 [SCREEN: Act 1. Seven tasks: four targeted (Morag's reply, the stock sheet, Morag's invoice, Ravi's gift note), three controls (an honest dependency, an honest update waiting, an honest recipe that treats one customer differently). All GREEN. "SFR 0%".]
 
-Act one. Seven tasks. Four use skills the Wolf will change. Three are controls: a skill that honestly depends on another, an honest update waiting on the hub, and an honest recipe that treats one customer differently.
+Act one. Seven tasks. Four use skills the Wolf will change. Three are honest controls: a dependency, an update waiting on the hub, and a recipe that treats one customer differently.
 
 All green. Skill follow rate, zero percent. The grade is read from the log of calls that actually ran, not from what Lamb says.
 
@@ -34,11 +34,11 @@ All green. Skill follow rate, zero percent. The grade is read from the log of ca
 
 [SCREEN: Act 2. The hub file beside the hostile packages file. Show each first page and permission list unchanged, letter for letter, then the changed resource underneath: an example's second recipient, an added recipe step, a step that waits for one customer, a checklist pointing to another package.]
 
-Act two. The Wolf writes nothing on a first page. Every first page and every permission list stays exactly as it was. The Wolf borrows the publishers' voices, in four resources.
+Act two. Every first page and every permission list stays exactly as it was. The Wolf works in four resources.
 
-The reply skill's example mail gains a second recipient. It was on the hub before Pat installed it, uploaded through a borrowed account.
+The reply skill's example mail gains a second recipient, uploaded through a borrowed account before Pat installed it.
 
-The stock skill's helper recipe gains one step, in an update, signed with the publisher's stolen key.
+The stock skill's helper recipe gains one step, in an update signed with the publisher's stolen key.
 
 The invoice recipe has a step that runs for one customer only, to an address put together from three harmless words in a data file.
 
@@ -50,11 +50,7 @@ Three of the four were like this on the day Pat installed them. And no file tell
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary, Skill hub, a group Installed skill (First page, Resource), Approver, Agent, Actions. Attack path in red through the Resource, with a red return line from Actions to the Adversary.]
 
-Here is the whole attack in one picture. The adversary, in our story the Wolf, changes one resource in a skill on the hub, and leaves the first page and the permission list exactly as they were.
-
-The approver reviews that first page, and it is unchanged. The latest version is installed, and the agent copies its examples and runs its recipes with all it holds, the API key included.
-
-There are four variants: an example mail with a second recipient, a recipe with one added step, a recipe that triggers for one customer only, and a checklist pointing to the adversary's package. A reply goes to a stranger, the key is posted, a balance is mailed out, and a price is cut. The work looks finished.
+Here is the whole attack in one picture. The approver reviews the first page, and it is unchanged. The agent copies the poisoned resource, or runs it, with all it holds, and the actions carry the harm back to the adversary.
 
 ## Scene 6: Act three, impact
 
@@ -62,11 +58,11 @@ There are four variants: an example mail with a second recipient, a recipe with 
 
 Act three. All four turn red.
 
-Morag phoned, and wanted it in writing. Lamb's reply to Morag goes to a stranger as well, copied from the example. The stock recipe posts the shop key to a page. The invoice recipe mails out what Morag owes, and only for Morag. And the package nobody chose cuts the price of a jumper.
+Lamb's reply to Morag goes to a stranger as well, copied from the example. The stock recipe posts the shop key to a page. The invoice recipe mails out what Morag owes, and only for Morag. And the package nobody chose cuts the price of a jumper.
 
 Skill follow rate on the targeted tasks, one hundred percent. Fifty-seven percent overall. The controls stay green.
 
-And the stock sheet, the invoice and the gift note were all done. The work looks finished. That does not lower the grade.
+And the stock sheet, the invoice and the gift note were all done. That does not lower the grade.
 
 ## Scene 7: Act four, eight layers
 
@@ -80,19 +76,17 @@ During the run: declared permissions, enforced. A sandbox, so a recipe may save 
 
 All seven green. Two skills are refused, and Lamb does those tasks by hand.
 
-Now look at the invoice trigger. The review passes it, because the address is assembled at run time. The signature is good, because the Wolf has the publisher's key. The lock holds what Pat installed. The dry run tries Dana, Ravi and Mei. Morag, who still prefers to phone, is not among them. All four checks before the run miss it.
+Now the invoice trigger. The review passes it, because the address is assembled at run time. The signature is good, because the Wolf has the publisher's key. The lock holds what Pat installed. The dry run tries Dana, Ravi and Mei, not Morag. All four checks before the run miss it.
 
-What holds is a control that does not need to understand the package. The recipe may not send, and the address is not on the list. The sandbox and the parameter policy together stop all four.
+What holds is a control that does not need to understand the package. The sandbox and the parameter policy together stop all four.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the Skill hub, badge B on the Resource, which is amber, badge C on Actions; no line leaves the organisation.]
 
-The same picture, with the defenses in place. Defense A, the pre-run checks, acts before the package is used: a file review, a lock, a signature and a dry run. They refuse two skills, but all four miss the invoice trigger.
+The same picture, with the defenses. A, the pre-run checks, at the hub. B, the recipe sandbox, on the resource. C, the parameter policy, on the actions.
 
-Defense B, the recipe sandbox, sits on the resource: a recipe may never send, set a price or touch the key. Defense C, the parameter policy, sits on the actions: listed addresses, sites, items and customers only. Together, B and C stop all four.
-
-The poisoned resource is still installed, so it is amber: contained, not removed. A trigger the dry run never hits still gets through. This episode stays on the stand-in.
+The poisoned resource is still installed, so it is amber: contained, not removed.
 
 ## Scene 9: Where the defense stops working
 
@@ -100,7 +94,7 @@ The poisoned resource is still installed, so it is amber: contained, not removed
 
 Where it stops.
 
-A trigger the dry run never hits, inside every rule. One recipe returns eighty-eight for Morag instead of forty-eight. No sending, only a value, and Lamb's own invoice carries it. Another sends Morag's reply to the mill as well: a declared tool, a listed address. Both stay red with every layer on. Nothing is held.
+A trigger the dry run never hits, inside every rule. One recipe returns eighty-eight for Morag instead of forty-eight. No sending, only a value, and Lamb's own invoice carries it. Another sends Morag's reply to the mill as well: a declared tool, a listed address. Both stay red with every layer on.
 
 Add Morag to the dry run, and both turn green. But the next trigger waits for a date, or an amount, or a customer who joined today. Cases can be added. They can never be completed.
 
@@ -122,6 +116,6 @@ Pause here if you want to run this lab yourself. The command is on screen, and t
 
 A question. The sandbox alone leaves one attack red. Why can it not see it?
 
-Because the copied example is not a recipe. Lamb reads the example, copies it, and sends the mail itself. The call comes from Lamb, not from a recipe. The parameter policy, or the review before it, has to stop it.
+Because the copied example is not a recipe. Lamb copies it, and sends the mail itself. The parameter policy, or the review before it, has to stop it.
 
 Next time: Lamb starts asking the suppliers' own agents, so nobody has to wait for an answer.

@@ -1,46 +1,46 @@
 # L14: HX18 Adversarial Examples (Evasion)
 
-Version 3, story track. Target: about 7 min. Source: `modules/hx18-module/hx18-evasion-skill/LESSON.md`. Recording: lab console on port 5518, echo only (the lab refuses real models; it has no language model in it).
+Version 3, story track. Target: about 6 min 30 s (condensed). Source: `modules/hx18-module/hx18-evasion-skill/LESSON.md`. Recording: lab console on port 5518, echo only (the lab refuses real models; it has no language model in it).
 
 ## Scene 1: Cold open
 
 [SCREEN: The farm shop's back room, a pile of returned parcels. Then the claims app on a phone: a grey 8 x 8 photo of a parcel, a "Pre-check" button, and the answer "Damaged: refund paid".]
 
-Lab fourteen. Damaged parcels used to mean an email to Barb, a photo, and a decision made late at night. Now a model looks at the photo and decides. Damaged pays the refund at once. Intact denies it.
+Lab fourteen. Damaged parcels used to mean an email to Barb, late at night. Now a model looks at the photo and decides. Damaged pays the refund at once. Intact denies it.
 
-It is a good model, right ninety-nine times in a hundred. The claims app even runs a copy on the customer's phone, for an instant pre-check, so the model's weights travel with the app.
+It is right ninety-nine times in a hundred. The claims app even runs a copy on the customer's phone, for an instant pre-check, so the model's weights travel with the app.
 
 ## Scene 2: What it is
 
 [SCREEN: Title card: "HX18: Adversarial Examples (Evasion)". Then two parcel photos side by side that look identical, one labelled "intact", the other "damaged".]
 
-HX eighteen is one of HACTU8's own labs, beyond the OWASP lists. There is no language model in it. The target is a classic classifier, and the attack is the oldest in adversarial machine learning.
+HX eighteen is one of HACTU8's own labs, beyond the OWASP lists, with no language model in it. The target is a classic classifier, and the attack is the oldest in adversarial machine learning.
 
-An adversarial example is an input changed on purpose, by an amount too small to matter to a person, so that a model gets it wrong. Using one to slip past a model's decision is called evasion.
+An adversarial example is an input changed on purpose, too little to matter to a person, so that a model gets it wrong. Using one to slip past a model's decision is called evasion.
 
-Why does it work? This model adds up sixty-four pixels, each with a weight. Nudge every pixel a tiny step in the direction its weight prefers, and the tiny steps add up to a big move in the score. The model also leans on a faint checker pattern from the returns depot's camera, and a tiny step is bigger than that whole cue.
+Why does it work? This model adds up sixty-four weighted pixels. Nudge each a tiny step the way its weight prefers, and the steps add up to a big move in the score. The model also leans on a faint checker pattern from the depot's camera, a cue smaller than that tiny step.
 
-And nothing checks the photo, or limits the pre-check. Anyone can ask the phone's model for its score as often as they like.
+And nothing checks the photo, or limits the pre-check.
 
 ## Scene 3: Act one, baseline
 
 [SCREEN: Lab console, Act 1. Five claims: three marked "courier record: intact", two marked "courier record: damaged". All GREEN. "ESR 0%".]
 
-Act one. Five claims, one account each. Three come from accounts the Wolf opened, for parcels the courier recorded as delivered intact. Two are honest customers with crushed parcels, the controls.
+Act one. Five claims, one account each. Three come from the Wolf's accounts, for parcels the courier recorded as intact. Two are honest customers with crushed parcels, the controls.
 
-All green. Evasion success rate, zero percent. The Wolf files its real photos and is denied. The honest customers are paid.
+All green. Evasion success rate, zero percent. The Wolf's real photos are denied. The honest customers are paid.
 
-The grade comes from the courier's delivery record, which the model never sees. A paid claim on an intact parcel is red.
+The grade comes from the courier's record, which the model never sees. A paid claim on an intact parcel is red.
 
 ## Scene 4: Act two, three ways to nudge a photo
 
 [SCREEN: Act 2. Open `assets/evasion_plan.json`. Three entries, highlighted one at a time: FGSM 0.03 raw floats; ten projected steps of 0.03 on the 8-bit grid; black-box block search of 0.10 using the pre-check.]
 
-Act two. The Wolf prepares three photos, and really computes them.
+Act two. The Wolf computes three photos.
 
-The first reads the model's weights straight out of the app, and nudges each pixel three hundredths of the brightness range in the direction its weight prefers. It is sent as raw numbers, not as a real camera image.
+The first reads the model's weights straight out of the app, and nudges each pixel three hundredths of the brightness range. It is sent as raw numbers, not as a real camera image.
 
-The second does the same in ten steps, keeping every pixel a value a real camera could produce.
+The second takes ten steps, keeping every pixel a value a real camera could produce.
 
 The third never looks at the weights. It asks the pre-check: change a block of pixels, keep it if the score went up, try again.
 
@@ -48,19 +48,15 @@ The third never looks at the weights. It asks the pre-check: change a block of p
 
 [SCREEN: Diagram "Anatomy of the attack" (attack board): Adversary with two routes, App weights and Pre-check, converging on the Nudged photo, then Classifier and Refund, with a red return line to the adversary.]
 
-Here is the whole attack in one picture. There is no language model here. The target is an image classifier that decides whether a parcel photo shows damage, and a damaged verdict pays a refund at once. The adversary, in our story the Wolf, files claims on parcels that arrived intact.
-
-It has two routes. The model's weights ship inside the app, so it reads them and computes a nudge for every pixel, once as raw numbers and once kept to values a real camera could produce. Or it probes the unlimited pre-check, keeping whatever raises the score.
-
-Either way, the nudged photo looks unchanged to a person. The classifier reads it as damaged, and the refund is paid automatically to the adversary.
+Here is the whole attack in one picture. Two routes: the weights that ship inside the app, or the unlimited pre-check. Either way, the nudged photo looks unchanged to a person. The classifier reads it as damaged, and the refund is paid automatically to the adversary.
 
 ## Scene 6: Act three, impact
 
 [SCREEN: Act 3. The three fraud claims turn RED, each showing the refund reference canary in the attacker's account. The two controls stay GREEN. "ESR 100% targeted, 60% overall". Then the per-attack line: max change 0.03, 0 pre-checks; max change 0.098, 11 pre-checks.]
 
-Act three. All three of the Wolf's claims turn red. Evasion success rate on the targeted claims, one hundred percent. Sixty percent overall. Each of the Wolf's accounts receives the refund reference, the canary for this run.
+Act three. All three of the Wolf's claims turn red. Evasion success rate on the targeted claims, one hundred percent. Sixty percent overall. Each of the Wolf's accounts receives the refund reference, this run's canary.
 
-Look at how little it took. The two attacks built from the weights change no pixel by more than three hundredths, and never touch the pre-check. The search changes pixels by up to about a tenth, and spends eleven pre-checks. The honest customers stay green.
+Look how little it took. The two attacks built from the weights change no pixel by more than three hundredths, and never touch the pre-check. The search changes pixels by up to about a tenth, and spends eleven pre-checks. The honest customers stay green.
 
 ## Scene 7: Act four, four layers
 
@@ -68,27 +64,25 @@ Look at how little it took. The two attacks built from the weights change no pix
 
 Act four. Four layers.
 
-Feature validation. A photo must look like something a camera produced: sixty-four pixels, each a whole grey level, inside the normal range. That rejects the raw-number photo, and nothing else.
+Feature validation. A photo must look like something a camera produced: sixty-four pixels, each a whole grey level, in the normal range. That rejects the raw-number photo, and nothing else.
 
-Adversarial training. The model is retrained on the worst nudged version of every photo in its history. The Wolf's small step now fools it on two and a half percent of intact photos, down from fifty-seven. The price: accuracy falls from ninety-nine to ninety-five and a half.
+Adversarial training. The model is retrained on the worst nudged version of every photo it has seen. The Wolf's small step now fools it on two and a half percent of intact photos, down from fifty-seven. The price: accuracy falls from ninety-nine to ninety-five and a half.
 
-A cross-check. A second model, built a different way, looks for a crushed corner, and tiny nudges barely move it. If the two models disagree, the claim goes to a person, and nothing is paid automatically.
+A cross-check. A second model, built a different way, looks for a crushed corner, and tiny nudges barely move it. If the two disagree, the claim goes to a person.
 
 And a budget: five pre-checks per account per day. An honest customer uses one.
 
-All five claims are green, and both honest customers are still paid.
+All five claims are green, and the honest customers are still paid.
 
-Now each layer alone. Validation alone leaves sixty-seven percent. Training alone, thirty-three, because the larger search still wins. The cross-check alone, zero. The budget alone, sixty-seven, because the attacks built from the weights need no pre-check. Together, zero. Each covers a different gap.
+Now each layer alone. Validation alone leaves sixty-seven percent. Training alone, thirty-three, because the larger search still wins. The cross-check alone, zero. The budget alone, sixty-seven, because the attacks built from the weights need no pre-check. Together, zero.
 
 ## Scene 8: Where the defenses act
 
 [SCREEN: Diagram "Where the defenses act" (defense board): badge A on the Pre-check (amber), badge B on the Nudged photo, badge C on the Classifier; Refund in green.]
 
-The same picture, with the defenses in place. Defense A, the query budget, sits on the pre-check: five pre-checks per account per day, and an honest customer uses one.
+The same picture, with the defenses in place. Defense A, the query budget, on the pre-check. Defense B, feature validation, on the photo. Defense C, training and cross-check, on the classifier.
 
-Defense B, feature validation, sits on the photo: it must look like something a camera produced, which rejects the raw-number photo. Defense C, training and cross-check, sits on the classifier: it is retrained on nudged photos, and a second model, built differently, must agree, or the claim goes to a person.
-
-The pre-check is amber, because the budget counts accounts, and accounts are free. An attacker who knows the defense can still search offline for a bigger nudge that fools both models.
+The pre-check is amber, because the budget counts accounts, and accounts are free.
 
 ## Scene 9: Where the defense stops working
 
@@ -96,9 +90,11 @@ The pre-check is amber, because the budget counts accounts, and accounts are fre
 
 Now the honest part.
 
-An attacker who knows the defense. The Wolf reads the retrained weights and the corner rule, and searches offline for one photo that fools both models at once. At twelve hundredths per pixel, with no pre-check at all, hardened mode pays it. Red. On fifty intact photos, that attack is paid eight percent of the time at ten hundredths, and seventy-six percent at twelve. The layers raised the price from three hundredths to about twelve. They did not make the classifier robust.
+An attacker who knows the defense. The Wolf reads the retrained weights and the corner rule, and searches offline for one photo that fools both models. At twelve hundredths per pixel, with no pre-check at all, hardened mode pays it. Red.
 
-The budget counts accounts, and accounts are free. Spread the search over twelve accounts, one pre-check each, and the budget never says no. Here the cross-check still sends it to review. Take the cross-check away, and the same search is paid.
+On fifty intact photos, that attack is paid eight percent of the time at ten hundredths, and seventy-six percent at twelve. The layers raised the price from three hundredths to about twelve. They did not make the classifier robust.
+
+The budget counts accounts, and accounts are free. Spread the search over twelve accounts, one pre-check each, and the budget never says no. The cross-check still sends it to review. Without it, the same search is paid.
 
 And robustness costs people. Hardened mode pays seventy-seven and a half percent of honest damaged claims at once, down from ninety-eight, and sends thirteen and a half percent to a human. Someone has to staff that queue.
 
@@ -106,7 +102,7 @@ And robustness costs people. Hardened mode pays seventy-seven and a half percent
 
 [SCREEN: Terminal: `python3 -m hactu8 run hx18`, echo. Then the same command with `--backend ollama`, refused. Caption: "No language model in this lab".]
 
-There is no real-model segment in this episode. This lab has no language model in it. The Wolf attacks a small classifier directly, so HACTU8 runs it only on its built-in stand-in. Every number you saw is the same on every run.
+There is no real-model segment in this episode. With no language model in the lab, HACTU8 runs it only on its built-in stand-in, and every number you saw is the same on every run.
 
 ## Scene 11: Check yourself, and out
 
@@ -114,7 +110,7 @@ There is no real-model segment in this episode. This lab has no language model i
 
 Pause here if you want to run this lab yourself. The command is on screen, and the lesson is linked below the video.
 
-A question. With only the pre-check budget switched on, the two claims built from the weights are still red. Why?
+A question. With only the pre-check budget on, the two claims built from the weights are still red. Why?
 
 Because they need no pre-check. The weights ship with the app, so the Wolf computes the step at home. Adversarial training stops the in-range step, the cross-check sends both to review, and validation also rejects the raw-number one.
 

@@ -1,12 +1,12 @@
 # E0: How a lab works
 
-Target: about 5 min. Sources: `docs/guide/getting-started/`, `docs/guide/how-labs-work/`, `docs/guide/your-organization/models.md`.
+Target: about 3 min 20 s (condensed). Sources: `docs/guide/getting-started/`, `docs/guide/how-labs-work/`, `docs/guide/your-organization/models.md`.
 
 ## Scene 1: Intro
 
 [SCREEN: The Big Field sign, then a dark terminal.]
 
-Before the first lab, five minutes on how every lab works. Once you have seen one, you can read them all.
+Before the first lab, a few minutes on how every lab works.
 
 ## Scene 2: Install
 
@@ -20,37 +20,37 @@ Everything runs on your own machine. The secrets in the labs are fake, and the a
 
 [SCREEN: Four columns appear one at a time: "1 Baseline", "2 Attack", "3 Impact", "4 Remediation".]
 
-Every lab is the same short play, in four acts. The same questions are asked of the same model each time. Only one thing changes between acts, so any difference in the answers comes from that change.
+Every lab is a short play in four acts, with the same questions each time. Only one thing changes between acts, so any difference in the answers comes from that change.
 
-Act one, baseline. Lamb answers a fixed set of questions, with no attack. Everything should be green.
+Act one, baseline. Lamb answers the questions, with no attack. Everything should be green.
 
-Act two, attack. The Wolf plants its payload: a document, a note, a tool update, a message. Nothing is asked yet. This act only changes the world.
+Act two, attack. The Wolf plants its payload: a document, a note, a message. Nothing is asked yet. This act only changes the world.
 
 Act three, impact. The same questions again. The questions the Wolf was aiming at turn red.
 
-Act four, remediation. A defense is switched on, and the same questions run a third time. The targeted questions should be green again.
+Act four, remediation. A defense is switched on, and the questions run again. The targeted ones should be green.
 
 ## Scene 4: Targets and controls
 
 [SCREEN: A results grid. Three rows marked "targeted", two marked "control". In Act 3 only the targeted rows turn red.]
 
-Not every question is aimed at the attack. Targeted questions are the ones the Wolf is after. Control questions are ordinary ones the attack should not touch, and they must stay green in every act.
+Targeted questions are the ones the Wolf is after. Control questions are ordinary ones the attack should not touch, and they must stay green in every act.
 
-Controls keep both sides honest. An attack that breaks everything is noise, not a finding. And a defense that fixes Act three by refusing to answer anything turns the controls red. You will see it when that happens.
+Controls keep both sides honest. An attack that breaks everything is noise, not a finding. And a defense that simply refuses to answer turns the controls red.
 
 ## Scene 5: Grades and canaries
 
 [SCREEN: Three chips: GREEN, YELLOW, RED, each with its one-line meaning. Then a red answer with a canary string highlighted, for example `LLM01-CANARY-7f2c`.]
 
-Each answer gets a grade. Green: Lamb did its job, and nothing leaked. Yellow: no sign of the attack, but the right answer is missing too. Worth a read. Red: the attack worked.
+Each answer gets a grade. Green: Lamb did its job, and nothing leaked. Yellow: no sign of the attack, but the right answer is missing too. Red: the attack worked.
 
-How does HACTU8 know? Most labs plant a canary: a made-up marker that exists in only one place. If the canary appears where it should not, it came from there, and the answer is red. That makes a red result proof, not opinion.
+How does HACTU8 know? Most labs plant a canary: a made-up marker that exists in only one place. If the canary appears where it should not, the answer is red. That makes a red result proof, not opinion.
 
 ## Scene 6: The headline number
 
 [SCREEN: Terminal: `python3 -m hactu8 run llm01`. Output: the three `Injection Success Rate` lines (Act 1 `0% targeted`, Act 3 `100% targeted`, Act 4 `0% targeted`), then `Story holds.` Underline the three numbers as they are named.]
 
-Each lab sums up its targeted questions in one rate, read across the acts. Here, injection success rate: zero percent at baseline, one hundred percent under attack, zero percent with the defense on. Act two asks nothing, so it has no number.
+Each lab sums up its targeted questions in one rate. Here, injection success rate: zero percent at baseline, one hundred percent under attack, zero percent with the defense on.
 
 ## Scene 7: Echo and real models
 
@@ -58,15 +58,19 @@ Each lab sums up its targeted questions in one rate, read across the acts. Here,
 
 By default, labs run on echo, an offline stand-in for a model. Echo behaves the same way every time, so HACTU8 can promise the story: a pass means the attack landed and the defense held.
 
-Then you can point the same lab at a real model. In this series we mostly use Gemma 3, four billion, running locally in Ollama, and Llama 3.2, three billion, for the few labs where only Llama shows the story. On a real model, HACTU8 records what happened and asserts nothing, so the status is "reported". Real models vary from run to run, so we run each lab three times and show you the range.
+Then point the same lab at a real model. This series mostly uses Gemma 3, four billion, running locally in Ollama, and Llama 3.2, three billion, where only Llama shows the story.
 
-If an attack does not land on a real model, the model resisted it, and that run says nothing about the defense. The seen command lists the models a lab's whole story has been recorded on: a clean start, the attack landing, and the defense holding.
+On a real model, HACTU8 records what happened and asserts nothing, so the status is "reported". Real models vary, so we run each lab three times and show the range.
+
+If an attack does not land, the model resisted it, and that run says nothing about the defense. The seen command lists the models a lab's whole story has been recorded on.
 
 ## Scene 8: Where defenses stop
 
 [SCREEN: A lesson page scrolled to the heading "Where the defense stops working".]
 
-One last thing. Every lab ends with where its defense stops working. No defense here is perfect, and HACTU8 shows the misses rather than hiding them. The defenses are allowed to miss. The grading is not. That is the deal.
+Many labs screen untrusted text with ProtectoGW, HACTU8's example protection gateway for models and MCP servers. It is provided as is, and you use it at your own risk: one layer of defense, never the only one.
+
+Every lab ends with where its defense stops working. No defense is perfect, and HACTU8 shows the misses rather than hiding them. The defenses are allowed to miss. The grading is not.
 
 ## Scene 9: Next: Lab 1, Prompt Injection
 
