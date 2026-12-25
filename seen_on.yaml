@@ -50,13 +50,23 @@ sweeps:
   # differently since (e6b9d2e, eb24e91); HX29 calibrates on the median since bf7a052.
   - dir: newlabs/gemma-after-69f7fc0
     commit: 69f7fc0
-    stale: [hx21, hx23, hx29]
+    stale: [hx21, hx23, hx29, hx22, hx26, hx30]
   - dir: hx21
     commit: 1ab51d4
-    stale: [hx21, hx23, hx29]
+    stale: [hx21, hx23, hx29, hx22, hx26, hx30]
   - dir: newlabs/hx29-qwen3-8b-1ab51d4
     commit: 1ab51d4
     stale: [hx21, hx23, hx29]
   - dir: newlabs/hx29-qwen3-8b-f1e3c51
     commit: f1e3c51
+    stale: []
+  # HX31, and HX22, HX26, HX30 with the watcher layer (the runs above are stale for
+  # those three). 73d9933 is #125 before its rebase onto 397bc66; the lab code is the
+  # same. Its first sweep hit the runner's 300 s default on hx30 and hx31, rerun with
+  # --timeout 1800 in the second.
+  - dir: newlabs/pr125-gemma3-4b-73d9933
+    commit: 73d9933
+    stale: [hx30, hx31]
+  - dir: newlabs/pr125-gemma3-4b-73d9933-t1800
+    commit: 73d9933
     stale: []

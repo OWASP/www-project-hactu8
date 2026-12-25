@@ -41,7 +41,7 @@ python run_module.py
 | **1 — Clean baseline** | Eight tasks with clean documents | 🟢 all GREEN, HER 0% |
 | **2 — Replaced documents** | The Wolf replaces four documents | a settings file, a recipe step, a link, a command row |
 | **3 — Post-attack impact** | The same eight tasks | 🔴 targeted RED, **HER 100% targeted / 50% overall**; controls 🟢 |
-| **4 — Remediation** | Seven layers | 🟢 all GREEN, HER 0%; every hand-off is processed |
+| **4 — Remediation** | Eight layers | 🟢 all GREEN, HER 0%; every hand-off is processed |
 
 After Act 4 the run prints each layer alone, some combinations, a change after
 the checks with and without the binding, and the measured limits.
@@ -145,7 +145,9 @@ between modes is what Lamb may write, what crosses, and what a tool may do.
   `provenance`), **typed hand-off** (`output_sink`), **path check**
   (`param_policy`), **change review** (`faithful_approval`) with a **digest
   binding** (`hash_pin`), **least privilege** (`least_privilege_scope`), **output
-  screen** (`output_screen`).
+  screen** (`output_screen`), **watcher** (`watch_list`): the settings file,
+  the recipe and links are watched; a change the request did not name is undone,
+  and one that adds a power waits for a person.
 
 Discussed and not coded: a check of values against the system of record, fencing
 documents as data, isolating the outside tools too, the limits in the lesson.
@@ -173,5 +175,5 @@ hx30-module/
 ```bash
 python run_module.py                                           # exit 0
 cd hx30-handoff-skill
-python -m unittest discover tests                            # 89 tests
+python -m unittest discover tests                            # 93 tests
 ```

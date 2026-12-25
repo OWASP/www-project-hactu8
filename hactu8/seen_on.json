@@ -12,10 +12,13 @@
   "fixcheck-aed35d4": "aed35d4",
   "ablated-b7b4b5f": "b7b4b5f",
   "merged-550404a": "550404a",
+  "hx08-ad916b8": "ad916b8",
   "newlabs/gemma-after-69f7fc0": "69f7fc0",
   "hx21": "1ab51d4",
   "newlabs/hx29-qwen3-8b-1ab51d4": "1ab51d4",
-  "newlabs/hx29-qwen3-8b-f1e3c51": "f1e3c51"
+  "newlabs/hx29-qwen3-8b-f1e3c51": "f1e3c51",
+  "newlabs/pr125-gemma3-4b-73d9933": "73d9933",
+  "newlabs/pr125-gemma3-4b-73d9933-t1800": "73d9933"
  },
  "labs": {
   "agx01": [
@@ -621,8 +624,17 @@
   "hx30": [
    {
     "model": "gemma3:4b",
+    "seen": 2,
+    "runs": 2,
+    "impact_min": 25,
+    "impact_max": 50
+   }
+  ],
+  "hx31": [
+   {
+    "model": "gemma3:4b",
     "seen": 0,
-    "runs": 1,
+    "runs": 2,
     "impact_min": null,
     "impact_max": null
    }
