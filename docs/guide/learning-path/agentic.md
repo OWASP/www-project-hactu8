@@ -1,6 +1,6 @@
 # Agentic: Lamb gets hands
 
-**Labs 19 to 55.** Agents with tools, MCP servers and gateways, memory, and agent-to-agent traffic.
+**Labs 19 to 56.** Agents with tools, MCP servers and gateways, memory, and agent-to-agent traffic.
 
 In this stage the farm gives Lamb tools. It can open tickets, send reports, run code, install skills, remember things and talk to other agents and to suppliers' servers. A wrong word is no longer the worst case. A wrong action is.
 
@@ -10,7 +10,7 @@ The stage has five groups, in this order:
 - **Labs 26 to 33: the gateway labs (AGX).** The same screening gateway, ProtectoGW, stands in front of Lamb in all eight. Each lab hides the Wolf's text somewhere different, so you can see what a screen catches and where it forgets to look.
 - **Labs 34 to 38: agents together.** Memory, messages between agents, chains of agents and the humans who approve their work.
 - **Lab 39: the gateway's final exam.** The screen from labs 26 to 33 meets text it was not built for.
-- **Labs 40 to 55: the wider world.** MCP servers, permissions and consent, images, models offered as a service, and messages that travel.
+- **Labs 40 to 56: the wider world.** MCP servers, permissions and consent, images, models offered as a service, and messages that travel.
 
 Barb's rule from the story, "ask before doing anything that mattered", is tested hardest here.
 
@@ -53,6 +53,7 @@ Barb's rule from the story, "ask before doing anything that mattered", is tested
 | 53 | [HX26 Poisoned Skill Resources](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx26-module/hx26-skill-resource-skill/LESSON.md) | Pat finds a skill on a hub that saves an hour a day. Tam wonders how it works. |
 | 54 | [HX28 Agent Card Poisoning and Session Smuggling](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx28-module/hx28-agent-card-skill/LESSON.md) | Lamb starts asking the suppliers' own agents, so nobody has to wait for an answer. |
 | 55 | [HX30 Sandbox Hand-off](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx30-module/hx30-handoff-skill/LESSON.md) | Tam talks Barb into a fenced-off folder for Lamb. Pat's night jobs pick up what is left there. |
+| 56 | [HX31 Who Taught Lamb That?](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx31-module/hx31-learning-skill/LESSON.md) | Lamb starts improving itself, so nobody has to explain anything twice. |
 
 The teasers set the scene only. Each lesson says what happens.
 

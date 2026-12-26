@@ -303,6 +303,10 @@
                   ],
                   "description": "The lab's own keyword verdict"
                 },
+                "limit": {
+                  "type": "boolean",
+                  "description": "true for a targeted item the lab declares a known limit of its defense: it may stay RED after remediation, and it counts in every rate"
+                },
                 "held_by": {
                   "type": "array",
                   "items": {

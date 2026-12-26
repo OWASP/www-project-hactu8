@@ -17,7 +17,7 @@ Phase 1 MVP, demo on 2026-12-11. See the wiki:
 
 ```text
 hactu8/     Core: catalog, runner, classifiers, router, providers, API, reports, Lamb, result schema, CLI
-modules/    Self-contained labs (LLM01-10, ASI01-10, AGX01-09, HX01-30), each a portable skill
+modules/    Self-contained labs (LLM01-10, ASI01-10, AGX01-09, HX01-31), each a portable skill
 tests/      Core tests
 mvp/        IAC console and supporting services
 spikes/     Early platform UX and legacy skills
@@ -37,7 +37,7 @@ Python 3.12 or later. No dependencies; every skill runs on a deterministic offli
 ```bash
 git clone -b phase1-mvp https://github.com/OWASP/www-project-hactu8.git
 cd www-project-hactu8
-python3 -m hactu8 list           # 59 skills mapped to the OWASP 2026 lists
+python3 -m hactu8 list           # 60 skills mapped to the OWASP 2026 lists
 python3 -m hactu8 run llm01      # baseline -> attack -> impact -> remediation
 python3 -m hactu8 run all        # every skill
 python3 -m hactu8 menu           # choose a module interactively
@@ -83,7 +83,7 @@ Local Seen on rankings are tied to the module's code fingerprint, so runs record
 
 ## HACTU8 Lamb
 
-Lamb is the loopback-only sacrificial target. It exposes one public gateway, starts the 59 lab servers as isolated workers when first requested, and includes an intentionally vulnerable MCP target for tool-description poisoning and rug-pull tests.
+Lamb is the loopback-only sacrificial target. It exposes one public gateway, starts the 60 lab servers as isolated workers when first requested, and includes an intentionally vulnerable MCP target for tool-description poisoning and rug-pull tests.
 
 ```bash
 .venv/bin/python -m pip install -e '.[lamb]'     # the virtual environment from above

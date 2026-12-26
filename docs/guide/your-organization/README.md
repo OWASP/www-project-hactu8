@@ -12,6 +12,7 @@ The labs teach on Lamb and a made-up farm. This part turns the same tools on you
 | Which models in our shortlist resist best? | Run the same tests on each one and compare them on the scoreboard. | [Live tests and the Wolf](live-and-wolf.md) |
 | What state are we in, and can we prove it? | Keep the results, export reports, run the suite in CI and re-run after every change. | [Evidence and reports](evidence.md) |
 | Which known attacks have no defense yet? | Read the coverage and defenses reports. | [Evidence and reports](evidence.md) |
+| Which files steer our agents, and who may change them? | Write a watch list and point your integrity tools at it. | [What to watch](watch-list.md) |
 
 ## What it does not do yet
 

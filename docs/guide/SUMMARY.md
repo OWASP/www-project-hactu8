@@ -37,6 +37,7 @@
   * [Your models](your-organization/models.md)
   * [Live tests and the Wolf](your-organization/live-and-wolf.md)
   * [Evidence and reports](your-organization/evidence.md)
+  * [What to watch](your-organization/watch-list.md)
 * [Extending HACTU8](extending/README.md)
   * [Anatomy of a lab](extending/anatomy.md)
   * [Writing your own lab](extending/new-lab.md)
