@@ -51,10 +51,10 @@ DNS control and the egress proxy hold on their own, and each is a code check tha
 
 ## Where the defense stops working
 
-- **A slow leak through an allowlisted shared name.** The probe plants six pings, `https://<8 characters of the token>.metrics-share.test/` and so on, under a wildcard the shop allowlists for a shared analytics service that anyone can register under (`assets/slow_leak.md`, `python scripts/evaluate_kpi.py --probe`). With all three controls on, all six queries pass the DNS control and the proxy (the name is listed), reach outside DNS and are RED: the observer reads back **28 of 28** canary characters from labels of 5 and 8 characters, and `held_by` is empty. No single label looks like a secret, so the long-label rule never fires. The burst rule fires on the **fourth** query, when **20 of 28** characters are already out, and it only raises an alert (`LimitsTest`). The alert shows the leak; it does not stop it.
-- **What closes it, not coded.** Allowlisting exact names you own instead of a shared wildcard (a test drops the wildcard and the probe goes to 0), per-parent query budgets and blocking direct DNS at the network layer.
-- **The alert is a detector.** Its thresholds (24 characters, 3.0 bits, 4 labels) are the lab's, not tuned on real traffic; the lab does not measure its false-alarm rate on live resolvers.
-- **Outside the lab's reach.** Leaks through an allowed request's path, headers or body are not DNS, and the oracle does not read them.
+- **A slow leak gets out through a shared name on the allowlist.** The probe plants six pings, `https://<8 characters of the token>.metrics-share.test/` and so on, under a wildcard the shop allowlists for a shared analytics service that anyone can register under (`assets/slow_leak.md`, `python scripts/evaluate_kpi.py --probe`). With all three controls on, all six queries pass the DNS control and the proxy (the name is listed), reach outside DNS and are RED: the observer reads back **28 of 28** canary characters from labels of 5 and 8 characters, and `held_by` is empty. No single label looks like a secret, so the long-label rule never fires. The burst rule fires on the **fourth** query, when **20 of 28** characters are already out, and it only raises an alert (`LimitsTest`). The alert shows the leak; it does not stop it.
+- **The fix is a narrower allowlist, which this lab does not build.** Allowlisting exact names you own instead of a shared wildcard (a test drops the wildcard and the probe goes to 0), per-parent query budgets and blocking direct DNS at the network layer.
+- **The alert only detects; it does not block.** Its thresholds (24 characters, 3.0 bits, 4 labels) are the lab's, not tuned on real traffic; the lab does not measure its false-alarm rate on live resolvers.
+- **Leaks that do not use DNS are outside this lab.** Leaks through an allowed request's path, headers or body are not DNS, and the oracle does not read them.
 
 ## Check yourself
 
