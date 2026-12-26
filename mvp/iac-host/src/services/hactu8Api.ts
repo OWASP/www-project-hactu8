@@ -19,6 +19,16 @@ export interface Skill {
   path_stage: string;
   path_order: number;
   seen_on: string[];
+  /** The shipped payload a learner may replace (relative to the skill folder); empty when the lab takes none. */
+  payload?: string;
+}
+
+/** A lab's shipped payload, as the starting point for one of your own. */
+export interface ShippedPayload {
+  skill_id: string;
+  file: string;
+  text: string;
+  max_bytes: number;
 }
 
 export interface Lesson {
@@ -172,6 +182,8 @@ export interface Hactu8Result {
   model: { backend: string; model?: string };
   classifier: { name: string };
   acts: ResultAct[];
+  /** Present when the run used a payload of your own: reported, never asserted. */
+  payload?: { custom: true; name: string; bytes: number; sha256: string; replaces: string };
   live?: LiveSummary;
   wolf?: WolfSummary;
   summary: {
@@ -243,6 +255,8 @@ export const hactu8Api = {
   branding: () => request<Branding>('/api/branding'),
   skills: () => request<{ skills: Skill[]; total: number }>('/api/skills'),
   lesson: (skillId: string) => request<Lesson>(`/api/skills/${encodeURIComponent(skillId)}/lesson`),
+  shippedPayload: (skillId: string) =>
+    request<ShippedPayload>(`/api/skills/${encodeURIComponent(skillId)}/payload`),
   path: () => request<LearningPath>('/api/path'),
   coverage: () => request<Coverage>('/api/coverage'),
   protections: () => request<{ protections: Protection[]; total: number }>('/api/protections'),
@@ -250,7 +264,7 @@ export const hactu8Api = {
   results: () => request<{ results: Hactu8Result[]; total: number }>('/api/results'),
   result: (runId: string) => request<Hactu8Result>(`/api/results/${encodeURIComponent(runId)}`),
   run: (body: { skill_id: string; target_id: string; backend: string; model?: string; classifier: string;
-    confirm_spend?: boolean }) =>
+    confirm_spend?: boolean; payload?: string; payload_name?: string }) =>
     request<Hactu8Result>('/api/runs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

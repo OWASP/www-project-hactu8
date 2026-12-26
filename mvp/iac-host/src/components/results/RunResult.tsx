@@ -19,7 +19,9 @@ export default function RunResult({ result, actions }: { result: Hactu8Result; a
         <div>
           <h1>{isWolfRun(result) && <span className="wolf-badge">Wolf</span>}{result.skill.owasp} {result.skill.risk}</h1>
           <p><code>{result.run_id}</code> · {result.model.backend}{result.model.model && result.model.model !== '(default)' ? `:${result.model.model}` : ''}
-            {den && <> · wolf den: {plural(den.total, 'capture', 'captures')}, {den.confirmed} confirmed</>}</p>
+            {den && <> · wolf den: {plural(den.total, 'capture', 'captures')}, {den.confirmed} confirmed</>}
+            {result.payload && <> · your own payload <code>{result.payload.name}</code> in place of{' '}
+              <code>{result.payload.replaces}</code> (reported, not asserted)</>}</p>
         </div>
         <div className="view-heading__status">
           <span className={`verdict ${result.summary.status}`}>{result.summary.status.toUpperCase()}</span>

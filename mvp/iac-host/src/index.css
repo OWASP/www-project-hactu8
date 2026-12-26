@@ -111,6 +111,12 @@ body {
 .primary-button:disabled, .primary-button:disabled:hover { background: var(--iac-surface-elevated); color: var(--iac-text-secondary); border: 1px dashed var(--iac-input-border); cursor: not-allowed; }
 .primary-button:not(:disabled) { cursor: pointer; }
 /* Why the run is blocked: a warning, not a footnote. */
+.run-form .own-payload { display: flex; flex-direction: column; gap: 8px; }
+.run-form .own-payload textarea { box-sizing: border-box; width: 100%; min-height: 180px; padding: 10px; border-radius: 5px; border: 1px solid var(--iac-input-border); background: var(--iac-input-bg); color: var(--iac-text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.45; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; }
+.run-form .own-payload textarea:disabled { opacity: 0.6; cursor: not-allowed; }
+.run-form .payload-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.run-form .payload-actions button { padding: 6px 10px; border-radius: 5px; border: 1px solid var(--iac-input-border); background: transparent; color: var(--iac-text); cursor: pointer; }
+.run-form .payload-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
 .run-form .blocked-note { margin: 0; padding: 8px 10px; border-left: 3px solid var(--iac-warning); border-radius: 0 5px 5px 0; background: var(--iac-warning-bg); color: var(--iac-warning-text); font-size: 13px; }
 /* Backend and model each get a full-width row: the setup column is narrow, and a
    long model name or a "(needs ...)" option must never widen the control. */
@@ -1042,7 +1048,7 @@ button:focus-visible {
 .coverage .signal { white-space: nowrap; }
 
 /* Keyboard focus: links and form controls get the same visible ring as buttons. */
-.mvp-nav__link:focus-visible, .page a:focus-visible, .run-form select:focus-visible, .run-form input:focus-visible,
+.mvp-nav__link:focus-visible, .page a:focus-visible, .run-form select:focus-visible, .run-form input:focus-visible, .run-form textarea:focus-visible,
 .run-list button:focus-visible { outline: 2px solid var(--iac-link); outline-offset: 2px; }
 .segmented button:focus-visible { outline: 2px solid var(--iac-link); outline-offset: -3px; } /* .segmented clips overflow */
 

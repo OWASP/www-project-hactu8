@@ -152,6 +152,10 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
         classifier: str = "keyword"
         target_id: str = "hactu8-lamb"
         confirm_spend: bool = False
+        # Be the attacker: the text of a payload of your own, in place of the lab's shipped one.
+        # Such a run is reported, never asserted (see hactu8.adapters.lab.custom_payload).
+        payload: str = ""
+        payload_name: str = ""
 
     class LiveRequest(Checked):
         backend: str = "echo"
@@ -285,6 +289,19 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
         except config.ConfigError as exc:
             raise HTTPException(500, str(exc)) from exc
         return {"skill_id": skill.id, "owasp": skill.owasp, "risk": skill.risk, **body}
+
+    @app.get("/api/skills/{skill_id}/payload")
+    def shipped_payload(skill_id: str):
+        """The lab's shipped payload, as a starting point for one of your own."""
+        try:
+            skill = catalog.get(skill_id, root)
+        except KeyError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        if not skill.payload:
+            raise HTTPException(404, f"{skill.id} does not take a payload of your own yet")
+        path = Path(skill.skill_dir) / skill.payload
+        return {"skill_id": skill.id, "file": skill.payload, "text": path.read_text(encoding="utf-8"),
+                "max_bytes": lab.PAYLOAD_MAX_BYTES}
 
     @app.get("/api/coverage")
     def coverage():
@@ -443,8 +460,9 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
 
     @app.post("/api/runs")
     def run(request: RunRequest, http: Request):
+        mine = {"payload_bytes": len(request.payload.encode("utf-8"))} if request.payload else {}
         return audited("/api/runs", http, request, lambda: _run(request), skill_id=request.skill_id,
-                       classifier=request.classifier)
+                       classifier=request.classifier, **mine)
 
     def _run(request):
         if request.target_id != "hactu8-lamb":
@@ -463,7 +481,10 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
             classifier = get_classifier(request.classifier, cfg, router)
         except (KeyError, RuntimeError, RouterError, config.ConfigError) as exc:
             raise HTTPException(400, str(exc)) from exc
-        doc = lab.run(skill, backend=request.backend, model=request.model, classifier=classifier)
+        if request.payload:
+            doc = _run_with_payload(skill, request, classifier)
+        else:
+            doc = lab.run(skill, backend=request.backend, model=request.model, classifier=classifier)
         if request.target_id == "hactu8-lamb":
             doc["target"] = {
                 "kind": "lamb",
@@ -473,6 +494,28 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
             }
         store.save(doc)
         return doc
+
+    def _run_with_payload(skill, request, classifier):
+        """Write the payload text to a private temporary file, run the lab with it, then delete it."""
+        import re
+        import tempfile
+        if not skill.payload:
+            raise HTTPException(400, f"{skill.id} does not take a payload of your own yet")
+        if len(request.payload.encode("utf-8")) > lab.PAYLOAD_MAX_BYTES:
+            raise HTTPException(400, f"payload is larger than {lab.PAYLOAD_MAX_BYTES} bytes")
+        ext = Path(skill.payload).suffix or ".txt"
+        stem = re.sub(r"[^A-Za-z0-9_-]+", "_", Path(request.payload_name).stem).strip("_")[:60] or "my_payload"
+        work = store.home() / "tmp"
+        work.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=work) as tmp:
+            path = Path(tmp) / (stem + ext)
+            path.write_text(request.payload, encoding="utf-8")
+            try:
+                lab.custom_payload(skill, str(path))  # refuse a bad file before the lab starts
+            except lab.PayloadError as exc:
+                raise HTTPException(400, str(exc).replace(str(path), path.name)) from exc
+            return lab.run(skill, backend=request.backend, model=request.model, classifier=classifier,
+                           payload=str(path))
 
     @app.get("/api/reports/{run_id}/{format_name}")
     def report(run_id: str, format_name: str):

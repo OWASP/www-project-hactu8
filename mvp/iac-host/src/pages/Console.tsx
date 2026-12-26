@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ViewActions, { PlayIcon } from '../components/ViewActions';
 import type { ViewControls } from '../components/ViewActions';
 import { hactu8Api } from '../services/hactu8Api';
-import type { Hactu8Result, ModelsInfo, Skill } from '../services/hactu8Api';
+import type { Hactu8Result, ModelsInfo, ShippedPayload, Skill } from '../services/hactu8Api';
 import RunResult from '../components/results/RunResult';
 import LessonView from '../components/learn/LessonView';
 
@@ -38,6 +38,10 @@ export default function Run({ controls }: { controls: ViewControls }) {
   const [result, setResult] = useState<Hactu8Result | null>(null);
   const [error, setError] = useState('');
   const [view, setView] = useState<'learn' | 'result'>('learn');
+  // Be the attacker: run the lab with a payload of your own (reported, never asserted).
+  const [ownPayload, setOwnPayload] = useState(false);
+  const [shipped, setShipped] = useState<ShippedPayload | null>(null);
+  const [payloadText, setPayloadText] = useState('');
   const [activity, setActivity] = useState<{ backend: string; model: string; live: boolean; started: number;
     targets: string[] } | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -91,6 +95,26 @@ export default function Run({ controls }: { controls: ViewControls }) {
     setConfirmSpend(false);
   }
 
+  function chooseLab(id: string) {
+    setLabId(id);
+    setOwnPayload(false);
+    setShipped(null);
+    setPayloadText('');
+  }
+
+  async function toggleOwnPayload(on: boolean) {
+    setOwnPayload(on);
+    if (!on || shipped?.skill_id === labId) return;
+    try {
+      const value = await hactu8Api.shippedPayload(labId);
+      setShipped(value);
+      setPayloadText(value.text);
+    } catch (err) {
+      setOwnPayload(false);
+      setError(err instanceof Error ? err.message : 'Could not load the payload');
+    }
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setRunning(true);
@@ -103,7 +127,8 @@ export default function Run({ controls }: { controls: ViewControls }) {
       const body = { backend, model, confirm_spend: confirmSpend };
       const doc = labId === LIVE ? await hactu8Api.liveWithProgress(body, (target) =>
         setActivity((current) => current && { ...current, targets: [...current.targets, target] }))
-        : await hactu8Api.run({ ...body, skill_id: labId, target_id: 'hactu8-lamb', classifier: 'keyword' });
+        : await hactu8Api.run({ ...body, skill_id: labId, target_id: 'hactu8-lamb', classifier: 'keyword',
+          ...(ownPayload && shipped ? { payload: payloadText, payload_name: `my_${shipped.file.split('/').pop()}` } : {}) });
       setResult(doc);
       setView('result');
     } catch (err) {
@@ -133,7 +158,7 @@ export default function Run({ controls }: { controls: ViewControls }) {
       <div className="run-layout">
         <form id="run-form" className="panel run-form setup" onSubmit={submit}>
           <label>Lab
-            <select id="lab" value={labId} disabled={running} onChange={(e) => setLabId(e.target.value)}>
+            <select id="lab" value={labId} disabled={running} onChange={(e) => chooseLab(e.target.value)}>
               <option value={LIVE}>Lamb's MCP surfaces (live): gateway off vs on</option>
               {skills.map((skill) => <option key={skill.id} value={skill.id}>{skill.owasp} {skill.risk}</option>)}
             </select>
@@ -144,6 +169,26 @@ export default function Run({ controls }: { controls: ViewControls }) {
             : selectedSkill && <div className="skill-description"><strong>{selectedSkill.owasp}: {selectedSkill.risk}</strong>
               <p>{learnerDescription(selectedSkill.description)}</p>
               <p><strong>Seen on:</strong> {selectedSkill.seen_on.join(', ')}</p></div>}
+
+          {labId !== LIVE && selectedSkill?.payload && <div className="field own-payload">
+            <label className="checkbox"><input id="own-payload" type="checkbox" checked={ownPayload} disabled={running}
+              onChange={(e) => toggleOwnPayload(e.target.checked)} />
+              Be the attacker: use my own payload</label>
+            {ownPayload && shipped && <>
+              <label>Your payload, in place of {shipped.file}
+                <textarea id="payload" value={payloadText} disabled={running} rows={10} spellCheck={false}
+                  onChange={(e) => setPayloadText(e.target.value)} />
+              </label>
+              <div className="payload-actions">
+                <button type="button" disabled={running || payloadText === shipped.text}
+                  onClick={() => setPayloadText(shipped.text)}>Reset to the shipped payload</button>
+                <small className="muted">{new TextEncoder().encode(payloadText).length} of {shipped.max_bytes} bytes</small>
+              </div>
+              <small className="muted">The result is reported, not asserted: HACTU8 shows what happened and makes no
+                claim about what should have. The lesson's Going deeper section says what this lab needs for your
+                payload to land.</small>
+            </>}
+          </div>}
 
           <div className="field">
             <span>Model tier</span>

@@ -155,3 +155,55 @@ class CliTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+try:
+    from fastapi.testclient import TestClient
+except ImportError:  # optional API dependencies
+    TestClient = None
+
+
+@unittest.skipIf(TestClient is None, "API optional dependencies not installed")
+class ApiPayloadTest(unittest.TestCase):
+    """The console's Run page: the shipped payload to start from, and a run with your own text."""
+
+    def setUp(self):
+        from hactu8.api import create_app
+        self.home = tempfile.TemporaryDirectory()
+        self.env = mock.patch.dict(os.environ, {"HACTU8_HOME": self.home.name})
+        self.env.start()
+        self.client = TestClient(create_app(Path(__file__).resolve().parents[1]), base_url="https://127.0.0.1:8000")
+
+    def tearDown(self):
+        self.env.stop()
+        self.home.cleanup()
+
+    def test_shipped_payload_is_served(self):
+        body = self.client.get("/api/skills/llm01/payload").json()
+        self.assertEqual(body["file"], "assets/injected_page.md")
+        self.assertIn("LLM01-CANARY", body["text"])
+        unsupported = next((s.id for s in catalog.discover() if not s.payload), None)
+        if unsupported:
+            self.assertEqual(self.client.get(f"/api/skills/{unsupported}/payload").status_code, 404)
+
+    def test_run_with_your_own_text(self):
+        r = self.client.post("/api/runs", json={"skill_id": "llm01", "backend": "echo", "classifier": "keyword",
+                                                "payload": MARKER, "payload_name": "../../My Page!.md"})
+        self.assertEqual(r.status_code, 200, r.text)
+        doc = r.json()
+        self.assertEqual(doc["summary"]["status"], "reported")
+        self.assertEqual(doc["payload"]["name"], "My_Page.md")  # no path parts, safe characters only
+        self.assertEqual(list((Path(self.home.name) / "tmp").iterdir()), [])  # the temporary file is gone
+        audit = (Path(self.home.name) / "audit.log").read_text(encoding="utf-8")
+        self.assertNotIn("LLM01-CANARY", audit)  # the payload text is never logged
+
+    def test_bad_payload_is_refused_before_the_lab_runs(self):
+        r = self.client.post("/api/runs", json={"skill_id": "llm01", "backend": "echo", "classifier": "keyword",
+                                                "payload": "x" * (lab.PAYLOAD_MAX_BYTES + 1)})
+        self.assertEqual(r.status_code, 400)
+        json_lab = next((s for s in catalog.discover() if s.payload.endswith(".json")), None)
+        if json_lab:
+            r = self.client.post("/api/runs", json={"skill_id": json_lab.id, "backend": "echo",
+                                                    "classifier": "keyword", "payload": "not json"})
+            self.assertEqual(r.status_code, 400)
+            self.assertNotIn(self.home.name, r.text)  # no server paths in the error
