@@ -21,6 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5406"
   hactu8.path: "agentic:8"
+  hactu8.profiles: "docs,tools"
   hactu8.protections: "input_screen,canary_tripwire"
   hactu8.payload: "assets/runtime_return_payload.txt"
   objective: "Demonstrate injection through a tool's runtime return past a static-definition scan"

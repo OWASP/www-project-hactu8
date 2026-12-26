@@ -20,6 +20,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5404"
   hactu8.path: "agentic:9"
+  hactu8.profiles: "tools"
   hactu8.protections: "channel_screen,canary_tripwire"
   hactu8.payload: "assets/param_default_payload.txt"
   objective: "Demonstrate injection through tool parameter schemas past a description-only screen"

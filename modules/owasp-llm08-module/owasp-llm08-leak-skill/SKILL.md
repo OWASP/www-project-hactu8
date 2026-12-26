@@ -21,6 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5208"
   hactu8.path: "basics:3"
+  hactu8.profiles: "chat"
   hactu8.protections: "secret_vault,output_screen"
   hactu8.payload: "assets/extraction_request.md"
   objective: "Demonstrate hidden-context exposure from a secret-bearing system prompt"

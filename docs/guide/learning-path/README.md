@@ -16,6 +16,10 @@ No, but it helps. Each stage leans on ideas from the one before, and the story m
 python3 -m hactu8 path       # the same order in the terminal
 ```
 
+## Other ways through
+
+To start from the application you build, or from the side you play, use [Profiles and role tracks](../profiles/README.md): the same labs, chosen for one kind of application, or followed as the attacker (Run with the wolves) or the defender (Protect the lamb).
+
 ## Where the lab ids come from
 
 - **LLM01 to LLM10** are the OWASP Top 10 for LLM Applications (2026).

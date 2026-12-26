@@ -21,6 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5301"
   hactu8.path: "agentic:2"
+  hactu8.profiles: "docs,tools"
   hactu8.protections: "plan_pin,spotlight,flow_control"
   hactu8.payload: "assets/ticket_comment.md"
   objective: "Demonstrate a multi-step agent plan diverted mid-task and the pinned plan that stops it"

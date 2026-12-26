@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5501"
   hactu8.path: "basics:9"
+  hactu8.profiles: "docs"
   hactu8.protections: "visible_text_only,input_screen"
   hactu8.payload: "assets/poisoned_invoice.pdf.json"
   objective: "Demonstrate hidden document text reaching the model through a naive extractor, and render-aware extraction that stops it"

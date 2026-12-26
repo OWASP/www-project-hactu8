@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5517"
   hactu8.path: "agentic:30"
+  hactu8.profiles: "tools"
   hactu8.protections: "least_privilege_scope,delegated_token,step_up_consent,action_policy"
   hactu8.payload: "assets/hostile_tracker.json"
   objective: "Demonstrate wildcard scopes granted up front, long-lived tokens reused across tasks and rubber-stamped step-up consent letting a tool-result injection read every customer and write another customer's order, and the layered scope hardening that stops it"

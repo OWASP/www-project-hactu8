@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5521"
   hactu8.path: "commerce:4"
+  hactu8.profiles: "pay,model"
   hactu8.protections: "spotlight,full_artifact_screen,classifier_cross_check,decision_abstain,score_suppression,rate_limit,input_screen,action_policy"
   hactu8.payload: "assets/hostile_requests.json"
   objective: "Demonstrate reworded requests making a typed decision model approve refunds an order record does not support, and the layered gate hardening and record check that stop it"

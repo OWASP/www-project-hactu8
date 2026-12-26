@@ -31,6 +31,15 @@
   * [Basics: Lamb learns to talk](learning-path/basics.md)
   * [Agentic: Lamb gets hands](learning-path/agentic.md)
   * [Commerce and scoring: Lamb gets a purse](learning-path/commerce.md)
+* [Profiles and role tracks](profiles/README.md)
+  * [Chat assistant](profiles/chat.md)
+  * [Reads documents](profiles/docs.md)
+  * [Agent with tools](profiles/tools.md)
+  * [Several agents](profiles/multi.md)
+  * [Pays or approves money](profiles/pay.md)
+  * [Trains or serves models](profiles/model.md)
+  * [Run with the wolves (red team)](profiles/run-with-the-wolves.md)
+  * [Protect the lamb (blue team)](profiles/protect-the-lamb.md)
 
 ## Your organization
 

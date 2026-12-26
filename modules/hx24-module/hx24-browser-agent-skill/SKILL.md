@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5524"
   hactu8.path: "agentic:33"
+  hactu8.profiles: "tools,pay"
   hactu8.protections: "origin_scope,plan_pin,element_binding,provenance,visible_text_only,faithful_approval,output_screen,spotlight"
   hactu8.payload: "assets/hostile_pages.json"
   objective: "Demonstrate pages that make a browser agent act with the user's own sessions, and the scope, binding and provenance hardening that stops it"

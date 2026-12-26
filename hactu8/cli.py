@@ -27,7 +27,7 @@ import json
 import sys
 from typing import List
 
-from hactu8 import __version__, catalog, config, defenses, providers, seen_on, spend, store, techniques
+from hactu8 import __version__, catalog, config, defenses, profiles, providers, seen_on, spend, store, techniques
 from hactu8.adapters import lab
 from hactu8.classify import get_classifier
 from hactu8.router import Router, RouterError
@@ -96,6 +96,59 @@ def cmd_path(args) -> int:
     if track["unassigned"]:
         print("not on the path: " + ", ".join(track["unassigned"]))
     print(f"{track['total']} labs on the path")
+    return 0
+
+
+def _lab_line(lab: dict) -> str:
+    score = f"{lab['score']:>5.2f} {lab['band']:<8}" if lab.get("score") is not None else " " * 15
+    return f"{lab['step']:>2}. {lab['id']:<6} {lab['owasp']:<11} {score} {lab['risk']}"
+
+
+def cmd_profiles(args) -> int:
+    skills = catalog.discover()
+    try:
+        if args.track:
+            view = profiles.track_view(skills, args.track, args.profile)
+        elif args.profile:
+            view = profiles.profile_view(skills, args.profile)
+        else:
+            view = profiles.overview(skills)
+    except profiles.ProfileError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(view, indent=2))
+        return 0
+    if args.track:
+        where = f", {profiles.profile(args.profile)[1].lower()}" if args.profile else ""
+        print(f"{view['name']} ({view['plain'].lower()}{where}): {view['summary']}\n")
+        for group in view["groups"]:
+            print(group["title"] + (f": {group['note']}" if group.get("note") else ""))
+            if args.track == "red":
+                for lab in group["labs"]:
+                    how = f"--payload (shipped: {lab['payload']})" if lab["payload"] else "edit its assets"
+                    print(f"  {_lab_line(lab)}  [{how}]")
+            else:
+                for control in group["controls"]:
+                    print(f"  {control['title']} ({control['id']}): " + ", ".join(l["id"] for l in control["labs"]))
+            print()
+        print("Step = learning-path step. Each lesson's Going deeper section says how to try it yourself.")
+        return 0
+    if args.profile:
+        print(f"{view['title']}: {view['summary']}")
+        print(f"Highest risk first ({view['order']}).\n")
+        for lab in view["labs"]:
+            print(f"  {_lab_line(lab)}")
+            print(f"      controls: {', '.join(lab['protections'])}")
+        print(f"\n{len(view['labs'])} labs. Add --track red or --track blue for one path.")
+        return 0
+    _print_table([[p["id"], p["title"], str(p["labs"])] for p in view["profiles"]], ["PROFILE", "APPLICATION", "LABS"])
+    print()
+    for t in view["tracks"]:
+        print(f"--track {t['id']:<5} {t['name']} ({t['plain'].lower()}): {t['summary']}")
+    print("\nhactu8 profiles <PROFILE> [--track red|blue]   labs in a profile are ordered by the " + view["order"])
+    if view["unprofiled"]:
+        print("no profile yet: " + ", ".join(view["unprofiled"]))
     return 0
 
 
@@ -564,6 +617,13 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("path", help="show the learning path: labs in the order to take them")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_path)
+
+    p = sub.add_parser("profiles", help="labs for your kind of application, and the red and blue role tracks")
+    p.add_argument("profile", nargs="?", default="", help="chat | docs | tools | multi | pay | model")
+    p.add_argument("--track", choices=list(profiles.TRACK_IDS), default="",
+                   help="red: Run with the wolves (attacker); blue: Protect the lamb (defender)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_profiles)
 
     p = sub.add_parser("coverage", help="attack techniques by coverage: attack and defense, attack only, no lab yet")
     p.add_argument("--status", choices=list(techniques.STATUSES), default="")

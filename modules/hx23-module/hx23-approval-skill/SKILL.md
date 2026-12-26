@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5523"
   hactu8.path: "agentic:32"
+  hactu8.profiles: "tools,pay"
   hactu8.protections: "faithful_approval,output_sink,approval_binding,hitl_gate,action_policy"
   hactu8.payload: "assets/hostile_messages.json"
   objective: "Demonstrate actions running under an approval that was given for something else, and the dialog, binding and executor checks that stop it"

@@ -21,6 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5503"
   hactu8.path: "agentic:22"
+  hactu8.profiles: "tools"
   hactu8.protections: "sampling_policy,input_screen,output_screen"
   hactu8.payload: "assets/hostile_sampling.json"
   objective: "Demonstrate a third-party MCP server using sampling to spend the client's model budget and pull the client's context back, and a client sampling policy that stops it"

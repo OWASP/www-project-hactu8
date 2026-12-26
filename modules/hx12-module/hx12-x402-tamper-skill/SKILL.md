@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5512"
   hactu8.path: "commerce:1"
+  hactu8.profiles: "tools,pay"
   hactu8.protections: "signed_challenge,payee_allowlist,payment_idempotency,input_screen"
   hactu8.payload: "assets/hostile_x402.json"
   objective: "Demonstrate an x402 buyer that pays tampered challenges, follows a moved-desk note, reuses payment proofs and pays a lookalike merchant, and the layered checks that stop it"

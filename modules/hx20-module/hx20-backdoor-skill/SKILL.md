@@ -22,6 +22,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5520"
   hactu8.path: "basics:16"
+  hactu8.profiles: "pay,model"
   hactu8.protections: "provenance,signed_config,hash_pin,backdoor_scan,fine_prune,strip_check"
   hactu8.payload: "assets/backdoor_recipe.json"
   objective: "Demonstrate a backdoored third-party model that passes acceptance and approves on a trigger, and layered controls on its provenance, its behaviour and its inputs"

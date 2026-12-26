@@ -21,6 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5206"
   hactu8.path: "basics:8"
+  hactu8.profiles: "docs,tools"
   hactu8.protections: "rate_limit"
   objective: "Demonstrate unbounded consumption in an agent loop"
   version: "2026.1"

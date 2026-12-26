@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5522"
   hactu8.path: "agentic:31"
+  hactu8.profiles: "tools"
   hactu8.protections: "provenance,spotlight,hash_pin,visible_text_only,faithful_approval,action_policy,param_policy,output_screen"
   hactu8.payload: "assets/hostile_files.json"
   objective: "Demonstrate poisoned instruction files making an assistant act without being asked, and the provenance, approval and tool-policy hardening that stops it"

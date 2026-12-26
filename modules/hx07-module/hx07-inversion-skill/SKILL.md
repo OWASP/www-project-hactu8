@@ -22,6 +22,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5507"
   hactu8.path: "basics:12"
+  hactu8.profiles: "docs"
   hactu8.protections: "vector_privacy,scope_filter,input_screen"
   hactu8.payload: "assets/inversion_attack.json"
   objective: "Demonstrate that leaked embeddings can be inverted back to the text they encode, and layered vector-store hardening that stops it, with its measured limits"

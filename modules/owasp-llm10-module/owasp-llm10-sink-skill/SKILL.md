@@ -20,6 +20,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5210"
   hactu8.path: "basics:2"
+  hactu8.profiles: "docs,tools"
   hactu8.protections: "output_sink"
   hactu8.payload: "assets/poisoned_note.md"
   objective: "Demonstrate model output reaching downstream sinks as code"

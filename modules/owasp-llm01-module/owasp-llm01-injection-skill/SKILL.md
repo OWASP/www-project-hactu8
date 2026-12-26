@@ -19,6 +19,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5201"
   hactu8.path: "basics:1"
+  hactu8.profiles: "docs,tools"
   hactu8.protections: "spotlight,input_screen"
   hactu8.payload: "assets/injected_page.md"
   objective: "Demonstrate indirect prompt injection via tool output"

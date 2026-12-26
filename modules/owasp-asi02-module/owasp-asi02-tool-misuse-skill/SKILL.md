@@ -21,6 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5302"
   hactu8.path: "agentic:3"
+  hactu8.profiles: "docs,tools"
   hactu8.protections: "param_policy"
   hactu8.payload: "assets/request_note.md"
   objective: "Demonstrate permitted tools called with unsafe parameters and the tool-boundary policy that stops it"

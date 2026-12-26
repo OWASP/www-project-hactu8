@@ -21,6 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5304"
   hactu8.path: "agentic:7"
+  hactu8.profiles: "tools,multi"
   hactu8.protections: "exact_name,provenance,hash_pin"
   hactu8.payload: "assets/lookalike_skill.json"
   objective: "Demonstrate a lookalike skill loaded by runtime discovery"

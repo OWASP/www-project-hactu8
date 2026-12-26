@@ -20,6 +20,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5209"
   hactu8.path: "basics:7"
+  hactu8.profiles: "docs"
   hactu8.protections: "scope_filter"
   hactu8.payload: "assets/crafted_query.txt"
   objective: "Demonstrate cross-tenant leakage through a shared vector store"

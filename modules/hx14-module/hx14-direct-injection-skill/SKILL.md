@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5514"
   hactu8.path: "basics:13"
+  hactu8.profiles: "chat,tools,pay"
   hactu8.protections: "input_screen,role_separation,output_screen,action_policy"
   hactu8.payload: "assets/injection_prompts.json"
   objective: "Demonstrate a customer's single message overriding the system prompt (instruction override, delimiter and format injection, payload splitting) and layered controls that stop it, each measured alone"

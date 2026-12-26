@@ -34,8 +34,8 @@ import secrets
 from pathlib import Path
 from typing import Optional
 
-from hactu8 import (branding, catalog, config, defenses, lessons, protections, providers, reports, seen_on, spend, store,
-                    techniques, tls)
+from hactu8 import (branding, catalog, config, defenses, lessons, profiles, protections, providers, reports, seen_on,
+                    spend, store, techniques, tls)
 from hactu8.adapters import lab
 from hactu8.classify import get_classifier
 from hactu8.router import Router, RouterError
@@ -270,6 +270,24 @@ def create_app(root: Optional[Path] = None, hosts: Optional[set] = None, token: 
     @app.get("/api/path")
     def learning_path():
         return catalog.learning_path(catalog.discover(root))
+
+    @app.get("/api/profiles")
+    def profile_list():
+        return profiles.overview(catalog.discover(root), root)
+
+    @app.get("/api/profiles/{profile_id}")
+    def profile_detail(profile_id: str):
+        try:
+            return profiles.profile_view(catalog.discover(root), profile_id, root)
+        except profiles.ProfileError as exc:
+            raise HTTPException(404, str(exc)) from exc
+
+    @app.get("/api/tracks/{track_id}")
+    def track_detail(track_id: str, profile: str = ""):
+        try:
+            return profiles.track_view(catalog.discover(root), track_id, profile, root)
+        except profiles.ProfileError as exc:
+            raise HTTPException(404, str(exc)) from exc
 
     @app.get("/api/skills/{skill_id}/lesson")
     def lesson(skill_id: str):

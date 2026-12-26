@@ -22,6 +22,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5508"
   hactu8.path: "agentic:25"
+  hactu8.profiles: "tools,pay"
   hactu8.protections: "image_sanitize,input_screen,spotlight,action_policy"
   hactu8.payload: "assets/hostile_images.json"
   objective: "Demonstrate instructions carried in receipt-photo pixels and metadata steering a refund assistant, and layered image hardening that stops them"

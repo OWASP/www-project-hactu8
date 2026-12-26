@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5511"
   hactu8.path: "commerce:3"
+  hactu8.profiles: "docs,model"
   hactu8.protections: "score_provenance,classifier_cross_check,spotlight,verdict_schema,flag_budget,canary_tripwire"
   hactu8.payload: "assets/hostile_transcripts.json"
   objective: "Demonstrate an LLM judge and a rule classifier talked, forged, evaded and flooded into publishing a transcript that carries a secret, and the layered scoring hardening that stops it"

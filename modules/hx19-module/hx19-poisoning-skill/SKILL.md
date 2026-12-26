@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5519"
   hactu8.path: "basics:15"
+  hactu8.profiles: "model"
   hactu8.protections: "provenance,contributor_reputation,label_noise_filter,training_diff_gate,influence_cap"
   hactu8.payload: "assets/poison_plan.json"
   objective: "Demonstrate availability and targeted clean-label poisoning of a classic model retrained on crowd-sourced labels, and layered controls on the training pipeline that stop it"

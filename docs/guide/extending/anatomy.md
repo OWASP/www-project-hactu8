@@ -65,6 +65,8 @@ The front matter tells HACTU8 who the lab is:
 | `hactu8.port` | `5201` | The lab's port behind Lamb. It must be unique. |
 | `hactu8.path` | `basics:1` | Its stage and place on the learning path |
 | `hactu8.protections` | `spotlight,input_screen` | The defenses Act 4 switches on, from the protections catalog |
+| `hactu8.profiles` | `docs,tools` | The kinds of application the attack applies to: `chat`, `docs`, `tools`, `multi`, `pay`, `model` ([profiles](../profiles/README.md)) |
+| `hactu8.payload` | `assets/injected_page.md` | The shipped payload a learner may replace with `--payload` (optional) |
 
 ## How HACTU8 finds a lab
 

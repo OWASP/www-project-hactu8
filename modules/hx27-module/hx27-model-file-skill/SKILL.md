@@ -24,6 +24,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5527"
   hactu8.path: "basics:17"
+  hactu8.profiles: "tools,pay,model"
   hactu8.protections: "hash_pin,signed_config,cross_check,provenance,backdoor_scan,render_outside,role_separation,action_policy,output_screen"
   hactu8.payload: "assets/hostile_files.json"
   objective: "Demonstrate a model file with untouched weights changing behaviour through its packaging, and the whole-file, signature and rendering controls that stop it"

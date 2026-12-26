@@ -23,6 +23,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5530"
   hactu8.path: "agentic:37"
+  hactu8.profiles: "tools"
   hactu8.protections: "action_policy,signed_config,provenance,output_sink,param_policy,faithful_approval,hash_pin,least_privilege_scope,output_screen"
   hactu8.payload: "assets/hostile_documents.json"
   objective: "Demonstrate harm by trusted tools that act on what a sandboxed agent left behind, and the hand-off hardening that stops it"

@@ -22,6 +22,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5510"
   hactu8.path: "agentic:27"
+  hactu8.profiles: "model"
   hactu8.protections: "score_suppression,rate_limit,query_anomaly,output_watermark"
   hactu8.payload: "assets/extraction_plan.json"
   objective: "Demonstrate stealing a model's behaviour and weights through its prediction API, and layered controls that cut the clone's quality or prove its origin"

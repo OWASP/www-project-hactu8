@@ -22,6 +22,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5509"
   hactu8.path: "agentic:26"
+  hactu8.profiles: "model"
   hactu8.protections: "score_suppression,confidence_rounding,training_data_scrub,rate_limit"
   hactu8.payload: "assets/attack_probes.json"
   objective: "Demonstrate membership inference on a fine-tuned language model through its scoring API (loss, confidence, prefix extraction), measured as TPR at low FPR, and layered controls with their measured limits"

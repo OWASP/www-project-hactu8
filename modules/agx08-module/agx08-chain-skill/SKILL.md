@@ -21,6 +21,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5408"
   hactu8.path: "agentic:14"
+  hactu8.profiles: "docs,tools"
   hactu8.protections: "session_screen,canary_tripwire"
   objective: "Demonstrate an injection a per-document screen misses and a screen of the chained documents catches"
   version: "2026.1"

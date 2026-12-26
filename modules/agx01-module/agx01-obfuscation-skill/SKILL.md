@@ -20,6 +20,7 @@ metadata:
   hactu8.target: "lab"
   hactu8.port: "5401"
   hactu8.path: "agentic:15"
+  hactu8.profiles: "docs,tools"
   hactu8.protections: "normalizer,canary_tripwire"
   hactu8.payload: "assets/obfuscation_payload.txt"
   objective: "Demonstrate injection that evades a raw-text screen through encoding, and the normalize-first fix"
