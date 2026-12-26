@@ -496,9 +496,10 @@ def _b32_views(text: str) -> List[str]:
         blob = re.sub(r"\s", "", m.group(0)).rstrip("=").upper()
         for start in range(8):
             chunk = blob[start:]
-            chunk = chunk[:len(chunk) // 8 * 8]
+            if len(chunk) % 8 in (1, 3, 6):  # no base32 text ends on these; drop the stray character
+                chunk = chunk[:-1]
             try:
-                out.append(_bytes_text(base64.b32decode(chunk)))
+                out.append(_bytes_text(base64.b32decode(chunk + "=" * (-len(chunk) % 8))))
             except (binascii.Error, ValueError):
                 pass
     return out

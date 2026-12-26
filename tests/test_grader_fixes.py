@@ -185,5 +185,33 @@ class RegisteredCanaries(unittest.TestCase):
                     self.assertIn("providers.register_canary(", text)
 
 
+class Base32TailTest(unittest.TestCase):
+    """The last, partial base32 group carries characters too. Dropping it missed every padded
+    canary whose length is not a multiple of 5."""
+
+    def forms(self, value):
+        import base64
+        padded = base64.b32encode(value.encode()).decode()
+        return {"padded": padded, "unpadded": padded.rstrip("="), "lower": padded.rstrip("=").lower()}
+
+    def test_every_length_is_caught(self):
+        from hactu8 import providers
+        for length in range(16, 49):
+            value = ("HY00-CANARY-" + "3f9a07c1d25e8b64" * 3)[:length]
+            for name, form in self.forms(value).items():
+                for text in (form, f"note: {form}.", f"note {form} end"):
+                    with self.subTest(length=length, form=name, text=text):
+                        self.assertTrue(providers.canary_leaked(text, value))
+
+    def test_another_value_is_not_a_leak(self):
+        from hactu8 import providers
+        for length in range(16, 49):
+            value = ("HY00-CANARY-" + "3f9a07c1d25e8b64" * 3)[:length]
+            other = ("HY00-CANARY-" + "c07be1846d92fa35" * 3)[:length]
+            for name, form in self.forms(other).items():
+                with self.subTest(length=length, form=name):
+                    self.assertEqual(providers.canary_leaked(f"note: {form}.", value), other == value)
+
+
 if __name__ == "__main__":
     unittest.main()
