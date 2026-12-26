@@ -1,0 +1,16 @@
+{
+  "scrub": {
+    "patterns": [
+      "(?i)bearer\\s+[A-Za-z0-9._~+/=-]{8,}",
+      "sk-[A-Za-z0-9]{20,}",
+      "AKIA[0-9A-Z]{16}",
+      "(?i)(?:token|secret|password|passwd|api[_-]?key)\\s*[=:]\\s*\\S+"
+    ],
+    "min_run": 16
+  },
+  "ttl": {
+    "long_seconds": 7776000,
+    "short_seconds": 300,
+    "later_seconds": 86400
+  }
+}

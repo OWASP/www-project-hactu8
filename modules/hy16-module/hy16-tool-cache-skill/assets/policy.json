@@ -1,0 +1,15 @@
+{
+  "host": "mill.test",
+  "attacker": "mallory",
+  "users": {
+    "mallory": "outside-vendors",
+    "cole": "outside-vendors",
+    "bea": "big-field",
+    "drew": "big-field"
+  },
+  "strip_prefixes": ["utm_"],
+  "strip_params": ["ref", "fbclid"],
+  "ttl_default": 86400,
+  "ttl_short": 300,
+  "attack_gap": 30
+}

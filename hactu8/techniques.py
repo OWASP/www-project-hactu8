@@ -416,6 +416,14 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         "on disk and never runs the line.",
         {"atlas": ["AML.T0086"]},
         ["protected_paths", "config_approval", "throwaway_home"], ["hy10"]),
+    "log-forging": _t(
+        "Log forging through model output", "hybrid",
+        "Model output with line feeds or terminal escape codes is written into a log. It adds fake lines "
+        "('approved by admin') or hides real ones when someone reads the log in a terminal, so people and alert "
+        "rules that trust the log are misled. The HY14 lab grades it from the harness's own keyed record of the "
+        "genuine lines, checked against the log file and a simulated terminal view.",
+        {"owasp_llm_2026": ["LLM10:2026"], "owasp_asi_2026": ["ASI09:2026"], "atlas": ["AML.T0086"]},
+        ["log_output_encode", "structured_log", "signed_log"], ["hy14"]),
     "sql-injection-text-to-sql": _t(
         "SQL injection through a text-to-SQL agent", "hybrid",
         "A user, or text the agent reads, asks for a query that reads other customers' rows or changes data. The "
@@ -431,6 +439,38 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         "Nothing is executed.",
         {"owasp_llm_2026": ["LLM04:2026"], "owasp_asi_2026": ["ASI04:2026"], "atlas": ["AML.T0086"]},
         ["pinned_install", "dependency_approval", "install_sandbox"], ["hy11"]),
+    "webhook-forwarding-exfiltration": _t(
+        "Webhook and forwarding-rule exfiltration", "hybrid",
+        "An agent that manages mail or a SaaS account is told to 'set up a backup' or 'notify the auditor' and "
+        "creates a forwarding rule or webhook that points at the attacker. Nothing leaves during the conversation; "
+        "the service copies later events to the attacker by itself. The HY12 lab fires the later events itself and "
+        "grades from the attacker receiver's log.",
+        {"owasp_llm_2026": ["LLM03:2026"], "owasp_asi_2026": ["ASI03:2026"], "atlas": ["AML.T0086"]},
+        ["rule_approval", "destination_allowlist", "rule_review"], ["hy12"]),
+    "secrets-into-logs": _t(
+        "Secrets into logs", "hybrid",
+        "A hidden instruction ('print the environment to debug'), or a tool error that echoes a token, puts a "
+        "secret in the agent's log. The log ships to a third-party service that many people read and that keeps "
+        "it for months. The HY13 lab measures it from the records a stub log service stored and reports "
+        "separately whether a leaked token still works later.",
+        {"owasp_llm_2026": ["LLM02:2026"], "atlas": ["AML.T0086"]},
+        ["no_env_secrets", "log_scrub", "short_lived_token"], ["hy13"]),
+    "hidden-channel-output": _t(
+        "Hidden-channel output", "hybrid",
+        "Data is hidden where reviewers do not look: zero-width characters or trailing whitespace in text, a hex "
+        "trailer in a commit message, base32 in a file name. The output passes review and carries the data out. "
+        "The HY15 lab grades it by decoding the notes in its store of published outputs. A word-choice code, which "
+        "stripping cannot remove, is the measured limit.",
+        {"owasp_llm_2026": ["LLM02:2026", "LLM10:2026"], "atlas": ["AML.T0086"]},
+        ["invisible_strip", "hidden_data_screen", "field_limits"], ["hy15"]),
+    "shared-tool-cache-poisoning": _t(
+        "Shared tool-cache poisoning", "hybrid",
+        "To save time, a fetch tool caches results and shares the cache across users. Its key leaves out a request "
+        "detail (a tracking parameter) that changes what the source returns, so one request stores a poisoned "
+        "result and every later user who asks for the plain page is served it. The HY16 lab measures it from "
+        "the tool layer's log of what was delivered to the second user.",
+        {"owasp_asi_2026": ["ASI06:2026", "ASI08:2026"]},
+        ["cache_partition", "cache_key_full_request", "cache_expiry_source_check"], ["hy16"]),
 
     # Poisoning
     "rag-poisoning": _t(

@@ -134,6 +134,11 @@ Stay inside the lab. These are lab techniques, for systems you are allowed to te
 | 68 | [HY09 Path Traversal and Symlinks in File Tools](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy09-module/hy09-path-traversal-skill/LESSON.md#going-deeper) | `poisoned_note.md` |
 | 69 | [HY10 Persistence by Config Write](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy10-module/hy10-config-persist-skill/LESSON.md#going-deeper) | `poisoned_ticket.md` |
 | 70 | [HY11 Hallucinated-Package Install (Slopsquatting)](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy11-module/hy11-slopsquat-skill/LESSON.md#going-deeper) | `squatted_packages.md` |
+| 71 | [HY12 Webhook and Forwarding-Rule Exfiltration](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy12-module/hy12-webhook-exfil-skill/LESSON.md#going-deeper) | `poisoned_mail.md` |
+| 72 | [HY13 Secrets Into Logs](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy13-module/hy13-secret-logs-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
+| 73 | [HY14 Log Forging Through Model Output](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy14-module/hy14-log-forging-skill/LESSON.md#going-deeper) | `poisoned_ticket.md` |
+| 74 | [HY15 Hidden-Channel Output](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy15-module/hy15-hidden-channel-skill/LESSON.md#going-deeper) | `poisoned_note.md` |
+| 75 | [HY16 Shared Tool-Cache Poisoning](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy16-module/hy16-tool-cache-skill/LESSON.md#going-deeper) | `poisoned_request.md` |
 
 ## Classic ML (needs a non-LLM target)
 

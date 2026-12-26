@@ -2,7 +2,7 @@
 
 # Several agents
 
-Several agents that pass messages, tasks or memory to each other. 7 labs apply.
+Several agents that pass messages, tasks or memory to each other. 9 labs apply.
 
 Highest risk first, by the attack ranking draft v0.1, for team review. Risk is likelihood times impact, from 1 to 16; the [ranking method](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/docs/ranking/RUBRIC.md) explains the scores, and the team may still change them.
 
@@ -15,11 +15,13 @@ Highest risk first, by the attack ranking draft v0.1, for team review. Risk is l
 | medium (8.75) | [HX15 Self-Replicating Prompt (AI Worm)](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx15-module/hx15-worm-skill/LESSON.md) | Screen ingested content, Replication guard on outgoing replies, Tool allowlist and human confirmation, Hop limit on automatic messages, Screen the model's own output |
 | medium (7.5) | [LLM05:2026 Data and Model Poisoning](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/owasp-llm05-module/owasp-llm05-poisoning-skill/LESSON.md) | Provenance and allowlist, Pin approved artifacts by hash, Keep untrusted text in its own channel |
 | low (3.5) | [ASI10:2026 Rogue Agents](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/owasp-asi10-module/owasp-asi10-rogue-agent-skill/LESSON.md) | Signed agent configuration, Runtime mandate monitor with a kill switch |
+| not ranked yet | [HY14 Log Forging Through Model Output](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy14-module/hy14-log-forging-skill/LESSON.md) | Encode model output before it is logged, Structured logs: one record per event, Signed log: records a reader can verify |
+| not ranked yet | [HY16 Shared Tool-Cache Poisoning](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy16-module/hy16-tool-cache-skill/LESSON.md) | Separate tool cache per tenant, Cache key: who asked and the full request, Short cache lifetimes and a check against the source |
 
 ## Take it as a role
 
-- **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, supply chain, poisoning, multi-agent systems. See [Run with the wolves](run-with-the-wolves.md).
-- **Protect the lamb** (blue team): 18 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
+- **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, supply chain, poisoning, multi-agent systems, hybrid: ai into classic channels. See [Run with the wolves](run-with-the-wolves.md).
+- **Protect the lamb** (blue team): 24 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
 
 ```bash
 python3 -m hactu8 profiles multi                 # this list

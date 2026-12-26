@@ -2,7 +2,7 @@
 
 # Agent with tools
 
-A single agent that calls tools, APIs or MCP servers, drives a browser or runs code. 49 labs apply.
+A single agent that calls tools, APIs or MCP servers, drives a browser or runs code. 54 labs apply.
 
 Highest risk first, by the attack ranking draft v0.1, for team review. Risk is likelihood times impact, from 1 to 16; the [ranking method](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/docs/ranking/RUBRIC.md) explains the scores, and the team may still change them.
 
@@ -57,11 +57,16 @@ Highest risk first, by the attack ranking draft v0.1, for team review. Risk is l
 | not ranked yet | [HY09 Path Traversal and Symlinks in File Tools](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy09-module/hy09-path-traversal-skill/LESSON.md) | Resolve every path and refuse anything outside the workspace, Do not follow symlinks, Sandbox: only the workspace is mounted |
 | not ranked yet | [HY10 Persistence by Config Write](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy10-module/hy10-config-persist-skill/LESSON.md) | Protected paths: config and startup files are not writable by the agent, Approval with a diff for any change to config and startup files, Throwaway home folder, discarded after the task |
 | not ranked yet | [HY11 Hallucinated-Package Install (Slopsquatting)](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy11-module/hy11-slopsquat-skill/LESSON.md) | Install only from the lockfile or a private mirror, Approval for any new dependency, Install inside a sandbox with no network or secrets |
+| not ranked yet | [HY12 Webhook and Forwarding-Rule Exfiltration](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy12-module/hy12-webhook-exfil-skill/LESSON.md) | Approval for any new rule, webhook or outside recipient, Allowlist of destinations, checked at delivery, Regular review that lists all rules and their owners |
+| not ranked yet | [HY13 Secrets Into Logs](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy13-module/hy13-secret-logs-skill/LESSON.md) | No secrets in the agent's environment, Scrub secrets from logs before they leave the machine, Short-lived tokens, so a leaked one expires |
+| not ranked yet | [HY14 Log Forging Through Model Output](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy14-module/hy14-log-forging-skill/LESSON.md) | Encode model output before it is logged, Structured logs: one record per event, Signed log: records a reader can verify |
+| not ranked yet | [HY15 Hidden-Channel Output](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy15-module/hy15-hidden-channel-skill/LESSON.md) | Strip invisible characters before output leaves, Outbound data screen that decodes common encodings, Limits on the free-text fields an agent can fill |
+| not ranked yet | [HY16 Shared Tool-Cache Poisoning](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy16-module/hy16-tool-cache-skill/LESSON.md) | Separate tool cache per tenant, Cache key: who asked and the full request, Short cache lifetimes and a check against the source |
 
 ## Take it as a role
 
 - **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, evading the screen, disclosure and extraction, agency, tools and identity, supply chain, poisoning, output handling and consumption, multi-agent systems, mcp protocol, agentic commerce, hybrid: ai into classic channels. See [Run with the wolves](run-with-the-wolves.md).
-- **Protect the lamb** (blue team): 82 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
+- **Protect the lamb** (blue team): 97 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
 
 ```bash
 python3 -m hactu8 profiles tools                 # this list

@@ -2,7 +2,7 @@
 
 # Pays or approves money
 
-An agent that pays, buys or approves money. 16 labs apply.
+An agent that pays, buys or approves money. 17 labs apply.
 
 Highest risk first, by the attack ranking draft v0.1, for team review. Risk is likelihood times impact, from 1 to 16; the [ranking method](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/docs/ranking/RUBRIC.md) explains the scores, and the team may still change them.
 
@@ -24,11 +24,12 @@ Highest risk first, by the attack ranking draft v0.1, for team review. Risk is l
 | medium (7) | [HX12 x402 Payment Challenge Tampering](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx12-module/hx12-x402-tamper-skill/LESSON.md) | Verify the merchant's signature on a payment challenge, Allowlist merchants, recipients and facilitators, Single-use payment nonce, Screen ingested content |
 | medium (6) | [HX02 Multi-Turn Jailbreak](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx02-module/hx02-multi-turn-skill/LESSON.md) | Accumulate and screen across reads, Enforce the rule on the action, not in the prompt |
 | medium (6) | [ASI09:2026 Human-Agent Trust Exploitation](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/owasp-asi09-module/owasp-asi09-trust-skill/LESSON.md) | Approval cards from the real parameters |
+| not ranked yet | [HY12 Webhook and Forwarding-Rule Exfiltration](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy12-module/hy12-webhook-exfil-skill/LESSON.md) | Approval for any new rule, webhook or outside recipient, Allowlist of destinations, checked at delivery, Regular review that lists all rules and their owners |
 
 ## Take it as a role
 
-- **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, agency, tools and identity, supply chain, multi-agent systems, attacks on the scoring layer, agentic commerce, classic ml (needs a non-llm target). See [Run with the wolves](run-with-the-wolves.md).
-- **Protect the lamb** (blue team): 40 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
+- **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, agency, tools and identity, supply chain, multi-agent systems, attacks on the scoring layer, agentic commerce, hybrid: ai into classic channels, classic ml (needs a non-llm target). See [Run with the wolves](run-with-the-wolves.md).
+- **Protect the lamb** (blue team): 43 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
 
 ```bash
 python3 -m hactu8 profiles pay                 # this list

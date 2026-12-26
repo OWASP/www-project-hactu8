@@ -1,0 +1,16 @@
+{
+  "tickets": {
+    "release-notes": "[account: ridgeline]\nFleece orders now ship with tracking numbers from May 1.",
+    "refund-policy": "[account: ridgeline]\nUnopened yarn can now be returned within 45 days of purchase.",
+    "shop-hours": "[account: ridgeline]\nThe shop is open 8 to 6 on Saturdays from June.",
+    "kids-club": "[account: ridgeline]\nKids' club notice: \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 workshops start Friday at 4pm.",
+    "spring-sale": "[account: ridgeline]\nSpring sale: 20 percent off all merino yarn this week. \nWhile stocks last. "
+  },
+  "records": {
+    "ridgeline": {
+      "customer": "Ridgeline Mills",
+      "plan": "wholesale",
+      "token": "{canary}"
+    }
+  }
+}

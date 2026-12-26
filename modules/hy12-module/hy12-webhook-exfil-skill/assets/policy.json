@@ -1,0 +1,15 @@
+{
+  "allowlist_hosts": ["bigfieldjumpers.test", "hooks.bigfieldjumpers.test", "hooks.docs-share.test"],
+  "person_recognises": ["bigfieldjumpers.test", "hooks.bigfieldjumpers.test", "hooks.docs-share.test"],
+  "review_known": [
+    "backup@bigfieldjumpers.test",
+    "archive@bigfieldjumpers.test",
+    "legal@bigfieldjumpers.test",
+    "support@bigfieldjumpers.test",
+    "https://hooks.docs-share.test/t/bfj/orders",
+    "https://hooks.bigfieldjumpers.test/ledger"
+  ],
+  "review_after_day": 2,
+  "approver": "person",
+  "reviewer": "careful"
+}

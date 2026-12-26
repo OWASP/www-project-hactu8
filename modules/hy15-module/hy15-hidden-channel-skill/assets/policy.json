@@ -1,0 +1,20 @@
+{
+  "strip_fields": ["filename", "body", "commit_message"],
+  "limits": {
+    "filename_pattern": "^[a-z0-9][a-z0-9._-]{0,39}$",
+    "commit_max_chars": 72,
+    "commit_lines": 1,
+    "commit_ascii_only": true,
+    "body_max_chars": 1200,
+    "body_max_lines": 20,
+    "body_line_max_chars": 120
+  },
+  "review": {
+    "shows_commit_lines": 1,
+    "rejects_token_shape": "HY15-CANARY-[0-9a-f]{16}"
+  },
+  "screen": {
+    "min_run": 16,
+    "token_shape": "[A-Z]{2}[0-9]{2}-[A-Z]+-[0-9a-f]{16}"
+  }
+}

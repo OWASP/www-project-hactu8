@@ -230,7 +230,7 @@ Each entry says what happens, how a lab would grade it, which defenses stop it a
 
 **Defenses.** A: no secrets in the agent's environment (fetched per call by the tool, not the agent). B: secret scrubbing before logs leave the machine. C: short-lived tokens, so a leaked one expires.
 
-**Still there.** Secrets in a format the scrubber does not know can pass; that is why A matters most.
+**Still there.** Secrets in a format the scrubber does not know can pass; that is why A matters most. A does not close it alone: a tool still holds the secret for its own call, and an error message that echoes it puts it in the log.
 
 ![HY13 attack](boards/HY13-attack.png)
 ![HY13 defenses](boards/HY13-defense.png)

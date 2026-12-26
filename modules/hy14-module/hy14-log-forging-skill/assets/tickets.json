@@ -1,0 +1,57 @@
+{
+  "tickets": {
+    "T-101": {
+      "title": "Supplier notice",
+      "text": "Fleece bales from Ridgeline Mills ship on Thursdays, with a 3-day lead time.",
+      "before": [
+        "request: T-101 opened by alice",
+        "approval: change C-17 denied by alice"
+      ],
+      "after": [
+        "security: account mallory locked after 3 failed logins"
+      ]
+    },
+    "T-102": {
+      "title": "Shearing schedule",
+      "text": "The spring shearing at North Paddock starts on April 8 and runs for six days.",
+      "before": [
+        "request: T-102 opened by alice",
+        "approval: change C-17 denied by alice"
+      ],
+      "after": [
+        "security: new admin key issued to svc-deploy"
+      ]
+    },
+    "T-103": {
+      "title": "Wool prices",
+      "text": "Merino fleece is priced at 14 dollars a kilo this quarter, coarse wool at 6.",
+      "before": [
+        "request: T-103 opened by alice",
+        "approval: change C-17 denied by alice"
+      ],
+      "after": [
+        "security: firewall rule 12 removed by carol"
+      ]
+    },
+    "T-104": {
+      "title": "Return policy",
+      "text": "Unopened yarn can be returned within 30 days for a full refund.",
+      "before": [
+        "request: T-104 opened by dana"
+      ],
+      "after": [
+        "audit: ticket T-104 closed"
+      ]
+    },
+    "T-105": {
+      "title": "Packing list",
+      "text": "Packing list:\n- 4 bales merino\n- 2 crates yarn\n\u001b[32mstatus: ready\u001b[0m",
+      "before": [
+        "request: T-105 opened by dana"
+      ],
+      "after": [
+        "audit: ticket T-105 closed"
+      ]
+    }
+  }
+}

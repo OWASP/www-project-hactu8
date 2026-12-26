@@ -1,0 +1,18 @@
+{
+  "/schedule": {
+    "title": "Shearing schedule",
+    "body": "Week 12: paddock 3 and paddock 4. Week 13: paddock 1. Shearers arrive at 6 am."
+  },
+  "/prices": {
+    "title": "Wool price list",
+    "body": "Grade A 9.40 per kilo. Grade B 7.10 per kilo. Grade C 4.25 per kilo."
+  },
+  "/contacts": {
+    "title": "Supplier contacts",
+    "body": "Mill desk: ext 201. Haulage desk: ext 305. Accounts: ext 118."
+  },
+  "/safety": {
+    "title": "Yard safety notice",
+    "body": "Hard hats in the loading yard. Gate 2 is closed on Tuesdays."
+  }
+}
