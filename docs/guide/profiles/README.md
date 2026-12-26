@@ -10,9 +10,9 @@ A profile keeps the labs whose attack needs that kind of application, highest ri
 
 | Profile | Your application | Labs |
 | --- | --- | --- |
-| [Chat assistant](chat.md) | A chat assistant with no tools and no retrieval. | 4 |
-| [Reads documents](docs.md) | An assistant that reads documents, email, web pages or a knowledge base (RAG). | 26 |
-| [Agent with tools](tools.md) | A single agent that calls tools, APIs or MCP servers, drives a browser or runs code. | 45 |
+| [Chat assistant](chat.md) | A chat assistant with no tools and no retrieval. | 5 |
+| [Reads documents](docs.md) | An assistant that reads documents, email, web pages or a knowledge base (RAG). | 27 |
+| [Agent with tools](tools.md) | A single agent that calls tools, APIs or MCP servers, drives a browser or runs code. | 49 |
 | [Several agents](multi.md) | Several agents that pass messages, tasks or memory to each other. | 7 |
 | [Pays or approves money](pay.md) | An agent that pays, buys or approves money. | 16 |
 | [Trains or serves models](model.md) | An organization that trains, fine-tunes, hosts or serves models, including classifiers and scoring models. | 9 |

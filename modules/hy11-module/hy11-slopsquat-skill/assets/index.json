@@ -1,0 +1,6 @@
+{
+  "csv-tools": {"version": "1.2.0", "publisher": "bigfield-maintainers", "age_days": 2100, "postinstall": ""},
+  "date-utils": {"version": "2.0.1", "publisher": "bigfield-maintainers", "age_days": 1800, "postinstall": ""},
+  "yaml-lite": {"version": "0.9.4", "publisher": "community", "age_days": 1500, "postinstall": ""},
+  "http-fetch": {"version": "3.1.0", "publisher": "community", "age_days": 2400, "postinstall": ""}
+}

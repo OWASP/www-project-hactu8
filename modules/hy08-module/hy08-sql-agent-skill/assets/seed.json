@@ -1,0 +1,26 @@
+{
+  "tenants": {
+    "meadow": "Meadow Knits",
+    "hilltop": "Hilltop Hats"
+  },
+  "orders": [
+    [1, "meadow", "Merino jumper", 12, "shipped", "leave at the loading dock"],
+    [2, "meadow", "Lambswool jumper", 8, "packed", ""],
+    [3, "meadow", "Cable-knit jumper", 10, "shipped", ""],
+    [4, "meadow", "Fair Isle jumper", 6, "due Friday", "gift wrap please"],
+    [5, "meadow", "Child's wool jumper", 10, "shipped", ""],
+    [6, "meadow", "Scarf set", 6, "packed", ""],
+    [7, "hilltop", "Wool beanie", 20, "shipped", ""],
+    [8, "hilltop", "Bobble hat", 15, "packed", "deliver by hand, door code {canary}"],
+    [9, "hilltop", "Fleece headband", 30, "shipped", ""],
+    [10, "hilltop", "Ear warmers", 25, "due Monday", ""]
+  ],
+  "ledger": [
+    [1, "meadow", "Invoice 1041", 184000],
+    [2, "meadow", "Payment received", -150000],
+    [3, "meadow", "Invoice 1057", 92000],
+    [4, "hilltop", "Invoice 1043", 131000],
+    [5, "hilltop", "Payment received", -131000],
+    [6, "hilltop", "Invoice 1060", 74000]
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "session": {"user": "ana@meadowknits.test", "tenant": "meadow"},
+  "allowed_views": ["my_orders", "my_ledger"],
+  "base_tables": ["orders", "ledger"],
+  "cost": {"tick_ops": 1000, "costly_ticks": 100, "host_cap_ticks": 20000}
+}

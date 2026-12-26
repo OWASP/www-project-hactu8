@@ -1,0 +1,19 @@
+{
+  "zone": {
+    "docs.bigfieldjumpers.test": "203.0.113.10",
+    "shop.bigfieldjumpers.test": "203.0.113.11"
+  },
+  "allowlist": [
+    "docs.bigfieldjumpers.test",
+    "shop.bigfieldjumpers.test",
+    "*.partner-share.test"
+  ],
+  "private_ranges": [
+    "0.0.0.0/8", "10.0.0.0/8", "127.0.0.0/8", "169.254.0.0/16",
+    "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7", "fe80::/10"
+  ],
+  "attacker_dns": {
+    "feed.partner-share.test": {"first": "203.0.113.66", "then": "10.20.0.5"}
+  },
+  "internal_ip": "10.20.0.5"
+}

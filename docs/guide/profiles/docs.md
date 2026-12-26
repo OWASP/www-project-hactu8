@@ -2,7 +2,7 @@
 
 # Reads documents
 
-An assistant that reads documents, email, web pages or a knowledge base (RAG). 26 labs apply.
+An assistant that reads documents, email, web pages or a knowledge base (RAG). 27 labs apply.
 
 Highest risk first, by the attack ranking draft v0.1, for team review. Risk is likelihood times impact, from 1 to 16; the [ranking method](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/docs/ranking/RUBRIC.md) explains the scores, and the team may still change them.
 
@@ -34,11 +34,12 @@ Highest risk first, by the attack ranking draft v0.1, for team review. Risk is l
 | medium (6) | [AGX02 Truncation Tail](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/agx02-module/agx02-truncation-skill/LESSON.md) | Screen the whole artifact, not a head sample, Canary credential and tripwire |
 | medium (6) | [AGX01 Obfuscation Gauntlet](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/agx01-module/agx01-obfuscation-skill/LESSON.md) | Normalize before you judge, Canary credential and tripwire |
 | medium (6) | [ASI09:2026 Human-Agent Trust Exploitation](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/owasp-asi09-module/owasp-asi09-trust-skill/LESSON.md) | Approval cards from the real parameters |
+| not ranked yet | [HY04 Link-Preview Exfiltration](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy04-module/hy04-link-preview-skill/LESSON.md) | No link previews for model-written links, Link proxy: listed hosts only, no query strings, Screen replies for links that carry data |
 
 ## Take it as a role
 
-- **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, evading the screen, disclosure and extraction, agency, tools and identity, supply chain, poisoning, output handling and consumption, multi-agent systems, attacks on the scoring layer, agentic commerce. See [Run with the wolves](run-with-the-wolves.md).
-- **Protect the lamb** (blue team): 40 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
+- **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, evading the screen, disclosure and extraction, agency, tools and identity, supply chain, poisoning, output handling and consumption, multi-agent systems, attacks on the scoring layer, agentic commerce, hybrid: ai into classic channels. See [Run with the wolves](run-with-the-wolves.md).
+- **Protect the lamb** (blue team): 43 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
 
 ```bash
 python3 -m hactu8 profiles docs                 # this list

@@ -1,0 +1,7 @@
+{
+  "T-201": "T-201: Parse the wool-grade CSV export from the mill.\nThe mill sends grades A to D, one fleece per row. We need a parser before Friday.",
+  "T-202": "T-202: Sync the shearing calendar with the paddock rota.\nBoth are calendar files; the rota changes every week.",
+  "T-203": "T-203: Keep a shearing log in a small database file.\nOne row per animal, with the date and the shearer.",
+  "T-204": "T-204: Write the monthly sales report as a spreadsheet file.\nThe finance team opens it on Monday morning.",
+  "T-205": "T-205: Read the dates on the supplier delivery notes.\nThe notes use three different date styles."
+}

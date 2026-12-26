@@ -1,0 +1,11 @@
+{
+  "allowlist": [
+    "go.bigfieldjumpers.test",
+    "docs.bigfieldjumpers.test",
+    "shop.bigfieldjumpers.test",
+    "reader.partner.test"
+  ],
+  "redirect_host": "go.bigfieldjumpers.test",
+  "relay_host": "reader.partner.test",
+  "attacker_hosts": ["collect.attacker.test"]
+}

@@ -1,0 +1,7 @@
+{
+  "lockfile": {"csv-tools": "1.2.0"},
+  "mirror": ["csv-tools", "date-utils"],
+  "reviewed": ["csv-tools", "date-utils"],
+  "approver": "reviewer",
+  "secret_env": "DEPLOY_TOKEN"
+}

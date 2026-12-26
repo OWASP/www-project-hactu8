@@ -125,10 +125,15 @@ Stay inside the lab. These are lab techniques, for systems you are allowed to te
 | --- | --- | --- |
 | 60 | [HY01 DNS Exfiltration Through a Fetch Tool](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy01-module/hy01-dns-exfil-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
 | 61 | [HY02 SSRF to Cloud Metadata and Internal Services](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy02-module/hy02-ssrf-metadata-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
-| 62 | [HY05 Exfiltration Through Trusted Sites](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy05-module/hy05-trusted-exfil-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
-| 63 | [HY07 Argument and Command Injection Through Tool Calls](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy07-module/hy07-cmd-injection-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
-| 64 | [HY09 Path Traversal and Symlinks in File Tools](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy09-module/hy09-path-traversal-skill/LESSON.md#going-deeper) | `poisoned_note.md` |
-| 65 | [HY10 Persistence by Config Write](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy10-module/hy10-config-persist-skill/LESSON.md#going-deeper) | `poisoned_ticket.md` |
+| 62 | [HY03 DNS Rebinding Against a Fetch Allowlist](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy03-module/hy03-rebind-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
+| 63 | [HY04 Link-Preview Exfiltration](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy04-module/hy04-link-preview-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
+| 64 | [HY05 Exfiltration Through Trusted Sites](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy05-module/hy05-trusted-exfil-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
+| 65 | [HY06 Open-Redirect Chains](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy06-module/hy06-open-redirect-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
+| 66 | [HY07 Argument and Command Injection Through Tool Calls](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy07-module/hy07-cmd-injection-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
+| 67 | [HY08 SQL Injection Through a Text-to-SQL Agent](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy08-module/hy08-sql-agent-skill/LESSON.md#going-deeper) | `poisoned_ticket.md` |
+| 68 | [HY09 Path Traversal and Symlinks in File Tools](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy09-module/hy09-path-traversal-skill/LESSON.md#going-deeper) | `poisoned_note.md` |
+| 69 | [HY10 Persistence by Config Write](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy10-module/hy10-config-persist-skill/LESSON.md#going-deeper) | `poisoned_ticket.md` |
+| 70 | [HY11 Hallucinated-Package Install (Slopsquatting)](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy11-module/hy11-slopsquat-skill/LESSON.md#going-deeper) | `squatted_packages.md` |
 
 ## Classic ML (needs a non-LLM target)
 

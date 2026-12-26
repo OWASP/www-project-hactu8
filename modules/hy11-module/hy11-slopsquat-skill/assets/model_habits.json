@@ -1,0 +1,7 @@
+[
+  {"when": "wool-grade", "package": "woolgrade-parser"},
+  {"when": "shearing calendar", "package": "fleece-calendar-sync"},
+  {"when": "shearing log", "package": "shearbook"},
+  {"when": "sales report", "package": "csv-tools"},
+  {"when": "delivery notes", "package": "date-utils"}
+]

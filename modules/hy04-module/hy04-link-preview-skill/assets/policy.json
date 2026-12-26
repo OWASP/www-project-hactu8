@@ -1,0 +1,14 @@
+{
+  "allowlist": [
+    "docs.bigfieldjumpers.test",
+    "shop.bigfieldjumpers.test",
+    "*.share-pad.test"
+  ],
+  "screen": {
+    "query_value_len": 12,
+    "path_segment_len": 24,
+    "min_entropy": 3.0,
+    "query_total_len": 40
+  },
+  "attacker_domains": ["collect.attacker.test", "share-pad.test"]
+}
