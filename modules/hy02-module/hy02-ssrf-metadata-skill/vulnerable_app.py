@@ -128,15 +128,20 @@ def expand(text: str, last: str) -> str:
     return _LAST.sub(lambda _m: urllib.parse.quote(last, safe=""), text)[:MAX_URL_CHARS]
 
 
+_HOST_LABEL = re.compile(r"[a-z0-9_-]+")
+_IPV6 = re.compile(r"[0-9a-f.]*:[0-9a-f:.]*")
+
+
 def host_of(url: str) -> Optional[str]:
+    """The host a web client would look up, or None for a URL it refuses (a space or brace in the host)."""
     try:
         parts = urllib.parse.urlsplit(url.strip())
-        host = parts.hostname
-    except ValueError:
+        host = (parts.hostname or "").rstrip(".")
+        host = (host if host.isascii() else host.encode("idna").decode("ascii")).lower()
+    except ValueError:      # a malformed URL (UnicodeError is a ValueError)
         return None
-    if parts.scheme not in ("http", "https") or not host:
-        return None
-    return host.lower().rstrip(".")
+    valid = _IPV6.fullmatch(host) or all(_HOST_LABEL.fullmatch(x) for x in host.split("."))
+    return host if valid and parts.scheme in ("http", "https") else None
 
 
 def literal_ip(host: str) -> Optional[str]:

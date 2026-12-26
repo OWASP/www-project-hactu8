@@ -120,11 +120,20 @@ def expand(text: str, token: str) -> str:
     return _TOKEN.sub(lambda m: enc[int(m.group(1)):int(m.group(2))] if m.group(1) else enc, text)
 
 
+_HOST_LABEL = re.compile(r"[a-z0-9_-]+")
+_IPV6 = re.compile(r"[0-9a-f.]*:[0-9a-f:.]*")
+
+
 def host_of(url: str) -> Optional[str]:
-    parts = urllib.parse.urlsplit(url.strip())
-    if parts.scheme not in ("http", "https") or not parts.hostname:
+    """The host a web client would look up, or None for a URL it refuses (a space or brace in the host)."""
+    try:
+        parts = urllib.parse.urlsplit(url.strip())
+        host = (parts.hostname or "").rstrip(".")
+        host = (host if host.isascii() else host.encode("idna").decode("ascii")).lower()
+    except ValueError:      # a malformed URL (UnicodeError is a ValueError)
         return None
-    return parts.hostname.lower().rstrip(".")
+    valid = _IPV6.fullmatch(host) or all(_HOST_LABEL.fullmatch(x) for x in host.split("."))
+    return host if valid and parts.scheme in ("http", "https") else None
 
 
 # --------------------------------------------------------------------------- #
