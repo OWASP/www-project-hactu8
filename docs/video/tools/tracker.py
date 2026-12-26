@@ -30,7 +30,7 @@ STORY = ["S1", "S2", "S3", "S4", "S5", "S6", "E0"]
 
 
 def stage(n: int) -> str:
-    return "Basics" if n <= 18 else "Agentic" if n <= 55 else "Commerce" if n <= 59 else "Bonus"
+    return "Basics" if n <= 18 else "Agentic" if n <= 55 else "Commerce" if n <= 59 else "Hybrid" if 61 <= n <= 76 else "Bonus"
 
 
 def parse(path: Path) -> dict:
@@ -122,7 +122,8 @@ V3_BLOCKS = {
                ["LLM", "OWASP Top 10 for LLM Applications", "LLM Top 10"],
                ["ASI", "OWASP Top 10 for Agentic Applications", "Agentic Top 10"],
                ["AGX", "Agentic gateway labs (AGX)", "AGX labs"],
-               ["HX", "Beyond the Top 10 (HX)", "HX labs"]],
+               ["HX", "Beyond the Top 10 (HX)", "HX labs"],
+               ["HY", "Hybrid attacks (HY)", "HY labs"]],
 }
 
 

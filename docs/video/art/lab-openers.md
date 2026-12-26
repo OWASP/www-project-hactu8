@@ -301,3 +301,8 @@ The farm shop's returns hatch by the door, after dark in the rain. A wooden box 
 refs: lamb
 new: yes
 The farmhouse office at night, seen through the doorway. On the laptop the glowing Lamb writes busily in a tiny notebook, pleased with itself. Spread across the desk: a farm newsletter, a carrier's leaflet and a vet's invoice, and from under the leaflet the corner of a small slip of paper peeks out, tucked in where it was not before. A sleeping cat on the chair.
+
+### L61 scene-01
+refs: lamb, wolf
+new: yes
+Night at the farmhouse office, seen from outside in the lane. Through the lit window, a laptop on the desk shows Lamb, small and helpful, beside an old-fashioned telephone with its receiver off the hook. The telephone wire runs out through the window frame, over the dry-stone wall and along a line of poles across the dark field. At the far pole, half hidden in shadow, the wolf sits calmly with one ear to the wire, listening. Nothing in the office looks out of place.

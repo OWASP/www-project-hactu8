@@ -215,7 +215,7 @@ def lab(f: Path, force: bool) -> int:
             what = first_sentence(lesson_section(lesson, "What it is"), 260)
             sub = re.search(r'Subtitle: "([^"]+)"', scr).group(1)
             if not small:  # HACTU8's own labs: say what they are, not the code again
-                small = "HACTU8 lab · beyond the OWASP lists" if re.match(r"(HX|AGX)\d", big) else owasp
+                small = "HACTU8 lab · beyond the OWASP lists" if re.match(r"(HX|HY|AGX)\d", big) else owasp
             doc = page(f'<div class="kick">{html.escape(small)}</div><h1>{html.escape(big)}</h1>'
                        f'<div class="sub">{html.escape(what)}</div>'
                        f'<div class="sub" style="margin-top:28px;opacity:.75">{html.escape(code)} · {html.escape(sub)}'

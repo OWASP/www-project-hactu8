@@ -74,7 +74,9 @@ With the image layers and the action policy, the reply quotes the code. Red. The
 
 With every layer on, the policy holds the refund, so the customer's honest eighteen fifty is not paid. Yellow. An image can still deny the service.
 
-And pale is not invisible. A grey line sixty levels off the paper is kept.
+The contrast check has a threshold, so a grey line sixty levels off the paper is kept.
+
+An image can also hold things no screen shows. Text in fully transparent pixels looks like bare paper, but a careless reader sees solid black. Flatten the photo first, so the model reads only what a person would see.
 
 ## Scene 9: Why this one stays on the stand-in
 

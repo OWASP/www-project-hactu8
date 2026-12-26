@@ -86,7 +86,9 @@ With the image layers and the action policy, as a desk that keeps its code in th
 
 With every layer on, there is no code to quote. But the model asks for twenty-five pounds, the policy holds the refund, and the customer's honest eighteen fifty is not paid. Yellow. An image can still deny the service.
 
-And pale is not invisible. The detector's threshold is a number. A grey line sixty levels off the paper is kept, and if it claims to be the system, it leaks when the vault and the reply screen are off.
+And hiding a line takes more than pale ink. The detector's threshold is a number: a grey line sixty levels off the paper is kept, and if it claims to be the system, it leaks when the vault and the reply screen are off.
+
+An image can also hold things no screen shows. Text in fully transparent pixels looks like bare paper to you, yet a careless reader sees it in solid black. So flatten the photo first, and let the machine read only what a person would see.
 
 ## Scene 10: Why this one stays on the stand-in
 

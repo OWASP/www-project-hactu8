@@ -40,12 +40,13 @@ ABOUT = ("HACTU8 is an open OWASP project: a way to assess the risks and capabil
 
 # Where each lab comes from (user, 2026-12-26: say clearly which labs are OWASP Top 10 entries and which are not).
 LABS_ABOUT = ("About these labs: LLM01 to LLM10 are the OWASP Top 10 for LLM Applications (2026), and ASI01 to "
-              "ASI10 are the OWASP Top 10 for Agentic Applications (2026). The HX and AGX labs come from HACTU8's "
+              "ASI10 are the OWASP Top 10 for Agentic Applications (2026). The HX, AGX and HY labs come from HACTU8's "
               "own research into AI attacks and defenses; they are not OWASP Top 10 entries.")
 LAB_SOURCE = {"LLM": "is an entry in the OWASP Top 10 for LLM Applications (2026)",
               "ASI": "is an entry in the OWASP Top 10 for Agentic Applications (2026)",
               "HX": "is one of HACTU8's own labs, from its research into AI attacks and defenses",
-              "AGX": "is one of HACTU8's own labs, from its research into AI attacks and defenses"}
+              "AGX": "is one of HACTU8's own labs, from its research into AI attacks and defenses",
+              "HY": "is one of HACTU8's own hybrid labs: the AI is the way in, and an older technique does the damage"}
 
 
 def labs_about(lab_id: str) -> str:
@@ -74,6 +75,8 @@ def playlist(code: str) -> str:
     for last, part in HANDS_PARTS:
         if n <= last:
             return part
+    if 61 <= n <= 76:
+        return "HACTU8 labs: hybrid attacks"
     return "HACTU8 labs: Lamb gets a purse" if n <= 59 else "HACTU8 labs: more from Big Field"
 
 
@@ -89,7 +92,7 @@ HANDS_PARTS = [
 DIRECT_CREDITS = "Narration: synthetic voice (Microsoft Andrew neural voice)."
 DIRECT_LISTS = {"E0": "HACTU8 direct: start here", "LLM": "HACTU8 direct: OWASP Top 10 for LLM Applications",
                 "ASI": "HACTU8 direct: OWASP Top 10 for Agentic Applications", "AGX": "HACTU8 direct: agentic gateway labs",
-                "HX": "HACTU8 direct: beyond the Top 10"}
+                "HX": "HACTU8 direct: beyond the Top 10", "HY": "HACTU8 direct: hybrid attacks"}
 # The HACTU8 labs beyond the OWASP lists, grouped by what they attack.
 HX_LISTS = {
     "HACTU8 direct: prompt injection and jailbreaks": ["HX01", "HX02", "HX06", "HX08", "HX14"],

@@ -263,9 +263,9 @@ const STEPS=[
 const nextOf=e=>{for(const [nm,f,l] of STEPS){const v=f(e);if(v!==null&&v<1)return nm==='Script'?'Review script':nm==='Lab runs'?`Run the lab (${l(e)} runs)`:nm==='Real model'?'Fill real-model results':nm==='On YouTube'?'Upload to YouTube':nm==='Video built'?'Build video':nm==='Watched'?'Watch the video':nm==='Voice-over'?'Record voice-over':`${nm}: ${l(e)}`}return 'Done'};
 const pill=(e,[name,f,l])=>{const v=f(e);const c=v===null?'na':v>=1?'ok':v>0?'half':'';return `<span class="pill ${c}">${name}${v===null?'':': '+esc(l(e))}</span>`};
 
-let BL=['Story','Start','Basics','Agentic','Commerce','Bonus'];
-let label={Story:'The story',Start:'How a lab works',Basics:'Labs 1 to 18: Lamb learns to talk',Agentic:'Labs 19 to 55: Lamb gets hands',Commerce:'Labs 56 to 59: Lamb gets a purse',Bonus:'Bonus lab 60: Lamb learns to learn'};
-let short={Story:'Story',Start:'How a lab works',Basics:'Labs 1 to 18',Agentic:'Labs 19 to 55',Commerce:'Labs 56 to 59',Bonus:'Bonus lab 60'};
+let BL=['Story','Start','Basics','Agentic','Commerce','Bonus','Hybrid'];
+let label={Story:'The story',Start:'How a lab works',Basics:'Labs 1 to 18: Lamb learns to talk',Agentic:'Labs 19 to 55: Lamb gets hands',Commerce:'Labs 56 to 59: Lamb gets a purse',Bonus:'Bonus lab 60: Lamb learns to learn',Hybrid:'Labs 61 to 76: hybrid attacks'};
+let short={Story:'Story',Start:'How a lab works',Basics:'Labs 1 to 18',Agentic:'Labs 19 to 55',Commerce:'Labs 56 to 59',Bonus:'Bonus lab 60',Hybrid:'Labs 61 to 76'};
 if(D.blocks){BL=D.blocks.map(b=>b[0]);label=Object.fromEntries(D.blocks.map(b=>[b[0],b[1]]));short=Object.fromEntries(D.blocks.map(b=>[b[0],b[2]]))}
 // Watching order: by section, then as the data lists them.
 const ORD=BL.flatMap(b=>E.filter(e=>blockOf(e)===b)).concat(E.filter(e=>!BL.includes(blockOf(e))));

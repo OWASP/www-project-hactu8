@@ -61,7 +61,7 @@ def _num(n: int) -> str:
 def _id(m: re.Match) -> str:
     prefix, digits = m.group(1), m.group(2)
     letters = " ".join(prefix)
-    if prefix == "HX":
+    if prefix in ("HX", "HY"):
         return f"{letters} {_num(int(digits))}"
     return f"{letters} {' '.join(_ONES[int(d)] for d in digits)}"
 
@@ -73,8 +73,8 @@ LEXICON = [
     (re.compile(r"\bx402\b"), "x four oh two"),
     (re.compile(r"\bProtectoGW\b", re.I), "Protecto G W"),
     (re.compile(r"\bskim(s?)\b"), r"skimm\1"),  # still read as "skeem" (2026-12-23): avoid "skim" in scripts; see README
-    (re.compile(r"\b(LLM|ASI|AGX|HX)(\d{2})\b"), _id),
-    (re.compile(r"\b(ASI|AGX|HX)\b"), lambda m: " ".join(m.group(1))),  # a bare prefix: "HX labs"
+    (re.compile(r"\b(LLM|ASI|AGX|HX|HY)(\d{2})\b"), _id),
+    (re.compile(r"\b(ASI|AGX|HX|HY)\b"), lambda m: " ".join(m.group(1))),  # a bare prefix: "HX labs"
 ]
 
 
@@ -94,11 +94,11 @@ def captionable(text: str) -> str:
     """Undo the pronunciation spellings so captions show the names as written."""
     text = text.replace("hack-tu-ate", "HACTU8").replace("Oh-wasp", "OWASP").replace("Oh-llama", "Ollama").replace("x four oh two", "x402").replace("Protecto G W", "ProtectoGW")
     text = re.sub(r"\bskimm(s?)\b", r"skim\1", text)
-    text = re.sub(r"\bH X ([a-z-]+)\b", lambda m: f"HX{_NUM_WORDS[m.group(1)]:02d}" if m.group(1) in _NUM_WORDS else m.group(0), text)
+    text = re.sub(r"\bH (X|Y) ([a-z-]+)\b", lambda m: f"H{m.group(1)}{_NUM_WORDS[m.group(2)]:02d}" if m.group(2) in _NUM_WORDS else m.group(0), text)
     digit = "|".join(_ONES[:10])
     text = re.sub(rf"\b(L L M|A S I|A G X) ({digit}) ({digit})\b",
                   lambda m: m.group(1).replace(" ", "") + str(_ONES.index(m.group(2))) + str(_ONES.index(m.group(3))), text)
-    text = re.sub(r"\b(A S I|A G X|H X)\b", lambda m: m.group(1).replace(" ", ""), text)
+    text = re.sub(r"\b(A S I|A G X|H X|H Y)\b", lambda m: m.group(1).replace(" ", ""), text)
     return text
 
 
