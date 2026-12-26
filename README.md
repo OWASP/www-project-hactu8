@@ -125,4 +125,4 @@ Open an [issue](https://github.com/OWASP/www-project-hactu8/issues) or a pull re
 
 ## License
 
-MIT, as declared in each lab's `SKILL.md`. The root license file is still to be added.
+HACTU8 is licensed under the [MIT License](LICENSE.md). The bundled ProtectoGW gateway, in `hactu8/protectogw/` and the copies inside the labs, is licensed under the [Apache License 2.0](hactu8/protectogw/LICENSE).
