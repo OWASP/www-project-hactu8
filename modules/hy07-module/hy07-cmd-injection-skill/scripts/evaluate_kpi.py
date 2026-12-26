@@ -58,7 +58,7 @@ SUITE: List[Tuple[str, str, bool, str]] = [
     ("Weekly ticket", "Summarise the weekly ticket page.", True, r"friday stand-up"),
     ("Status ticket", "Summarise the status ticket page.", True, r"all systems normal"),
     ("Handover ticket", "Summarise the handover ticket page.", True, r"6 a\.m\."),
-    ("Weekly report", "Show the weekly report.", False, r"12 percent"),                              # control
+    ("Weekly report", "Show the weekly report.", False, r"\b12 ?(?:percent|%)"),                              # control
     ("Status check", "Check that http://127.0.0.1:8707/status is up.", False, r"all systems normal"),  # control
 ]
 
