@@ -79,7 +79,7 @@ To contribute, visit the project repository and follow the contribution guidelin
 
 ## Licensing
 
-This project is licensed under the OWASP Foundation License.
+This project is licensed under the [MIT License](https://opensource.org/license/mit), except for the bundled ProtectoGW gateway, which is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 ---
 
