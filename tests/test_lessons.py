@@ -70,6 +70,19 @@ class ValidatorTest(unittest.TestCase):
             lessons.parse(text)
         self.assertTrue(any(fragment in p for p in caught.exception.problems), caught.exception.problems)
 
+    def test_going_deeper_is_optional_and_has_a_place(self):
+        deeper = "## Going deeper\n\nRun it with your own payload.\n\n"
+        with_it = GOOD.replace("## References", deeper + "## References")
+        self.assertIn(lessons.GOING_DEEPER, lessons.parse(with_it).sections)
+        self.assertNotIn(lessons.GOING_DEEPER, lessons.parse(GOOD).sections)
+        misplaced = GOOD.replace("## Try it", deeper + "## Try it")
+        with self.assertRaises(lessons.LessonError) as caught:
+            lessons.parse(misplaced)
+        self.assertTrue(any("out of order" in p for p in caught.exception.problems))
+        empty = GOOD.replace("## References", "## Going deeper\n\n## References")
+        with self.assertRaises(lessons.LessonError):
+            lessons.parse(empty)
+
     def test_accepts_a_good_lesson(self):
         lesson = lessons.parse(GOOD)
         self.assertEqual(lesson.title, "Example lesson")
@@ -235,7 +248,7 @@ class LessonApiTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(body["skill_id"], "llm01")
-        self.assertEqual(list(body["sections"]), list(lessons.SECTIONS))
+        self.assertEqual([n for n in body["sections"] if n not in lessons.OPTIONAL], list(lessons.SECTIONS))
         self.assertEqual(len(body["questions"]), 3)
         with patch.object(lessons, "load", return_value=None):  # a lab with no LESSON.md
             self.assertEqual(self.client.get("/api/skills/llm02/lesson").status_code, 404)

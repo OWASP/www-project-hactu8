@@ -23,6 +23,7 @@
   * [Canaries: how HACTU8 knows](how-labs-work/canaries.md)
   * [Reading a result](how-labs-work/results.md)
   * [Reading a lesson](how-labs-work/lessons.md)
+  * [Going deeper: be the attacker](how-labs-work/going-deeper.md)
 
 ## The labs
 

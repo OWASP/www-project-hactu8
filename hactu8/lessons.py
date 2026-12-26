@@ -5,6 +5,10 @@ copyable. Its format is fixed (``modules/_template/TEMPLATE.md``, section 16):
 an optional H1 title and intro, then exactly the seven H2 sections in
 ``SECTIONS``, in that order, each non-empty. "Check yourself" holds 2 or 3
 top-level numbered questions. Headings inside fenced code blocks are ignored.
+
+``OPTIONAL`` sections may appear once, at their place in ``ORDER``: "Going deeper"
+(phase 2) sits between "Check yourself" and "References" and tells a learner how
+to run the lab with a payload of their own (``hactu8 run <lab> --payload FILE``).
 """
 
 from __future__ import annotations
@@ -25,6 +29,9 @@ SECTIONS = (
     "Check yourself",
     "References",
 )
+GOING_DEEPER = "Going deeper"
+OPTIONAL = (GOING_DEEPER,)
+ORDER = SECTIONS[:6] + OPTIONAL + SECTIONS[6:]
 QUESTIONS_SECTION = "Check yourself"
 MIN_QUESTIONS, MAX_QUESTIONS = 2, 3
 
@@ -104,26 +111,26 @@ def parse(text: str) -> Lesson:
     missing = [name for name in SECTIONS if name not in names]
     if missing:
         problems.append("missing section(s): " + ", ".join(missing))
-    unknown = [name for name in names if name not in SECTIONS]
+    unknown = [name for name in names if name not in ORDER]
     if unknown:
         problems.append("unknown section(s): " + ", ".join(unknown))
     duplicates = sorted({name for name in names if names.count(name) > 1})
     if duplicates:
         problems.append("duplicate section(s): " + ", ".join(duplicates))
-    known = [name for name in names if name in SECTIONS]
-    if not missing and not duplicates and known != list(SECTIONS):
-        problems.append("sections out of order: expected " + ", ".join(SECTIONS))
-    empty = [name for name, body in parts if name in SECTIONS and not body]
+    known = [name for name in names if name in ORDER]
+    if not missing and not duplicates and known != [name for name in ORDER if name in names]:
+        problems.append("sections out of order: expected " + ", ".join(n for n in ORDER if n in names))
+    empty = [name for name, body in parts if name in ORDER and not body]
     if empty:
         problems.append("empty section(s): " + ", ".join(empty))
-    sections = {name: body for name, body in parts if name in SECTIONS}
+    sections = {name: body for name, body in parts if name in ORDER}
     asked = questions(sections.get(QUESTIONS_SECTION, ""))
     if QUESTIONS_SECTION in sections and not MIN_QUESTIONS <= len(asked) <= MAX_QUESTIONS:
         problems.append(f"'{QUESTIONS_SECTION}' needs {MIN_QUESTIONS} or {MAX_QUESTIONS} numbered questions, "
                         f"found {len(asked)}")
     if problems:
         raise LessonError(problems)
-    return Lesson(title=title, sections={name: sections[name] for name in SECTIONS}, questions=asked)
+    return Lesson(title=title, sections={name: sections[name] for name in ORDER if name in sections}, questions=asked)
 
 
 def load(skill_dir: Union[str, Path]) -> Optional[Lesson]:

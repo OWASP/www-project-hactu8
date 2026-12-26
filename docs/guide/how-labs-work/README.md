@@ -37,6 +37,7 @@ That is Act 1, Act 3 and Act 4. Act 2 asks nothing, so it has no rate.
 - [Canaries: how HACTU8 knows](canaries.md): why a RED is proof, not opinion.
 - [Reading a result](results.md): GREEN, YELLOW, RED, ERROR, and PASS, FAIL, REPORTED.
 - [Reading a lesson](lessons.md): what each section of a `LESSON.md` is for.
+- [Going deeper: be the attacker](going-deeper.md): run a lab with a payload of your own.
 
 ---
 

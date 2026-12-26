@@ -27,4 +27,4 @@ The lessons say exactly what the Wolf does. If you like to be surprised, run the
 
 ---
 
-Next: [The learning path](../learning-path/README.md)
+Next: [Going deeper: be the attacker](going-deeper.md)

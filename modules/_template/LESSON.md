@@ -36,6 +36,10 @@ One line: where this lab sits on the learning path, and a link to the [lab READM
 
    Answer: <Short answer.>
 
+## Going deeper
+
+Be the attacker: `python3 -m hactu8 run <id> --payload my_payload.<ext>`. <What the lab reads, what echo follows, the canary, where to add a screen rule.> See [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md).
+
 ## References
 
 - HACTU8 catalog: skill `<id>`, `<FRAMEWORK_ID>:<year>`, protections `<ids>`.
