@@ -76,6 +76,8 @@ def one(track: str, script: Path) -> str:
     steps = []
     if script.name.startswith("L"):
         steps.append([sys.executable, str(HERE / "v3_pictures.py"), str(script), "--track", track])
+    elif script.name.startswith("E0") and track == "direct":
+        steps.append([sys.executable, str(HERE / "e0_cards.py"), str(script)])  # its list cards
     steps.append([sys.executable, str(HERE / "build_video.py"), str(script), "--out", str(OUT / track)])
     for cmd in steps:
         r = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
