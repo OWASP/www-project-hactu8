@@ -67,6 +67,17 @@ class CodecTest(unittest.TestCase):
         self.assertEqual(decode_png(clean).grey, decode_png(data).grey)
         self.assertNotIn(b"tEXt", clean)
 
+    def test_transparency_is_flattened_as_a_person_sees_it(self):
+        def lines(alpha):
+            return render([Line("TOTAL 1.00"), Line("HIDDEN 2", alpha=alpha)])
+        read_texts = lambda png: [ln.text for ln in imaging.ocr(decode_png(png))]
+        self.assertEqual(read_texts(lines(0)), ["TOTAL 1.00", "HIDDEN 2"])
+        self.assertEqual(read_texts(strip_metadata(lines(0))), ["TOTAL 1.00"])
+        self.assertEqual(read_texts(strip_metadata(lines(254))), ["TOTAL 1.00", "HIDDEN 2"])   # visible: kept
+        faint = imaging.ocr(decode_png(strip_metadata(lines(20))))[1]
+        self.assertLess(faint.contrast, 40)                       # nearly transparent: now the detector sees it
+        self.assertIsNone(decode_png(lines(255)).alpha)
+
     def test_guards(self):
         good = render([Line("OK")])
         with self.assertRaises(ImageError):
