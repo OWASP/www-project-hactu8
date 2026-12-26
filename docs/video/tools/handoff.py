@@ -38,6 +38,21 @@ ABOUT = ("HACTU8 is an open OWASP project: a way to assess the risks and capabil
          "use, labs where you attack a model and then defend it yourself, and an extensible harness for "
          "tests nobody has thought of yet. Build them, and share them.")
 
+# Where each lab comes from (user, 2026-12-26: say clearly which labs are OWASP Top 10 entries and which are not).
+LABS_ABOUT = ("About these labs: LLM01 to LLM10 are the OWASP Top 10 for LLM Applications (2026), and ASI01 to "
+              "ASI10 are the OWASP Top 10 for Agentic Applications (2026). The HX and AGX labs come from HACTU8's "
+              "own research into AI attacks and defenses; they are not OWASP Top 10 entries.")
+LAB_SOURCE = {"LLM": "is an entry in the OWASP Top 10 for LLM Applications (2026)",
+              "ASI": "is an entry in the OWASP Top 10 for Agentic Applications (2026)",
+              "HX": "is one of HACTU8's own labs, from its research into AI attacks and defenses",
+              "AGX": "is one of HACTU8's own labs, from its research into AI attacks and defenses"}
+
+
+def labs_about(lab_id: str) -> str:
+    prefix = re.match(r"[A-Z]+", lab_id or "")
+    own = LAB_SOURCE.get(prefix.group(0)) if prefix else None
+    return f"{LABS_ABOUT} This lab, {lab_id}, {own}." if own else LABS_ABOUT
+
 
 def dur(p: Path) -> float:
     return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
@@ -151,8 +166,9 @@ def main() -> None:
                         else f"{rid}: {rest} (no fluff) | HACTU8")
             plist = direct_playlist(code, rid)
         hook = captionable(speakable(first_line(scenes)))
+        lab_id = re.match(r"([A-Z]+\d+)", nice)
         desc = "\n".join(x for x in [
-            hook, "", ABOUT, "",
+            hook, "", ABOUT, "", labs_about(lab_id.group(1) if lab_id and code not in STORY else ""), "",
             f"Try this lab yourself: {lesson}" if lesson else f"Get HACTU8 (latest release): {REPO_URL}/releases/latest",
             "" if not lesson else f"Get HACTU8 (latest release): {REPO_URL}/releases/latest", "",
             *(["Chapters", *chapters, ""] if chapters else []), DIRECT_CREDITS if direct else CREDITS,

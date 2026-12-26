@@ -74,6 +74,7 @@ LEXICON = [
     (re.compile(r"\bProtectoGW\b", re.I), "Protecto G W"),
     (re.compile(r"\bskim(s?)\b"), r"skimm\1"),  # still read as "skeem" (2026-12-23): avoid "skim" in scripts; see README
     (re.compile(r"\b(LLM|ASI|AGX|HX)(\d{2})\b"), _id),
+    (re.compile(r"\b(ASI|AGX|HX)\b"), lambda m: " ".join(m.group(1))),  # a bare prefix: "HX labs"
 ]
 
 
@@ -97,6 +98,7 @@ def captionable(text: str) -> str:
     digit = "|".join(_ONES[:10])
     text = re.sub(rf"\b(L L M|A S I|A G X) ({digit}) ({digit})\b",
                   lambda m: m.group(1).replace(" ", "") + str(_ONES.index(m.group(2))) + str(_ONES.index(m.group(3))), text)
+    text = re.sub(r"\b(A S I|A G X|H X)\b", lambda m: m.group(1).replace(" ", ""), text)
     return text
 
 

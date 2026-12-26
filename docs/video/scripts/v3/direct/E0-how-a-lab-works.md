@@ -62,7 +62,13 @@ Many labs screen untrusted text with ProtectoGW, HACTU8's example protection gat
 
 Every lab ends with where its defense stops working. The defenses are allowed to miss. The grading is not.
 
-## Scene 9: Next: LLM01, Prompt Injection
+## Scene 9: Where the labs come from
+
+[SCREEN: Title card: "Where the labs come from". Three rows: "LLM01 to LLM10: OWASP Top 10 for LLM Applications". "ASI01 to ASI10: OWASP Top 10 for Agentic Applications". "HX and AGX: HACTU8's own attack and defense research, not OWASP Top 10 entries".]
+
+A lab's name tells you where it comes from. LLM labs are the OWASP Top 10 for LLM applications, and ASI labs are the OWASP Top 10 for agentic applications. HX and AGX labs come from HACTU8's own research into AI attacks and defenses. They are not OWASP Top 10 entries.
+
+## Scene 10: Next: LLM01, Prompt Injection
 
 [SCREEN: Title card: "Next: LLM01, Prompt Injection".]
 
