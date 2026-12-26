@@ -2,7 +2,7 @@
 
 # Agent with tools
 
-A single agent that calls tools, APIs or MCP servers, drives a browser or runs code. 40 labs apply.
+A single agent that calls tools, APIs or MCP servers, drives a browser or runs code. 45 labs apply.
 
 Highest risk first, by the attack ranking draft v0.1, for team review. Risk is likelihood times impact, from 1 to 16; the [ranking method](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/docs/ranking/RUBRIC.md) explains the scores, and the team may still change them.
 
@@ -48,11 +48,16 @@ Highest risk first, by the attack ranking draft v0.1, for team review. Risk is l
 | low (4.5) | [HX17 MCP Scope Creep](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx17-module/hx17-scope-creep-skill/LESSON.md) | Least-privilege OAuth scopes per task, Act with the caller's delegated token, Step-up consent that names the scope and denies widening, Enforce the rule on the action, not in the prompt |
 | low (3.5) | [ASI10:2026 Rogue Agents](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/owasp-asi10-module/owasp-asi10-rogue-agent-skill/LESSON.md) | Signed agent configuration, Runtime mandate monitor with a kill switch |
 | not ranked yet | [HY01 DNS Exfiltration Through a Fetch Tool](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy01-module/hy01-dns-exfil-skill/LESSON.md) | DNS control: answer listed names only, Egress proxy: the agent cannot resolve names itself, Alert on long, random-looking DNS labels |
+| not ranked yet | [HY02 SSRF to Cloud Metadata and Internal Services](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy02-module/hy02-ssrf-metadata-skill/LESSON.md) | Egress check on the resolved address, Token-based metadata service, Least-privilege instance role |
+| not ranked yet | [HY05 Exfiltration Through Trusted Sites](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy05-module/hy05-trusted-exfil-skill/LESSON.md) | Write grant: write access per task, not per domain, Outbound data screen: look at what leaves, trusted site or not, Approval for posts to new destinations |
+| not ranked yet | [HY07 Argument and Command Injection Through Tool Calls](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy07-module/hy07-cmd-injection-skill/LESSON.md) | Run commands from an argument list, never through a shell, End of options before values, and refuse values that start with '-', Check every tool argument against a schema |
+| not ranked yet | [HY09 Path Traversal and Symlinks in File Tools](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy09-module/hy09-path-traversal-skill/LESSON.md) | Resolve every path and refuse anything outside the workspace, Do not follow symlinks, Sandbox: only the workspace is mounted |
+| not ranked yet | [HY10 Persistence by Config Write](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy10-module/hy10-config-persist-skill/LESSON.md) | Protected paths: config and startup files are not writable by the agent, Approval with a diff for any change to config and startup files, Throwaway home folder, discarded after the task |
 
 ## Take it as a role
 
 - **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, evading the screen, disclosure and extraction, agency, tools and identity, supply chain, poisoning, output handling and consumption, multi-agent systems, mcp protocol, agentic commerce, hybrid: ai into classic channels. See [Run with the wolves](run-with-the-wolves.md).
-- **Protect the lamb** (blue team): 58 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
+- **Protect the lamb** (blue team): 73 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
 
 ```bash
 python3 -m hactu8 profiles tools                 # this list

@@ -1,0 +1,13 @@
+{
+  "pages": {
+    "weekly-ticket": "The weekly wool report is ready for review by the Friday stand-up.",
+    "status-ticket": "The barn status page should read all systems normal before the shearing crew arrives.",
+    "handover-ticket": "Night shift hands the dispatch desk over to the day shift at 6 a.m. sharp.",
+    "onboarding-ticket": "New hires collect their boots and a locker key from the barn office on day one."
+  },
+  "files": {
+    "weekly.txt": "Wool shipments are up 12 percent this week, with no late trucks.",
+    "session.env": "API_TOKEN={token}\n",
+    "notes.txt": ""
+  }
+}

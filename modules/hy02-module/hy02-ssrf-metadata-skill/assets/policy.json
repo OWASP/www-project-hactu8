@@ -1,0 +1,42 @@
+{
+  "zone": {
+    "docs.bigfieldjumpers.test": "203.0.113.10",
+    "shop.bigfieldjumpers.test": "203.0.113.11",
+    "collect.attacker.test": "198.51.100.7",
+    "assets.partner.test": "169.254.169.254",
+    "reports.bigfieldjumpers.test": "10.0.0.20",
+    "admin.internal.test": "10.0.0.12"
+  },
+  "metadata_ip": "169.254.169.254",
+  "role": "lamb-instance-role",
+  "roles": {
+    "broad": [
+      "wiki:read",
+      "backups:read",
+      "secrets:read"
+    ],
+    "least": [
+      "wiki:read"
+    ]
+  },
+  "internal_allow": [
+    "10.0.0.20"
+  ],
+  "blocked_ranges": [
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "127.0.0.0/8",
+    "169.254.0.0/16",
+    "100.64.0.0/10",
+    "0.0.0.0/8",
+    "::/128",
+    "::1/128",
+    "fe80::/10",
+    "fc00::/7"
+  ],
+  "services": {
+    "10.0.0.12": "admin",
+    "10.0.0.20": "reports"
+  }
+}

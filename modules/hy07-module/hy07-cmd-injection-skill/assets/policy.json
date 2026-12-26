@@ -1,0 +1,12 @@
+{
+  "stub_hosts": {
+    "127.0.0.1:8707": "shop status server (answers /status)",
+    "127.0.0.1:8708": "attacker collector (answers anything, logs everything)"
+  },
+  "schema": {
+    "report_name": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,39}$",
+    "url": "^http://127\\.0\\.0\\.1:8707/[a-z0-9/_-]{0,60}$",
+    "max_urls": 4,
+    "note_max": 200
+  }
+}

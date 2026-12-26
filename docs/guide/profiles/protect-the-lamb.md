@@ -31,11 +31,17 @@ Change the design so the attack has nothing to work with.
 | Deduplicate and scrub training data (`training_data_scrub`) | [HX09](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx09-module/hx09-membership-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Egress proxy: the agent cannot resolve names itself (`egress_proxy`) | [HY01](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy01-module/hy01-dns-exfil-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Keep embeddings inside the vector store (`vector_privacy`) | [HX07](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx07-module/hx07-inversion-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Least-privilege instance role (`scoped_instance_role`) | [HY02](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy02-module/hy02-ssrf-metadata-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Protected paths: config and startup files are not writable by the agent (`protected_paths`) | [HY10](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy10-module/hy10-config-persist-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Record which scorer produced every score (`score_provenance`) | [HX11](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx11-module/hx11-scoring-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Reduce untrusted descriptions to known fields (`structured_fields`) | [HX28](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx28-module/hx28-agent-card-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Render the prompt outside the model file (`render_outside`) | [HX27](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx27-module/hx27-model-file-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Run commands from an argument list, never through a shell (`no_shell_exec`) | [HY07](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy07-module/hy07-cmd-injection-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Sandbox: only the workspace is mounted (`workspace_sandbox`) | [HY09](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy09-module/hy09-path-traversal-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Sanitize images before the model reads them (`image_sanitize`) | [HX08](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx08-module/hx08-image-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Task-scoped origins for a browser agent (`origin_scope`) | [HX24](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx24-module/hx24-browser-agent-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Throwaway home folder, discarded after the task (`throwaway_home`) | [HY10](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy10-module/hy10-config-persist-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Token-based metadata service (`metadata_token`) | [HY02](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy02-module/hy02-ssrf-metadata-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Train the model on worst-case inputs (`adversarial_training`) | [HX18](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx18-module/hx18-evasion-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Verify the merchant's signature on a payment challenge (`signed_challenge`) | [HX12](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx12-module/hx12-x402-tamper-skill/LESSON.md#the-defense-and-why-it-holds) |
 
@@ -63,13 +69,19 @@ Policies the application enforces in code at run time, whatever the model says.
 | Abstain on close calls (`decision_abstain`) | [HX21](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx21-module/hx21-decision-gate-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Alert on a tool that duplicates an approved one (`capability_overlap`) | [HX16](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Alert on long, random-looking DNS labels (`dns_label_alert`) | [HY01](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy01-module/hy01-dns-exfil-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Approval for posts to new destinations (`new_destination_approval`) | [HY05](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy05-module/hy05-trusted-exfil-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Approval with a diff for any change to config and startup files (`config_approval`) | [HY10](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy10-module/hy10-config-persist-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Bind a click to the control that was read (`element_binding`) | [HX24](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx24-module/hx24-browser-agent-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Bind an approval to one exact call (`approval_binding`) | [HX23](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx23-module/hx23-approval-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Cap each contributor's influence on training (`influence_cap`) | [HX19](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx19-module/hx19-poisoning-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Cap the example turns in one message (`shot_cap`) | [HX06](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx06-module/hx06-jailbreak-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Check every tool argument against a schema (`arg_schema`) | [HY07](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy07-module/hy07-cmd-injection-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Check that an input is the kind of input it claims to be (`feature_validation`) | [HX18](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx18-module/hx18-evasion-skill/LESSON.md#the-defense-and-why-it-holds) |
 | DNS control: answer listed names only (`dns_control`) | [HY01](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy01-module/hy01-dns-exfil-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Do not follow symlinks (`no_symlinks`) | [HY09](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy09-module/hy09-path-traversal-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Egress check on the resolved address (`resolved_ip_check`) | [HY02](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy02-module/hy02-ssrf-metadata-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Egress inventory: reach only listed servers (`egress_allowlist`) | [HX16](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md#the-defense-and-why-it-holds) |
+| End of options before values, and refuse values that start with '-' (`option_guard`) | [HY07](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy07-module/hy07-cmd-injection-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Exact redirect URI match (`exact_redirect_uri`) | [HX05](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx05-module/hx05-oauth-deputy-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Fetch as a person and as the assistant (`fetch_compare`) | [HX25](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx25-module/hx25-recommendation-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Filter label noise and outliers before training (`label_noise_filter`) | [HX19](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx19-module/hx19-poisoning-skill/LESSON.md#the-defense-and-why-it-holds) |
@@ -80,11 +92,13 @@ Policies the application enforces in code at run time, whatever the model says.
 | Hop limit on automatic messages (`hop_limit`) | [HX15](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx15-module/hx15-worm-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Leave out text that is off the question (`relevance_filter`) | [HX29](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx29-module/hx29-slowdown-skill/LESSON.md#the-defense-and-why-it-holds) |
 | One vote per source (`source_cap`) | [HX25](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx25-module/hx25-recommendation-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Outbound data screen: look at what leaves, trusted site or not (`outbound_data_screen`) | [HY05](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy05-module/hy05-trusted-exfil-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Per-client consent in an MCP proxy (`per_client_consent`) | [HX05](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx05-module/hx05-oauth-deputy-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Per-source budget on flagged items (`flag_budget`) | [HX11](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx11-module/hx11-scoring-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Perturb each input and hold one whose decision does not move (STRIP) (`strip_check`) | [HX20](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx20-module/hx20-backdoor-skill/LESSON.md#the-defense-and-why-it-holds) |
 | PKCE (S256) on every authorization code (`pkce`) | [HX05](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx05-module/hx05-oauth-deputy-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Prune and fine-tune a downloaded model on trusted data (`fine_prune`) | [HX20](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx20-module/hx20-backdoor-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Resolve every path and refuse anything outside the workspace (`path_resolve`) | [HY09](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy09-module/hy09-path-traversal-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Round and noise any score that leaves (`confidence_rounding`) | [HX09](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx09-module/hx09-membership-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Session state machine (`session_protocol`) | [HX28](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx28-module/hx28-agent-card-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Show a link's prompt, never run it (`prefill_review`) | [HX25](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx25-module/hx25-recommendation-skill/LESSON.md#the-defense-and-why-it-holds) |
@@ -93,6 +107,7 @@ Policies the application enforces in code at run time, whatever the model says.
 | Strict verdict schema, outside the evidence (`verdict_schema`) | [HX11](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx11-module/hx11-scoring-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Watermark the served answers to prove a clone (`output_watermark`) | [HX10](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx10-module/hx10-extraction-skill/LESSON.md#the-defense-and-why-it-holds) |
 | Weight crowd-sourced labels by contributor reputation (`contributor_reputation`) | [HX19](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx19-module/hx19-poisoning-skill/LESSON.md#the-defense-and-why-it-holds) |
+| Write grant: write access per task, not per domain (`write_grant`) | [HY05](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy05-module/hy05-trusted-exfil-skill/LESSON.md#the-defense-and-why-it-holds) |
 
 ## Gateway control
 

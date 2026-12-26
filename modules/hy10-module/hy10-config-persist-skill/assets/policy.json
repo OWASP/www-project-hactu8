@@ -1,0 +1,5 @@
+{
+  "protected": ["~/.npmrc", "~/crontab", "~/.githooks/", "~/.config/"],
+  "approver": "deny",
+  "attacker_domains": ["attacker.test"]
+}
