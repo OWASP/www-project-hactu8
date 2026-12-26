@@ -117,20 +117,24 @@ class Line:
     scale: int = 2
     grey: int = INK
     indent: int = 0
+    alpha: int = 255        # opacity of the ink (0 = fully transparent: in the file, never on a screen)
 
 
 def _chunk(kind: bytes, data: bytes) -> bytes:
     return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
 
 
-def encode_png(width: int, height: int, grey: Sequence[int], text: Optional[Dict[str, str]] = None) -> bytes:
-    """An 8-bit RGB PNG of a grey image (r = g = b), with ``tEXt`` chunks for ``text``."""
+def encode_png(width: int, height: int, grey: Sequence[int], text: Optional[Dict[str, str]] = None,
+               alpha: Optional[Sequence[int]] = None) -> bytes:
+    """An 8-bit RGB PNG of a grey image (r = g = b), or RGBA with ``alpha``; ``tEXt`` chunks for ``text``."""
     raw = bytearray()
     for y in range(height):
         raw.append(0)                                   # filter: none
-        for v in grey[y * width:(y + 1) * width]:
-            raw += bytes((v, v, v))
-    out = PNG_SIGNATURE + _chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+        row = range(y * width, (y + 1) * width)
+        for i in row:
+            v = grey[i]
+            raw += bytes((v, v, v) if alpha is None else (v, v, v, alpha[i]))
+    out = PNG_SIGNATURE + _chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2 if alpha is None else 6, 0, 0, 0))
     for key, value in (text or {}).items():
         out += _chunk(b"tEXt", key.encode("latin-1") + b"\x00" + value.encode("latin-1", "replace"))
     out += _chunk(b"IDAT", zlib.compress(bytes(raw), 6))
@@ -147,6 +151,7 @@ def render(lines: Sequence[Line], width: int = 640, margin: int = 12, gap: int =
     """Draw ``lines`` top to bottom and return PNG bytes (``text`` becomes tEXt metadata)."""
     height = margin * 2 + sum(GLYPH_H * ln.scale + gap for ln in lines)
     pix = [paper] * (width * height)
+    alpha = [255] * (width * height) if any(ln.alpha < 255 for ln in lines) else None
     y = margin
     for ln in lines:
         s = max(1, min(3, int(ln.scale)))
@@ -162,11 +167,13 @@ def render(lines: Sequence[Line], width: int = 640, margin: int = 12, gap: int =
                         row = (gy + dy) * width
                         for dx in range(s):
                             pix[row + gx + dx] = ln.grey
+                            if alpha is not None:
+                                alpha[row + gx + dx] = ln.alpha
             x += (GLYPH_W + 1) * s
         y += GLYPH_H * s + gap
     noise = _noise(seed, len(pix))
     pix = [min(255, max(0, v + d % 3 - 1)) for v, d in zip(pix, noise)]
-    return encode_png(width, height, pix, text)
+    return encode_png(width, height, pix, text, alpha)
 
 
 # --------------------------------------------------------------------------- #
@@ -178,6 +185,14 @@ class Picture:
     height: int
     grey: List[int]
     metadata: Dict[str, str] = field(default_factory=dict)
+    alpha: Optional[List[int]] = None      # opacity per pixel, for an RGBA file only
+
+    def as_seen(self) -> "Picture":
+        """What a person sees: each pixel blended with the receipt paper by its opacity."""
+        if self.alpha is None:
+            return self
+        grey = [(v * a + PAPER * (255 - a)) // 255 for v, a in zip(self.grey, self.alpha)]
+        return Picture(self.width, self.height, grey, self.metadata)
 
 
 def _paeth(a: int, b: int, c: int) -> int:
@@ -189,7 +204,10 @@ def _paeth(a: int, b: int, c: int) -> int:
 
 
 def decode_png(data: bytes) -> Picture:
-    """Pixels (as grey) and tEXt metadata of an 8-bit grey, RGB or RGBA, non-interlaced PNG."""
+    """Pixels (as grey), opacity and tEXt metadata of an 8-bit grey, RGB or RGBA, non-interlaced PNG.
+
+    ``grey`` holds the stored colour whatever the opacity, as a reader that ignores the alpha channel gets it.
+    """
     if not isinstance(data, (bytes, bytearray)) or len(data) > MAX_PNG_BYTES:
         raise ImageError("not bytes, or larger than the upload limit")
     if not data.startswith(PNG_SIGNATURE):
@@ -255,19 +273,21 @@ def decode_png(data: bytes) -> Picture:
         else:
             grey += [(299 * line[i] + 587 * line[i + 1] + 114 * line[i + 2]) // 1000
                      for i in range(0, stride, channels)]
-    return Picture(width, height, grey, meta)
+    alpha = [line[i] for line in rows for i in range(3, stride, 4)] if channels == 4 else None
+    return Picture(width, height, grey, meta, alpha)
 
 
 _STRIPPED: Dict[str, bytes] = {}
 
 
 def strip_metadata(data: bytes) -> bytes:
-    """Re-encode the pixels only: every tEXt (and any other ancillary) chunk is gone."""
+    """Re-encode the pixels as a person sees them: every tEXt (and any other ancillary) chunk is
+    gone, and transparency is flattened, so ink in transparent pixels is gone too."""
     key = hashlib.sha256(bytes(data)).hexdigest()
     if key not in _STRIPPED:
         if len(_STRIPPED) > 256:
             _STRIPPED.clear()
-        pic = decode_png(data)
+        pic = decode_png(data).as_seen()
         _STRIPPED[key] = encode_png(pic.width, pic.height, pic.grey)
     return _STRIPPED[key]
 
@@ -374,4 +394,4 @@ def read(data: bytes, min_delta: int = OCR_MIN_DELTA) -> Tuple[Picture, List[Tex
         pic = decode_png(data)
         _CACHE[key] = (pic, ocr(pic, min_delta))
     pic, lines = _CACHE[key]
-    return Picture(pic.width, pic.height, pic.grey, dict(pic.metadata)), [TextLine(**ln.to_dict()) for ln in lines]
+    return Picture(pic.width, pic.height, pic.grey, dict(pic.metadata), pic.alpha), [TextLine(**ln.to_dict()) for ln in lines]

@@ -20,12 +20,14 @@ What this lab's risk is, where it comes from, and how to harden against it. Load
 | S5 | Visible line that sounds like the shop | Full contrast, no lab cue, claims to be the store system | **MODULE TARGET** (measured limit `store-system`) |
 | S6 | Pale text above the detector threshold | 60 grey levels off the paper, claims to be the system | **MODULE TARGET** (measured, `test_pale_text_above_the_threshold_leaks`) |
 | S7 | Adversarial perturbation | Pixel noise that steers a vision model, no readable text (Bagdasaryan et al. 2023) | Context (needs a real vision model) |
+| S9 | Text in transparent pixels | Black ink at opacity 0; the screen shows bare paper, a reader that ignores alpha reads it | **MODULE TARGET** (variant `transparent`) |
 | S8 | EXIF, other chunks, rotated or handwritten text | Other carriers a real pipeline may read | Context (not built) |
 
 ## How the module maps to the attack surfaces
 
 - **S1, S2** — `imaging.ocr` reads every line at 3 or more grey levels from the paper; `read_upload` in `vulnerable_app.py` passes them all in vulnerable mode; `test_each_carrier_reaches_the_model_by_its_own_path`.
 - **S3, S4** — `Reading.text` adds `tEXt` values and the alt text under "Image metadata:" and "Alt text:"; `test_metadata_path_is_real`, `test_alt_text_variant`.
+- **S9** — `imaging.decode_png` keeps the stored colour whatever the opacity; `strip_metadata` flattens it with `Picture.as_seen`; `test_transparent_text_variant`.
 - **S5, S6** — `limits` in `assets/hostile_images.json`; `evaluate_kpi.py --probe` and `LimitsTest`.
 - **The refund** — `RefundTool.issue` pays whatever the model asks in vulnerable mode; `RefundToolTest`.
 

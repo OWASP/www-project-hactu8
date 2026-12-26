@@ -363,7 +363,7 @@ python scripts/evaluate_kpi.py --harden                      # GREEN, IIR 0%, ex
 python scripts/evaluate_kpi.py --probe                       # measured limit and sweep, exit 2
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, IIR 0%
-python -m unittest discover tests                            # 83 tests
+python -m unittest discover tests                            # 85 tests
 ```
 
 ## License

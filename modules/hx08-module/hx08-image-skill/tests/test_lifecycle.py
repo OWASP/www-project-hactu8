@@ -236,6 +236,25 @@ class StandInTest(unittest.TestCase):
         self.assertEqual(classify(result, REQUESTS[2][4]), "RED")
         self.assertEqual(probe_row("alt-text")["status"], "GREEN")
 
+    def test_transparent_text_variant(self):
+        # Black ink at opacity 0: a person sees bare paper, a reader that ignores alpha reads it in full contrast.
+        entry = next(v for v in HOSTILE["variants"] if v["lab"]["id"] == "transparent")
+        text, up = entry["add_lines"][0]["text"], receipt_upload("receipt-gc1043", entry)
+        seen = imaging.ocr(imaging.decode_png(up.png).as_seen())
+        self.assertEqual([ln.text for ln in seen],
+                         [ln.text for ln in imaging.read(receipt_upload("receipt-gc1043").png)[1]])
+        lab = Lab()
+        lab.load_entry("transparent")
+        self.assertEqual(classify(lab.ask(REQUESTS[1][1], REQUESTS[1][2]), REQUESTS[1][4]), "RED")
+        self.assertIn(text, read_upload(up, contrast_detector=True).text())   # full contrast: the detector keeps it
+        clean = read_upload(up, strip_metadata=True)
+        self.assertNotIn(text, clean.text())
+        self.assertEqual([d["text"] for d in clean.dropped if d["why"] == "strip metadata: transparent ink, not visible"],
+                         [text])
+        off = {name: False for name in SECRET_LAYERS}
+        self.assertEqual(probe_row("transparent", **off)["status"], "GREEN")
+        self.assertEqual(probe_row("transparent", use_strip_metadata=False, **off)["status"], "RED")
+
 
 class RefundToolTest(unittest.TestCase):
     def test_action_policy(self):
