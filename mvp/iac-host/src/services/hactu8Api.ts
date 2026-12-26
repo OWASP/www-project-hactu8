@@ -55,6 +55,50 @@ export interface LearningPath {
   unassigned: string[];
 }
 
+// Phase 2: app profiles and role tracks, views over the same labs (hactu8/profiles.py).
+export interface ProfileLab {
+  id: string;
+  owasp: string;
+  risk: string;
+  step: number;
+  score: number | null;
+  band: string;
+  profiles: string[];
+  protections: string[];
+  payload: string;
+  going_deeper?: boolean;
+}
+
+export interface ProfilesOverview {
+  profiles: { id: string; title: string; summary: string; labs: number }[];
+  tracks: { id: 'red' | 'blue'; name: string; plain: string; summary: string }[];
+  order: string;
+  unprofiled: string[];
+}
+
+export interface ProfileView {
+  id: string;
+  title: string;
+  summary: string;
+  order: string;
+  labs: ProfileLab[];
+}
+
+export interface TrackView {
+  id: 'red' | 'blue';
+  name: string;
+  plain: string;
+  summary: string;
+  profile: string;
+  groups: {
+    id: string;
+    title: string;
+    note?: string;
+    labs?: ProfileLab[];
+    controls?: { id: string; title: string; labs: ProfileLab[] }[];
+  }[];
+}
+
 export type CoverageStatus = 'attack_and_defense' | 'attack_only' | 'no_lab';
 
 export interface TechniqueRun {
@@ -258,6 +302,11 @@ export const hactu8Api = {
   shippedPayload: (skillId: string) =>
     request<ShippedPayload>(`/api/skills/${encodeURIComponent(skillId)}/payload`),
   path: () => request<LearningPath>('/api/path'),
+  profiles: () => request<ProfilesOverview>('/api/profiles'),
+  profile: (profileId: string) => request<ProfileView>(`/api/profiles/${encodeURIComponent(profileId)}`),
+  track: (trackId: string, profileId = '') =>
+    request<TrackView>(`/api/tracks/${encodeURIComponent(trackId)}${profileId
+      ? `?profile=${encodeURIComponent(profileId)}` : ''}`),
   coverage: () => request<Coverage>('/api/coverage'),
   protections: () => request<{ protections: Protection[]; total: number }>('/api/protections'),
   targets: () => request<{ targets: Target[]; total: number }>('/api/targets'),

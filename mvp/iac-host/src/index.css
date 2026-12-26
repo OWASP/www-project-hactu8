@@ -1026,6 +1026,13 @@ button:focus-visible {
 .learn-stage ol { padding-left: 26px; margin: 8px 0 0; color: var(--iac-text-secondary); }
 .learn-stage li button { display: block; font-size: 13px; padding: 6px 8px; }
 .learn-stage .muted { color: var(--iac-text-secondary); }
+.learn-stage ul { list-style: none; padding-left: 0; margin: 8px 0 0; }
+.learn-control h4 { font-size: 12px; margin: 10px 0 0; color: var(--iac-text); font-weight: 600; }
+.learn-filters { display: grid; gap: 8px; margin: 0 0 18px; }
+.learn-filters label { display: grid; gap: 4px; font-size: 12px; color: var(--iac-text-secondary); }
+.learn-filters select { width: 100%; }
+.learn-filters small { font-size: 12px; line-height: 1.4; }
+.lesson-section--focus { scroll-margin-top: 110px; }
 .lesson h2 { color: var(--iac-text); }
 .lesson-section { border-top: 1px solid var(--iac-border); padding-top: 12px; margin-top: 12px; }
 .lesson-section h3, .story .lesson-section h2 { font-size: 15px; margin: 0 0 8px; color: var(--iac-text); }

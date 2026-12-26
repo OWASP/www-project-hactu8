@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
@@ -14,9 +14,12 @@ function LessonLink({ href, children }: { href?: string; children?: React.ReactN
   return <span className="lesson-file" title={href}>{children}</span>;
 }
 
-export default function LessonView({ skillId }: { skillId: string }) {
+// focus: a section title to scroll to once the lesson loads (the role tracks open
+// a lesson at "Going deeper" or at the defense).
+export default function LessonView({ skillId, focus }: { skillId: string; focus?: string }) {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [error, setError] = useState('');
+  const focused = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -28,13 +31,18 @@ export default function LessonView({ skillId }: { skillId: string }) {
     return () => { live = false; };
   }, [skillId]);
 
+  useEffect(() => {
+    if (lesson && focus) focused.current?.scrollIntoView({ block: 'start' });
+  }, [lesson, focus]);
+
   if (error) return <div className="panel empty-state"><h2>No lesson</h2><p>{error}</p></div>;
   if (!lesson) return <div className="panel empty-state"><p>Loading lesson...</p></div>;
   return (
     <article className="panel lesson">
       <h2>{lesson.title || `${lesson.owasp} ${lesson.risk}`}</h2>
       {Object.entries(lesson.sections).map(([title, text]) => (
-        <section key={title} className="lesson-section">
+        <section key={title} className={`lesson-section${title === focus ? ' lesson-section--focus' : ''}`}
+          ref={title === focus ? focused : undefined}>
           <h3>{title}</h3>
           <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}
             components={{ a: LessonLink }}>{text}</ReactMarkdown>
