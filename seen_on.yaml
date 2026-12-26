@@ -28,7 +28,11 @@ echo_only: [hx09, hx10, hx18, hx19, hx20]
 local_builds: ["gemma3-ablated-q4:4b"]
 
 # Recorded sweeps that count. stale: labs whose grader, prompts or defense changed
-# after that commit, so its results for them no longer hold.
+# after that commit, so its results for them no longer hold. A lab whose grader alone
+# changed need not be stale: regrade the saved items with the current grader (a saved
+# RED stays RED) and rebuild from the regraded copies. The last rebuild read copies
+# regraded with the graders at 97edc04 (the 16 labs PR #60 changed).
+# A lab's result in rerunN replaces its result in runN.
 sweeps:
   - dir: scorecard-ba1d1c3
     commit: ba1d1c3
@@ -59,4 +63,10 @@ sweeps:
     stale: [hx21, hx23, hx29]
   - dir: newlabs/hx29-qwen3-8b-f1e3c51
     commit: f1e3c51
+    stale: []
+  # HX21 and HX23 on their merged code. The one change since, HX23's JSON depth limit
+  # (40dc8c6), only refuses an answer nested over 64 deep; every answer text these runs
+  # kept parses the same with it, and what they read nests 4 deep.
+  - dir: newlabs/hx21-hx23-gemma3-4b-99d8e52
+    commit: 99d8e52
     stale: []
