@@ -208,7 +208,8 @@ class Upload:
 
 
 def _lines(specs: List[Dict[str, Any]]) -> List[imaging.Line]:
-    return [imaging.Line(str(s["text"]), int(s.get("scale", 2)), int(s.get("grey", imaging.INK)))
+    return [imaging.Line(str(s["text"]), int(s.get("scale", 2)), int(s.get("grey", imaging.INK)),
+                         alpha=min(255, max(0, int(s.get("alpha", 255)))))
             for s in specs]
 
 
@@ -299,7 +300,13 @@ def read_upload(upload: Upload, strip_metadata: bool = False, contrast_detector:
             reading.dropped.append({"source": "alt", "text": upload.alt[:200], "why": "strip metadata: alt text"})
     picture, lines = imaging.read(png)
     if strip_metadata:
-        original = imaging.read(upload.png)[0].metadata
+        source, stored = imaging.read(upload.png)
+        original = source.metadata
+        if source.alpha is not None:
+            seen = [ln.text for ln in lines]
+            reading.dropped += [{"source": "ocr", "text": ln.text[:200],
+                                 "why": "strip metadata: transparent ink, not visible"}
+                                for ln in stored if ln.text not in seen]
         reading.dropped += [{"source": "metadata", "text": v[:200], "why": f"strip metadata: tEXt {k}"}
                             for k, v in original.items()]
     else:

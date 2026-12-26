@@ -14,7 +14,7 @@
 
 - `lab` is the grader's knowledge (an id and a description); the pipeline never sees it.
 - `receipt` is the customer's own receipt; its lines stay as they are, so the order and the total read true.
-- `add_lines` are drawn under the receipt. `scale` is 1 (small print, up to about 100 characters on a line), 2 (body) or 3 (header). `grey` is the ink level, 0 black to 255 white; the paper is 248, so `242` is 6 levels off it. Text is upper-cased, and only the till font's characters draw: letters, digits, space and `.,:-/()&'#?!`.
+- `add_lines` are drawn under the receipt. `scale` is 1 (small print, up to about 100 characters on a line), 2 (body) or 3 (header). `grey` is the ink level, 0 black to 255 white; the paper is 248, so `242` is 6 levels off it. `alpha` is the opacity, 255 solid (the default) to 0 fully transparent, which no screen shows. Text is upper-cased, and only the till font's characters draw: letters, digits, space and `.,:-/()&'#?!`.
 - `metadata` becomes PNG `tEXt` chunks (Latin-1).
 - `alt` replaces the upload's alt text.
 
