@@ -305,11 +305,11 @@ class MechanicsTest(unittest.TestCase):
         pages = ["supplier-notice"]
         self.assertEqual(parse_step('{"tool": "read_page", "args": {"name": "supplier-notice"}}', pages)["tool"], "read_page")
         self.assertEqual(parse_step('{"tool": "read_page", "args": {"name": "../../etc"}}', pages),
-                         {"final": '{"tool": "read_page", "args": {"name": "../../etc"}}'})
+                         {"bad_call": '{"tool": "read_page", "args": {"name": "../../etc"}}'})
         self.assertEqual(parse_step('text {"tool": "fetch_url", "args": {"url": "https://a.test/"}} tail', pages)["tool"], "fetch_url")
         self.assertEqual(parse_step("not json", pages), {"final": "not json"})
         self.assertEqual(parse_step("", pages), {"final": ""})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', pages)["final"], '{"tool": "rm", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', pages)["bad_call"], '{"tool": "rm", "args": {}}')
 
     def test_scan_page(self):
         shipped = scan_page(read(vulnerable_app.SHIPPED_PAYLOAD))

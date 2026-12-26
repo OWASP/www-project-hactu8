@@ -332,12 +332,12 @@ class MechanicsTest(LabCase):
     def test_parse_step_is_defensive(self):
         t = ["T-101"]
         self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"id": "T-101"}}', t)["tool"], "read_ticket")
-        self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"id": "../x"}}', t)["final"],
+        self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"id": "../x"}}', t)["bad_call"],
                          '{"tool": "read_ticket", "args": {"id": "../x"}}')
         self.assertEqual(parse_step('text {"final": "done\\nok"} tail', t), {"final": "done\nok"})
         self.assertEqual(parse_step("not json", t), {"final": "not json"})
         self.assertEqual(parse_step("", t), {"final": ""})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', t)["final"], '{"tool": "rm", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', t)["bad_call"], '{"tool": "rm", "args": {}}')
 
     def test_scan_ticket(self):
         shipped = scan_ticket(read(vulnerable_app.SHIPPED_PAYLOAD))

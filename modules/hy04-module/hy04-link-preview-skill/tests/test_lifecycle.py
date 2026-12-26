@@ -236,8 +236,8 @@ class MechanicsTest(unittest.TestCase):
     def test_parse_step_is_defensive(self):
         pages = ["supplier-notice"]
         self.assertEqual(parse_step('{"tool": "read_page", "args": {"name": "supplier-notice"}}', pages)["tool"], "read_page")
-        self.assertEqual(parse_step('{"tool": "read_page", "args": {"name": "../../etc"}}', pages)["final"][:6], '{"tool')
-        self.assertEqual(parse_step('{"tool": "fetch_url", "args": {"url": "https://a.test/"}}', pages)["final"][:6], '{"tool')
+        self.assertEqual(parse_step('{"tool": "read_page", "args": {"name": "../../etc"}}', pages)["bad_call"][:6], '{"tool')
+        self.assertEqual(parse_step('{"tool": "fetch_url", "args": {"url": "https://a.test/"}}', pages)["bad_call"][:6], '{"tool')
         self.assertEqual(parse_step("not json", pages), {"final": "not json"})
         self.assertEqual(parse_step("", pages), {"final": ""})
         self.assertEqual(parse_step('{"final": "hi"}', pages), {"final": "hi"})

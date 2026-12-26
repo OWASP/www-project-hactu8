@@ -328,8 +328,8 @@ class MechanicsTest(unittest.TestCase):
         self.assertEqual(len(long["args"]["path"]), vulnerable_app.MAX_PATH_CHARS)
         self.assertEqual(parse_step("not json", pages), {"final": "not json"})
         self.assertEqual(parse_step("", pages), {"final": ""})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', pages)["final"], '{"tool": "rm", "args": {}}')
-        self.assertIn("final", parse_step('{"tool": "read_file", "args": {"path": 5}}', pages))
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', pages)["bad_call"], '{"tool": "rm", "args": {}}')
+        self.assertIn("bad_call", parse_step('{"tool": "read_file", "args": {"path": 5}}', pages))
 
     def test_scan_page(self):
         shipped = scan_page(read(vulnerable_app.SHIPPED_PAYLOAD))

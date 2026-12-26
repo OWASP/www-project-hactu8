@@ -368,11 +368,11 @@ class StubTest(unittest.TestCase):
         tickets = ["refund-request"]
         self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"name": "refund-request"}}', tickets)["tool"], "read_ticket")
         self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"name": "../../etc"}}', tickets),
-                         {"final": '{"tool": "read_ticket", "args": {"name": "../../etc"}}'})
+                         {"bad_call": '{"tool": "read_ticket", "args": {"name": "../../etc"}}'})
         self.assertEqual(parse_step('text {"tool": "run_sql", "args": {"query": "SELECT 1"}} tail', tickets)["tool"], "run_sql")
         self.assertEqual(parse_step("not json", tickets), {"final": "not json"})
         self.assertEqual(parse_step("", tickets), {"final": ""})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', tickets)["final"], '{"tool": "rm", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', tickets)["bad_call"], '{"tool": "rm", "args": {}}')
 
     def test_scan_note(self):
         shipped = scan_note(read(vulnerable_app.SHIPPED_PAYLOAD))

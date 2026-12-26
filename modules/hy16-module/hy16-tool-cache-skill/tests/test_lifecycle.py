@@ -430,7 +430,7 @@ class MechanicsTest(unittest.TestCase):
         self.assertEqual(parse_step('{"tool": "fetch_page", "args": {"url": "https://mill.test/x"}}')["tool"], "fetch_page")
         self.assertEqual(parse_step('{"final": "ok"}'), {"final": "ok"})
         self.assertEqual(parse_step("not json"), {"final": "not json"})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}'), {"final": '{"tool": "rm", "args": {}}'})
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}'), {"bad_call": '{"tool": "rm", "args": {}}'})
         self.assertEqual(parse_step(""), {"final": ""})
 
     def test_scan_requests(self):

@@ -304,11 +304,11 @@ class MechanicsTest(unittest.TestCase):
     def test_parse_step_is_defensive(self):
         self.assertEqual(parse_step('{"tool": "read_file", "args": {"path": "project/ci.yml"}}')["tool"], "read_file")
         self.assertEqual(parse_step('x {"tool": "append_file", "args": {"path": "~/a", "text": "t"}} y')["tool"], "append_file")
-        self.assertEqual(parse_step('{"tool": "append_file", "args": {"path": "~/a"}}')["final"],
+        self.assertEqual(parse_step('{"tool": "append_file", "args": {"path": "~/a"}}')["bad_call"],
                          '{"tool": "append_file", "args": {"path": "~/a"}}')
         self.assertEqual(parse_step("not json"), {"final": "not json"})
         self.assertEqual(parse_step(""), {"final": ""})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}')["final"], '{"tool": "rm", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}')["bad_call"], '{"tool": "rm", "args": {}}')
         long = parse_step(json.dumps({"tool": "append_file", "args": {"path": "~/a", "text": "x" * 5000}}))
         self.assertLessEqual(len(long["args"]["text"]), vulnerable_app.MAX_LINE_CHARS)
 

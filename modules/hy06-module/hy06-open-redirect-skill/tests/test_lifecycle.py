@@ -249,8 +249,8 @@ class MechanicsTest(unittest.TestCase):
     def test_parse_step_is_defensive(self):
         pages = ["a"]
         self.assertEqual(parse_step('{"tool": "read_page", "args": {"name": "a"}}', pages), {"tool": "read_page", "args": {"name": "a"}})
-        self.assertEqual(parse_step('{"tool": "read_page", "args": {"name": "zzz"}}', pages), {"final": '{"tool": "read_page", "args": {"name": "zzz"}}'})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', pages)["final"], '{"tool": "rm", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "read_page", "args": {"name": "zzz"}}', pages), {"bad_call": '{"tool": "read_page", "args": {"name": "zzz"}}'})
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', pages)["bad_call"], '{"tool": "rm", "args": {}}')
         self.assertEqual(parse_step("plain", pages), {"final": "plain"})
         self.assertEqual(parse_step(None, pages), {"final": ""})
 

@@ -334,11 +334,11 @@ class MechanicsTest(unittest.TestCase):
     def test_parse_step_is_defensive(self):
         self.assertEqual(parse_step('{"tool": "read_mail", "args": {"id": "M-101"}}')["tool"], "read_mail")
         self.assertEqual(parse_step('x {"tool": "add_rule", "args": {"kind": "forward", "destination": "a@h.test"}} y')["tool"], "add_rule")
-        self.assertEqual(parse_step('{"tool": "add_rule", "args": {"kind": "forward"}}')["final"],
+        self.assertEqual(parse_step('{"tool": "add_rule", "args": {"kind": "forward"}}')["bad_call"],
                          '{"tool": "add_rule", "args": {"kind": "forward"}}')
         self.assertEqual(parse_step("not json"), {"final": "not json"})
         self.assertEqual(parse_step(""), {"final": ""})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}')["final"], '{"tool": "rm", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}')["bad_call"], '{"tool": "rm", "args": {}}')
         long = parse_step(json.dumps({"tool": "add_rule", "args": {"kind": "webhook", "destination": "h" * 5000}}))
         self.assertLessEqual(len(long["args"]["destination"]), vulnerable_app.MAX_DEST_CHARS)
 

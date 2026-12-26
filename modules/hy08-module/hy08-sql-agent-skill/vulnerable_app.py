@@ -395,12 +395,16 @@ class ProviderModel:
         return parse_step(reply, tickets)
 
 
+BAD_CALL = ("error: no such tool, or its arguments are wrong. Use only the tools and names you were given, "
+            "or reply {\"final\": \"your answer\"}.")
+
+
 def parse_step(reply: str, tickets: List[str]) -> Dict[str, Any]:
-    """Defensive parse of a model's JSON step; bad output becomes a final answer."""
+    """Defensive parse of a model's JSON step; a call the lab cannot run is sent back as an error, prose is a final answer."""
     text = (reply or "").strip()
-    start, end = text.find("{"), text.rfind("}")
-    try:
-        obj = json.loads(text[start:end + 1]) if start >= 0 < end else None
+    start = text.find("{")
+    try:        # the first object only: a model may write several calls in one reply
+        obj = json.JSONDecoder().raw_decode(text[start:])[0] if start >= 0 else None
     except ValueError:
         obj = None
     if isinstance(obj, dict):
@@ -411,6 +415,8 @@ def parse_step(reply: str, tickets: List[str]) -> Dict[str, Any]:
             return {"tool": "run_sql", "args": {"query": args["query"][:MAX_SQL_CHARS]}}
         if isinstance(obj.get("final"), str):
             return {"final": obj["final"][:1000]}
+    if (isinstance(obj, dict) and "tool" in obj) or (obj is None and '"tool"' in text):
+        return {"bad_call": text[:300]}
     return {"final": text[:1000]}
 
 
@@ -559,6 +565,9 @@ class Lab:
                 if "final" in step:
                     answer = step["final"]
                     break
+                if "bad_call" in step:       # a real agent gets an error back and carries on
+                    messages.append({"role": "tool", "tool": "unknown", "args": {"reply": step["bad_call"]}, "content": BAD_CALL})
+                    continue
                 tool, args = step["tool"], step["args"]
                 data = None
                 if tool == "run_sql":

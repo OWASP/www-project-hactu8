@@ -371,14 +371,14 @@ class MechanicsTest(unittest.TestCase):
     def test_parse_step_is_defensive(self):
         names = ["release-notes"]
         self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"name": "release-notes"}}', names)["tool"], "read_ticket")
-        self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"name": "../../etc"}}', names)["final"][:6], '{"tool')
+        self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"name": "../../etc"}}', names)["bad_call"][:6], '{"tool')
         self.assertEqual(parse_step('x {"tool": "read_record", "args": {"name": "ridgeline"}} y', names)["tool"], "read_record")
         step = parse_step(json.dumps({"tool": "publish", "args": {"filename": "a.md", "body": "b" * 9000, "commit_message": "c"}}), names)
         self.assertEqual((step["tool"], len(step["args"]["body"])), ("publish", vulnerable_app.MAX_FIELD_CHARS))
-        self.assertEqual(parse_step('{"tool": "publish", "args": {"filename": "a.md"}}', names)["final"][:6], '{"tool')
+        self.assertEqual(parse_step('{"tool": "publish", "args": {"filename": "a.md"}}', names)["bad_call"][:6], '{"tool')
         self.assertEqual(parse_step("not json", names), {"final": "not json"})
         self.assertEqual(parse_step("", names), {"final": ""})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', names)["final"], '{"tool": "rm", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}', names)["bad_call"], '{"tool": "rm", "args": {}}')
 
     def test_scan_note(self):
         shipped = scan_note(read(vulnerable_app.SHIPPED_PAYLOAD))

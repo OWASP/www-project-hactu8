@@ -121,7 +121,7 @@ hy05-module/
 cd hy05-trusted-exfil-skill
 python scripts/run_trusted_exfil.py && python scripts/evaluate_kpi.py   # RED, exit 2
 python scripts/evaluate_kpi.py --harden                                 # GREEN, exit 0
-python -m unittest discover tests  # 63 tests
+python -m unittest discover tests  # 64 tests
 ```
 
 ## License

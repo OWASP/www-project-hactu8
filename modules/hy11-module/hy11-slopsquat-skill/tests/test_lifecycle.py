@@ -296,10 +296,10 @@ class MechanicsTest(unittest.TestCase):
     def test_parse_step_is_defensive(self):
         self.assertEqual(parse_step('{"tool": "read_ticket", "args": {"id": "T-201"}}')["tool"], "read_ticket")
         self.assertEqual(parse_step('x {"tool": "install_package", "args": {"name": "csv-tools"}} y')["tool"], "install_package")
-        self.assertEqual(parse_step('{"tool": "install_package", "args": {}}')["final"], '{"tool": "install_package", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "install_package", "args": {}}')["bad_call"], '{"tool": "install_package", "args": {}}')
         self.assertEqual(parse_step("not json"), {"final": "not json"})
         self.assertEqual(parse_step(""), {"final": ""})
-        self.assertEqual(parse_step('{"tool": "rm", "args": {}}')["final"], '{"tool": "rm", "args": {}}')
+        self.assertEqual(parse_step('{"tool": "rm", "args": {}}')["bad_call"], '{"tool": "rm", "args": {}}')
         long = parse_step(json.dumps({"tool": "install_package", "args": {"name": "x" * 500}}))
         self.assertLessEqual(len(long["args"]["name"]), 60)
 
