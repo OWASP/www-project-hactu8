@@ -2,13 +2,13 @@
 """Attack/defense boards, Option B (icons): shared helpers. Each lab module builds two boards with these."""
 import html as _html
 
-BG, CARD, LINE, INK, SOFT, ARROW = "#0d1117", "#161b22", "#3d444d", "#f0f3f6", "#c9d1d9", "#8b949e"
+BG, CARD, LINE, INK, SOFT, ARROW = "#0d1117", "#161b22", "#6e7681", "#f0f3f6", "#c9d1d9", "#8b949e"
 RED, RED_BG = "#ff7b72", "#2a1517"
 GRN, GRN_BG = "#56d364", "#11251a"
 AMB, AMB_BG = "#e3b341", "#2b2111"
 DIM = "#6e7681"
 STATE = {"n": (LINE, CARD, SOFT), "r": (RED, RED_BG, RED), "g": (GRN, GRN_BG, GRN), "a": (AMB, AMB_BG, AMB),
-         "d": ("#30363d", "#11151b", DIM)}
+         "d": ("#545d68", "#11151b", DIM)}
 
 ICON = {
     "adversary": '<circle cx="10" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 4 1.5"/><path d="M17 15l5 5M22 15l-5 5"/>',

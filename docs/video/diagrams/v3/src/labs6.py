@@ -113,7 +113,7 @@ def gauge(b, x, y, defense):
     b.raw(f'<svg aria-hidden="true" width="300" height="160" viewBox="0 0 300 160" style="position: absolute; left: {x}px; top: {y}px; '
           f'width: 300px; height: 160px; overflow: visible; fill: none; stroke-width: 18; stroke-linecap: butt">'
           f'<path d="M 30 150 A 120 120 0 0 1 150 30" stroke="{RED}" opacity="{0.35 if defense else 1}"/>'
-          f'<path d="M 150 30 A 120 120 0 0 1 270 150" stroke="#3d444d"/></svg>')
+          f'<path d="M 150 30 A 120 120 0 0 1 270 150" stroke="#545d68"/></svg>')
     b.raw(f'<div aria-hidden="true" style="position: absolute; left: {x + 147}px; top: {y + 50}px; width: 6px; height: 100px; '
           f'background: {col}; border-radius: 3px; transform-origin: 3px 100px; transform: {ang}"></div>')
     b.label(x - 20, y + 164, 150, "seen", RED if not defense else DIM, 20)
