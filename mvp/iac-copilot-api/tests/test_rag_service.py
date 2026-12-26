@@ -1,11 +1,12 @@
 import json
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
 import app
 from services.llm_dispatch import LLMResponse
 from services.rag_service import RAGService
+from services.vector_store import VectorStoreService
 
 
 def test_service_initializes_without_model_credentials(monkeypatch):
@@ -15,6 +16,16 @@ def test_service_initializes_without_model_credentials(monkeypatch):
     service = RAGService(vector_store=object())
 
     assert service.vector_store is not None
+
+
+def test_empty_collection_search_does_not_load_embedding_model():
+    store = VectorStoreService.__new__(VectorStoreService)
+    collection = Mock()
+    collection.count.return_value = 0
+    store.collections = {"assist": collection}
+
+    assert store.search("hello") == []
+    collection.query.assert_not_called()
 
 
 async def test_chat_sends_history_and_explicit_context(monkeypatch):

@@ -1,6 +1,8 @@
 # Keep the build context small and free of local state and secrets.
 .git
 .venv
+**/.venv
+**/.pytest_cache
 .hactu8
 .devcontainer
 .github
@@ -19,7 +21,7 @@ modules/e2e
 modules/**/presentation
 spikes/legacy
 spikes/platform-ux
-mvp/iac-copilot-api
+mvp/iac-copilot-api/data/chroma
 mvp/extensions
 mvp/agents
 mvp/skills
