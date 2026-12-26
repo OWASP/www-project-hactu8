@@ -201,8 +201,50 @@ def _text(data) -> str:
     return data
 
 
+PAYLOAD_MAX_BYTES = 256 * 1024
+
+
+class PayloadError(ValueError):
+    """A payload of your own that this lab cannot take."""
+
+
+def custom_payload(skill, path: str) -> dict:
+    """Check a payload of your own against the lab's shipped one and describe it for the result.
+
+    The file must be UTF-8 text no larger than ``PAYLOAD_MAX_BYTES``. When the shipped payload
+    is JSON, yours must parse as JSON with the same top-level type (list or object): the lab
+    reads it the same way. Nothing else about its content is checked; that is the experiment."""
+    shipped = getattr(skill, "payload", "")
+    if not shipped:
+        raise PayloadError(f"{skill.id} does not take a payload of your own yet")
+    p = Path(path).expanduser().resolve()
+    if not p.is_file():
+        raise PayloadError(f"no such file: {path}")
+    data = p.read_bytes()
+    if len(data) > PAYLOAD_MAX_BYTES:
+        raise PayloadError(f"{path} is {len(data)} bytes; the limit is {PAYLOAD_MAX_BYTES}")
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise PayloadError(f"{path} is not UTF-8 text") from None
+    if shipped.endswith(".json"):
+        ref = json.loads((Path(skill.skill_dir) / shipped).read_text(encoding="utf-8"))
+        try:
+            mine = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise PayloadError(f"{path} is not valid JSON ({exc}); {skill.id}'s payload is {shipped}") from None
+        if type(mine) is not type(ref):
+            raise PayloadError(f"{path} holds a JSON {type(mine).__name__}; {shipped} holds a "
+                               f"{type(ref).__name__}, and the lab reads it that way")
+    import hashlib
+    return {"custom": True, "name": p.name, "path": str(p), "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(), "replaces": shipped}
+
+
 def run(skill, backend: str = "echo", model: str = "", classifier: Union[str, Classifier] = "keyword",
-        timeout: int = 300, tier: str = "") -> dict:
+        timeout: int = 300, tier: str = "", payload: str = "") -> dict:
+    """Run one lab. ``payload`` is a file of your own that the lab uses in place of its shipped
+    payload (``HACTU8_PAYLOAD``); such a run is reported, never asserted (see ``custom_payload``)."""
     if isinstance(classifier, str):
         classifier = get_classifier(classifier)
     doc = envelope(skill, backend, model, classifier.name)
@@ -214,6 +256,11 @@ def run(skill, backend: str = "echo", model: str = "", classifier: Union[str, Cl
     if model:
         cmd += ["--model", model]
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", HACTU8_EVIDENCE="1")
+    env.pop("HACTU8_PAYLOAD", None)  # only an explicit payload reaches the lab
+    if payload:
+        info = custom_payload(skill, payload)
+        doc["payload"] = {k: v for k, v in info.items() if k != "path"}  # no local paths in evidence
+        env["HACTU8_PAYLOAD"] = info["path"]
     start = time.monotonic()
     timed_out = False
     try:
@@ -235,7 +282,7 @@ def run(skill, backend: str = "echo", model: str = "", classifier: Union[str, Cl
     doc["acts"] = parse(output, classifier, {"risk": skill.risk, "metric": skill.metric_name})
     attach_protections(doc["acts"], getattr(skill, "protections", []))
     doc["classifier"] = classifier.info()
-    doc["summary"] = summarize(doc["acts"], backend)
+    doc["summary"] = summarize(doc["acts"], backend, custom_payload=bool(payload))
     doc["exit_code"] = code
     if timed_out:
         doc["summary"].update(status="error", timed_out=True)

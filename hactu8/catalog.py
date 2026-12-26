@@ -3,7 +3,8 @@
 Phase 1 discovers the labs under ``modules/``: every ``<lab>/run_module.py`` whose
 ``SKILL_DIR`` points at a skill directory with a ``SKILL.md``. HACTU8 facts come
 from the skill's ``metadata.hactu8.*`` keys; ``hactu8.protections`` lists the
-Act 4 controls by id from ``hactu8/protections.py``.
+Act 4 controls by id from ``hactu8/protections.py``; ``hactu8.payload`` names the shipped
+payload (relative to the skill folder) that ``hactu8 run --payload`` may replace.
 
 Learning path (AG-63): ``hactu8.path: "<stage>:<n>"`` places a lab at position
 ``n`` (1-based) within a stage of ``STAGES``. The track is the stages in order,
@@ -65,6 +66,7 @@ class Skill:
     skill_dir: str
     description: str
     protections: List[str] = field(default_factory=list)
+    payload: str = ""
     path_stage: str = ""
     path_order: int = 0
     has_lesson: bool = False
@@ -141,6 +143,7 @@ def discover(root: Optional[Path] = None) -> List[Skill]:
             skill_dir=str(skill_dir),
             description=str(fm.get("description", "")),
             protections=parse_ids(meta.get("hactu8.protections", "")),
+            payload=meta.get("hactu8.payload", ""),
             path_stage=stage,
             path_order=order,
             has_lesson=has_lesson(skill_dir),

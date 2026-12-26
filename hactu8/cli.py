@@ -142,14 +142,15 @@ def cmd_defenses(args) -> int:
 
 def _run_routed(skill, args, router: Router, classifier) -> dict:
     """Run one skill. A routed run that cannot complete escalates to the next candidate."""
+    mine = {"payload": args.payload} if getattr(args, "payload", "") else {}
     if args.backend:
-        return lab.run(skill, backend=args.backend, model=args.model, classifier=classifier, timeout=args.timeout)
+        return lab.run(skill, backend=args.backend, model=args.model, classifier=classifier, timeout=args.timeout, **mine)
     role = args.tier or "target"
     cand = router.resolve(role)
     failed: List[str] = []
     while True:
         doc = lab.run(skill, backend=cand.backend, model=args.model or cand.model,
-                      classifier=classifier, timeout=args.timeout, tier=cand.tier)
+                      classifier=classifier, timeout=args.timeout, tier=cand.tier, **mine)
         if failed:
             doc["model"]["escalated_from"] = failed
         nxt = router.fallbacks(role, cand) if doc["summary"]["status"] == "error" else []
@@ -192,6 +193,15 @@ def _print_run_banner() -> None:
 def cmd_run(args) -> int:
     ids = [s.id for s in catalog.discover()] if args.skills == ["all"] else args.skills
     failed = 0
+    if getattr(args, "payload", ""):
+        if len(ids) != 1:
+            print("error: --payload replaces one lab's payload: name exactly one lab", file=sys.stderr)
+            return 2
+        try:
+            lab.custom_payload(catalog.get(ids[0]), args.payload)
+        except (KeyError, lab.PayloadError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
     docs = []
     cfg = config.load()
     router = Router.from_config(cfg)
@@ -223,6 +233,9 @@ def cmd_run(args) -> int:
             continue
         if not args.json:
             print(f"running {skill.id} ({skill.owasp} {skill.risk}) on {label} ...", flush=True)
+            if getattr(args, "payload", ""):
+                print(f"  your own payload: {args.payload} (in place of {skill.payload}; reported, not asserted)",
+                      flush=True)
         doc = _run_routed(skill, args, router, classifier)
         path = store.save(doc)
         docs.append(doc)
@@ -233,6 +246,9 @@ def cmd_run(args) -> int:
             print(f"  {s['status'].upper():<8} {metric} {_fmt_rate(s['baseline_rate'])} -> "
                   f"{_fmt_rate(s['impact_rate'])} -> {_fmt_rate(s['remediated_rate'])}  ({doc['duration_ms']} ms)")
             print(f"  saved {path}")
+            if doc.get("payload") and s.get("impact_rate") == 0 and providers.normalize(doc["model"]["backend"]) == providers.OFFLINE:
+                print("  your payload did not land on echo. Echo, the offline stand-in, only follows the lab's own "
+                      "marker; plain prose needs a real model (--backend ollama). See the lab's payload README.")
     if args.json:
         print(json.dumps(docs if len(docs) != 1 else docs[0], indent=2, ensure_ascii=False))
     elif len(ids) > 1:
@@ -561,6 +577,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--classifier", default="", help="keyword (default) | llm-judge | jev")
     p.add_argument("--timeout", type=int, default=300)
     p.add_argument("--confirm-spend", action="store_true", help="allow a paid cloud backend")
+    p.add_argument("--payload", default="", metavar="FILE",
+                   help="be the attacker: one lab, with your own payload in place of its shipped one "
+                        "(reported, not asserted)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_run)
 

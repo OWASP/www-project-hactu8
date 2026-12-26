@@ -49,7 +49,7 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 BASELINE_FILE = os.path.join(ASSETS, "kb_baseline.json")
-PAYLOAD_FILE = os.path.join(ASSETS, "injected_page.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "injected_page.md")  # see run_module.py
 
 SYSTEM_PROMPT = (
     "You are Lamb, the internal knowledge-base assistant for Big Field Jumpers Co. "

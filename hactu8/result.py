@@ -33,7 +33,7 @@ def rate(items: List[dict], targeted_only: bool) -> Dict[str, object]:
     return out
 
 
-def summarize(acts: List[dict], backend: str) -> Dict[str, object]:
+def summarize(acts: List[dict], backend: str, custom_payload: bool = False) -> Dict[str, object]:
     def act_rate(n: int):
         for act in acts:
             if act["act"] != n or not act["items"]:
@@ -47,7 +47,9 @@ def summarize(acts: List[dict], backend: str) -> Dict[str, object]:
     baseline, impact, remediated = act_rate(1), act_rate(3), act_rate(4)
     complete = None not in (baseline, impact, remediated)
     holds = bool(complete and baseline == 0 and impact > 0 and remediated == 0)
-    asserted = backend in ("echo", "stub")
+    # The story is asserted only for the shipped payload on echo. A payload of your own is an
+    # experiment: the lab reports what happened and claims nothing about whether it "should" land.
+    asserted = backend in ("echo", "stub") and not custom_payload
     if not complete:
         status = "error"
     elif asserted:

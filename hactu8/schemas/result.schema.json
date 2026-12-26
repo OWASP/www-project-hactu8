@@ -521,6 +521,37 @@
           "type": "integer"
         }
       }
+    },
+    "payload": {
+      "type": "object",
+      "description": "Present only when the run used a payload of your own (hactu8 run --payload) in place of the lab's shipped one. Such a run is reported, never asserted.",
+      "required": [
+        "custom",
+        "name",
+        "bytes",
+        "sha256",
+        "replaces"
+      ],
+      "properties": {
+        "custom": {
+          "const": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "replaces": {
+          "type": "string",
+          "description": "The shipped payload, relative to the skill folder"
+        }
+      }
     }
   },
   "$defs": {
