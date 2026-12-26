@@ -293,10 +293,10 @@ class SeenOnBuild(unittest.TestCase):
         self.assertEqual([(r["seen"], r["runs"]) for r in labs["llm02"]], [(1, 1)])
 
     def test_a_rerun_also_replaces_a_run_in_a_sweep_of_one_model(self):
-        labs = self.build(("newlabs/gemma-after-69f7fc0", "hx22", (33, 100, 0), {"flat": True}),
-                          ("newlabs/gemma-after-69f7fc0", "hx22", (0, 100, 0), {"flat": True, "run": "rerun"}),
-                          ("newlabs/gemma-after-69f7fc0", "hx22", (0, 100, 0), {"flat": True, "n": 2}))
-        self.assertEqual([(r["seen"], r["runs"]) for r in labs["hx22"]], [(2, 2)])
+        labs = self.build(("newlabs/gemma-after-69f7fc0", "hx24", (33, 100, 0), {"flat": True}),
+                          ("newlabs/gemma-after-69f7fc0", "hx24", (0, 100, 0), {"flat": True, "run": "rerun"}),
+                          ("newlabs/gemma-after-69f7fc0", "hx24", (0, 100, 0), {"flat": True, "n": 2}))
+        self.assertEqual([(r["seen"], r["runs"]) for r in labs["hx24"]], [(2, 2)])
 
     def test_a_sweep_of_one_model_may_keep_its_runs_without_a_model_folder(self):
         labs = self.build(("newlabs/gemma-after-69f7fc0", "hx24", (0, 100, 0), {"flat": True}),
