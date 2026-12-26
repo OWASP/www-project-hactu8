@@ -184,7 +184,7 @@ class LearningPathTest(unittest.TestCase):
             self.assertEqual(catalog.parse_path(bad), ("", 0), bad)
 
     def test_stages_in_order(self):
-        self.assertEqual(catalog.STAGE_IDS, ("basics", "agentic", "commerce"))
+        self.assertEqual(catalog.STAGE_IDS, ("basics", "agentic", "commerce", "hybrid"))
 
     def test_every_lab_has_a_unique_position_and_a_known_stage(self):
         skills = catalog.discover(ROOT)

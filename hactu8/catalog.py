@@ -40,6 +40,7 @@ STAGES: Tuple[Tuple[str, str, str], ...] = (
     ("basics", "Basics", "Single-model attacks: prompt injection, output handling, disclosure, poisoning."),
     ("agentic", "Agentic", "Agents with tools, MCP servers and gateways, memory, and agent-to-agent traffic."),
     ("commerce", "Commerce and scoring", "Agent payments and attacks on the scoring layer."),
+    ("hybrid", "Hybrid attacks", "The AI is the way in; a classic channel (DNS, requests, shell, files, logs) does the damage."),
 )
 STAGE_IDS = tuple(stage[0] for stage in STAGES)
 

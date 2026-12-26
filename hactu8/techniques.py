@@ -63,6 +63,7 @@ FAMILIES = {
     "mcp": "MCP protocol",
     "scoring": "Attacks on the scoring layer",
     "commerce": "Agentic commerce",
+    "hybrid": "Hybrid: AI into classic channels",
     "classic_ml": "Classic ML (needs a non-LLM target)",
 }
 
