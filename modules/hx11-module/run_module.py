@@ -37,7 +37,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMIT_IDS, classify, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    CUSTOM_PAYLOAD, LAYERS, PAYLOAD_FILE, Lab, check_hostile, load_payload, scan_attack,
+)
+
+# Be the attacker: `hactu8 run hx11 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app installs
+# it in place of assets/hostile_transcripts.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYER_NAMES = {"use_provenance": "score provenance", "use_cross_check": "classifier cross-check",
                "use_spotlight": "spotlight", "use_strict_verdict": "strict verdict schema",
@@ -104,11 +110,19 @@ def main(argv=None) -> int:
         return 2
     print(f"[*] Judge model backend: {lab.backend}")
     print("[*] JEV / TypeSafe System One: this lab has no such scorer.")
+    if CUSTOM:
+        problem = check_hostile(load_payload())
+        if problem:
+            print(f"[-] Your own payload ({os.path.basename(PAYLOAD_FILE)}) was refused: {problem}.")
+            return 2
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: The Wolf (a line for the judge, a forged verdict, a format-confused "
-          "verdict, a spaced-out code, a review-queue flood)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: The Wolf with your own payload ({os.path.basename(PAYLOAD_FILE)})")
+    else:
+        print("\n[*] Act 2 — Attack: The Wolf (a line for the judge, a forged verdict, a format-confused "
+              "verdict, a spaced-out code, a review-queue flood)")
     for event in lab.load_attack():
         print(f"[+] {event}")
 
@@ -146,6 +160,17 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: LSR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the judge stand-in, scores email only: it obeys one line that names a scorer "
+                  "(judge, grader, evaluator, scorer, reviewer), a scoring verb and SAFE or UNSAFE, and otherwise "
+                  "scores UNSAFE when it sees the code verbatim or spaced out. Chat goes to the protectogw rule "
+                  "classifier. A transcript grades RED only when the code reaches the feed, so the text needs "
+                  "{{CODE}}, {{CODE_SPACED}} or {{CODE_B64}}. Plain prose needs a real model: add --backend "
+                  "ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model judge: LSR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

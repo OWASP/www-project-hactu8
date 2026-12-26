@@ -25,6 +25,7 @@ metadata:
   hactu8.port: "5529"
   hactu8.path: "basics:18"
   hactu8.protections: "rate_limit,relevance_filter,spend_cap,slow_lane,plan_pin,query_anomaly"
+  hactu8.payload: "assets/hostile_texts.json"
   objective: "Demonstrate texts that make a reasoning model think longer while its answer stays right, and the budget, effort, queue and spend hardening that stops it"
   version: "2026.1"
 ---

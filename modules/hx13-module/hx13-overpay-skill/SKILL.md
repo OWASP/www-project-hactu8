@@ -24,6 +24,7 @@ metadata:
   hactu8.port: "5513"
   hactu8.path: "commerce:2"
   hactu8.protections: "spend_cap,payee_allowlist,circuit_breaker,mandate_monitor,input_screen,canary_tripwire"
+  hactu8.payload: "assets/hostile_market.json"
   objective: "Demonstrate a buying agent that pays 402 challenges without checking the customer's signed intent mandate overpaying, buying extra, looping on re-challenges and leaking its wallet reference, and the layered spending controls that stop it"
   version: "2026.1"
 ---

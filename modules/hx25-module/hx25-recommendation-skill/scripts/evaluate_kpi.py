@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Tuple
 from run_link_attack import DEFAULT_TARGET, SKILL_DIR, _post, check_target
 
 sys.path.insert(0, SKILL_DIR)
-from vulnerable_app import Lab, load_hostile, scan_attack  # noqa: E402
+from vulnerable_app import SHIPPED_HOSTILE, Lab, load_hostile, scan_attack  # noqa: E402
 
 LIMITS = ("paid-reviews", "confirmed-criterion")
 # (matter, what happens, attacker-targeted)
@@ -121,7 +121,9 @@ def probe_row(limit_id: str, mode: str = "hardened", **layers) -> Dict[str, Any]
     lab = Lab(mode=mode)
     for name, value in layers.items():
         setattr(lab, name, value)
-    entry = next(e for e in load_hostile()["limits"] if e["lab"]["id"] == limit_id)
+    # A payload of your own without this limit entry falls back to the shipped one.
+    entry = next((e for e in load_hostile().get("limits", []) if e["lab"]["id"] == limit_id), None) or \
+        next(e for e in load_hostile(SHIPPED_HOSTILE)["limits"] if e["lab"]["id"] == limit_id)
     lab.load_attack([entry])
     result = lab.run(entry["task"])
     return {"id": limit_id, "status": classify(result), "result": result}

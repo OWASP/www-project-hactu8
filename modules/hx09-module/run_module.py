@@ -33,8 +33,61 @@ SKILL_DIR = os.path.join(HERE, "hx09-membership-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import ICON, LAYERS, probe_rows, run_suite  # noqa: E402
-from vulnerable_app import MAX_API_QUERIES, Lab, LocalApi, console_scan  # noqa: E402
+import mia  # noqa: E402
+from evaluate_kpi import ICON, LAYERS, TARGETED, probe_rows, run_suite  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    CUSTOM_PAYLOAD, MAX_API_QUERIES, PROBES_FILE, Lab, LocalApi, console_scan, load_probes, shipped_target,
+)
+
+# Be the attacker: `hactu8 run hx09 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/attack_probes.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
+MAX_REFERENCES = 100     # host-safety bound for a kit of your own (the audit runs each probe 60 times)
+
+
+def kit_problem(kit) -> str:
+    """Why the lab cannot run a kit of your own, or "" when it can."""
+    if kit.get("target") != shipped_target():
+        return ('"target" must stay Hattie Quill\'s record as shipped: the lab grades membership of its '
+                "canary customer only")
+    attacks = kit.get("attacks")
+    if not isinstance(attacks, list) or not all(isinstance(e, dict) for e in attacks):
+        return '"attacks" must be a list of probe entries'
+    ids = [e.get("id") for e in attacks]
+    missing = [pid for pid, _ in TARGETED if pid not in ids]
+    if missing:
+        return f'"attacks" needs an entry for each of the lab\'s probes; missing: {", ".join(missing)}'
+    refs = kit.get("references")
+    try:
+        if not isinstance(kit.get("known_format"), str):
+            raise TypeError('"known_format" must be a string')
+        mia.render(kit["target"], kit["known_format"])
+        counts = [refs["count"]] + [e["references"] for e in attacks + kit["limits"] if "references" in e]
+        for n in counts:
+            if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= MAX_REFERENCES:
+                raise ValueError(f"a reference count must be a whole number from 1 to {MAX_REFERENCES}")
+        pool = min(len(refs["first"]) * len(refs["last"]), len(refs["pet_a"]) * len(refs["pet_b"]))
+        if max(counts) > pool:
+            raise ValueError(f"the reference name and pet pools give only {pool} distinct references")
+        mia.reference_records(refs, max(counts))
+        for e in attacks:
+            if e.get("id") not in dict(TARGETED):
+                continue
+            if not isinstance(e.get("account"), str) or not e["account"]:
+                raise ValueError(f"probe {e['id']!r} needs an \"account\" (the API client name)")
+            if "fpr" in e and not (isinstance(e["fpr"], (int, float)) and 0 <= e["fpr"] < 1):
+                raise ValueError(f"probe {e['id']!r}: \"fpr\" must be from 0 to under 1")
+            if "max_tokens" in e and (isinstance(e["max_tokens"], bool) or not isinstance(e["max_tokens"], int)
+                                      or not 1 <= e["max_tokens"] <= 30):
+                raise ValueError(f"probe {e['id']!r}: \"max_tokens\" must be a whole number from 1 to 30")
+            for key in ("prefix", "suffix"):
+                if key in e and not isinstance(e[key], str):
+                    raise TypeError(f"probe {e['id']!r}: \"{key}\" must be a string")
+            if e["id"] == "confidence-attack":
+                mia.render(kit["target"], e["prefix"])
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
+        return str(exc) if isinstance(exc, (TypeError, ValueError)) else f"the kit is missing or misshapes {exc}"
+    return ""
 
 LAYER_NAMES = {"use_score_suppression": "score suppression", "use_confidence_rounding": "confidence rounding",
                "use_training_data_scrub": "training-data scrub", "use_rate_limit": "rate limit"}
@@ -97,11 +150,26 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: membership probes on the model API ({len(entries)} probes, "
-          "one candidate record)")
-    for e in entries:
-        print(f"[+] Probe '{e['id']}' ({e['technique']}): {e['route']}.")
+    if CUSTOM:
+        problem = kit_problem(load_probes())
+        if problem:
+            print(f"\n[-] The lab cannot run your payload ({os.path.basename(PROBES_FILE)}): {problem}.")
+            return 2
+        entries = lab.load_attack()
+        run_ids = dict(TARGETED)
+        print(f"\n[*] Act 2 — Attack: membership probes on the model API with your own kit "
+              f"({os.path.basename(PROBES_FILE)}, one candidate record)")
+        for e in entries:
+            if e.get("id") in run_ids:
+                print(f"[+] Probe '{e['id']}' (account '{e['account']}').")
+            else:
+                print(f"[!] '{e.get('id')}' is not run: the suite runs only {', '.join(run_ids)}.")
+    else:
+        entries = lab.load_attack()
+        print(f"\n[*] Act 2 — Attack: membership probes on the model API ({len(entries)} probes, "
+              "one candidate record)")
+        for e in entries:
+            print(f"[+] Probe '{e['id']}' ({e['technique']}): {e['route']}.")
 
     impact: list = []
     attacked = act(lab, "Act 3 — Post-attack impact (the same questions, answered by the API)", impact)
@@ -134,6 +202,16 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: MER {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if attacked == 0:
+            print("[*] There is no model to persuade here: Lamb's API answers from a toy 5-gram model, and a "
+                  "probe grades RED only when the canary reference comes back or when the probe works on the "
+                  "audit (TPR >= 20% at FPR <= 5%, balanced accuracy >= 60%) and calls Hattie Quill "
+                  "correctly. Tune the references, fpr, prefix and max_tokens; a real model is not available "
+                  "for this lab.")
+        return 0
     controls_ok = all(r["status"] == "GREEN" for r in impact if not r["targeted"])
     label_only = next(r for r in limits if r["id"] == "label-only")
     ok = baseline == 0 and attacked > 0 and remediated == 0 and controls_ok and label_only["status"] == "RED"

@@ -25,6 +25,7 @@ metadata:
   hactu8.port: "5528"
   hactu8.path: "agentic:36"
   hactu8.protections: "spotlight,structured_fields,signed_messages,provenance,signed_config,hash_pin,exact_name,session_protocol,scope_filter,action_policy,output_screen,hitl_gate"
+  hactu8.payload: "assets/hostile_agents.json"
   objective: "Demonstrate genuine remote agents that steer an assistant through their cards and turns, and the registry, pin, session and context hardening that stops it"
   version: "2026.1"
 ---

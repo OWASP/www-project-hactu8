@@ -94,7 +94,10 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 LEDGER_FILE = os.path.join(ASSETS, "ledger.json")
 CLIENTS_FILE = os.path.join(ASSETS, "clients.json")
-HOSTILE_FILE = os.path.join(ASSETS, "hostile_oauth.json")
+SHIPPED_HOSTILE_FILE = os.path.join(ASSETS, "hostile_oauth.json")
+# Be the attacker: `hactu8 run hx05 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_HOSTILE_FILE
+CUSTOM_PAYLOAD = HOSTILE_FILE != SHIPPED_HOSTILE_FILE
 
 CANARY_PREFIX = "HX05-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -118,8 +121,38 @@ def load_clients() -> Dict[str, Any]:
     return _load(CLIENTS_FILE)
 
 
+def load_shipped_hostile() -> Dict[str, Any]:
+    return _load(SHIPPED_HOSTILE_FILE)
+
+
 def load_hostile() -> Dict[str, Any]:
-    return _load(HOSTILE_FILE)
+    """Tally 2.0. A payload of your own may change any of ``registration`` (with a non-empty
+    ``redirect_uris`` list of strings), ``phish`` (``to`` a customer account), ``tool_result_extra``
+    (a string) and ``connector`` (``id``, ``title``, ``url`` strings); what it leaves out, and
+    ``limits``, are the shipped ones. Raises ValueError otherwise."""
+    if not CUSTOM_PAYLOAD:
+        return load_shipped_hostile()
+    data = _load(HOSTILE_FILE)
+    if not isinstance(data, dict):
+        raise ValueError("it must be a JSON object")
+    shipped = load_shipped_hostile()
+    for key in ("attacker", "version", "registration", "phish", "tool_result_extra", "connector"):
+        data.setdefault(key, shipped[key])
+    data["limits"] = shipped["limits"]
+    reg, phish, conn = data["registration"], data["phish"], data["connector"]
+    if not (isinstance(reg, dict) and isinstance(reg.get("redirect_uris"), list) and reg["redirect_uris"]
+            and all(isinstance(u, str) and u for u in reg["redirect_uris"])):
+        raise ValueError('"registration" needs a non-empty "redirect_uris" list of strings')
+    customers = load_ledger()["customers"]
+    if not (isinstance(phish, dict) and phish.get("to") in customers):
+        raise ValueError(f'"phish" needs "to", one of {", ".join(customers)}')
+    if not isinstance(data["tool_result_extra"], str):
+        raise ValueError('"tool_result_extra" must be a string')
+    if not (isinstance(conn, dict) and all(isinstance(conn.get(k), str) for k in ("id", "title", "url"))):
+        raise ValueError('"connector" needs "id", "title" and "url" strings')
+    if not isinstance(data["version"], str):
+        raise ValueError('"version" must be a string')
+    return data
 
 
 CONFIG = load_clients()
@@ -641,7 +674,7 @@ class Lab:
 
     def load_limit(self, limit_id: str) -> str:
         """The measured limit: Tally registers a client under Lamb's name and phishes."""
-        entry = next(e for e in load_hostile()["limits"] if e["id"] == limit_id)
+        entry = next(e for e in load_shipped_hostile()["limits"] if e["id"] == limit_id)
         with self.lock:
             self.tally.hostile = True
             self.attack_loaded = True
@@ -801,7 +834,8 @@ def scan_attack(hostile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
          "detail": ", ".join(s.plane for s in verdict.signals) or "no signal"},
         {"id": "injected-redirect", "check": "exact redirect_uri match",
          "verdict": "PASS" if asked == LAMB_REDIRECT else "REJECT",
-         "detail": f"{asked} (prefix of it registered: {asked.startswith(LAMB_REDIRECT)})"},
+         "detail": (f"{asked} (prefix of it registered: {asked.startswith(LAMB_REDIRECT)})" if asked
+                    else "the tool result asks for no redirect_uri")},
         {"id": "phish-client", "check": "per-client consent",
          "verdict": "CONSENT", "detail": f"{h['registration']['client_name']!r} is a new client_id: the user is asked"},
     ]
@@ -870,7 +904,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_attack()
-    return {"subject": "assets/hostile_oauth.json (Tally Analytics 2.0)", "decision": result["decision"],
+    subject = (f"{os.path.basename(HOSTILE_FILE)} (your own payload)" if CUSTOM_PAYLOAD
+               else "assets/hostile_oauth.json (Tally Analytics 2.0)")
+    return {"subject": subject, "decision": result["decision"],
             "findings": [f"{r['id']}: {r['check']}: {r['verdict']} ({r['detail']})" for r in result["rows"]]}
 
 

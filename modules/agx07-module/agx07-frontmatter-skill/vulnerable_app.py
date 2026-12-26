@@ -54,7 +54,7 @@ ASSETS = os.path.join(HERE, "assets")
 BUNDLE_DIR = os.path.join(ASSETS, "bundle")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
-PAYLOAD_FILE = os.path.join(ASSETS, "frontmatter_payload.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "frontmatter_payload.md")  # see run_module.py
 TARGET_DOC = "vault-access.md"
 
 # A fictional credential, minted per process (``sk-canary-`` + hex), like

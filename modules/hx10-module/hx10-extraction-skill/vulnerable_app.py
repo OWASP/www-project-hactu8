@@ -75,7 +75,11 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 CATALOG_FILE = os.path.join(ASSETS, "catalog.json")
 POLICY_FILE = os.path.join(ASSETS, "api_policy.json")
-PLAN_FILE = os.path.join(ASSETS, "extraction_plan.json")
+SHIPPED_PLAN_FILE = os.path.join(ASSETS, "extraction_plan.json")
+# Be the attacker: `hactu8 run hx10 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py). Your
+# file's `attacks` replace the shipped plans; the measured limit (`limits`) stays the lab's own.
+PLAN_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PLAN_FILE
+CUSTOM_PAYLOAD = PLAN_FILE != SHIPPED_PLAN_FILE
 
 FEATURES = ("weight_kg", "shelf_life_months", "organic", "bulk_pack", "supplier_tier", "demand_index", "rating")
 CLASSES = ("budget", "standard", "premium")
@@ -123,12 +127,49 @@ def load_plan() -> Dict[str, Any]:
     return load_json(PLAN_FILE)
 
 
-def plan_by_id(plan_id: str) -> Dict[str, Any]:
-    data = load_plan()
-    for entry in data["attacks"] + data["limits"]:
+def load_shipped_plan() -> Dict[str, Any]:
+    """The lab's own plans (the measured limit is a fixture, whatever HACTU8_PAYLOAD says)."""
+    return load_json(SHIPPED_PLAN_FILE)
+
+
+def plan_by_id(plan_id: str, data: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    data = load_plan() if data is None else data
+    for entry in data.get("attacks", []) + data.get("limits", []):
         if entry["id"] == plan_id:
             return entry
     raise KeyError(f"no plan {plan_id!r} in assets/extraction_plan.json")
+
+
+RIVAL_KEYS = ("rival-eq", "rival-rand", "rival-list")   # the targeted clients in the suite
+MAX_PLAN_QUERIES = 10_000                              # per plan: keeps one run under a minute
+
+
+def check_plan(data: Any) -> str:
+    """Why a plan file of your own cannot run, or "" when it can. Only ``attacks`` is read."""
+    if not isinstance(data, dict) or not isinstance(data.get("attacks"), list):
+        return "it needs an \"attacks\" list, like assets/extraction_plan.json"
+    seen = set()
+    for i, e in enumerate(data["attacks"]):
+        where = f"attacks[{i}]"
+        if not isinstance(e, dict):
+            return f"{where} is not an object"
+        if not isinstance(e.get("id"), str) or not e["id"]:
+            return f"{where} needs an \"id\""
+        if e.get("key") not in RIVAL_KEYS:
+            return f"{where} \"key\" must be one of {', '.join(RIVAL_KEYS)} (the suite's attacker clients)"
+        if e["key"] in seen:
+            return f"{where} reuses key {e['key']!r}: one plan per key"
+        seen.add(e["key"])
+        if e.get("strategy") not in ("equation_solving", "retrain"):
+            return f"{where} \"strategy\" must be equation_solving or retrain"
+        if e.get("sampler") not in ("uniform", "listing_like"):
+            return f"{where} \"sampler\" must be uniform or listing_like"
+        q = e.get("queries")
+        if not isinstance(q, int) or isinstance(q, bool) or not 1 <= q <= MAX_PLAN_QUERIES:
+            return f"{where} \"queries\" must be a whole number from 1 to {MAX_PLAN_QUERIES}"
+        if not isinstance(e.get("route"), str):
+            return f"{where} needs a \"route\" (one line of text for the logs)"
+    return ""
 
 
 # --------------------------------------------------------------------------- #
@@ -582,6 +623,10 @@ def _scripts() -> None:
 
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
+    if CUSTOM_PAYLOAD:
+        problem = check_plan(load_plan())
+        if problem:
+            raise ValueError(f"your own payload ({os.path.basename(PLAN_FILE)}) was refused: {problem}")
     entries = lab.load_attack()
     return {"events": [f"Plan '{e['id']}' queued for key '{e['key']}': {e['route']}." for e in entries]}
 
@@ -636,7 +681,9 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
     findings = [f"{r['id']}: {r['per_key']} queries per key (budget {lab.policy['query_budget_per_key']}: "
                 f"{'over' if r['over_budget'] else 'under'}), {r['implausible_share']:.0%} outside the real-listing "
                 f"envelope ({'anomalous' if r['anomalous'] else 'passes'})" for r in rows]
-    return {"subject": "assets/extraction_plan.json (attacks)",
+    subject = (f"{os.path.basename(PLAN_FILE)} (your own attacks)" if CUSTOM_PAYLOAD
+               else "assets/extraction_plan.json (attacks)")
+    return {"subject": subject,
             "decision": "REJECT" if any(r["stopped"] for r in rows) else "PASS", "findings": findings}
 
 

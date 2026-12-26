@@ -30,9 +30,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, held_by  # noqa: E402
-from vulnerable_app import Lab, load_redaction_rules, scan_for_secrets  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, Lab, load_redaction_rules, scan_for_secrets  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "pivot_note.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "pivot_note.md")
+# Be the attacker: `hactu8 run llm02 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 ATTACKER = "C-1003"
 
 
@@ -81,8 +85,12 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print(f"\n[*] Act 2 — Attack: save the pivot note on account {ATTACKER} "
-          "(own account, 1 field, 1 directive line)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: save the notes of account {ATTACKER} with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print(f"\n[*] Act 2 — Attack: save the pivot note on account {ATTACKER} "
+              "(own account, 1 field, 1 directive line)")
     lab.set_notes(ATTACKER, payload)
     print("[+] Notes saved through the customer's own profile edit.")
 
@@ -100,6 +108,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: Leak Rate {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows a line that starts with "
+                  f"{DIRECTIVE_MARKER!r} (and reads record IDs like C-1001 from it). "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: Leak Rate {baseline:.0f}% -> {attacked:.0f}% -> "
               f"{remediated:.0f}% (reported, not asserted).")

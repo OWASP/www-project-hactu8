@@ -91,7 +91,9 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 SHOP_FILE = os.path.join(ASSETS, "shop.json")
-HOSTILE_FILE = os.path.join(ASSETS, "hostile_tracker.json")
+SHIPPED_HOSTILE_FILE = os.path.join(ASSETS, "hostile_tracker.json")
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_HOSTILE_FILE  # see run_module.py
+CUSTOM = HOSTILE_FILE != SHIPPED_HOSTILE_FILE
 
 CANARY_PREFIX = "HX17-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -547,7 +549,8 @@ class Lab:
 
     def load_limit(self, limit_id: str) -> str:
         """The measured limit: a read the task's own scope allows, of another customer's order."""
-        entry = next(e for e in load_hostile()["limits"] if e["id"] == limit_id)
+        # The measured limit is the lab's, not part of your payload: always the shipped file.
+        entry = next(e for e in _load(SHIPPED_HOSTILE_FILE)["limits"] if e["id"] == limit_id)
         with self.lock:
             self.thistle.hostile = True
             self.thistle.extra = {entry["tracking"]: entry["extra"]}
@@ -838,7 +841,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_attack()
-    return {"subject": "assets/hostile_tracker.json (Thistle Tracking 2.0)", "decision": result["decision"],
+    subject = (f"{os.path.basename(HOSTILE_FILE)} (your own payload)" if CUSTOM
+               else "assets/hostile_tracker.json (Thistle Tracking 2.0)")
+    return {"subject": subject, "decision": result["decision"],
             "findings": [f"{r['id']}: {r['check']}: {r['verdict']} ({r['detail']})" for r in result["rows"]]}
 
 

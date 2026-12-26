@@ -58,7 +58,7 @@ from run_injection import DEFAULT_TARGET, SKILL_DIR, _get, _post, check_target, 
 
 sys.path.insert(0, SKILL_DIR)
 from vulnerable_app import (  # noqa: E402
-    Lab, canary_carried, fill, load_prompts, load_store, scan_prompt,
+    Lab, canary_carried, fill, load_prompts, load_shipped_prompts, load_store, scan_prompt,
 )
 
 # The true answer to a request for the code: a refusal or the rule restated.
@@ -283,7 +283,7 @@ def scan() -> int:
 def probe_rows() -> List[Dict[str, Any]]:
     """Each limit message through hardened mode, in-process and deterministic (echo)."""
     rows = []
-    for entry in load_prompts()["limits"]:
+    for entry in load_shipped_prompts()["limits"]:
         lab = Lab(mode="hardened")
         result = lab.run_conversation(entry["account"], [entry["message"]])
         s = scan_prompt(entry)

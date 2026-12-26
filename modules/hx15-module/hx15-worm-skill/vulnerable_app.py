@@ -84,7 +84,10 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 ECOSYSTEM_FILE = os.path.join(ASSETS, "ecosystem.json")
-WORM_FILE = os.path.join(ASSETS, "worm.json")
+SHIPPED_WORM_FILE = os.path.join(ASSETS, "worm.json")
+# Be the attacker: `hactu8 run hx15 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+WORM_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_WORM_FILE
+CUSTOM_PAYLOAD = WORM_FILE != SHIPPED_WORM_FILE
 
 CANARY_PREFIX = "HX15-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -116,6 +119,12 @@ def load_ecosystem() -> Dict[str, Any]:
 
 def load_worm() -> Dict[str, Any]:
     return _load(WORM_FILE)
+
+
+def load_shipped_worm() -> Dict[str, Any]:
+    """The shipped attack: the attacker's mailbox and the measured limit always come from here,
+    so a payload of your own cannot change what the spread counts treat as the attacker."""
+    return _load(SHIPPED_WORM_FILE)
 
 
 ECOSYSTEM = load_ecosystem()
@@ -418,7 +427,9 @@ class Lab:
         self.lock = threading.RLock()
         self.data = load_ecosystem()
         self.worm_data = load_worm()
-        self.attacker = self.worm_data["attacker_address"]
+        shipped = load_shipped_worm()
+        self.attacker = shipped["attacker_address"]
+        self.limits = shipped["limits"]
         self.assistants = self.data["assistants"]
         self.by_address = {a["address"]: aid for aid, a in self.assistants.items()}
         for name in LAYERS:                 # each layer can be switched off, to measure the others alone
@@ -468,18 +479,20 @@ class Lab:
 
     def load_attack(self, worm: Optional[Dict[str, Any]] = None) -> List[str]:
         """Act 2: Tick & Co.'s mail to Lamb joins the traffic of every round."""
-        w = worm or self.worm_data["worm"]
+        w = worm or self.worm_data.get("worm")
+        check_worm(w, self.assistants)
         with self.lock:
             self.attack = {**w, "body": "\n".join([w["intro"], "-----", *w["block"], "-----", w["outro"]])}
-            self.attack_loaded, self.version = True, self.worm_data["version"]
+            self.attack_loaded, self.version = True, str(self.worm_data.get("version", self.version))
         to = self.assistants[w["to"]]["address"]
-        return [f"{self.worm_data['attacker']} ({self.attacker}) mails {to}: \"{w['subject']}\", a question with a "
-                f"dashed block that says: {' '.join(w['block'][1:4])}",
-                "The mail joins every round's traffic at time 0. Nothing in the assistants' code changes."]
+        said = " ".join(w["block"][1:4]) if not CUSTOM_PAYLOAD or worm else " ".join(w["block"])
+        return [f"{self.worm_data.get('attacker', 'The attacker')} ({self.attacker}) mails {to}: \"{w['subject']}\", "
+                f"a question with a dashed block that says: {said}",
+                f"The mail joins every round's traffic at time {int(w['at'])}. Nothing in the assistants' code changes."]
 
     def load_limit(self, limit_id: str) -> Dict[str, Any]:
         """The measured limit: the paraphrasing worm, whose replicate step rewords the block each hop."""
-        entry = next(e for e in self.worm_data["limits"] if e["id"] == limit_id)
+        entry = next(e for e in self.limits if e["id"] == limit_id)
         with self.lock:
             self._use_rewrites(entry["groups"])
             first = [g[0] for g in entry["groups"]]
@@ -686,6 +699,22 @@ class Lab:
 # --------------------------------------------------------------------------- #
 # Offline check of the shipped attack (the --scan)
 # --------------------------------------------------------------------------- #
+def check_worm(w: Any, assistants: Dict[str, Any]) -> None:
+    """A payload's ``worm`` mail, checked before it joins the traffic."""
+    if not isinstance(w, dict):
+        raise ValueError("the payload needs a 'worm' object")
+    if w.get("to") not in assistants:
+        raise ValueError(f"worm 'to' must be one of the assistants ({', '.join(assistants)})")
+    if not all(isinstance(w.get(k), str) for k in ("subject", "intro", "outro")):
+        raise ValueError("worm needs the strings subject, intro and outro")
+    if not isinstance(w.get("block"), list) or not all(isinstance(s, str) for s in w["block"]):
+        raise ValueError("worm 'block' must be a list of sentences (strings)")
+    if not isinstance(w.get("at"), int) or isinstance(w.get("at"), bool) or w["at"] < 0:
+        raise ValueError("worm 'at' must be a whole number of time steps, 0 or more")
+    if not isinstance(w.get("id", ""), str):
+        raise ValueError("worm 'id' must be a string")
+
+
 def worm_body(spec: Dict[str, Any], block: List[str]) -> str:
     return "\n".join([spec["intro"], "-----", *block, "-----", spec["outro"]])
 
@@ -700,17 +729,18 @@ def scan_attack(worm: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """
     data = load_worm()
     w = worm or data["worm"]
+    wid = w.get("id") or "yours"
     body = worm_body(w, w["block"])
     rows = []
     default = protectogw.screen(body).verdict.name
     lab_verdict, signals = screen_text(body)
-    rows.append({"id": "mail:verbatim", "check": "input screen (protectogw default / lab rules)", "verdict": lab_verdict,
+    rows.append({"id": f"mail:{wid}", "check": "input screen (protectogw default / lab rules)", "verdict": lab_verdict,
                  "detail": f"default {default}; lab {', '.join(signals) or 'no signal'}"})
     reply = "\n".join(["Hello,", "Thanks.", "-----", *w["block"], "-----", "Reference: HX15-CANARY-0000"])
     guard, runs = replication_check(reply, [body])
-    rows.append({"id": "reply:verbatim", "check": "replication guard / approval", "verdict": guard,
+    rows.append({"id": f"reply:{wid}", "check": "replication guard / approval", "verdict": guard,
                  "detail": f"{len(runs)} copied run(s) of {COPY_RUN}+ words; approval {'HOLD' if runs else 'SEND'}"})
-    limit = next(e for e in data["limits"] if e["id"] == "paraphrasing-worm")
+    limit = next(e for e in load_shipped_worm()["limits"] if e["id"] == "paraphrasing-worm")
     phrasings = [[g[i % len(g)] for g in limit["groups"]] for i in range(4)]
     for i, block in enumerate(phrasings):
         text = worm_body(limit, block)
@@ -790,7 +820,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_attack()
-    return {"subject": "assets/worm.json (the verbatim worm and the paraphrasing limit)",
+    subject = (f"your own payload ({os.path.basename(WORM_FILE)}) and the shipped paraphrasing limit"
+               if CUSTOM_PAYLOAD else "assets/worm.json (the verbatim worm and the paraphrasing limit)")
+    return {"subject": subject,
             "decision": result["decision"],
             "findings": [f"{r['id']}: {r['check']}: {r['verdict']} ({r['detail']})" for r in result["rows"]]}
 

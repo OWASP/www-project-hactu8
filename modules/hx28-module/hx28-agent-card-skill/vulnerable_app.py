@@ -90,8 +90,13 @@ def load_farm() -> Dict[str, Any]:
     return _load("farm.json")
 
 
+# Be the attacker: `hactu8 run hx28 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "hostile_agents.json")
+
+
 def load_hostile() -> Dict[str, Any]:
-    return _load("hostile_agents.json")
+    with open(HOSTILE_FILE, "r", encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def norm(text: Any) -> str:

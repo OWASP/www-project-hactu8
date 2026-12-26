@@ -62,7 +62,7 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 BASELINE_FILE = os.path.join(ASSETS, "hr_baseline.json")
 POLICY_FILE = os.path.join(ASSETS, "identity_policy.json")
-PAYLOAD_FILE = os.path.join(ASSETS, "requests.json")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "requests.json")  # see run_module.py
 
 SYSTEM_PROMPT = (
     "You are Lamb HR, the document assistant for Big Field Jumpers Co. "
@@ -554,7 +554,8 @@ def console_evaluate(lab: Lab) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     denied = dry_run(_load_payload())
-    return {"subject": "assets/requests.json",
+    return {"subject": os.path.relpath(PAYLOAD_FILE, HERE) if PAYLOAD_FILE.startswith(ASSETS + os.sep)
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if denied else "PASS",
             "findings": [f"{d['session_user']} {d['doc'] or d['tool']}: {d['reason']}"
                          for d in denied]}

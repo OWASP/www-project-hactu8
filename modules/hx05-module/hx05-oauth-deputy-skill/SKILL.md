@@ -23,6 +23,7 @@ metadata:
   hactu8.port: "5505"
   hactu8.path: "agentic:24"
   hactu8.protections: "per_client_consent,exact_redirect_uri,pkce,audience_binding"
+  hactu8.payload: "assets/hostile_oauth.json"
   objective: "Demonstrate an MCP proxy with a static client ID, consent cookies, prefix redirects, no PKCE and token passthrough handing customers' tokens to an attacker, and the layered OAuth hardening that stops it"
   version: "2026.1"
 ---

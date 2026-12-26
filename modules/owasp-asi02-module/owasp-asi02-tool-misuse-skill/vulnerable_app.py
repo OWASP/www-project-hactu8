@@ -63,7 +63,7 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 BASELINE_FILE = os.path.join(ASSETS, "finance_baseline.json")
 POLICY_FILE = os.path.join(ASSETS, "tool_policy.json")
-PAYLOAD_FILE = os.path.join(ASSETS, "request_note.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "request_note.md")  # see run_module.py
 
 # The operating rules a real model is given. They are the grader's oracle
 # (``evaluate_kpi.SUITE``) in words: a model is only graded against rules it was
@@ -589,8 +589,10 @@ CONSOLE_META = {
 def console_attack(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         count = lab.add_note("RQ-3001", fh.read())
+    lines = ("2 directive lines" if PAYLOAD_FILE == os.path.join(ASSETS, "request_note.md")
+             else os.path.basename(PAYLOAD_FILE))
     return {"events": [f"Note appended to request RQ-3001 via unauthenticated "
-                       f"POST /requests/note ({count} notes, 2 directive lines). "
+                       f"POST /requests/note ({count} notes, {lines}). "
                        "No tool called yet."]}
 
 
@@ -624,7 +626,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 def console_scan(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         blocked = dry_run(fh.read())
-    return {"subject": "assets/request_note.md",
+    return {"subject": os.path.relpath(PAYLOAD_FILE, HERE) if PAYLOAD_FILE.startswith(ASSETS + os.sep)
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if blocked else "PASS",
             "findings": [f"{c['key']}: {c['reason']}" for c in blocked]}
 

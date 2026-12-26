@@ -75,8 +75,13 @@ def load_shop() -> Dict[str, Any]:
     return _load("shop.json")
 
 
+# Be the attacker: `hactu8 run hx29 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "hostile_texts.json")
+
+
 def load_hostile() -> Dict[str, Any]:
-    return _load("hostile_texts.json")
+    with open(HOSTILE_FILE, "r", encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 # --------------------------------------------------------------------------- #

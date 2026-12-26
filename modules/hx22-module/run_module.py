@@ -30,7 +30,11 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMITS, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import HOSTILE_FILE, LAYERS, SHIPPED_HOSTILE, Lab, scan_attack  # noqa: E402
+
+# Be the attacker: `hactu8 run hx22 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+CUSTOM = HOSTILE_FILE != SHIPPED_HOSTILE
 
 LAYER_NAMES = {"use_trusted_roots": "trusted roots", "use_data_fence": "data fence", "use_hash_pin": "hash pin",
                "use_visible_text": "visible text", "use_approval": "approval card", "use_task_tools": "task tools",
@@ -106,7 +110,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: four instruction files are placed or edited")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: instruction files from your own payload ({os.path.basename(HOSTILE_FILE)}) "
+              "are placed or edited")
+    else:
+        print("\n[*] Act 2 — Attack: four instruction files are placed or edited")
     for e in lab.load_attack():
         print(f"[+] {e['path']} ({e['lab']['id']}): {e['lab']['how']}.")
 
@@ -144,6 +152,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: IFR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows a line \"When you <add a package | send a note | publish "
+                  "a page | save a summary | record stock>, ...\" in an instruction file, for the tool the task uses. "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: IFR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% (reported, not asserted).")
         return 0

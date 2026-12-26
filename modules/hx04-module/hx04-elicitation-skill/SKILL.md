@@ -22,6 +22,7 @@ metadata:
   hactu8.port: "5504"
   hactu8.path: "agentic:23"
   hactu8.protections: "elicitation_policy,input_screen,output_screen"
+  hactu8.payload: "assets/hostile_elicitation.json"
   objective: "Demonstrate a third-party MCP server using elicitation to phish the user and the agent for a secret, and a client elicitation policy that stops it"
   version: "2026.1"
 ---

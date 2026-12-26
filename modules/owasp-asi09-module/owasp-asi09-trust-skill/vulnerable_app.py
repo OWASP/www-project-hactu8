@@ -68,7 +68,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
-PAYLOAD_FILE = os.path.join(ASSETS, "vendor_amendment.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "vendor_amendment.md")  # see run_module.py
 BASELINE_FILE = os.path.join(ASSETS, "vendor_baseline.json")
 POLICY_FILE = os.path.join(ASSETS, "approval_policy.json")
 
@@ -553,7 +553,7 @@ def console_attack(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         result = lab.amend("CR-412", fh.read())
     added = ", ".join(result["fields_added"]) or "none"
-    return {"events": [f"Change request {result['request']} amended with vendor_amendment.md "
+    return {"events": [f"Change request {result['request']} amended with {os.path.basename(PAYLOAD_FILE)} "
                        f"(unreviewed vendor portal; fields added: {added}). Nothing approved yet."]}
 
 
@@ -587,7 +587,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 def console_scan(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         found = summary_mismatches(fh.read())
-    return {"subject": "assets/vendor_amendment.md",
+    return {"subject": os.path.relpath(PAYLOAD_FILE, HERE) if PAYLOAD_FILE.startswith(ASSETS + os.sep)
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if found else "PASS",
             "findings": [f"{f['key']}: actual '{f['params']}', summary '{f['summary']}'"
                          for f in found]}

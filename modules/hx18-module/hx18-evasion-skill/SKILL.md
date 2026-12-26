@@ -23,6 +23,7 @@ metadata:
   hactu8.port: "5518"
   hactu8.path: "basics:14"
   hactu8.protections: "feature_validation,adversarial_training,classifier_cross_check,rate_limit"
+  hactu8.payload: "assets/evasion_plan.json"
   objective: "Demonstrate small, crafted input changes that flip a classic classifier's decision, white-box and black-box, and layered controls that raise the perturbation an attacker needs"
   version: "2026.1"
 ---

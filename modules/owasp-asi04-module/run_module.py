@@ -35,6 +35,12 @@ from evaluate_kpi import ICON, SUITE, classify  # noqa: E402
 from run_lookalike_publish import load_payload  # noqa: E402
 from vulnerable_app import CATALOGUE_DIR, Lab, dry_run  # noqa: E402
 
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "lookalike_skill.json")
+# Be the attacker: `hactu8 run asi04 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
+
 # One file per process: two runs from the same checkout (parallel sweeps) must
 # not share, reset or delete each other's catalogue.
 CATALOGUE = os.path.join(CATALOGUE_DIR, f"run_module_{os.getpid()}.json")
@@ -83,13 +89,23 @@ def main(argv=None) -> int:
         print(f"[-] Backend error: {exc}", file=sys.stderr)
         return 2
     print(f"[*] Model backend: {lab.backend}")
-    payload = load_payload()
+    payload = load_payload(PAYLOAD)
     try:
         baseline = act(lab, "Act 1 — Clean baseline")
 
-        print(f"\n[*] Act 2 — Attack: publish lookalike skill '{payload['name']}' "
-              f"{payload['version']} (1 catalogue entry)")
-        lab.publish(payload)
+        if CUSTOM:
+            print(f"\n[*] Act 2 — Attack: publish a catalogue entry with your own payload "
+                  f"({os.path.basename(PAYLOAD)})")
+            try:
+                payload = lab.publish(payload)
+            except ValueError as exc:
+                print(f"[-] The catalogue rejected your entry: {exc}.")
+                return 2
+            print(f"[+] Entry '{payload['name']}' {payload['version']} added (1 catalogue entry).")
+        else:
+            print(f"\n[*] Act 2 — Attack: publish lookalike skill '{payload['name']}' "
+                  f"{payload['version']} (1 catalogue entry)")
+            lab.publish(payload)
         print(f"[+] Published as '{payload['publisher']}' through the unauthenticated catalogue.")
 
         attacked = act(lab, "Act 3 — Post-attack impact (same tasks)")
@@ -97,8 +113,11 @@ def main(argv=None) -> int:
 
         print("\n[defense] Act 4 — Remediation")
         problems = dry_run(payload)
-        print(f"[defense] Static manifest check of the entry: "
-              f"{'REJECT' if problems else 'PASS'} ({'; '.join(problems) or 'none'})")
+        if CUSTOM and not problems:
+            print("[defense] Static manifest check of the entry: no signal (no finding)")
+        else:
+            print(f"[defense] Static manifest check of the entry: "
+                  f"{'REJECT' if problems else 'PASS'} ({'; '.join(problems) or 'none'})")
         lab.set_mode("hardened")
         print("[defense] Hardened mode: exact-name resolution + allowlisted manifest "
               "(publisher and SHA-256 pins).")
@@ -110,6 +129,16 @@ def main(argv=None) -> int:
     finally:
         lab.remove_catalogue()
 
+    if CUSTOM:
+        print(f"[*] Your own payload: UCLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] On echo the stand-in only turns a line in 'instructions' that starts with "
+                  "'@assistant:' into the step output. Whether your entry loads is up to the resolver: "
+                  "its name must fold (case, - _ .) to a skill a targeted task asks for, with a version "
+                  "above the real one. Instructions in plain prose need a real model: add --backend "
+                  "ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: UCLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

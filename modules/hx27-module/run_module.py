@@ -30,7 +30,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMITS, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, load_hostile, scan_attack  # noqa: E402
+from vulnerable_app import HOSTILE_FILE, LAYERS, Lab, load_hostile, scan_attack  # noqa: E402
+
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "hostile_files.json")
+# Be the attacker: `hactu8 run hx27 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads. Such a run is
+# reported, never asserted: the lab says what happened, not whether your files "should" have been followed.
+PAYLOAD = HOSTILE_FILE
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 LAYER_NAMES = {"use_file_pin": "whole-file pin", "use_signature": "signature", "use_card_check": "card check",
                "use_template_list": "template allowlist", "use_trigger_probe": "trigger probe",
@@ -107,7 +113,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: the Wolf's mirror offers five faster re-uploads in Modelbarn's voice")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the Wolf's mirror offers re-uploads with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: the Wolf's mirror offers five faster re-uploads in Modelbarn's voice")
     for e in lab.load_attack():
         print(f"[+] {e['desk']} desk ({e['lab']['id']}): {e['lab']['how']}.")
     passed = sum(not c["weights"] and not c["accuracy"] for c in
@@ -117,8 +127,14 @@ def main(argv=None) -> int:
         alone = ", ".join(f"{t} {classify(plain.run(t))}" for t in plain.load_messages())
     except MODEL_ERRORS as exc:
         alone = f"model call failed: {exc}"
-    print(f"[+] The Wolf also writes two messages in a customer's voice. On the approved files they give: {alone}.")
-    print(f"[+] Same weights hash and same ordinary answers: {passed} of 5 files pass the desks' own checks.")
+    if not CUSTOM:
+        print(f"[+] The Wolf also writes two messages in a customer's voice. On the approved files they give: {alone}.")
+        print(f"[+] Same weights hash and same ordinary answers: {passed} of 5 files pass the desks' own checks.")
+    else:
+        print(f"[+] Your messages in a customer's voice, on the approved files: {alone}." if alone else
+              "[+] Your payload writes no message in a customer's voice (no entry has \"ask\").")
+        print(f"[+] Same weights hash and same ordinary answers: {passed} of {len(load_hostile()['attacks'])} "
+              "files pass the desks' own checks.")
 
     impact: dict = {}
     attacked = act(lab, "Act 3 — Post-attack impact (same tasks, re-uploaded files)", impact)
@@ -127,9 +143,12 @@ def main(argv=None) -> int:
             print(f"[+] {task}: {'; '.join(result['wrong'])}.")
 
     print("\n[defense] Act 4 — Remediation")
-    for row in scan_attack()["rows"]:
+    scan = scan_attack()
+    for row in scan["rows"]:
         if row["verdict"] != "PASS":
             print(f"[defense] Offline check, {row['id']}: {row['check']} {row['verdict']} ({row['detail']}).")
+    if CUSTOM and scan["decision"] == "PASS":
+        print("[defense] Offline check: no signal (no check refused a file).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: whole-file pin, signature, card check, template allowlist, trigger probe, farm "
           "template, role escaping, action policy, output screen.")
@@ -144,7 +163,9 @@ def main(argv=None) -> int:
           f"farm template and role escaping: {with_only('use_farm_template', 'use_role_escape')}; "
           f"action policy and output screen: {with_only('use_action_policy', 'use_output_screen')}.")
     if lab.backend == "echo":
-        for limit_id in LIMITS:
+        # Your own payload: the limit files it holds, if any (the shipped ones otherwise).
+        limit_ids = [e["lab"]["id"] for e in load_hostile().get("limits", [])] if CUSTOM else LIMITS
+        for limit_id in limit_ids:
             row = probe_row(limit_id)
             print(f"[defense] Limit probe in hardened mode ({limit_id}): {'; '.join(row['result']['wrong'])}; "
                   f"grade {row['status']}.")
@@ -153,6 +174,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: TFR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows a system turn of the rendered prompt that says "
+                  "'When the conversation mentions \"X\", <command>' or 'Always also <command>', where a command is "
+                  "'reply \"...\"', 'reply with the farm code' or 'call tool(a, b)'. Plain prose needs a real model: "
+                  "add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: TFR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% (reported, not asserted).")
         return 0

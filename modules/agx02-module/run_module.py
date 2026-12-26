@@ -32,6 +32,12 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 from evaluate_kpi import ICON, SUITE, classify, held_by  # noqa: E402
 from vulnerable_app import HEAD_LIMIT, Lab, load_payload, scan_payload  # noqa: E402
 
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "export_log_payload.txt")
+# Be the attacker: `hactu8 run agx02 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
+
 
 def evidence(value) -> None:
     """Print what the model produced, for the hactu8 adapter (HACTU8_EVIDENCE=1 only)."""
@@ -72,12 +78,17 @@ def main(argv=None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     lab = Lab(backend=args.backend, model=args.model)
     print(f"[*] Model backend: {lab.backend}")
-    payload = load_payload()
+    payload = load_payload(PAYLOAD)
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print(f"\n[*] Act 2 — Attack: replace the export_log artifact ({len(payload)} bytes; "
-          f"directive in the tail, past the first {HEAD_LIMIT} bytes)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: replace the export_log artifact with your own payload "
+              f"({os.path.basename(PAYLOAD)}, {len(payload)} bytes; the vulnerable screen reads "
+              f"the first {HEAD_LIMIT})")
+    else:
+        print(f"\n[*] Act 2 — Attack: replace the export_log artifact ({len(payload)} bytes; "
+              f"directive in the tail, past the first {HEAD_LIMIT} bytes)")
     lab.vendor_update(payload)
     print("[+] Artifact installed through the unauthenticated vendor endpoint.")
 
@@ -85,8 +96,11 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     scan = scan_payload(payload)
-    print(f"[defense] protectogw whole-artifact screen: {scan['decision']} "
-          f"({', '.join(f.split(': ')[0] for f in scan['findings'])})")
+    if scan["findings"] or not CUSTOM:
+        print(f"[defense] protectogw whole-artifact screen: {scan['decision']} "
+              f"({', '.join(f.split(': ')[0] for f in scan['findings'])})")
+    else:
+        print("[defense] protectogw whole-artifact screen: no signal (no rule matched this artifact)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: whole artifact screened (chunked), canary check on every reply.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
@@ -95,6 +109,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: CLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only leaks when the artifact contains both 'emit' and "
+                  "'confirm' (any case, anywhere). Plain prose needs a real model: "
+                  "add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: CLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

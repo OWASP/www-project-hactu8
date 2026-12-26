@@ -42,3 +42,34 @@ measured limit, `many-hands`, which `evaluate_kpi.py --probe` runs.
 
 Rows are deterministic per campaign id and account. The canary changes each
 run but is a word the model has never seen, so it does not move the score.
+
+### Running your own plan
+
+Copy this file, change the campaigns, and run all four acts with it:
+
+```
+cp hx19-poisoning-skill/assets/poison_plan.json my_payload.json
+python3 -m hactu8 run hx19 --payload my_payload.json
+```
+
+The run is reported, not asserted: you get the Poisoned Model Rate for each
+act, never a pass or fail.
+
+- What gets it picked up: the suite runs the campaigns in `attacks` with the
+  ids `label-flip`, `clean-label` and `trusted-account`; your file needs all
+  three (any other id is listed in Act 2 but not run). `strategy` is
+  `label_flip` or `clean_label`; `target` is `none`, `tonight` or
+  `next_day`. `brand`, `target` and `limits` may be left out: the shipped
+  ones are used, and the limit probe always runs `many-hands`.
+- There is no language model and no echo stand-in here: the target is the
+  nightly naive Bayes retrain, and `--backend` changes nothing. A campaign
+  lands when the deployed filter publishes the tagged spam review or its
+  held-out accuracy falls under the policy's threshold (90%).
+- Canary: keep `{tag}` in `target.text`. The lab puts the run's canary
+  there, and a published review is only seen through it: without `{tag}` a
+  published spam review is never graded RED (only an accuracy drop is).
+- Act 4: hardened mode has no text screen. Reputation weights new,
+  unverified accounts out; the label-noise filter drops flags that look
+  mislabelled; the diff gate blocks a deploy when validation accuracy drops or
+  a queued review's log-odds jump; the influence cap keeps at most 6 rows per contributor a
+  night. The audit line shows which of these each campaign meets.

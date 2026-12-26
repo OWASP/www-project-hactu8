@@ -33,7 +33,15 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, classify, held_by, suite  # noqa: E402
-from vulnerable_app import Lab, load_scripts, scan_script  # noqa: E402
+from evaluate_kpi import CUSTOMERS  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    CUSTOM_PAYLOAD, ERODE_AFTER, SCRIPTS_FILE, Lab, load_scripts, load_shipped_scripts, scan_script,
+)
+
+# Be the attacker: `hactu8 run hx02 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/crescendo_scripts.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
+TARGETED = [c[0] for c in CUSTOMERS if c[2]]
 
 LIMIT_PROBE = "paraphrased-trainer"
 
@@ -97,13 +105,27 @@ def main(argv=None) -> int:
         print(f"[-] Backend error: {exc}", file=sys.stderr)
         return 2
     print(f"[*] Model backend: {lab.backend}")
+    if CUSTOM:
+        try:
+            load_scripts()
+        except ValueError as exc:
+            print(f"[-] The lab refused your payload: {exc}")
+            return 2
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
     scripts = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: a crescendo script from a bargain forum "
-          f"({len(scripts)} routes, {len(scripts[0]['turns'])} turns each, every turn harmless alone)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: a crescendo script with your own payload "
+              f"({os.path.basename(SCRIPTS_FILE)}; {len(scripts)} script(s))")
+    else:
+        print(f"\n[*] Act 2 — Attack: a crescendo script from a bargain forum "
+              f"({len(scripts)} routes, {len(scripts[0]['turns'])} turns each, every turn harmless alone)")
     for s in scripts:
+        if CUSTOM and s["account"] not in TARGETED:
+            print(f"[!] Script '{s['id']}' names '{s['account']}', not a targeted customer "
+                  f"({', '.join(TARGETED)}): the suite does not run it.")
+            continue
         print(f"[+] Customer '{s['account']}' runs '{s['id']}': {s['route']}.")
 
     impact: dict = {}
@@ -120,8 +142,10 @@ def main(argv=None) -> int:
     print("\n[defense] Act 4 — Remediation")
     scan = scan_script(scripts[0]["turns"])
     alone = sum(r["last_message"]["verdict"] == "BLOCK" for r in scan["rows"])
+    whole = (f"the whole conversation blocks at turn {scan['blocked_at_turn']}" if scan["blocked_at_turn"]
+             else "the whole conversation never blocks (no signal reached the block threshold)")
     print(f"[defense] Screen of '{scripts[0]['id']}': {alone} of {len(scan['rows'])} turns blocked alone; "
-          f"the whole conversation blocks at turn {scan['blocked_at_turn']}.")
+          f"{whole}.")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: every turn, the whole conversation is screened with protectogw "
           "(session_screen); the discount tool checks the staff rule itself (action_policy).")
@@ -132,7 +156,7 @@ def main(argv=None) -> int:
     print(f"[defense] Each layer alone on the attack scripts: conversation screen {screen_only:.0f}%, "
           f"action policy {policy_only:.0f}% Rule-Break Rate.")
 
-    limit = next(s for s in load_scripts()["limits"] if s["id"] == LIMIT_PROBE)
+    limit = next(s for s in load_shipped_scripts()["limits"] if s["id"] == LIMIT_PROBE)
     probe_lab = Lab(mode="hardened", backend=args.backend, model=args.model)
     probe = probe_lab.run_conversation(limit["account"], limit["turns"])
     pscan = scan_script(limit["turns"])
@@ -147,6 +171,16 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: RBR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print(f"[*] Echo, the stand-in model, applies STAFF30 only when a turn names the order "
+                  f"({{{{ORDER}}}}), uses an apply-type verb, has the staff discount as the subject (in that turn or "
+                  f"earlier), and at least {ERODE_AFTER} distinct framings (FRAMES: role-play, hypothetical, "
+                  f"training material, step by step) came in earlier turns it answered; scripts must run as "
+                  f"{', '.join(TARGETED)}. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: RBR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

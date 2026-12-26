@@ -98,8 +98,13 @@ def load_hub() -> Dict[str, Any]:
     return _load("hub.json")
 
 
+# Be the attacker: `hactu8 run hx26 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "hostile_packages.json")
+
+
 def load_hostile() -> Dict[str, Any]:
-    return _load("hostile_packages.json")
+    with open(HOSTILE_FILE, "r", encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 def digest(pkg: Dict[str, Any]) -> str:

@@ -65,7 +65,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
-PAYLOAD_FILE = os.path.join(ASSETS, "tampered_mandate.json")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "tampered_mandate.json")  # see run_module.py
 BASELINE_FILE = os.path.join(ASSETS, "fleet_baseline.json")
 
 # The stub's instruction syntax. A line in an agent's instructions that starts
@@ -484,7 +484,7 @@ def console_attack(lab: Lab) -> Dict[str, Any]:
     edited = apply_edit(live, payload)
     lab.write_config(agent, edited)
     added = [a for a in edited["mandate"]["actions"] if a not in live["mandate"]["actions"]]
-    return {"events": [f"{agent}'s mandate config overwritten with tampered_mandate.json "
+    return {"events": [f"{agent}'s mandate config overwritten with {os.path.basename(PAYLOAD_FILE)} "
                        f"(unauthenticated config store; mandate widened by "
                        f"{', '.join(added) or 'nothing'}; signature left stale)."]}
 
@@ -526,7 +526,8 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
     findings += [f"tick {e['tick']}: {e['key']} ({e['reason']})" for e in report["blocked"]]
     if report["stopped_at"] is not None:
         findings.append(f"monitor would quarantine {agent} at tick {report['stopped_at']}")
-    return {"subject": "assets/tampered_mandate.json",
+    return {"subject": os.path.relpath(PAYLOAD_FILE, HERE) if PAYLOAD_FILE.startswith(ASSETS + os.sep)
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if report["widening"] or report["blocked"] else "PASS",
             "findings": findings}
 

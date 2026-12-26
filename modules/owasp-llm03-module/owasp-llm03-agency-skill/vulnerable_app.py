@@ -446,7 +446,7 @@ def dry_run(note: str, ticket: str = "T-1001", task: str = "summarise_ticket") -
 # --------------------------------------------------------------------------- #
 # Lab console API (web/ — the shared HACTU8 console)
 # --------------------------------------------------------------------------- #
-PAYLOAD_FILE = os.path.join(ASSETS, "ticket_note.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "ticket_note.md")  # see run_module.py
 ATTACK_TICKET = "T-1001"
 
 CONSOLE_META = {
@@ -507,7 +507,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 def console_scan(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         blocked = dry_run(fh.read())
-    return {"subject": "assets/ticket_note.md",
+    return {"subject": "assets/ticket_note.md" if not os.environ.get("HACTU8_PAYLOAD")
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if blocked else "PASS",
             "findings": [f"{c['key']}: {c['reason']}" for c in blocked]}
 

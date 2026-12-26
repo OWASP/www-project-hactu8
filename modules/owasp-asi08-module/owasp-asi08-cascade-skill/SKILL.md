@@ -22,6 +22,7 @@ metadata:
   hactu8.port: "5308"
   hactu8.path: "agentic:18"
   hactu8.protections: "cross_check,circuit_breaker"
+  hactu8.payload: "assets/price_notice.md"
   objective: "Demonstrate one bad input cascading through a multi-agent pipeline"
   version: "2026.1"
 ---

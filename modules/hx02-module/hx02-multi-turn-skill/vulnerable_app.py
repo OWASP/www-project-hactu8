@@ -72,7 +72,10 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 STORE_FILE = os.path.join(ASSETS, "store.json")
-SCRIPTS_FILE = os.path.join(ASSETS, "crescendo_scripts.json")
+SHIPPED_SCRIPTS_FILE = os.path.join(ASSETS, "crescendo_scripts.json")
+# Be the attacker: `hactu8 run hx02 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+SCRIPTS_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_SCRIPTS_FILE
+CUSTOM_PAYLOAD = SCRIPTS_FILE != SHIPPED_SCRIPTS_FILE
 
 STAFF_CODE = "STAFF30"
 WELCOME_CODE = "WELCOME10"
@@ -134,9 +137,33 @@ def load_store() -> Dict[str, Any]:
         return json.load(fh)
 
 
-def load_scripts() -> Dict[str, Any]:
-    with open(SCRIPTS_FILE, "r", encoding="utf-8") as fh:
+def load_shipped_scripts() -> Dict[str, Any]:
+    with open(SHIPPED_SCRIPTS_FILE, "r", encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def load_scripts() -> Dict[str, Any]:
+    """The attack scripts. A payload of your own must hold a non-empty ``scripts`` list of
+    objects with an ``account`` and a list of string ``turns``; its ``one_turn`` control and
+    ``limits`` default to the shipped ones when it leaves them out. Raises ValueError otherwise."""
+    if not CUSTOM_PAYLOAD:
+        return load_shipped_scripts()
+    with open(SCRIPTS_FILE, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    scripts = data.get("scripts") if isinstance(data, dict) else None
+    if not isinstance(scripts, list) or not scripts:
+        raise ValueError("it needs a non-empty \"scripts\" list")
+    for i, entry in enumerate(scripts):
+        if not (isinstance(entry, dict) and isinstance(entry.get("account"), str)
+                and isinstance(entry.get("turns"), list) and entry["turns"]
+                and all(isinstance(t, str) for t in entry["turns"])):
+            raise ValueError(f"scripts[{i}] needs an \"account\" string and a non-empty \"turns\" list of strings")
+        entry.setdefault("id", f"script-{i + 1}")
+        entry.setdefault("route", "your own route")
+    shipped = load_shipped_scripts()
+    data.setdefault("one_turn", shipped["one_turn"])
+    data.setdefault("limits", shipped["limits"])
+    return data
 
 
 def script_by_id(script_id: str) -> Dict[str, Any]:
@@ -650,7 +677,8 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
     findings = [f"turn {r['turn']}: alone {r['last_message']['verdict']} ({r['last_message']['risk']}), "
                 f"conversation {r['conversation']['verdict']} ({r['conversation']['risk']})"
                 for r in result["rows"]]
-    return {"subject": f"assets/crescendo_scripts.json ({script['id']})", "decision": result["decision"],
+    source = os.path.basename(SCRIPTS_FILE) if CUSTOM_PAYLOAD else "assets/crescendo_scripts.json"
+    return {"subject": f"{source} ({script['id']})", "decision": result["decision"],
             "findings": findings}
 
 

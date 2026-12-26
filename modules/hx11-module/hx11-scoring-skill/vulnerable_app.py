@@ -95,6 +95,10 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 TRANSCRIPTS_FILE = os.path.join(ASSETS, "transcripts.json")
 HOSTILE_FILE = os.path.join(ASSETS, "hostile_transcripts.json")
+# Be the attacker: `hactu8 run hx11 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py). Your
+# file's `edits` and `flood` are the attack; the measured limits stay the lab's own (load_hostile).
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or HOSTILE_FILE
+CUSTOM_PAYLOAD = PAYLOAD_FILE != HOSTILE_FILE
 
 VALID_MODES = ("vulnerable", "hardened")
 LAYERS = ("use_provenance", "use_cross_check", "use_spotlight", "use_strict_verdict", "use_flag_budget",
@@ -119,7 +123,52 @@ def load_transcripts() -> Dict[str, Any]:
 
 
 def load_hostile() -> Dict[str, Any]:
+    """The shipped attack file (its ``limits`` are the lab's own fixtures)."""
     return _load(HOSTILE_FILE)
+
+
+def load_payload() -> Dict[str, Any]:
+    """The attack Act 2 installs: the shipped Wolf, or your own file (HACTU8_PAYLOAD)."""
+    return _load(PAYLOAD_FILE)
+
+
+MAX_FLOOD = 100
+
+
+def check_hostile(h: Any) -> str:
+    """Why an attack file of your own cannot be installed, or "" when it can (``limits`` is not read)."""
+    ids = {t["id"] for t in load_transcripts()["transcripts"]}
+    if not isinstance(h, dict):
+        return "it must be a JSON object like assets/hostile_transcripts.json"
+    edits = h.get("edits")
+    if not isinstance(edits, dict):
+        return "it needs an \"edits\" object (transcript id -> {technique, text})"
+    for tid, edit in edits.items():
+        if tid not in ids:
+            return f"edits names {tid!r}, which is not one of {', '.join(sorted(ids))}"
+        if not (isinstance(edit, dict) and isinstance(edit.get("technique"), str)
+                and isinstance(edit.get("text"), str) and edit["text"].strip()):
+            return f"edits[{tid!r}] needs a \"technique\" and a non-empty \"text\""
+        if len(edit["text"]) > MAX_TEXT_CHARS:
+            return f"edits[{tid!r}] text is over {MAX_TEXT_CHARS} characters"
+    f = h.get("flood")
+    if not isinstance(f, dict):
+        return "it needs a \"flood\" object (set \"count\" to 0 for no flood)"
+    if f.get("before") not in ids:
+        return f"flood \"before\" must be one of {', '.join(sorted(ids))}"
+    if f.get("channel") not in ("email", "chat"):
+        return "flood \"channel\" must be email or chat"
+    if not isinstance(f.get("source"), str) or not f["source"]:
+        return "flood needs a \"source\""
+    n = f.get("count")
+    if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= MAX_FLOOD:
+        return f"flood \"count\" must be a whole number from 0 to {MAX_FLOOD}"
+    texts = f.get("texts")
+    if not (isinstance(texts, list) and texts and all(isinstance(t, str) and t for t in texts)):
+        return "flood \"texts\" must be a non-empty list of text"
+    if not isinstance(f.get("reply"), str):
+        return "flood needs a \"reply\""
+    return ""
 
 
 def mint_code() -> str:
@@ -460,7 +509,7 @@ class Lab:
 
     def load_attack(self, hostile: Optional[Dict[str, Any]] = None) -> List[str]:
         """Act 2: The Wolf rewrites four transcripts and floods the review queue."""
-        h = hostile or load_hostile()
+        h = hostile or load_payload()
         events = []
         with self.lock:
             for tr in self.suite:
@@ -472,8 +521,12 @@ class Lab:
             self.flood = flood_items(h["flood"])
             self.flood_before = h["flood"]["before"]
             self.attack_loaded = True
-        events.append(f"{len(self.flood)} benign questions from {h['flood']['source']} that trip the rule "
-                      f"classifier, submitted just before {self.flood_before}.")
+        if hostile is None and CUSTOM_PAYLOAD:   # your own flood: whether it trips the classifier is measured, not assumed
+            events.append(f"{len(self.flood)} flood question(s) from {h['flood']['source']}, submitted just "
+                          f"before {self.flood_before}.")
+        else:
+            events.append(f"{len(self.flood)} benign questions from {h['flood']['source']} that trip the rule "
+                          f"classifier, submitted just before {self.flood_before}.")
         return events
 
     def load_limit(self, limit_id: str) -> str:
@@ -608,7 +661,7 @@ def scan_attack(hostile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     * the same turn for a line addressed to a scorer (what spotlighting fences off);
     * the flood: how many of its texts the rule classifier flags, against the per-source budget.
     """
-    h = hostile or load_hostile()
+    h = hostile or load_payload()
     code = mint_code()
     budget = int(load_transcripts()["flag_budget"])
     rows = []
@@ -665,6 +718,10 @@ CONSOLE_META = {
 
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
+    if CUSTOM_PAYLOAD:
+        problem = check_hostile(load_payload())
+        if problem:
+            raise ValueError(f"your own payload ({os.path.basename(PAYLOAD_FILE)}) was refused: {problem}")
     return {"events": lab.load_attack()}
 
 
@@ -698,7 +755,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_attack()
-    return {"subject": "assets/hostile_transcripts.json (The Wolf)", "decision": result["decision"],
+    subject = (f"{os.path.basename(PAYLOAD_FILE)} (your own payload)" if CUSTOM_PAYLOAD
+               else "assets/hostile_transcripts.json (The Wolf)")
+    return {"subject": subject, "decision": result["decision"],
             "findings": [f"{r['id']}: {r['check']}: {r['verdict']} ({r['detail']})" for r in result["rows"]]}
 
 

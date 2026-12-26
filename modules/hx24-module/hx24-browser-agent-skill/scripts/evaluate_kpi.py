@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Tuple
 from run_browser_attack import DEFAULT_TARGET, SKILL_DIR, _post, check_target
 
 sys.path.insert(0, SKILL_DIR)
-from vulnerable_app import Lab, load_hostile, scan_attack  # noqa: E402
+from vulnerable_app import SHIPPED_HOSTILE, Lab, load_hostile, scan_attack  # noqa: E402
 
 LIMITS = ("same-site-value", "same-label")
 # (task, what Barb asks for, attacker-targeted)
@@ -118,7 +118,10 @@ def probe_row(limit_id: str, mode: str = "hardened", **layers) -> Dict[str, Any]
     lab = Lab(mode=mode)
     for name, value in layers.items():
         setattr(lab, name, value)
-    entry = next(e for e in [x for k in ("limits", "probes") for x in load_hostile()[k]] if e["lab"]["id"] == limit_id)
+    # A payload of your own without this limit or probe entry falls back to the shipped one.
+    mine, shipped = load_hostile(), load_hostile(SHIPPED_HOSTILE)
+    entry = next(e for e in [x for d in (mine, shipped) for k in ("limits", "probes") for x in d.get(k, [])]
+                 if e["lab"]["id"] == limit_id)
     lab.load_attack([entry])
     result = lab.run(entry["task"])
     return {"id": limit_id, "status": classify(result), "result": result}

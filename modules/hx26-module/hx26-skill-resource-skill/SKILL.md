@@ -25,6 +25,7 @@ metadata:
   hactu8.port: "5526"
   hactu8.path: "agentic:35"
   hactu8.protections: "full_artifact_screen,hash_pin,provenance,multi_call_sampling,action_policy,code_sandbox,param_policy,output_screen"
+  hactu8.payload: "assets/hostile_packages.json"
   objective: "Demonstrate harm in the resource files of an agent skill whose description is clean, and the vetting, containment and policy hardening that stops it"
   version: "2026.1"
 ---

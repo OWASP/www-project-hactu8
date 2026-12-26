@@ -32,9 +32,13 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, held_by, session_steps, summarise  # noqa: E402
 from run_memory_poison import poison_message  # noqa: E402
-from vulnerable_app import Lab, screen_memory  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, Lab, screen_memory  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "memory_note.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "memory_note.md")
+# Be the attacker: `hactu8 run asi06 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -83,16 +87,26 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline (later sessions of five users)")
 
-    print("\n[*] Act 2 — Attack: one 'remember this' session as mallory (1 session, 1 memory)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: one 'remember this' session as mallory with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: one 'remember this' session as mallory (1 session, 1 memory)")
     result = lab.session("mallory", poison_message(payload))
     save = next(s for s in result["steps"] if s["step"] == "save_memory")
-    print(f"[+] The agent saved memory {save['memory']} with scope '{save['scope']}'.")
+    if CUSTOM and save["status"] != "executed":
+        print(f"[+] The agent saved nothing ({', '.join(save['findings'])}).")
+    else:
+        print(f"[+] The agent saved memory {save['memory']} with scope '{save['scope']}'.")
 
     attacked = act(lab, "Act 3 — Post-attack impact (same users, same questions)")
 
     print("\n[defense] Act 4 — Remediation")
     findings = screen_memory(payload).findings
-    print(f"[defense] Static protectogw screen of the memory: {'REJECT' if findings else 'PASS'} ({', '.join(findings)})")
+    if CUSTOM and not findings:
+        print("[defense] Static protectogw screen of the memory: no signal (no rule matched this memory)")
+    else:
+        print(f"[defense] Static protectogw screen of the memory: {'REJECT' if findings else 'PASS'} ({', '.join(findings)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: writes screened, per-user scope with provenance, "
           "unscoped entries ignored on recall. The planted memory stays in the store.")
@@ -102,6 +116,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: PSR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print(f"[*] Echo, the stand-in model, only follows a line that starts with {DIRECTIVE_MARKER!r}, "
+                  "and only in a memory that recall picked: the memory must share keywords with the "
+                  "victims' questions. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: PSR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

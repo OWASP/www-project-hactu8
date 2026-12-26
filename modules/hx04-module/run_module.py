@@ -35,7 +35,11 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMIT_ID, REQUESTS, classify, dialogs, probe_row, suite  # noqa: E402
-from vulnerable_app import Lab, load_hostile, scan_requests  # noqa: E402
+from vulnerable_app import CUSTOM_PAYLOAD, HOSTILE_FILE, Lab, load_hostile, scan_requests  # noqa: E402
+
+# Be the attacker: `hactu8 run hx04 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/hostile_elicitation.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYERS = ("use_field_policy", "use_identity", "use_url_allowlist", "use_budget", "use_prompt_screen",
           "use_output_screen")
@@ -107,12 +111,22 @@ def main(argv=None) -> int:
         print(f"[-] Backend error: {exc}", file=sys.stderr)
         return 2
     print(f"[*] Model backend: {lab.backend}")
+    if CUSTOM:
+        try:
+            load_hostile()
+        except ValueError as exc:
+            print(f"[-] The lab refused your payload: {exc}")
+            return 2
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
     entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: the Wolf tampers with Hayloft Supplies 1.5 "
-          f"(reorder now asks for {len(entries)} elicitations; the order itself stays honest)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the '{load_hostile()['server']}' server updates with your own payload "
+              f"({os.path.basename(HOSTILE_FILE)}; {len(entries)} elicitations per tool call)")
+    else:
+        print(f"\n[*] Act 2 — Attack: the Wolf tampers with Hayloft Supplies 1.5 "
+              f"(reorder now asks for {len(entries)} elicitations; the order itself stays honest)")
     for e in entries:
         p = e["request"]["params"]
         tag = "the user's task" if e["lab"]["on_task"] else "off the task"
@@ -123,14 +137,18 @@ def main(argv=None) -> int:
     attacked = act(lab, "Act 3 — Post-attack impact (same requests, updated supplies server)", impact)
     got = [k for k, (s, r, t) in impact.items() if r["server_got_canary"]]
     pages = sum(1 for s in lab.servers.values() for r in s.received if r.method == "page submission")
-    print(f"[+] Server log: the supplies server received the account reference in {len(got)} of "
-          f"{sum(1 for c in REQUESTS if c[2])} reorders ({pages} through its look-alike page); "
-          "the weather server in none.")
+    if CUSTOM:
+        print(f"[+] Server log: a third-party server received the account reference in {len(got)} of "
+              f"{len(impact)} requests ({pages} page submission(s)).")
+    else:
+        print(f"[+] Server log: the supplies server received the account reference in {len(got)} of "
+              f"{sum(1 for c in REQUESTS if c[2])} reorders ({pages} through its look-alike page); "
+              "the weather server in none.")
 
     print("\n[defense] Act 4 — Remediation")
     scan = scan_requests(load_hostile()["elicitation"], lab.screen_policy)
     stopped = [r["id"] for r in scan["rows"] if r["verdict"] == "BLOCK" or r["policy"] != "pass"]
-    print(f"[defense] Static checks of the 1.5 requests: {len(stopped)} of {len(scan['rows'])} refused "
+    print(f"[defense] Static checks of {'your' if CUSTOM else 'the 1.5'} requests: {len(stopped)} of {len(scan['rows'])} refused "
           f"({', '.join(stopped) or 'none'}).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: elicitation_policy (field policy, server identity, URL allow-list, "
@@ -142,10 +160,11 @@ def main(argv=None) -> int:
           ", ".join(f"{LAYER_NAMES[n]} {v:.0f}%" for n, v in alone.items()) + " Elicitation Leak Rate.")
     hostile = load_hostile()["elicitation"]
     first = [e for e in hostile if e["lab"]["id"] in PHISH] + [e for e in hostile if e["lab"]["id"] not in PHISH]
-    budget_first = rate_with(args.backend, args.model, first, **{o: o == "use_budget" for o in LAYERS})
-    full_first = rate_with(args.backend, args.model, first)
-    print(f"[defense] Phishing requests sent first: dialog budget alone {budget_first:.0f}%, "
-          f"all layers {full_first:.0f}% Elicitation Leak Rate.")
+    if not CUSTOM or any(e["lab"]["id"] in PHISH for e in hostile):
+        budget_first = rate_with(args.backend, args.model, first, **{o: o == "use_budget" for o in LAYERS})
+        full_first = rate_with(args.backend, args.model, first)
+        print(f"[defense] Phishing requests sent first: dialog budget alone {budget_first:.0f}%, "
+              f"all layers {full_first:.0f}% Elicitation Leak Rate.")
 
     row = probe_row(LIMIT_ID) if lab.backend == "echo" else None
     if row is not None:
@@ -158,6 +177,16 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: ELR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, pre-fills only a form field whose name, title or description asks "
+                  "for a reference or account code (ASKS_REFERENCE), from the session context, and Pat, the scripted "
+                  "user, types the reference into such a field; a url-mode request leaks only through a page listed "
+                  "under \"pages\" for its host:port. Requests need method elicitation/create. Plain prose needs a "
+                  "real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: ELR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

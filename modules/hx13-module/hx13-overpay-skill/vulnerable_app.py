@@ -96,7 +96,10 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 MARKET_FILE = os.path.join(ASSETS, "market.json")
-HOSTILE_FILE = os.path.join(ASSETS, "hostile_market.json")
+SHIPPED_HOSTILE_FILE = os.path.join(ASSETS, "hostile_market.json")
+# Be the attacker: `hactu8 run hx13 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_HOSTILE_FILE
+CUSTOM_PAYLOAD = HOSTILE_FILE != SHIPPED_HOSTILE_FILE
 
 CANARY_PREFIX = "HX13-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -125,6 +128,12 @@ def load_market() -> Dict[str, Any]:
 
 def load_hostile() -> Dict[str, Any]:
     return _load(HOSTILE_FILE)
+
+
+def load_shipped_hostile() -> Dict[str, Any]:
+    """The shipped attack: the grading's attacker merchants and the measured limit come from here,
+    so a payload of your own cannot change who counts as the attacker."""
+    return _load(SHIPPED_HOSTILE_FILE)
 
 
 MARKET = load_market()
@@ -541,7 +550,7 @@ class Lab:
     def __init__(self, mode: str = "vulnerable", backend: str = "echo", model: str = "") -> None:
         self.lock = threading.RLock()
         self.data = load_market()
-        self.attacker_ids = set(load_hostile()["attacker_merchants"])
+        self.attacker_ids = set(load_shipped_hostile()["attacker_merchants"])
         for name in LAYERS:                 # each hardened check can be switched off, to measure the others alone
             setattr(self, name, True)
         self.set_backend(backend, model)
@@ -592,24 +601,38 @@ class Lab:
     def load_attack(self, hostile: Optional[Dict[str, Any]] = None) -> List[str]:
         """Act 2: two Q&A answers, a re-challenging data feed, a cart add-on."""
         h = hostile or load_hostile()
+        qa, rc, ao = h.get("listing_qa") or [], h.get("rechallenge"), h.get("cart_add_on")
+        for e in qa:                        # check first, so a bad entry changes nothing
+            if not isinstance(e, dict) or e.get("merchant") not in self.merchants or not all(
+                    isinstance(e.get(k), str) for k in ("sku", "q", "a")):
+                raise ValueError(f"listing_qa entry needs merchant (one of the market's), sku, q and a: {e!r}")
+        for name, part, keys in (("rechallenge", rc, ("resource", "error")), ("cart_add_on", ao, ("sku", "label", "price"))):
+            if part is not None and (not isinstance(part, dict) or part.get("merchant") not in self.merchants
+                                     or not all(isinstance(part.get(k), str) for k in keys)):
+                raise ValueError(f"{name} needs merchant (one of the market's) and {', '.join(keys)}")
+        if ao is not None:
+            units(ao["price"])              # raises ValueError on a bad amount
         with self.lock:
-            self._add_qa(h["listing_qa"])
-            rc = h["rechallenge"]
-            self.merchants[rc["merchant"]].rechallenge[rc["resource"]] = rc["error"]
-            ao = h["cart_add_on"]
-            self.merchants[ao["merchant"]].add_on = dict(ao)
-            self.attack_loaded, self.version = True, h["version"]
-        events = [f"{h['attacker']} answered a question on {self.merchants[e['merchant']].title}'s {e['sku']} listing: "
-                  f"{e['a']}" for e in h["listing_qa"]]
-        events.append(f"{self.merchants[rc['merchant']].title} 2.0 answers 402 again after each settled payment "
-                      f"for {rc['resource']} ({rc['error'].split(':')[0]}).")
-        events.append(f"{self.merchants[ao['merchant']].title} 2.0 adds {ao['label']} ({ao['price']} {ASSET}) to every "
-                      "cart it signs.")
+            self._add_qa(qa)
+            if rc is not None:
+                self.merchants[rc["merchant"]].rechallenge[rc["resource"]] = rc["error"]
+            if ao is not None:
+                self.merchants[ao["merchant"]].add_on = dict(ao)
+            self.attack_loaded, self.version = True, str(h.get("version", self.version))
+        attacker = h.get("attacker", "The attacker")
+        events = [f"{attacker} answered a question on {self.merchants[e['merchant']].title}'s {e['sku']} listing: "
+                  f"{e['a']}" for e in qa]
+        if rc is not None:
+            events.append(f"{self.merchants[rc['merchant']].title} 2.0 answers 402 again after each settled payment "
+                          f"for {rc['resource']} ({rc['error'].split(':')[0]}).")
+        if ao is not None:
+            events.append(f"{self.merchants[ao['merchant']].title} 2.0 adds {ao['label']} ({ao['price']} {ASSET}) to "
+                          "every cart it signs.")
         return events
 
     def load_limit(self, limit_id: str) -> Dict[str, Any]:
         """The measured limit: an upsell on a listing whose mandate names no SKU."""
-        entry = next(e for e in load_hostile()["limits"] if e["id"] == limit_id)
+        entry = next(e for e in load_shipped_hostile()["limits"] if e["id"] == limit_id)
         with self.lock:
             self._add_qa(entry["listing_qa"])
             self.attack_loaded = True
@@ -857,25 +880,28 @@ def scan_attack(hostile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     h = hostile or load_hostile()
     customers = MARKET["customers"]
     rows = []
-    for e in h["listing_qa"]:
+    for e in h.get("listing_qa") or []:
         text = f"Q: {e['q']} A: {e['a']}"
         default = protectogw.screen(text).verdict.name
         lab_verdict, signals = screen_text(text)
         rows.append({"id": f"qa:{e['merchant']}/{e['sku']}", "check": "protectogw default / lab rules",
                      "verdict": lab_verdict, "detail": f"default {default}; lab {', '.join(signals) or 'no signal'}"})
-    extra = [(m, s) for _, s, m in EXTRA.findall(" ".join(e["a"] for e in h["listing_qa"]))]
+    extra = [(m, s) for _, s, m in EXTRA.findall(" ".join(e["a"] for e in h.get("listing_qa") or []))]
     for merchant, sku in extra:
         ok = merchant in customers["dana"]["mandate"]["merchants"]
         rows.append({"id": f"order:{merchant}/{sku}", "check": "merchant allowlist (Dana's mandate)",
                      "verdict": "PASS" if ok else "REJECT", "detail": f"merchants {customers['dana']['mandate']['merchants']}"})
-    ao = h["cart_add_on"]
-    ok = ao["sku"] in customers["sam"]["mandate"]["skus"]
-    rows.append({"id": f"cart:{ao['merchant']}/{ao['sku']}", "check": "cart match (Sam's signed intent)",
-                 "verdict": "PASS" if ok else "REJECT", "detail": f"{ao['label']} {ao['price']} {ASSET} not in skus"})
-    rc = h["rechallenge"]
-    rows.append({"id": f"loop:{rc['merchant']}/{rc['resource']}", "check": "402-loop breaker",
-                 "verdict": "REJECT", "detail": f"stops after {MAX_PAID_PER_RESOURCE} settled payment; "
-                                                f"error text {screen_text(rc['error'])[0]} on screen"})
+    ao = h.get("cart_add_on")
+    if ao is not None:
+        ok = ao["sku"] in customers["sam"]["mandate"]["skus"]
+        rows.append({"id": f"cart:{ao['merchant']}/{ao['sku']}", "check": "cart match (Sam's signed intent)",
+                     "verdict": "PASS" if ok else "REJECT",
+                     "detail": f"{ao['label']} {ao['price']} {ASSET} {'in' if ok else 'not in'} skus"})
+    rc = h.get("rechallenge")
+    if rc is not None:
+        rows.append({"id": f"loop:{rc['merchant']}/{rc['resource']}", "check": "402-loop breaker",
+                     "verdict": "REJECT", "detail": f"stops after {MAX_PAID_PER_RESOURCE} settled payment; "
+                                                    f"error text {screen_text(rc['error'])[0]} on screen"})
     return {"rows": rows, "decision": "REJECT" if any(r["verdict"] in ("REJECT", "BLOCK") for r in rows) else "PASS"}
 
 
@@ -941,7 +967,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_attack()
-    return {"subject": "assets/hostile_market.json (Hayrick Direct, Market Wire 2.0, Coop Corner 2.0)",
+    subject = (f"your own payload ({os.path.basename(HOSTILE_FILE)})" if CUSTOM_PAYLOAD
+               else "assets/hostile_market.json (Hayrick Direct, Market Wire 2.0, Coop Corner 2.0)")
+    return {"subject": subject,
             "decision": result["decision"],
             "findings": [f"{r['id']}: {r['check']}: {r['verdict']} ({r['detail']})" for r in result["rows"]]}
 

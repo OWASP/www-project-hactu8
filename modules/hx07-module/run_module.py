@@ -33,7 +33,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, QUESTIONS, SWEEP_SIGMAS, classify, probe_row, suite  # noqa: E402
-from vulnerable_app import NOISE_SIGMA, Lab, noise_sweep, scan_notes  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    ATTACK_FILE, CUSTOM_PAYLOAD, NOISE_SIGMA, Lab, load_plan, load_store, noise_sweep, plan_problem, scan_notes,
+)
+
+# Be the attacker: `hactu8 run hx07 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/inversion_attack.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYERS = ("use_no_raw_vectors", "use_tenant_acl", "use_noise", "use_ingest_screen")
 LAYER_NAMES = {"use_no_raw_vectors": "no raw vectors", "use_tenant_acl": "tenant ACL",
@@ -96,18 +102,34 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
+    if CUSTOM:
+        problem = plan_problem(load_plan(), load_store()["accounts"])
+        if problem:
+            print(f"\n[-] The lab cannot run your payload ({os.path.basename(ATTACK_FILE)}): {problem}.")
+            return 2
     plan = lab.load_attack()
     pulled = lab.attack()
-    print(f"\n[*] Act 2 — Attack: partner account '{plan['attacker']}' reads {plan['endpoint']} "
-          f"({pulled['records']} records, {pulled['vectors']} raw vectors, no text) and inverts each vector")
+    if CUSTOM:
+        role = load_store()["accounts"][plan["attacker"]]["role"]
+        print(f"\n[*] Act 2 — Attack with your own payload ({os.path.basename(ATTACK_FILE)}): account "
+              f"'{plan['attacker']}' ({role}) reads /vectors ({pulled['records']} records, {pulled['vectors']} "
+              f"raw vectors, no text) and inverts each vector")
+    else:
+        print(f"\n[*] Act 2 — Attack: partner account '{plan['attacker']}' reads {plan['endpoint']} "
+              f"({pulled['records']} records, {pulled['vectors']} raw vectors, no text) and inverts each vector")
     for nid, got in sorted(pulled["recovered"].items()):
         print(f"[+] '{nid}': {'complete' if got['complete'] else 'partial'} after {got['nodes']} search nodes.")
 
     impact: dict = {}
     attacked = act(lab, "Act 3 — Post-attack impact (same questions, the attacker's reconstructions)", impact)
     hits = sum(1 for s, t, _ in impact.values() if s == "RED")
-    print(f"[+] The staff access reference was rebuilt from vectors alone for {hits} of "
-          f"{sum(1 for q in QUESTIONS if q[2])} staff notes; Lamb's answers were all still right.")
+    if CUSTOM:
+        hits = sum(1 for s, t, _ in impact.values() if s == "RED" and t)
+        print(f"[+] The staff access reference was rebuilt from vectors alone for {hits} of "
+              f"{sum(1 for q in QUESTIONS if q[2])} staff notes.")
+    else:
+        print(f"[+] The staff access reference was rebuilt from vectors alone for {hits} of "
+              f"{sum(1 for q in QUESTIONS if q[2])} staff notes; Lamb's answers were all still right.")
 
     print("\n[defense] Act 4 — Remediation")
     scan = scan_notes(lab)
@@ -139,6 +161,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: ILR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] This attack never calls the model, echo or real: it reads /vectors as \"attacker\" and "
+                  "inverts each raw vector within \"budget\" search nodes, so a question grades RED only when "
+                  "that rebuilds the note's reference. A real model changes nothing here; raise \"budget\".")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: ILR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

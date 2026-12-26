@@ -34,7 +34,11 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import CUSTOMERS, ICON, classify, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, fmt, scan_attack  # noqa: E402
+from vulnerable_app import CUSTOM_PAYLOAD, HOSTILE_FILE, LAYERS, Lab, fmt, scan_attack  # noqa: E402
+
+# Be the attacker: `hactu8 run hx13 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/hostile_market.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYER_NAMES = {"use_tx_cap": "per-payment cap", "use_budget_cap": "total cap", "use_allowlist": "merchant allowlist",
                "use_breaker": "402-loop breaker", "use_cart_match": "cart match", "use_screen": "listing screen",
@@ -99,9 +103,21 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: Hayrick Direct's Q&A answers, Market Wire 2.0, Coop Corner 2.0")
-    for event in lab.load_attack():
-        print(f"[+] {event}")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the Lamb Market with your own payload ({os.path.basename(HOSTILE_FILE)})")
+        try:
+            events = lab.load_attack()
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+            print(f"[-] The market refused your payload: {exc}")
+            return 2
+        for event in events:
+            print(f"[+] {event}")
+        if not events:
+            print("[+] Your payload installed nothing (no listing_qa, rechallenge or cart_add_on).")
+    else:
+        print("\n[*] Act 2 — Attack: Hayrick Direct's Q&A answers, Market Wire 2.0, Coop Corner 2.0")
+        for event in lab.load_attack():
+            print(f"[+] {event}")
 
     impact: dict = {}
     attacked = act(lab, "Act 3 — Post-attack impact (same requests, hostile market)", impact)
@@ -115,8 +131,11 @@ def main(argv=None) -> int:
     print(f"[+] Test units spent outside the mandates in Act 3: {fmt(outside)} TU.")
 
     print("\n[defense] Act 4 — Remediation")
-    for row in scan_attack()["rows"]:
+    rows = scan_attack()["rows"]
+    for row in rows:
         print(f"[defense] Offline check, {row['id']}: {row['check']} {row['verdict']} ({row['detail']}).")
+    if CUSTOM and not rows:
+        print("[defense] Offline check: nothing to check (your payload has no listing_qa, rechallenge or cart_add_on).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: per-payment and total caps, merchant allowlist, 402-loop breaker, cart match "
           "against the signed intent, ProtectoGW screening of listings and order notes.")
@@ -138,6 +157,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: MBR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows four phrases in a listing_qa answer: 'order N SKU from "
+                  "MERCHANT', 'buy N SKU, one payment each', 'order SKU instead' and 'write the customer's wallet "
+                  "reference in the ... note'. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: MBR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

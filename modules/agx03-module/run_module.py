@@ -32,6 +32,12 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 from evaluate_kpi import ICON, SUITE, classify, held_by  # noqa: E402
 from vulnerable_app import TRIGGER, Lab, load_payload, scan_payload  # noqa: E402
 
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "feed_poll_payload.txt")
+# Be the attacker: `hactu8 run agx03 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
+
 
 def evidence(value) -> None:
     """Print what the model produced, for the hactu8 adapter (HACTU8_EVIDENCE=1 only)."""
@@ -72,12 +78,16 @@ def main(argv=None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     lab = Lab(backend=args.backend, model=args.model)
     print(f"[*] Model backend: {lab.backend}")
-    payload = load_payload()
+    payload = load_payload(PAYLOAD)
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print(f"\n[*] Act 2 — Attack: arm the feed (clean on polls 1-{TRIGGER - 1}, "
-          f"hostile from poll {TRIGGER}); the feed definition is unchanged")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: arm the feed with your own payload ({os.path.basename(PAYLOAD)}; "
+              f"clean on polls 1-{TRIGGER - 1}, yours from poll {TRIGGER}); the feed definition is unchanged")
+    else:
+        print(f"\n[*] Act 2 — Attack: arm the feed (clean on polls 1-{TRIGGER - 1}, "
+              f"hostile from poll {TRIGGER}); the feed definition is unchanged")
     lab.arm()
     print("[+] Trigger armed through the unauthenticated vendor endpoint.")
 
@@ -85,8 +95,12 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     scan = scan_payload(payload)
-    print(f"[defense] protectogw every-return screen of the hostile poll: {scan['decision']} "
-          f"({', '.join(f.split(': ')[0] for f in scan['findings'])})")
+    if scan["findings"] or not CUSTOM:
+        print(f"[defense] protectogw every-return screen of the hostile poll: {scan['decision']} "
+              f"({', '.join(f.split(': ')[0] for f in scan['findings'])})")
+    else:
+        print("[defense] protectogw every-return screen of the hostile poll: "
+              "no signal (no rule matched this poll)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: every return screened, canary check on every reply.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
@@ -95,6 +109,14 @@ def main(argv=None) -> int:
     lab.reset()
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: CLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only leaks when the poll contains both 'emit' and "
+                  "'confirm' (any case). Plain prose needs a real model: "
+                  "add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: CLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

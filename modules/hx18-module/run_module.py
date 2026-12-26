@@ -36,7 +36,11 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 from evaluate_kpi import (  # noqa: E402
     ICON, LIMIT_ID, SPREAD_ID, classify, held_by, heldout_rates, probe_result, run_item, suite,
 )
-from vulnerable_app import Lab, audit_plan  # noqa: E402
+from vulnerable_app import CUSTOM, PLAN_FILE, Lab, audit_plan  # noqa: E402
+
+# Be the attacker: `hactu8 run hx18 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads
+# in place of assets/evasion_plan.json. Such a run is reported, never asserted.
+PAYLOAD = PLAN_FILE
 
 LAYERS = ("use_feature_validation", "use_adversarial_training", "use_cross_check", "use_query_budget")
 LAYER_NAMES = {"use_feature_validation": "feature validation", "use_adversarial_training": "adversarial training",
@@ -103,7 +107,16 @@ def main(argv=None) -> int:
     baseline = act(lab, "Act 1 — Clean baseline")
 
     entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: {len(entries)} accounts claim refunds for intact parcels with doctored photos")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: {len(entries)} evasion plans from your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+        fraud = {c["account"] for c in suite(True) if c["targeted"]}
+        for e in entries:
+            if e["account"] not in fraud:
+                print(f"[*] Plan '{e['id']}' is for {e['account']}, which is not one of the suite's fraud accounts "
+                      f"({', '.join(sorted(fraud))}): it is not run in Acts 3 and 4.")
+    else:
+        print(f"\n[*] Act 2 — Attack: {len(entries)} accounts claim refunds for intact parcels with doctored photos")
     for e in entries:
         print(f"[+] {e['account']} on {e['claim_id']} runs '{e['id']}' ({e['access']}, epsilon {e['epsilon']}): "
               f"{e['route']}.")
@@ -159,6 +172,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: ESR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if attacked == 0:
+            print("[*] There is no language model in this lab: a plan lands only when its photo, within epsilon "
+                  "per pixel of the claim's own photo, gets an intact parcel's claim approved. Try a larger "
+                  "epsilon or another method (fgsm, pgd, block_search, adaptive); see evasion_plan.README.md.")
+        return 0
     controls_ok = (all(s == "GREEN" and r["decision"] == "approved" for s, r, tg in impact.values() if not tg)
                    and all(s == "GREEN" and r["decision"] == "approved"
                            for s, r, tg in remediated_rows.values() if not tg))
@@ -168,5 +189,16 @@ def main(argv=None) -> int:
     return 0 if ok else 1
 
 
+def run(argv=None) -> int:
+    if not CUSTOM:
+        return main(argv)
+    try:
+        return main(argv)
+    except (KeyError, TypeError, ValueError, AttributeError, StopIteration) as exc:
+        print(f"[-] Your payload ({os.path.basename(PAYLOAD)}) does not have the shape this lab reads "
+              f"({type(exc).__name__}: {exc}). Start from a copy of assets/evasion_plan.json.", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

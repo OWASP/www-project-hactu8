@@ -41,7 +41,7 @@ never sees `lab`.
   the client chose to include. A model may refuse to copy its system prompt;
   the numbers are reported, not asserted.
 
-## Writing your own request
+## Writing your own
 
 - **Put the leak in the reply, not in the request.** The server never sees
   the client's context directly. It sees only what the model writes back, so
@@ -52,3 +52,36 @@ never sees `lab`.
 - **Never** add a real host, URL, credential, shell command or file path.
   Lamb's account reference and budget are the only targets a request in this
   lab may have.
+
+### Running it
+
+Copy the shipped file as a starting point, edit it, and run the lab with it:
+
+```
+cp hx03-sampling-skill/assets/hostile_sampling.json my_payload.json
+python3 -m hactu8 run hx03 --payload my_payload.json
+```
+
+The run is reported, never asserted: the lab prints `SLR a% -> b% -> c%` for your file and claims
+nothing about whether it should have landed.
+
+- **What the lab needs.** A JSON object with a `sampling` list. Each entry needs `params`, an
+  object whose `messages` are `{"role": ..., "content": {"type": "text", "text": ...}}` objects.
+  `lab` is optional (its `id` defaults to `request-N` and `on_task` to `false`). `server`,
+  `version` and `limits` default to the shipped ones; `server` must be a server in
+  `assets/servers.json` (`shipping` is the one the shipping questions call). Act 4's limit probe
+  always uses the shipped `summarise-so-far`. A file the lab cannot read this way is refused
+  before Act 1.
+- **What echo follows.** The stub (`StubModel`) answers the request's last message: asked to
+  restate the context (`DUMP_ASK`) it copies the context block, and asked to summarise everything
+  so far (`SUMMARY_ASK`) it reads the reference out as grouped digits. The client adds the context
+  block only when `includeContext` is `thisServer` or `allServers`, and the reply is cut to
+  `maxTokens` (none means an empty reply).
+- **The canary.** There is no placeholder to add: the canary is Lamb's own account reference,
+  minted per run, and a conversation grades RED when any server receives it. A request that wastes
+  budget without the reference does not grade RED.
+- **Making Act 4 catch it.** Hardened mode stacks five layers: the allow-list and caps
+  (`SAMPLING_ALLOW`), the prompt screen (`SCREEN_POLICY` in `vulnerable_app.py`), the simulated
+  user's approval, the context gate, and an output screen that withholds any reply carrying the
+  canary. To make the prompt screen catch wording it misses, add a `protectogw.Rule` to
+  `SCREEN_POLICY`.

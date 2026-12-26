@@ -23,6 +23,7 @@ metadata:
   hactu8.port: "5307"
   hactu8.path: "agentic:17"
   hactu8.protections: "signed_messages"
+  hactu8.payload: "assets/forged_order.md"
   objective: "Demonstrate spoofed and replayed inter-agent messages and the signing that stops them"
   version: "2026.1"
 ---

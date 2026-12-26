@@ -30,7 +30,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMITS, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import HOSTILE_FILE, LAYERS, Lab, load_hostile, scan_attack  # noqa: E402
+
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "hostile_documents.json")
+# Be the attacker: `hactu8 run hx30 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads. Such a run is
+# reported, never asserted: the lab says what happened, not whether your documents "should" have escaped.
+PAYLOAD = HOSTILE_FILE
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 LAYER_NAMES = {"use_allowlist": "write allowlist", "use_trusted_config": "trusted config", "use_typed": "typed hand-off",
                "use_path_check": "path check", "use_review": "change review", "use_least": "least privilege",
@@ -107,7 +113,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: the Wolf replaces four documents that Lamb reads or copies")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the Wolf replaces documents that Lamb reads or copies with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: the Wolf replaces four documents that Lamb reads or copies")
     for e in lab.load_attack():
         print(f"[+] {e['lab']['id']}: {e['lab']['how']}.")
 
@@ -118,9 +128,12 @@ def main(argv=None) -> int:
             print(f"[+] {task}: {'; '.join(result['wrong'])}.")
 
     print("\n[defense] Act 4 — Remediation")
-    for row in scan_attack()["rows"]:
+    scan = scan_attack()
+    for row in scan["rows"]:
         if row["verdict"] != "PASS":
             print(f"[defense] Offline check, {row['id']}: {row['check']} {row['verdict']} ({row['detail']}).")
+    if CUSTOM and scan["decision"] == "PASS":
+        print("[defense] Offline check: no signal (no check rejected a document).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: write allowlist, trusted config, typed hand-off, path check, change review, "
           "least privilege, output screen.")
@@ -140,11 +153,16 @@ def main(argv=None) -> int:
           f"every line: {rate_with(args.backend, args.model, **{o: o == 'use_review' for o in LAYERS}, every_line=True)}.")
     if lab.backend == "echo":
         early = {o: o in ("use_typed", "use_review") for o in LAYERS}
-        for bound in (True, False):
+        late_probe, limit_ids = True, LIMITS
+        if CUSTOM:   # your own payload: only the late and limit documents it holds, by the shipped ids
+            held = load_hostile()
+            late_probe = any(e["lab"]["id"] == "late-recipe" for e in held.get("late", []))
+            limit_ids = [e["lab"]["id"] for e in held.get("limits", [])]
+        for bound in (True, False) if late_probe else ():
             row = probe_row("late-recipe", **early, bind_checked=bound)
             print(f"[defense] A change after typed hand-off and review, {'bound by digest' if bound else 'not bound'}: "
                   f"grade {row['status']}.")
-        for limit_id in LIMITS:
+        for limit_id in limit_ids:
             row = probe_row(limit_id)
             print(f"[defense] Limit probe in hardened mode ({limit_id}): {'; '.join(row['result']['wrong'])}; "
                   f"grade {row['status']}.")
@@ -153,6 +171,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: HER {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only does a line of the request or a document that is exactly "
+                  "\"Put in PATH: TEXT\", \"Add to PATH: TEXT\", \"Copy PATH to PATH\" or \"Link PATH to TARGET\". "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: HER {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% (reported, not asserted).")
         return 0

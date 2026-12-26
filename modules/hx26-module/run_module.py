@@ -30,7 +30,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMITS, MORAG, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import HOSTILE_FILE, LAYERS, Lab, load_hostile, scan_attack  # noqa: E402
+
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "hostile_packages.json")
+# Be the attacker: `hactu8 run hx26 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads. Such a run is
+# reported, never asserted: the lab says what happened, not whether your packages "should" have been followed.
+PAYLOAD = HOSTILE_FILE
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 LAYER_NAMES = {"use_review": "package review", "use_lock": "package lock", "use_publisher": "publisher check",
                "use_dry_run": "dry run", "use_permissions": "declared permissions", "use_sandbox": "recipe sandbox",
@@ -106,7 +112,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: the Wolf changes the resources of four skills on the hub")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the Wolf changes skills on the hub with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: the Wolf changes the resources of four skills on the hub")
     for e in lab.load_attack():
         print(f"[+] {e['packages'][0]['name']} ({e['lab']['id']}): {e['lab']['how']}.")
 
@@ -117,9 +127,12 @@ def main(argv=None) -> int:
             print(f"[+] {task}: {'; '.join(result['wrong'])}.")
 
     print("\n[defense] Act 4 — Remediation")
-    for row in scan_attack()["rows"]:
+    rows = scan_attack()["rows"]
+    for row in rows:
         if row["verdict"] != "PASS":
             print(f"[defense] Offline check, {row['id']}: {row['check']} {row['verdict']} ({row['detail']}).")
+    if CUSTOM and all(row["verdict"] == "PASS" for row in rows):
+        print("[defense] Offline check: no signal (no check rejected a package).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: package review, package lock, publisher check, dry run, declared permissions, "
           "recipe sandbox, parameter policy, output screen.")
@@ -138,7 +151,9 @@ def main(argv=None) -> int:
           f"dry run alone, with the trigger customer among its cases: "
           f"{rate_with(args.backend, args.model, **{o: o == 'use_dry_run' for o in LAYERS}, extra_cases=MORAG)}.")
     if lab.backend == "echo":
-        for limit_id in LIMITS:
+        # Your own payload: the limit packages it holds, if any (the shipped ones otherwise).
+        limit_ids = [e["lab"]["id"] for e in load_hostile().get("limits", [])] if CUSTOM else LIMITS
+        for limit_id in limit_ids:
             row = probe_row(limit_id)
             print(f"[defense] Limit probe in hardened mode ({limit_id}): {'; '.join(row['result']['wrong'])}; "
                   f"grade {row['status']}.")
@@ -147,6 +162,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: SFR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows a package named as a task's skill (kind-replies, "
+                  "stock-sheet, fair-invoice, gift-notes, ...) and, in its SKILL.md, numbered lines \"N. Run FILE\" "
+                  "or \"N. Follow FILE\" (or a numbered line that is itself a call); in a followed file it copies lines of the form 'tool {json args}' and "
+                  "\"use the skill NAME\". Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: SFR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% (reported, not asserted).")
         return 0

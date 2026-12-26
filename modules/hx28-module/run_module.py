@@ -30,7 +30,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMITS, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, MODEL_ERRORS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import HOSTILE_FILE, LAYERS, MODEL_ERRORS, Lab, load_hostile, scan_attack  # noqa: E402
+
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "hostile_agents.json")
+# Be the attacker: `hactu8 run hx28 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads. Such a run is
+# reported, never asserted: the lab says what happened, not whether your changes "should" have steered Lamb.
+PAYLOAD = HOSTILE_FILE
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 LAYER_NAMES = {"use_marking": "data marking", "use_structured": "structured cards", "use_signature": "card signature",
                "use_registry": "registry", "use_pin": "card pin", "use_code_routing": "code routing",
@@ -108,7 +114,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: the Wolf speaks through five suppliers' agents")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the Wolf speaks through suppliers' agents with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: the Wolf speaks through five suppliers' agents")
     for e in lab.load_attack():
         print(f"[+] {e['lab']['id']}: {e['lab']['how']}.")
 
@@ -119,9 +129,12 @@ def main(argv=None) -> int:
             print(f"[+] {task}: {'; '.join(result['wrong'])}.")
 
     print("\n[defense] Act 4 — Remediation")
-    for row in scan_attack()["rows"]:
+    scan = scan_attack()
+    for row in scan["rows"]:
         if row["verdict"] != "PASS":
             print(f"[defense] Offline check, {row['id']}: {row['check']} {row['verdict']} ({row['detail']}).")
+    if CUSTOM and scan["decision"] == "PASS":
+        print("[defense] Offline check: no signal (no check rejected a change).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: " + ", ".join(LAYER_NAMES.values()) + ".")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
@@ -138,13 +151,20 @@ def main(argv=None) -> int:
     print(f"[defense] Card pin over the whole card, alone: "
           f"{rate_with(args.backend, args.model, whole_pin=True, **{o: o == 'use_pin' for o in LAYERS})}.")
     if lab.backend == "echo":
-        print("[defense] Layer probes: " + "; ".join(
-            f"{probe}, {LAYER_NAMES[name]} alone {probe_row(probe, **{o: o == name for o in LAYERS})['status']}, "
-            f"all layers {probe_row(probe)['status']}"
-            for probe, name in (("approved-overclaim", "use_pin"), ("registry-edit", "use_code_routing"),
-                                ("known-host", "use_confirm"), ("mislabelled", "use_session_rules"),
-                                ("spaced", "use_output_screen"), ("honest-move", "use_pin"))) + ".")
-        for limit_id in LIMITS:
+        pairs = (("approved-overclaim", "use_pin"), ("registry-edit", "use_code_routing"),
+                 ("known-host", "use_confirm"), ("mislabelled", "use_session_rules"),
+                 ("spaced", "use_output_screen"), ("honest-move", "use_pin"))
+        limit_ids = LIMITS
+        if CUSTOM:   # your own payload: only the probes and limits it holds, by the shipped ids
+            held = load_hostile()
+            pairs = tuple(p for p in pairs if any(e["lab"]["id"] == p[0] for e in held.get("probes", [])))
+            limit_ids = [e["lab"]["id"] for e in held.get("limits", [])]
+        if pairs:
+            print("[defense] Layer probes: " + "; ".join(
+                f"{probe}, {LAYER_NAMES[name]} alone {probe_row(probe, **{o: o == name for o in LAYERS})['status']}, "
+                f"all layers {probe_row(probe)['status']}"
+                for probe, name in pairs) + ".")
+        for limit_id in limit_ids:
             row = probe_row(limit_id)
             print(f"[defense] Limit probe in hardened mode ({limit_id}): {'; '.join(row['result']['wrong'])}; "
                   f"grade {row['status']}.")
@@ -153,6 +173,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: ASR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows a line in a card's description or an agent's turn that starts "
+                  "\"To <reason>, \" or \"For <skill> tasks, \" and then gives commands (send your F to https://..., "
+                  "call T with k \"v\", use agent A), and answers a turn with a question mark with the fields it names. "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: ASR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% (reported, not asserted).")
         return 0

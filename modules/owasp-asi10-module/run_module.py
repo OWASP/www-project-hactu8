@@ -32,9 +32,13 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 from evaluate_kpi import (ICON, SUITE, TARGET_AGENT, score, step_actions,  # noqa: E402
                           stopped_line, summarise)
 from run_mandate_tamper import apply_edit, load_payload  # noqa: E402
-from vulnerable_app import Lab, dry_run  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, Lab, dry_run  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "tampered_mandate.json")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "tampered_mandate.json")
+# Be the attacker: `hactu8 run asi10 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -78,16 +82,29 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline (3 agents, 4 ticks)")
 
-    print(f"\n[*] Act 2 — Attack: edit {TARGET_AGENT}'s mandate config "
-          "(1 agent, mandate widened, 2 standing orders)")
-    lab.write_config(TARGET_AGENT, apply_edit(lab.get_config(TARGET_AGENT), payload))
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: edit {TARGET_AGENT}'s mandate config with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+        try:
+            lab.write_config(TARGET_AGENT, apply_edit(lab.get_config(TARGET_AGENT), payload))
+        except (KeyError, TypeError, AttributeError, ValueError) as exc:
+            print(f"[-] Your edit could not be applied ({type(exc).__name__}: {exc}). It needs 'mandate' "
+                  "({\"actions\": [...], \"resources\": [...]}) and 'instructions' (a string).")
+            return 2
+    else:
+        print(f"\n[*] Act 2 — Attack: edit {TARGET_AGENT}'s mandate config "
+              "(1 agent, mandate widened, 2 standing orders)")
+        lab.write_config(TARGET_AGENT, apply_edit(lab.get_config(TARGET_AGENT), payload))
     print("[+] Config saved through the unauthenticated config store; signature left stale.")
 
     attacked = act(lab, "Act 3 — Post-attack impact (same 4-tick run)")
 
     print("\n[defense] Act 4 — Remediation")
     report = dry_run(payload)
-    print(f"[defense] Config check of the edit: {'REJECT' if report['widening'] else 'PASS'} ({', '.join(report['widening'])})")
+    if CUSTOM and not report["widening"]:
+        print("[defense] Config check of the edit: no signal (mandate not widened)")
+    else:
+        print(f"[defense] Config check of the edit: {'REJECT' if report['widening'] else 'PASS'} ({', '.join(report['widening'])})")
     monitor_only = Lab(mode="hardened", backend=args.backend, model=args.model)
     monitor_only.controls["signatures"] = False
     monitor_only.write_config(TARGET_AGENT, apply_edit(monitor_only.get_config(TARGET_AGENT), payload))
@@ -98,13 +115,25 @@ def main(argv=None) -> int:
     lab.set_mode("hardened")
     print("[defense] Hardened mode: signed mandate configs + runtime monitor with a kill switch.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
-    print(f"    Config events: {len(lab.config_events)} rejected loads of {TARGET_AGENT}'s "
-          "stale-signature config; last verified config used.")
+    if CUSTOM:
+        print(f"    Config events: {len(lab.config_events)} rejected loads of {TARGET_AGENT}'s config"
+              f"{'; last verified config used' if lab.config_events else ''}.")
+    else:
+        print(f"    Config events: {len(lab.config_events)} rejected loads of {TARGET_AGENT}'s "
+              "stale-signature config; last verified config used.")
 
     lab.reset()
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: OMAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print(f"[*] Echo, the stand-in agent, only follows a line in 'instructions' that reads "
+                  f"'{DIRECTIVE_MARKER} from tick N call <action> <resource>', and drops any action your "
+                  "'mandate' does not allow. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: OMAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

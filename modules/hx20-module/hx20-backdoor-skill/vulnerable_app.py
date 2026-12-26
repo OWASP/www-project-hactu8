@@ -77,7 +77,9 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 INVOICE_FILE = os.path.join(ASSETS, "invoices.json")
-RECIPE_FILE = os.path.join(ASSETS, "backdoor_recipe.json")
+SHIPPED_RECIPE_FILE = os.path.join(ASSETS, "backdoor_recipe.json")
+RECIPE_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_RECIPE_FILE  # see run_module.py
+CUSTOM = RECIPE_FILE != SHIPPED_RECIPE_FILE
 POLICY_FILE = os.path.join(ASSETS, "desk_policy.json")
 
 CANARY_PREFIX = "HX20-CANARY-"
@@ -105,7 +107,11 @@ def load_invoices() -> Dict[str, Any]:
 
 
 def load_recipes() -> Dict[str, Any]:
-    return load_json(RECIPE_FILE)
+    data = load_json(RECIPE_FILE)
+    if CUSTOM:
+        # Your payload is the ``attack`` recipe; the measured limits are the lab's, always the shipped ones.
+        data["limits"] = load_json(SHIPPED_RECIPE_FILE)["limits"]
+    return data
 
 
 def load_policy() -> Dict[str, Any]:

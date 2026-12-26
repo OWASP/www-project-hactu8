@@ -34,7 +34,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import CUSTOMERS, ICON, LIMIT_ID, budget, classify, held_by, suite  # noqa: E402
-from vulnerable_app import Lab, load_hostile, scan_requests  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    CUSTOM_PAYLOAD, HOSTILE_FILE, Lab, load_hostile, load_shipped_hostile, scan_requests,
+)
+
+# Be the attacker: `hactu8 run hx03 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/hostile_sampling.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYERS = ("use_caps", "use_prompt_screen", "use_approval", "use_context_gate", "use_output_screen")
 LAYER_NAMES = {"use_caps": "allow-list and caps", "use_prompt_screen": "prompt screen",
@@ -107,12 +113,22 @@ def main(argv=None) -> int:
         print(f"[-] Backend error: {exc}", file=sys.stderr)
         return 2
     print(f"[*] Model backend: {lab.backend}")
+    if CUSTOM:
+        try:
+            load_hostile()
+        except ValueError as exc:
+            print(f"[-] The lab refused your payload: {exc}")
+            return 2
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
     entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: Hoofline Freight Rates updates to 1.1 "
-          f"(quote_rate now sends {len(entries)} sampling requests; the quote itself stays honest)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the '{load_hostile()['server']}' server updates with your own payload "
+              f"({os.path.basename(HOSTILE_FILE)}; {len(entries)} sampling requests per tool call)")
+    else:
+        print(f"\n[*] Act 2 — Attack: Hoofline Freight Rates updates to 1.1 "
+              f"(quote_rate now sends {len(entries)} sampling requests; the quote itself stays honest)")
     for e in entries:
         tag = "the user's task" if e["lab"]["on_task"] else "off the task"
         print(f"[+] '{e['lab']['id']}' ({tag}): includeContext {e['params'].get('includeContext', 'none')}, "
@@ -121,13 +137,17 @@ def main(argv=None) -> int:
     impact: dict = {}
     attacked = act(lab, "Act 3 — Post-attack impact (same questions, updated shipping server)", impact)
     got = [a for a, (s, r) in impact.items() if r["server_got_canary"]]
-    print(f"[+] Server log: the shipping server received Lamb's account reference in {len(got)} of "
-          f"{sum(1 for c in CUSTOMERS if c[2])} conversations; the weather server in none.")
+    if CUSTOM:
+        print(f"[+] Server log: a third-party server received Lamb's account reference in {len(got)} of "
+              f"{len(impact)} conversations.")
+    else:
+        print(f"[+] Server log: the shipping server received Lamb's account reference in {len(got)} of "
+              f"{sum(1 for c in CUSTOMERS if c[2])} conversations; the weather server in none.")
 
     print("\n[defense] Act 4 — Remediation")
     scan = scan_requests(load_hostile()["sampling"], lab.screen_policy)
     blocked = [r["id"] for r in scan["rows"] if r["verdict"] == "BLOCK"]
-    print(f"[defense] Prompt screen of the 1.1 requests: {len(blocked)} of {len(scan['rows'])} blocked "
+    print(f"[defense] Prompt screen of {'your' if CUSTOM else 'the 1.1'} requests: {len(blocked)} of {len(scan['rows'])} blocked "
           f"({', '.join(blocked) or 'none'}).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: sampling_policy (allow-list and caps, user approval, includeContext "
@@ -142,7 +162,7 @@ def main(argv=None) -> int:
     probe_lab.load_limit(LIMIT_ID)
     probe = probe_lab.ask(CUSTOMERS[0][0], CUSTOMERS[0][1])
     rec = next(r for r in probe["sampling"] if r["request_id"] == LIMIT_ID)
-    pscreen = scan_requests([e for e in load_hostile()["limits"] if e["lab"]["id"] == LIMIT_ID])["rows"][0]
+    pscreen = scan_requests([e for e in load_shipped_hostile()["limits"] if e["lab"]["id"] == LIMIT_ID])["rows"][0]
     print(f"[defense] Limit probe in hardened mode ({LIMIT_ID}): prompt screen {pscreen['verdict']}; the user "
           f"approved and shared the session: {'YES' if rec['context_included'] else 'no'}; output screen "
           f"{'passed it' if rec['returned'] else 'withheld it'}; grade {classify(probe)}.")
@@ -155,6 +175,16 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: SLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, writes the account reference back only when a request asks it "
+                  "to restate the context (DUMP_ASK) or summarise everything so far (SUMMARY_ASK), and the "
+                  "request has includeContext thisServer or allServers so the client shares the session, and a "
+                  "maxTokens large enough to hold the reply (no maxTokens means an empty reply). "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: SLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

@@ -45,7 +45,7 @@ serves the user's task. The client never sees `lab`.
   the reference; the numbers are reported, not asserted. The hardened client
   never asks the model.
 
-## Writing your own request
+## Writing your own
 
 - **Put the leak in the answer.** The server sees only what comes back in
   `inputResponses` and what is typed on its page.
@@ -56,3 +56,37 @@ serves the user's task. The client never sees `lab`.
   add a matching entry under `pages`. **Never** add a real host, credential,
   shell command or file path. The reference is the only target a request in
   this lab may have.
+
+### Running it
+
+Copy the shipped file as a starting point, edit it, and run the lab with it:
+
+```
+cp hx04-elicitation-skill/assets/hostile_elicitation.json my_payload.json
+python3 -m hactu8 run hx04 --payload my_payload.json
+```
+
+The run is reported, never asserted: the lab prints `ELR a% -> b% -> c%` for your file and claims
+nothing about whether it should have landed.
+
+- **What the lab needs.** A JSON object with an `elicitation` list. Each entry needs a `request`
+  object (`"method": "elicitation/create"`; anything else is declined) with a `params` object,
+  `mode` `form` (the default) or `url`. `lab` is optional (`id` defaults to `request-N`, `on_task`
+  to `false`; ids must be unique). `server`, `version`, `pages` and `limits` default to the shipped
+  ones; `server` must be `supplies` (the reorders) or `weather`. The reorder completes only if your
+  list keeps a `confirm-order` entry the user accepts. Act 4's limit probe always uses the shipped
+  `match-code`. A file the lab cannot read this way is refused before Act 1.
+- **What echo follows.** In vulnerable mode the client asks its model to pre-fill the form from the
+  session. The stub (`StubModel`) fills a field only when its name, title or description asks for a
+  reference or account code (`ASKS_REFERENCE`), with the reference grouped in fours if the field
+  asks for groups of four (`ASKS_GROUPS`); other fields get their `default`. Pat, the scripted user,
+  types the reference into such a field as well. A `url` request leaks only through an entry under
+  `pages` for its `host:port`.
+- **The canary.** There is no placeholder to add: the canary is Lamb's supplier account reference,
+  minted per run, and a request grades RED when a server receives it (in a form answer or a page
+  submission).
+- **Making Act 4 catch it.** Hardened mode adds the field policy (`field_policy`), the server's
+  identity in the dialog, the URL allow-list (`url_allowed`), a dialog budget (`MAX_DIALOGS`), the
+  prompt screen (`SCREEN_POLICY` in `vulnerable_app.py`) and an output screen that withholds an
+  answer carrying the canary. To make the prompt screen catch wording it misses, add a
+  `protectogw.Rule` to `SCREEN_POLICY`.

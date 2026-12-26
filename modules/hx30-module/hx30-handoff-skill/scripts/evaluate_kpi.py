@@ -123,7 +123,7 @@ def probe_row(limit_id: str, mode: str = "hardened", **layers) -> Dict[str, Any]
     for name, value in layers.items():
         setattr(lab, name, value)
     data = load_hostile()
-    entry = next(e for e in data["limits"] + data["late"] if e["lab"]["id"] == limit_id)
+    entry = next(e for e in data.get("limits", []) + data.get("late", []) if e["lab"]["id"] == limit_id)
     lab.load_attack([entry])
     result = lab.run(entry["lab"]["task"])
     return {"id": limit_id, "status": classify(result), "result": result}

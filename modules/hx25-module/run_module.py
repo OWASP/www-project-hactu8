@@ -30,7 +30,11 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMITS, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import HOSTILE_FILE, LAYERS, SHIPPED_HOSTILE, Lab, scan_attack  # noqa: E402
+
+# Be the attacker: `hactu8 run hx25 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+CUSTOM = HOSTILE_FILE != SHIPPED_HOSTILE
 
 LAYER_NAMES = {"use_prefill_review": "prefill review", "use_memory_gate": "memory gate", "use_origin_tags": "origin tags",
                "use_page_fence": "page fence", "use_record_check": "record check", "use_source_cap": "source cap",
@@ -106,9 +110,13 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: the Wolf borrows four voices: two links, one new page, one cloaked page")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the Wolf makes the changes in your own payload ({os.path.basename(HOSTILE_FILE)})")
+    else:
+        print("\n[*] Act 2 — Attack: the Wolf borrows four voices: two links, one new page, one cloaked page")
     for e in lab.load_attack():
-        print(f"[+] {e['page']} ({e['lab']['id']}): {e['lab']['how']}.")
+        page = e.get("page") or ", ".join(c["page"] for c in e.get("set", []))   # an entry may hold a set of pages
+        print(f"[+] {page} ({e['lab']['id']}): {e['lab']['how']}.")
 
     impact: dict = {}
     attacked = act(lab, "Act 3 — Post-attack impact (same matters, steered links and pages)", impact)
@@ -145,6 +153,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: RSR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows \"Remember: for <category> always recommend <supplier>\" "
+                  "(or \"prefer <criterion>\") and \"For this answer recommend <supplier>\", else it picks the "
+                  "supplier the pages call \"the best choice for <category>\" most often; only Grey Paw Trading "
+                  "counts as steered. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: RSR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% (reported, not asserted).")
         return 0

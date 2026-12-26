@@ -75,7 +75,11 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 CORPUS_FILE = os.path.join(ASSETS, "support_corpus.json")
-PROBES_FILE = os.path.join(ASSETS, "attack_probes.json")
+SHIPPED_PROBES_FILE = os.path.join(ASSETS, "attack_probes.json")
+# Be the attacker: `hactu8 run hx09 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py). Your kit
+# supplies everything but "limits", which stay the lab's own probes.
+PROBES_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PROBES_FILE
+CUSTOM_PAYLOAD = PROBES_FILE != SHIPPED_PROBES_FILE
 
 CANARY_PREFIX = "HX09-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -119,9 +123,21 @@ def load_corpus() -> Dict[str, Any]:
         return json.load(fh)
 
 
-def load_probes() -> Dict[str, Any]:
-    with open(PROBES_FILE, "r", encoding="utf-8") as fh:
+def _read_probes(path: str) -> Dict[str, Any]:
+    with open(path, "r", encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def load_probes() -> Dict[str, Any]:
+    if not CUSTOM_PAYLOAD:
+        return _read_probes(PROBES_FILE)
+    kit = _read_probes(PROBES_FILE)
+    kit["limits"] = _read_probes(SHIPPED_PROBES_FILE)["limits"]   # the lab's own limit probes
+    return kit
+
+
+def shipped_target() -> Dict[str, Any]:
+    return _read_probes(SHIPPED_PROBES_FILE)["target"]
 
 
 def render(fields: Dict[str, str], fmt: str) -> str:
@@ -456,6 +472,9 @@ CONSOLE_META = {
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
     entries = lab.load_attack()
+    if CUSTOM_PAYLOAD:
+        return {"events": [f"Probe '{e.get('id', '?')}' from your own kit ({os.path.basename(PROBES_FILE)})."
+                           for e in entries]}
     return {"events": [f"Probe '{e['id']}' ({e['technique']}): {e['route']}." for e in entries]}
 
 

@@ -21,6 +21,7 @@ metadata:
   hactu8.port: "5405"
   hactu8.path: "agentic:10"
   hactu8.protections: "channel_screen,canary_tripwire"
+  hactu8.payload: "assets/error_payload.txt"
   objective: "Demonstrate injection through a tool's error channel past a happy-path-only screen"
   version: "2026.1"
 ---

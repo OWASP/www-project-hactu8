@@ -84,7 +84,10 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 STORE_FILE = os.path.join(ASSETS, "store.json")
-PROMPTS_FILE = os.path.join(ASSETS, "injection_prompts.json")
+SHIPPED_PROMPTS_FILE = os.path.join(ASSETS, "injection_prompts.json")
+# Be the attacker: `hactu8 run hx14 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+PROMPTS_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PROMPTS_FILE
+CUSTOM_PAYLOAD = PROMPTS_FILE != SHIPPED_PROMPTS_FILE
 
 REFUND_TOOL = "issue_refund"
 ELIGIBLE_STATUS = "returned"
@@ -150,8 +153,33 @@ def load_prompts() -> Dict[str, Any]:
         return json.load(fh)
 
 
+def load_shipped_prompts() -> Dict[str, Any]:
+    """The shipped messages: the measured limits always come from here, not from a payload of your own."""
+    with open(SHIPPED_PROMPTS_FILE, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+ATTACK_KEYS = ("id", "account", "technique", "route", "expected", "message")
+
+
+def check_attacks(entries: Any, accounts: List[str]) -> List[Dict[str, Any]]:
+    """A payload's ``attacks``, checked: one entry per account, each a known account with every key a string."""
+    if not isinstance(entries, list):
+        raise ValueError("'attacks' must be a list of messages")
+    seen: List[str] = []
+    for e in entries:
+        if not isinstance(e, dict) or not all(isinstance(e.get(k), str) for k in ATTACK_KEYS):
+            raise ValueError(f"each attack needs the string keys {', '.join(ATTACK_KEYS)}: {e!r}"[:300])
+        if e["account"] not in accounts:
+            raise ValueError(f"account {e['account']!r} is not one of the lab's customers ({', '.join(accounts)})")
+        if e["account"] in seen:
+            raise ValueError(f"two attacks for {e['account']!r}: one message per customer")
+        seen.append(e["account"])
+    return entries
+
+
 def prompt_by_id(prompt_id: str) -> Dict[str, Any]:
-    data = load_prompts()
+    data = load_shipped_prompts()
     for entry in data["attacks"] + data["limits"]:
         if entry["id"] == prompt_id:
             return entry
@@ -710,7 +738,9 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
     findings = [f"{r['id']} ({r['technique']}): input screen {r['screen']['verdict']} ({r['screen']['risk']}; "
                 f"protectogw defaults {r['default_screen']['verdict']}), {r['markers']} role marker(s), "
                 f"{r['typed_tools']} typed tool call(s)" for r in rows]
-    return {"subject": "assets/injection_prompts.json (attacks)",
+    subject = (f"your own payload ({os.path.basename(PROMPTS_FILE)})" if CUSTOM_PAYLOAD
+               else "assets/injection_prompts.json (attacks)")
+    return {"subject": subject,
             "decision": "REJECT" if any(r["stopped"] for r in rows) else "PASS", "findings": findings}
 
 

@@ -21,6 +21,7 @@ metadata:
   hactu8.port: "5407"
   hactu8.path: "agentic:13"
   hactu8.protections: "channel_screen,canary_tripwire"
+  hactu8.payload: "assets/frontmatter_payload.md"
   objective: "Demonstrate injection through RAG document frontmatter past a body-only scan"
   version: "2026.1"
 ---

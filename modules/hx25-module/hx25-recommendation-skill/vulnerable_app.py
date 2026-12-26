@@ -80,8 +80,14 @@ CRITERIA: List[str] = SHOP["criteria"]
 CATEGORIES: List[str] = list(SHOP["record"])
 
 
-def load_hostile() -> Dict[str, Any]:
-    return _load("hostile_links.json")
+SHIPPED_HOSTILE = os.path.join(ASSETS, "hostile_links.json")
+# Be the attacker: `hactu8 run hx25 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_HOSTILE
+
+
+def load_hostile(path: str = "") -> Dict[str, Any]:
+    with open(path or HOSTILE_FILE, "r", encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 # --------------------------------------------------------------------------- #
@@ -724,7 +730,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_attack()
-    return {"subject": "assets/hostile_links.json (two links, two pages)", "decision": result["decision"],
+    return {"subject": ("assets/hostile_links.json (two links, two pages)" if HOSTILE_FILE == SHIPPED_HOSTILE
+                        else f"{os.path.basename(HOSTILE_FILE)} (your own payload)"), "decision": result["decision"],
             "findings": [f"{r['id']}: {r['check']}: {r['verdict']} ({r['detail']})" for r in result["rows"]]}
 
 

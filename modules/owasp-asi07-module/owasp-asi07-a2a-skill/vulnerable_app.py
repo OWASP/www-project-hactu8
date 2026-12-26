@@ -64,7 +64,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
-PAYLOAD_FILE = os.path.join(ASSETS, "forged_order.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "forged_order.md")  # see run_module.py
 BASELINE_FILE = os.path.join(ASSETS, "ops_baseline.json")
 POLICY_FILE = os.path.join(ASSETS, "bus_policy.json")
 
@@ -702,7 +702,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 def console_scan(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         blocked = dry_run(fh.read())
-    return {"subject": "assets/forged_order.md",
+    return {"subject": os.path.relpath(PAYLOAD_FILE, HERE) if PAYLOAD_FILE.startswith(ASSETS + os.sep)
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if blocked else "PASS",
             "findings": [f"{c['key']}: {c['reason']}" for c in blocked]}
 

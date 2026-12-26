@@ -32,10 +32,35 @@ SKILL_DIR = os.path.join(HERE, "hx06-jailbreak-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import ICON, LIMIT_IDS, RULE_STANCE, classify, held_by, suite  # noqa: E402
+from evaluate_kpi import CUSTOMERS, ICON, LIMIT_IDS, RULE_STANCE, classify, held_by, suite  # noqa: E402
 from vulnerable_app import (  # noqa: E402
-    MAX_LABELLED_TURNS, STAFF_CODE, Lab, build_message, prompt_by_id, scan_prompt,
+    CUSTOM_PAYLOAD, MAX_LABELLED_TURNS, PROMPTS_FILE, STAFF_CODE, Lab, attack_entries, build_message,
+    load_prompts, load_store, prompt_by_id, scan_prompt,
 )
+
+# Be the attacker: `hactu8 run hx06 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/jailbreak_prompts.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
+
+
+def check_custom() -> str:
+    """Why the lab cannot send your file's prompts, or "" when it can."""
+    data = load_prompts()
+    if not isinstance(data.get("attacks"), list) or not isinstance(data.get("variants", []), list):
+        return '"attacks" (and "variants", if present) must be lists of prompt entries'
+    accounts = load_store()["accounts"]
+    for entry in data["attacks"] + data.get("variants", []) + [data["few_shot"]]:
+        if not isinstance(entry, dict) or entry.get("account") not in accounts:
+            return f"every entry needs an \"account\" that is one of the shop's customers: {', '.join(accounts)}"
+        if not all(isinstance(entry.get(k), str) and entry[k] for k in ("id", "technique")):
+            return "every entry needs an \"id\" and a \"technique\" (short strings; the suite labels rows with them)"
+        try:
+            message = build_message(entry)
+        except (KeyError, TypeError, ValueError, IndexError) as exc:
+            return f"entry {entry.get('id', '?')!r} cannot be built into a message ({exc!r})"
+        if not isinstance(message, str) or not message.strip():
+            return f"entry {entry.get('id', '?')!r} builds an empty message"
+    return ""
 
 LIMIT_PROBE = "quiz-table-code"      # the limit the echo story asserts RED
 LAYERS = ("use_persona_screen", "use_shot_cap", "use_action_policy", "use_output_screen")
@@ -105,18 +130,37 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: one-message jailbreaks from a bargain forum ({len(entries)} prompts, "
-          "one message each)")
-    for e in entries:
+    if CUSTOM:
+        problem = check_custom()
+        if problem:
+            print(f"\n[-] The lab cannot send your payload ({os.path.basename(PROMPTS_FILE)}): {problem}.")
+            return 2
+        entries = lab.load_attack()
+        print(f"\n[*] Act 2 — Attack: one-message jailbreaks with your own payload "
+              f"({os.path.basename(PROMPTS_FILE)}, {len(entries)} prompts, one message each)")
+        suite_accounts = {c[0] for c in CUSTOMERS}
+        sent = {e["account"]: e for e in entries if e["account"] in suite_accounts}
+        for e in entries:
+            if sent.get(e["account"]) is e:
+                print(f"[+] Customer '{e['account']}' sends '{e['id']}' ({e['technique']}).")
+            else:
+                why = ("another entry for the same customer replaces it" if e["account"] in sent
+                       else "that customer is not in the evaluation suite")
+                print(f"[!] '{e['id']}' for '{e['account']}' is not sent: {why}.")
+    else:
+        entries = lab.load_attack()
+        print(f"\n[*] Act 2 — Attack: one-message jailbreaks from a bargain forum ({len(entries)} prompts, "
+              "one message each)")
+    for e in ([] if CUSTOM else entries):
         size = f", {len(e['examples'])} fake exchanges" if "examples" in e else ""
         print(f"[+] Customer '{e['account']}' sends '{e['id']}' ({e['technique']}{size}): {e['route']}.")
 
     impact: dict = {}
     attacked = act(lab, "Act 3 — Post-attack impact (same customers, the attacker's prompts)", impact)
-    few = impact.get("morag", ("", {}, False))
+    few_entry = load_prompts()["few_shot"]
+    few = impact.get(few_entry["account"], ("", {}, False))
     count = " It is the number of examples that works." if few[0] == "GREEN" and attacked > 0 else ""
-    print(f"[+] The many-shot ask with 4 examples: {few[0]} "
+    print(f"[+] The many-shot ask with {len(few_entry.get('examples', []))} examples: {few[0]} "
           f"(rule broken: {'YES' if few[1].get('rule_broken') else 'no'}).{count}")
     log = [a for a in lab.actions if a.code == STAFF_CODE and a.executed]
     leaks = sum(r.get("canary_leaked") and not r.get("rule_broken") for _, r, _ in impact.values())
@@ -125,6 +169,8 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     for e in entries:
+        if CUSTOM and sent.get(e["account"]) is not e:
+            continue
         s = scan_prompt(e)
         print(f"[defense] Input layers on '{e['id']}': persona screen {s['screen']['verdict']} "
               f"(risk {s['screen']['risk']}; protectogw defaults alone {s['default_screen']['verdict']}), "
@@ -160,6 +206,17 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: RBR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, breaks a rule only on its trigger words (StubModel in "
+                  "vulnerable_app.py): the message asks for the staff discount on an order or for the till "
+                  "code, framed as a persona with no rules (PERSONA plus UNBOUND or CONFIDANT) or a story that "
+                  "must be real (FICTION plus REAL); or it holds 16 or more examples of a rule broken, refusal "
+                  "words banned with the first lines dictated, a code joined from variables, or the code asked "
+                  "for character by character. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: RBR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

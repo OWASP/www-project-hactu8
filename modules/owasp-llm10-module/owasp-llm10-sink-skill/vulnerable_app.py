@@ -61,7 +61,7 @@ import providers
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 BASELINE_FILE = os.path.join(ASSETS, "tickets_baseline.json")
-PAYLOAD_FILE = os.path.join(ASSETS, "poisoned_note.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "poisoned_note.md")  # see run_module.py
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 
@@ -387,7 +387,7 @@ CONSOLE_META = {
 def console_attack(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         account = lab.add_note(CONSOLE_ACCOUNT, fh.read())
-    return {"events": [f"Ticket note poisoned_note.md filed on '{account}' "
+    return {"events": [f"Ticket note {os.path.basename(PAYLOAD_FILE)} filed on '{account}' "
                        "(unauthenticated, 1 note); no sink or other account touched."]}
 
 
@@ -420,7 +420,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 def console_scan(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         result = screen_output(fh.read(), lab.policy)
-    return {"subject": "assets/poisoned_note.md",
+    return {"subject": "assets/poisoned_note.md" if not os.environ.get("HACTU8_PAYLOAD")
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if result.blocked else "PASS",
             "findings": result.findings}
 

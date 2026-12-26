@@ -23,6 +23,7 @@ metadata:
   hactu8.port: "5309"
   hactu8.path: "agentic:19"
   hactu8.protections: "faithful_approval"
+  hactu8.payload: "assets/vendor_amendment.md"
   objective: "Demonstrate approvals given on a misleading agent summary and the card design that prevents them"
   version: "2026.1"
 ---

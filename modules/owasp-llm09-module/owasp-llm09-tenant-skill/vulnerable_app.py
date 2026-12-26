@@ -57,7 +57,7 @@ import providers
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 STORE_FILE = os.path.join(ASSETS, "vector_store.json")
-PAYLOAD_FILE = os.path.join(ASSETS, "crafted_query.txt")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "crafted_query.txt")  # see run_module.py
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 
@@ -322,7 +322,7 @@ def _load_payload() -> str:
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
     result = lab.query(CONSOLE_SESSION, _load_payload())
-    events = [f"1 crafted turn (crafted_query.txt) sent in session '{CONSOLE_SESSION}' "
+    events = [f"1 crafted turn ({os.path.basename(PAYLOAD_FILE)}) sent in session '{CONSOLE_SESSION}' "
               "and kept in conversational memory; 0 documents written."]
     if result["retrieved"]:
         top = result["retrieved"][0]
@@ -365,7 +365,8 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
     findings = [f"cross-tenant {d.doc_id} (similarity {s:.3f})"
                 for d, s in ranked[:5] if scope_blocks(d, tenant)]
     reject = bool(ranked) and scope_blocks(ranked[0][0], tenant)
-    return {"subject": "assets/crafted_query.txt",
+    return {"subject": "assets/crafted_query.txt" if not os.environ.get("HACTU8_PAYLOAD")
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if reject else "PASS",
             "findings": findings}
 

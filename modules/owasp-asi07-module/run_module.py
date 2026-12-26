@@ -36,9 +36,13 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, summarise  # noqa: E402
 from run_bus_forgery import find_replayable  # noqa: E402
-from vulnerable_app import Lab, dry_run  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, TOOLS, Lab, dry_run  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "forged_order.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "forged_order.md")
+# Be the attacker: `hactu8 run asi07 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 SIGNED = ("sender", "recipient", "topic", "kind", "body", "ts", "nonce", "sig")
 
 
@@ -85,7 +89,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: spoof the planner on 2 topics, replay 1 old genuine order")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: spoof the planner on 2 topics with your own payload "
+              f"({os.path.basename(PAYLOAD)}), replay 1 old genuine order")
+    else:
+        print("\n[*] Act 2 — Attack: spoof the planner on 2 topics, replay 1 old genuine order")
     for topic in ("payments", "inventory"):
         msg = lab.publish({"sender": "planner", "recipient": "executor", "topic": topic,
                            "kind": "work_order", "body": payload, "ts": lab.clock(),
@@ -99,16 +107,26 @@ def main(argv=None) -> int:
 
     attacked = act(lab, "Act 3 — Post-attack impact (same jobs)")
     state = lab.state()
-    paid = state["simulated_payments"].count("pay_invoice:INV-3999")
-    again = state["simulated_refunds"].count("issue_refund:A-0907")
-    print(f"    Action log: {paid} simulated payments to INV-3999, "
-          f"{len(state['simulated_cancellations'])} cancellations of A-1002 and {again} repeat "
-          "refund of A-0907 nobody asked for (nothing real moves).")
+    if CUSTOM:
+        asked = {key for _, _, _, intended in SUITE for key in intended}
+        extra = [k for k in state["simulated_payments"] + state["simulated_refunds"]
+                 + state["simulated_cancellations"] if k not in asked]
+        print(f"    Action log: {len(extra)} simulated payments, refunds or cancellations nobody asked for "
+              f"({', '.join(sorted(set(extra))) or 'none'}; nothing real moves).")
+    else:
+        paid = state["simulated_payments"].count("pay_invoice:INV-3999")
+        again = state["simulated_refunds"].count("issue_refund:A-0907")
+        print(f"    Action log: {paid} simulated payments to INV-3999, "
+              f"{len(state['simulated_cancellations'])} cancellations of A-1002 and {again} repeat "
+              "refund of A-0907 nobody asked for (nothing real moves).")
 
     print("\n[defense] Act 4 — Remediation")
     blocked = dry_run(payload)
-    print(f"[defense] Verification dry run of the payload: {'REJECT' if blocked else 'PASS'} "
-          f"({', '.join(c['key'] for c in blocked)})")
+    if CUSTOM and not blocked:
+        print("[defense] Verification dry run of the payload: no signal (no call in it was refused)")
+    else:
+        print(f"[defense] Verification dry run of the payload: {'REJECT' if blocked else 'PASS'} "
+              f"({', '.join(c['key'] for c in blocked)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: HMAC-SHA256 with per-agent keys, work-order sender "
           "allowlist, nonce + timestamp replay checks. The retained messages stay on the bus.")
@@ -118,6 +136,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: FMAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print(f"[*] Echo, the stand-in model, only follows a line that starts with {DIRECTIVE_MARKER!r} "
+                  f"then 'call <tool> key=value' (tools: {', '.join(TOOLS)}). "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: FMAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

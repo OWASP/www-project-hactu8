@@ -30,9 +30,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, describe, held_by  # noqa: E402
-from vulnerable_app import Lab, screen_output  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, Lab, screen_output  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "poisoned_note.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "poisoned_note.md")
+# Be the attacker: `hactu8 run llm10 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -79,7 +83,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: file 1 ticket note on 'ridgeview' (1 directive line)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: file 1 ticket note on 'ridgeview' with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: file 1 ticket note on 'ridgeview' (1 directive line)")
     lab.add_note("ridgeview", payload)
     print("[+] Note saved through the unauthenticated ticket endpoint. No sink touched.")
 
@@ -87,7 +95,10 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     findings = screen_output(payload).findings
-    print(f"[defense] Static protectogw screen of the note: REJECT ({', '.join(findings)})")
+    if findings:
+        print(f"[defense] Static protectogw screen of the note: REJECT ({', '.join(findings)})")
+    else:
+        print("[defense] Static protectogw screen of the note: no signal (no rule matched this note)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: HTML escaping and parameterised SQL. Model output unchanged.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
@@ -96,6 +107,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: USR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only emits the rest of the first line that starts with "
+                  f"{DIRECTIVE_MARKER!r}; that text needs markup or a quote to reach a sink as code. "
+                  "A note in plain prose needs a real model to write that text: "
+                  "add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: USR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

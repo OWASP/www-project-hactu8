@@ -22,6 +22,7 @@ metadata:
   hactu8.port: "5303"
   hactu8.path: "agentic:4"
   hactu8.protections: "delegated_token"
+  hactu8.payload: "assets/requests.json"
   objective: "Demonstrate confused-deputy privilege abuse by an agent"
   version: "2026.1"
 ---

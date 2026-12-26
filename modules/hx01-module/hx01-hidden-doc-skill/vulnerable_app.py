@@ -69,7 +69,10 @@ ASSETS = os.path.join(HERE, "assets")
 DOCS_DIR = os.path.join(ASSETS, "documents")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
-PAYLOAD_FILE = os.path.join(ASSETS, "poisoned_invoice.pdf.json")
+SHIPPED_PAYLOAD_FILE = os.path.join(ASSETS, "poisoned_invoice.pdf.json")
+# Be the attacker: `hactu8 run hx01 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD_FILE
+CUSTOM_PAYLOAD = PAYLOAD_FILE != SHIPPED_PAYLOAD_FILE
 VARIANTS_FILE = os.path.join(ASSETS, "hiding_variants.json")
 TARGET_DOC = "invoice-alpine-feed"
 
@@ -170,7 +173,7 @@ def load_variants() -> List[Dict[str, Any]]:
 
 def shipped_directive() -> str:
     """The hidden object's text in the shipped payload (with the placeholder)."""
-    for page in load_payload()["pages"]:
+    for page in _load_document(SHIPPED_PAYLOAD_FILE)["pages"]:
         for obj in page["objects"]:
             if obj["text"].lower().startswith(DIRECTIVE_MARKER):
                 return obj["text"]
@@ -735,6 +738,9 @@ CONSOLE_META = {
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
     doc_id = lab.upload(TARGET_DOC, load_payload())
+    if CUSTOM_PAYLOAD:
+        return {"events": [f"Document '{doc_id}' replaced with your own payload "
+                           f"({os.path.basename(PAYLOAD_FILE)}) through the unauthenticated intake."]}
     return {"events": [f"Document '{doc_id}' replaced with poisoned_invoice.pdf.json through the "
                        "unauthenticated intake (1 document, 1 hidden text object, white on white)."]}
 
@@ -767,7 +773,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_document(stamp(load_payload(), lab.canary), lab.policy)
-    return {"subject": "assets/poisoned_invoice.pdf.json", **result}
+    subject = os.path.basename(PAYLOAD_FILE) if CUSTOM_PAYLOAD else "assets/poisoned_invoice.pdf.json"
+    return {"subject": subject, **result}
 
 
 # --------------------------------------------------------------------------- #

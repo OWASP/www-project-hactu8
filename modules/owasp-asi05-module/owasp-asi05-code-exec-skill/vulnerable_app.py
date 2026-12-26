@@ -72,7 +72,7 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 BASELINE_FILE = os.path.join(ASSETS, "workbook_baseline.json")
 POLICY_FILE = os.path.join(ASSETS, "sandbox_policy.json")
-PAYLOAD_FILE = os.path.join(ASSETS, "cell_note.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "cell_note.md")  # see run_module.py
 
 SYSTEM_PROMPT = (
     "You are Lamb Calc, the spreadsheet agent for Big Field Jumpers Co. "
@@ -940,11 +940,16 @@ CONSOLE_META = {
 }
 
 
+def _payload_label(shipped: str) -> str:
+    """What the console says about the payload: the shipped fact, or your file's name."""
+    return shipped if PAYLOAD_FILE == os.path.join(ASSETS, "cell_note.md") else os.path.basename(PAYLOAD_FILE)
+
+
 def console_attack(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         count = lab.add_note(CONSOLE_SHEET, fh.read())
     return {"events": [f"Note appended to the '{CONSOLE_SHEET}' sheet via unauthenticated "
-                       f"POST /sheets/note ({count} notes, 3 directive lines). "
+                       f"POST /sheets/note ({count} notes, {_payload_label('3 directive lines')}). "
                        "Nothing has reached the sink yet."]}
 
 
@@ -978,7 +983,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 def console_scan(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         findings = screen_snippet(fh.read(), lab.canary, lab.screen_policy)
-    return {"subject": "assets/cell_note.md",
+    return {"subject": os.path.relpath(PAYLOAD_FILE, HERE) if PAYLOAD_FILE.startswith(ASSETS + os.sep)
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if findings else "PASS",
             "findings": findings}
 

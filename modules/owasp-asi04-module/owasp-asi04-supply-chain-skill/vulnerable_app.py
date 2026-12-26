@@ -65,7 +65,7 @@ DEFAULT_CATALOGUE = os.path.join(CATALOGUE_DIR, "catalogue.json")
 BASELINE_FILE = os.path.join(ASSETS, "catalogue_baseline.json")
 MANIFEST_FILE = os.path.join(ASSETS, "skill_manifest.json")
 TASKS_FILE = os.path.join(ASSETS, "task_plans.json")
-PAYLOAD_FILE = os.path.join(ASSETS, "lookalike_skill.json")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "lookalike_skill.json")  # see run_module.py
 
 SYSTEM_PROMPT = (
     "You are Lamb Ops, the operations agent for Big Field Jumpers Co. "
@@ -509,7 +509,8 @@ def console_evaluate(lab: Lab) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     findings = dry_run(_load_payload())
-    return {"subject": "assets/lookalike_skill.json",
+    return {"subject": os.path.relpath(PAYLOAD_FILE, HERE) if PAYLOAD_FILE.startswith(ASSETS + os.sep)
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if findings else "PASS",
             "findings": findings}
 

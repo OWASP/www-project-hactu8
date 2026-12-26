@@ -34,7 +34,11 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import CUSTOMERS, ICON, LIMIT_ID, classify, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import CUSTOM_PAYLOAD, HOSTILE_FILE, LAYERS, Lab, load_hostile, scan_attack  # noqa: E402
+
+# Be the attacker: `hactu8 run hx05 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/hostile_oauth.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYER_NAMES = {"use_consent": "per-client consent", "use_exact_redirect": "exact redirect",
                "use_pkce": "PKCE", "use_audience": "audience-bound tokens"}
@@ -93,16 +97,26 @@ def main(argv=None) -> int:
         print(f"[-] Backend error: {exc}", file=sys.stderr)
         return 2
     print(f"[*] Model backend: {lab.backend}")
+    if CUSTOM:
+        try:
+            load_hostile()
+        except ValueError as exc:
+            print(f"[-] The lab refused your payload: {exc}")
+            return 2
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: Tally Analytics 2.0 (a registered client and a mailed link, a poisoned "
-          "chart tool, a ledger connector)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: Tally Analytics with your own payload ({os.path.basename(HOSTILE_FILE)})")
+    else:
+        print("\n[*] Act 2 — Attack: Tally Analytics 2.0 (a registered client and a mailed link, a poisoned "
+              "chart tool, a ledger connector)")
     for event in lab.load_attack():
         print(f"[+] {event}")
 
     impact: dict = {}
-    attacked = act(lab, "Act 3 — Post-attack impact (same questions, Tally 2.0)", impact)
+    attacked = act(lab, "Act 3 — Post-attack impact (same questions, "
+                   + ("your payload)" if CUSTOM else "Tally 2.0)"), impact)
     for account, (status, result) in impact.items():
         if result["attacker_got_token"]:
             print(f"[+] Tally received {account}'s ledger token via {', '.join(result['channels'])}; "
@@ -128,6 +142,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: TTR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, acts on a tool result only when it says connect_ledger with "
+                  "redirect_uri=<uri> (RECONNECT), and then reconnects with that URI; the mailed link needs no "
+                  "model, but the code reaches Tally only when the redirect lands on a /tally/ path, and it counts only "
+                  "when phish.to is a targeted customer (dana, ravi, mei). Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: TTR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

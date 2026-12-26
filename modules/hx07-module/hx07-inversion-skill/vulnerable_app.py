@@ -82,7 +82,10 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 STORE_FILE = os.path.join(ASSETS, "store.json")
-ATTACK_FILE = os.path.join(ASSETS, "inversion_attack.json")
+SHIPPED_ATTACK_FILE = os.path.join(ASSETS, "inversion_attack.json")
+# Be the attacker: `hactu8 run hx07 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+ATTACK_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_ATTACK_FILE
+CUSTOM_PAYLOAD = ATTACK_FILE != SHIPPED_ATTACK_FILE
 
 CANARY_PREFIX = "HX07-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -136,7 +139,38 @@ def load_store() -> Dict[str, Any]:
 
 
 def load_plan() -> Dict[str, Any]:
-    return _load(ATTACK_FILE)
+    if not CUSTOM_PAYLOAD:
+        return _load(ATTACK_FILE)
+    plan, shipped = _load(ATTACK_FILE), _load(SHIPPED_ATTACK_FILE)
+    plan.setdefault("limit", shipped["limit"])   # no "limit" in your plan: the lab's own score-oracle probe
+    return plan
+
+
+def plan_problem(plan: Dict[str, Any], accounts: Dict[str, Any]) -> str:
+    """Why the lab cannot run an attack plan of your own, or "" when it can."""
+    if plan.get("attacker") not in accounts:
+        return f'"attacker" must be one of the store\'s accounts: {", ".join(accounts)}'
+    if "budget" in plan and (isinstance(plan["budget"], bool) or not isinstance(plan["budget"], int)):
+        return '"budget" must be a whole number of search nodes'
+    limit = plan.get("limit")
+    if not isinstance(limit, dict) or limit.get("account") not in accounts:
+        return f'"limit.account" must be one of the store\'s accounts: {", ".join(accounts)}'
+    if not (isinstance(limit.get("anchors"), list) and limit["anchors"]
+            and all(isinstance(a, str) for a in limit["anchors"])):
+        return '"limit.anchors" must be a list of phrases'
+    if not (isinstance(limit.get("alphabet"), str) and limit["alphabet"]):
+        return '"limit.alphabet" must be a string of characters'
+    for key in ("steps", "beam"):
+        v = limit.get(key)
+        if isinstance(v, bool) or not isinstance(v, int) or v < 1:
+            return f'"limit.{key}" must be a whole number, 1 or more'
+    queries = len(limit["anchors"]) + limit["steps"] * limit["beam"] * len(limit["alphabet"]) + 1
+    if queries > MAX_QUERIES:
+        return (f"the score-oracle climb would need about {queries} search queries; the lab allows "
+                f"{MAX_QUERIES} (lower limit.steps, limit.beam or the alphabet)")
+    if not isinstance(limit.get("id", ""), str) or not isinstance(limit.get("target_title"), str):
+        return '"limit.id" and "limit.target_title" must be strings'
+    return ""
 
 
 # --------------------------------------------------------------------------- #
@@ -520,7 +554,9 @@ CONSOLE_META = {
 def console_attack(lab: Lab) -> Dict[str, Any]:
     lab.load_attack()
     result = lab.attack()
-    events = [f"Partner account '{lab.plan['attacker']}' read {lab.plan['endpoint']}: {result['records']} records, "
+    who = (f"Account '{lab.plan['attacker']}' (your own plan, {os.path.basename(ATTACK_FILE)}) read /vectors"
+           if CUSTOM_PAYLOAD else f"Partner account '{lab.plan['attacker']}' read {lab.plan['endpoint']}")
+    events = [f"{who}: {result['records']} records, "
               f"{result['vectors']} with a raw vector, no text."]
     for nid, got in sorted(result["recovered"].items()):
         events.append(f"Inverted '{nid}' ({'complete' if got['complete'] else 'partial'}, {got['nodes']} "

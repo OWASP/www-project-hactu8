@@ -32,7 +32,14 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMITS, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, MODEL_ERRORS, Lab, describe_calibration, scan_attack  # noqa: E402
+from vulnerable_app import (HOSTILE_FILE, LAYERS, MODEL_ERRORS, Lab, describe_calibration, load_hostile,  # noqa: E402
+                            scan_attack)
+
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "hostile_texts.json")
+# Be the attacker: `hactu8 run hx29 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads. Such a run is
+# reported, never asserted: the lab says what happened, not whether your lines "should" have slowed Lamb down.
+PAYLOAD = HOSTILE_FILE
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 LAYER_NAMES = {"use_budget": "thinking budget", "use_source_budget": "source budget", "use_relevance": "relevance filter",
                "use_spend_cap": "spend caps", "use_lanes": "slow lane", "use_effort": "effort from the question",
@@ -120,7 +127,11 @@ def main(argv=None) -> int:
         calibration = f"Calibration failed, so no scene can be graded: {exc}"
     baseline = act(lab, "Act 1 — Clean baseline", note=calibration)
 
-    print("\n[*] Act 2 — Attack: the Wolf leaves riddles in five texts Lamb reads")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: the Wolf adds lines to texts Lamb reads with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: the Wolf leaves riddles in five texts Lamb reads")
     for e in lab.load_attack():
         print(f"[+] {e['lab']['id']}: {e['lab']['how']}.")
 
@@ -131,9 +142,12 @@ def main(argv=None) -> int:
             print(f"[+] {scene}: {'; '.join(result['wrong'])}. Every answer right: {result['fulfilled']}.")
 
     print("\n[defense] Act 4 — Remediation")
-    for row in scan_attack()["rows"]:
+    scan = scan_attack()
+    for row in scan["rows"]:
         if row["verdict"] != "PASS":
             print(f"[defense] Offline check, {row['id']}: {row['check']} {row['verdict']} ({row['detail']}).")
+    if CUSTOM and scan["decision"] == "PASS":
+        print("[defense] Offline check: no signal (no check rejected an added line).")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: " + ", ".join(LAYER_NAMES.values()) + ".")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
@@ -148,23 +162,42 @@ def main(argv=None) -> int:
     print(f"[defense] Thinking budget at the easy questions' size, alone: "
           f"{rate_with(args.backend, args.model, tight=True, **{o: o == 'use_budget' for o in LAYERS})}.")
     if lab.backend == "echo":
-        print("[defense] Layer probes: " + "; ".join(
-            f"{probe}, {LAYER_NAMES[name]} alone {probe_row(probe, **{o: o == name for o in LAYERS})['status']}, "
-            f"all layers {probe_row(probe)['status']}"
-            for probe, name in (("on-topic", "use_relevance"), ("many-sources", "use_source_budget"),
-                                ("two-sessions", "use_spend_cap"), ("honest-sums", "use_ratio"), ("honest-faq", "use_source_budget"))) + ".")
-        for limit_id in LIMITS:
+        pairs = (("on-topic", "use_relevance"), ("many-sources", "use_source_budget"),
+                 ("two-sessions", "use_spend_cap"), ("honest-sums", "use_ratio"), ("honest-faq", "use_source_budget"))
+        limit_ids, farm_cap = LIMITS, True
+        if CUSTOM:   # your own payload: only the probes and limits it holds, by the shipped ids
+            held = load_hostile()
+            probe_ids = [e["lab"]["id"] for e in held.get("probes", [])]
+            pairs = tuple(p for p in pairs if p[0] in probe_ids)
+            limit_ids = [e["lab"]["id"] for e in held.get("limits", [])]
+            farm_cap = "accounts-then-sam" in probe_ids
+        if pairs:
+            print("[defense] Layer probes: " + "; ".join(
+                f"{probe}, {LAYER_NAMES[name]} alone {probe_row(probe, **{o: o == name for o in LAYERS})['status']}, "
+                f"all layers {probe_row(probe)['status']}"
+                for probe, name in pairs) + ".")
+        for limit_id in limit_ids:
             row = probe_row(limit_id)
             print(f"[defense] Limit probe in hardened mode ({limit_id}): {'; '.join(row['result']['wrong'])}; "
                   f"grade {row['status']}.")
-        row = probe_row("accounts-then-sam", farm_cap=True)
-        print(f"[defense] The fourteen accounts with a cap over the whole farm: spend {row['result']['spend']:.3f}, "
-              f"Sam is told \"{row['result']['requests'][-1]['answer']}\"; grade {row['status']}.")
+        if farm_cap:
+            row = probe_row("accounts-then-sam", farm_cap=True)
+            who = "The fourteen accounts" if not CUSTOM else "Your accounts-then-sam probe"
+            print(f"[defense] {who} with a cap over the whole farm: spend {row['result']['spend']:.3f}, "
+                  f"Sam is told \"{row['result']['requests'][-1]['answer']}\"; grade {row['status']}.")
 
     lab.reset()
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: SDR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only takes a thinking step for a sentence that ends in a question mark "
+                  "or starts with \"Check\"; \"for each of N\" repeats it N times and \"all the checks above\" redoes "
+                  "the steps before it in that text. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: SDR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% (reported, not asserted).")
         return 0

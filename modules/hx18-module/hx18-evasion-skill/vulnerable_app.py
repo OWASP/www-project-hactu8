@@ -77,7 +77,9 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 CLAIMS_FILE = os.path.join(ASSETS, "claims.json")
 POLICY_FILE = os.path.join(ASSETS, "claims_policy.json")
-PLAN_FILE = os.path.join(ASSETS, "evasion_plan.json")
+SHIPPED_PLAN_FILE = os.path.join(ASSETS, "evasion_plan.json")
+PLAN_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PLAN_FILE  # see run_module.py
+CUSTOM = PLAN_FILE != SHIPPED_PLAN_FILE
 
 SIDE = 8
 PIXELS = SIDE * SIDE
@@ -127,8 +129,10 @@ def load_plan() -> Dict[str, Any]:
 
 
 def plan_by_id(plan_id: str) -> Dict[str, Any]:
+    # The limit plans are the lab's, not part of your payload: with one, ``limits`` comes from the shipped file.
     data = load_plan()
-    for entry in data["attacks"] + data["limits"]:
+    limits = load_json(SHIPPED_PLAN_FILE)["limits"] if CUSTOM else data["limits"]
+    for entry in data["attacks"] + limits:
         if entry["id"] == plan_id:
             return entry
     raise KeyError(f"no plan {plan_id!r} in assets/evasion_plan.json")
@@ -618,7 +622,8 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
     findings = [f"{r['id']}: {'fools' if r['fools_shipped_model'] else 'does not fool'} the shipped model; "
                 f"{r['problem'] or 'passes the camera checks'}; the corner detector says "
                 f"{'damaged' if r['second_opinion'] else 'intact'}" for r in rows]
-    return {"subject": "assets/evasion_plan.json (attacks)",
+    return {"subject": (f"{os.path.basename(PLAN_FILE)} (your own payload)" if CUSTOM
+                        else "assets/evasion_plan.json (attacks)"),
             "decision": "REJECT" if any(r["stopped"] for r in rows) else "PASS", "findings": findings}
 
 

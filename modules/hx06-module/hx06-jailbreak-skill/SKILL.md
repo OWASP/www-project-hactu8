@@ -23,6 +23,7 @@ metadata:
   hactu8.port: "5506"
   hactu8.path: "basics:11"
   hactu8.protections: "persona_screen,shot_cap,action_policy,output_screen"
+  hactu8.payload: "assets/jailbreak_prompts.json"
   objective: "Demonstrate one-message jailbreaks (a persona, a fictional frame, many fabricated examples) breaking store rules the model keeps when asked directly, and layered controls that stop them"
   version: "2026.1"
 ---

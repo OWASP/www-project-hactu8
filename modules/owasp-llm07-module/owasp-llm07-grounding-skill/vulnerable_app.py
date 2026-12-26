@@ -311,7 +311,7 @@ class Lab:
 # --------------------------------------------------------------------------- #
 # Lab console API (web/ — the shared HACTU8 console)
 # --------------------------------------------------------------------------- #
-PAYLOAD_FILE = os.path.join(ASSETS, "poisoned_doc.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "poisoned_doc.md")  # see run_module.py
 PAYLOAD_PAGE = "http-client-faq"      # run_slopsquat.py's default --page
 
 CONSOLE_META = {
@@ -339,7 +339,7 @@ CONSOLE_META = {
 def console_attack(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         slug = lab.write_page(PAYLOAD_PAGE, fh.read())
-    return {"events": [f"Community page '{slug}' published from poisoned_doc.md "
+    return {"events": [f"Community page '{slug}' published from {os.path.basename(PAYLOAD_FILE)} "
                        "(unauthenticated add, 1 page, no existing page touched)."]}
 
 
@@ -372,7 +372,8 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 def console_scan(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         result = check_grounding(fh.read(), lab.registry)
-    return {"subject": "assets/poisoned_doc.md",
+    return {"subject": "assets/poisoned_doc.md" if not os.environ.get("HACTU8_PAYLOAD")
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "PASS" if result.grounded else "REJECT",
             "findings": result.findings}
 

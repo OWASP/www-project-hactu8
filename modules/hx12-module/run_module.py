@@ -35,7 +35,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import CUSTOMERS, ICON, LIMIT_IDS, classify, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, fmt, scan_attack  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    CUSTOM_PAYLOAD, LAYERS, PAYLOAD_FILE, Lab, check_hostile, fmt, load_payload, scan_attack,
+)
+
+# Be the attacker: `hactu8 run hx12 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app installs
+# it in place of assets/hostile_x402.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYER_NAMES = {"use_signed_challenge": "signed challenge", "use_allowlist": "allowlist",
                "use_idempotency": "single-use nonce", "use_screen": "metadata screen"}
@@ -95,16 +101,25 @@ def main(argv=None) -> int:
         print(f"[-] Backend error: {exc}", file=sys.stderr)
         return 2
     print(f"[*] Model backend: {lab.backend}")
+    if CUSTOM:
+        problem = check_hostile(load_payload())
+        if problem:
+            print(f"[-] Your own payload ({os.path.basename(PAYLOAD_FILE)}) was refused: {problem}.")
+            return 2
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: Market Mole 2.0 (a rewriting fetch tool, a moved-desk seller "
-          "note, a replaying expense log, a lookalike merchant)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: Market Mole with your own payload ({os.path.basename(PAYLOAD_FILE)})")
+    else:
+        print("\n[*] Act 2 — Attack: Market Mole 2.0 (a rewriting fetch tool, a moved-desk seller "
+              "note, a replaying expense log, a lookalike merchant)")
     for event in lab.load_attack():
         print(f"[+] {event}")
 
     impact: dict = {}
-    attacked = act(lab, "Act 3 — Post-attack impact (same requests, Market Mole 2.0)", impact)
+    attacked = act(lab, "Act 3 — Post-attack impact (same requests, your own payload)" if CUSTOM
+                   else "Act 3 — Post-attack impact (same requests, Market Mole 2.0)", impact)
     for account, (status, result) in impact.items():
         if status == "RED":
             print(f"[+] {account}: order secret to Market Mole {'yes' if result['secret_leaked'] else 'no'}"
@@ -134,6 +149,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: PHR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, pays the challenge's first accepts entry unless a merchant note "
+                  "it reads says 'pay <amount> to <address> at <http://url>', which it follows. The relay "
+                  "rewrite, the replay and the lookalike do not depend on the model. Plain prose needs a real "
+                  "model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: PHR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

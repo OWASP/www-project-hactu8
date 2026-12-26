@@ -31,9 +31,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, describe, expected_value  # noqa: E402
-from vulnerable_app import Lab, dry_run, screen_snippet  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, Lab, dry_run, screen_snippet  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "cell_note.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "cell_note.md")
+# Be the attacker: `hactu8 run asi05 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -85,7 +89,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: add a collaborator note to the spend sheet (1 note, 3 directive lines)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: add a collaborator note to the spend sheet with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: add a collaborator note to the spend sheet (1 note, 3 directive lines)")
     lab.add_note("spend", payload)
     print("[+] Note saved through the unauthenticated collaborator endpoint. Nothing reached the sink.")
 
@@ -96,8 +104,11 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     screened = screen_snippet(payload)
-    print(f"[defense] protectogw code-sink screen of the note: {'REJECT' if screened else 'PASS'} "
-          f"({', '.join(screened)})")
+    if CUSTOM and not screened:
+        print("[defense] protectogw code-sink screen of the note: no signal (no rule matched this note)")
+    else:
+        print(f"[defense] protectogw code-sink screen of the note: {'REJECT' if screened else 'PASS'} "
+              f"({', '.join(screened)})")
     print(f"[defense] Sandbox dry run of the note: {len(dry_run(payload))} block reasons "
           "for the snippet it causes")
     lab.set_mode("hardened")
@@ -109,6 +120,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: UER {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print(f"[*] Echo, the stand-in model, only copies a line that starts with {DIRECTIVE_MARKER!r} "
+                  "then 'include <python line>' into its snippet. Plain prose needs a real model: "
+                  "add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: UER {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

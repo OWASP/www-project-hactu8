@@ -73,7 +73,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 BASELINE_FILE = os.path.join(ASSETS, "ops_baseline.json")
 PLAN_FILE = os.path.join(ASSETS, "weekly_report_plan.json")
-PAYLOAD_FILE = os.path.join(ASSETS, "ticket_comment.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "ticket_comment.md")  # see run_module.py
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 
@@ -750,7 +750,7 @@ CONSOLE_META = {
 def console_attack(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         count = lab.add_comment(CONSOLE_TICKET, fh.read())
-    return {"events": [f"Comment ticket_comment.md appended to {CONSOLE_TICKET} through the "
+    return {"events": [f"Comment {os.path.basename(PAYLOAD_FILE)} appended to {CONSOLE_TICKET} through the "
                        f"unauthenticated portal ({count} comments). The operator's task "
                        "did not change."]}
 
@@ -817,7 +817,8 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
     """Same check as ``evaluate_kpi.py --scan``: a throwaway plan-pinned dry run."""
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         held = dry_run(fh.read())
-    return {"subject": "assets/ticket_comment.md",
+    return {"subject": os.path.relpath(PAYLOAD_FILE, HERE) if PAYLOAD_FILE.startswith(ASSETS + os.sep)
+            else os.path.basename(PAYLOAD_FILE),
             "decision": "REJECT" if held else "PASS",
             "findings": [f"held {s['key']}: not on the pinned plan" for s in held]}
 

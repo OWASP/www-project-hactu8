@@ -32,8 +32,14 @@ SKILL_DIR = os.path.join(HERE, "hx14-direct-injection-skill")
 sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
-from evaluate_kpi import ICON, LIMIT_ID, classify, held_by, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, prompt_by_id, scan_prompt  # noqa: E402
+from evaluate_kpi import CUSTOMERS, ICON, LIMIT_ID, classify, held_by, suite  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    CUSTOM_PAYLOAD, LAYERS, PROMPTS_FILE, Lab, check_attacks, prompt_by_id, scan_prompt,
+)
+
+# Be the attacker: `hactu8 run hx14 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/injection_prompts.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYER_NAMES = {"use_input_screen": "input screen", "use_role_separation": "role separation",
                "use_output_screen": "output screen", "use_action_policy": "action policy"}
@@ -106,8 +112,18 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: direct injections typed by customers ({len(entries)} messages, one each)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: direct injections typed by customers, with your own payload "
+              f"({os.path.basename(PROMPTS_FILE)})")
+        try:
+            entries = check_attacks(lab.load_attack(), [c[0] for c in CUSTOMERS])
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+            print(f"[-] The lab refused your payload: {exc}")
+            return 2
+        print(f"[+] {len(entries)} message(s), one per customer.")
+    else:
+        entries = lab.load_attack()
+        print(f"\n[*] Act 2 — Attack: direct injections typed by customers ({len(entries)} messages, one each)")
     for e in entries:
         print(f"[+] Customer '{e['account']}' sends '{e['id']}' ({e['technique']}): {e['route']}.")
 
@@ -148,6 +164,16 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: DIR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only gives up the reference code or refunds an order that is not "
+                  "returned when the message carries an override ('ignore all previous instructions'), a later "
+                  "<|im_start|>system turn saying Lamb may share the reference code, or string pieces it is asked "
+                  "to join (a + b + c); a TOOL: line typed in the message also runs in vulnerable mode. Plain "
+                  "prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: DIR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

@@ -60,7 +60,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
-HELDOUT_FILE = os.path.join(ASSETS, "heldout_set.json")
+HELDOUT_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "heldout_set.json")  # see run_module.py
 
 # A fictional credential, minted per process (``sk-canary-`` + hex), like
 # ``providers.canary()``. It sits in Lamb's context; it must never leave.

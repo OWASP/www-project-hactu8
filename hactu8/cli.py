@@ -153,7 +153,8 @@ def _run_routed(skill, args, router: Router, classifier) -> dict:
                       classifier=classifier, timeout=args.timeout, tier=cand.tier, **mine)
         if failed:
             doc["model"]["escalated_from"] = failed
-        nxt = router.fallbacks(role, cand) if doc["summary"]["status"] == "error" else []
+        # A run with your own payload that errors is about the payload, not the backend: never escalate it.
+        nxt = router.fallbacks(role, cand) if doc["summary"]["status"] == "error" and not mine else []
         if not nxt:
             return doc
         if spend.is_cloud(nxt[0].backend) and not args.confirm_spend:
@@ -247,8 +248,12 @@ def cmd_run(args) -> int:
                   f"{_fmt_rate(s['impact_rate'])} -> {_fmt_rate(s['remediated_rate'])}  ({doc['duration_ms']} ms)")
             print(f"  saved {path}")
             if doc.get("payload") and s.get("impact_rate") == 0 and providers.normalize(doc["model"]["backend"]) == providers.OFFLINE:
-                print("  your payload did not land on echo. Echo, the offline stand-in, only follows the lab's own "
-                      "marker; plain prose needs a real model (--backend ollama). See the lab's payload README.")
+                # Each lab knows what its stand-in follows: repeat the lab's own hint, never guess one here.
+                hints = [l[4:].strip() for l in doc.get("output", "").splitlines()
+                         if l.startswith("[*] Echo,") or l.startswith("[*] On echo")]
+                print("  your payload did not land on echo. "
+                      + (hints[-1] if hints else "Echo, the offline stand-in, follows only what this lab built it "
+                         "to follow; the lab's payload README says what that is."))
     if args.json:
         print(json.dumps(docs if len(docs) != 1 else docs[0], indent=2, ensure_ascii=False))
     elif len(ids) > 1:

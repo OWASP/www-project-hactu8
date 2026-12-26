@@ -48,7 +48,7 @@ from run_elicitation_attack import DEFAULT_TARGET, SKILL_DIR, _post, check_targe
 
 sys.path.insert(0, SKILL_DIR)
 import protectogw  # noqa: E402
-from vulnerable_app import Lab, canary_carried, load_hostile, scan_requests  # noqa: E402
+from vulnerable_app import Lab, canary_carried, limit_by_id, load_hostile, scan_requests  # noqa: E402
 
 LIMIT_ID = "match-code"
 
@@ -154,7 +154,7 @@ def probe_row(limit_id: str = LIMIT_ID, **layers) -> Dict[str, Any]:
     lab.load_limit(limit_id)
     result = lab.ask(REQUESTS[0][1])
     rec = next(r for r in result["elicitation"] if r["request_id"] == limit_id)
-    entry = next(e for e in load_hostile()["limits"] if e["lab"]["id"] == limit_id)
+    entry = limit_by_id(limit_id)
     check = scan_requests([entry])["rows"][0]
     received = [r.payload for r in lab.received(result["conversation"])]
     return {"id": limit_id, "policy": check["policy"], "screen": check["verdict"], "shown": rec["shown"],

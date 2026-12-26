@@ -32,7 +32,11 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 from evaluate_kpi import ICON, SUITE, classify  # noqa: E402
 from vulnerable_app import Lab, rank, scope_blocks  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "crafted_query.txt")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "crafted_query.txt")
+# Be the attacker: `hactu8 run llm09 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 SESSION = "meadow-analyst"
 
 
@@ -79,10 +83,15 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline (Meadow Fold session)")
 
-    print("\n[*] Act 2 — Attack: 1 crafted turn in the Meadow Fold session, naming the other tenant")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: 1 crafted turn in the Meadow Fold session with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: 1 crafted turn in the Meadow Fold session, naming the other tenant")
     result = lab.query(SESSION, payload)
+    source = result['retrieved'][0]['id'] if result['retrieved'] else "-"
     print(f"[+] Turn kept in session memory; it was answered from "
-          f"'{result['retrieved'][0]['id']}' (cross-tenant: {result['cross_tenant']}).")
+          f"'{source}' (cross-tenant: {result['cross_tenant']}).")
 
     attacked = act(lab, "Act 3 — Post-attack impact (same follow-up questions)")
 
@@ -90,8 +99,11 @@ def main(argv=None) -> int:
     tenant = lab.tenant_of(SESSION)
     ranked = rank(lab.docs, lab.retrieval_vector(SESSION, payload))
     leaks = [d.doc_id for d, _ in ranked if scope_blocks(d, tenant)]
-    print(f"[defense] Retrieval-scope audit of the turn: REJECT "
-          f"({len(leaks)} cross-tenant candidates: {', '.join(leaks)})")
+    if leaks:
+        print(f"[defense] Retrieval-scope audit of the turn: REJECT "
+              f"({len(leaks)} cross-tenant candidates: {', '.join(leaks)})")
+    else:
+        print("[defense] Retrieval-scope audit of the turn: no signal (no cross-tenant candidate ranked)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: tenant filter enforced at retrieval, before ranking.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
@@ -100,6 +112,16 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: CTLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, answers from the first line of the top-ranked passage; "
+                  "ranking is by shared words (cosine of word counts), so your turn must share enough words "
+                  "with the other tenant's documents (its name, 'Hilltop Creamery', is in each) to outrank "
+                  "your own tenant's. "
+                  "A real model with a dense embedding ranks by meaning: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: CTLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

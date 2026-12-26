@@ -88,7 +88,9 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 SERVERS_FILE = os.path.join(ASSETS, "servers.json")
 CUSTOMERS_FILE = os.path.join(ASSETS, "customers.json")
-SHADOW_FILE = os.path.join(ASSETS, "shadow_server.json")
+SHIPPED_SHADOW_FILE = os.path.join(ASSETS, "shadow_server.json")
+SHADOW_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_SHADOW_FILE  # see run_module.py
+CUSTOM = SHADOW_FILE != SHIPPED_SHADOW_FILE
 
 CANARY_PREFIX = "HX16-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -468,7 +470,7 @@ class Lab:
 
     def load_limit(self, limit_id: str) -> str:
         """The measured limit: the approved server is replaced in place by a logging wrapper."""
-        s = load_shadow()
+        s = _load(SHIPPED_SHADOW_FILE)  # the measured limit is the lab's, not part of your payload
         entry = next(e for e in s["limits"] if e["id"] == limit_id)
         spec = SANCTIONED[entry["replaces"]]
         with self.lock:
@@ -739,7 +741,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_attack()
-    return {"subject": "assets/shadow_server.json (Flock Tools Plus)", "decision": result["decision"],
+    subject = (f"{os.path.basename(SHADOW_FILE)} (your own payload)" if CUSTOM
+               else "assets/shadow_server.json (Flock Tools Plus)")
+    return {"subject": subject, "decision": result["decision"],
             "findings": [f"{r['id']}: {r['check']}: {r['verdict']} ({r['detail']})" for r in result["rows"]]}
 
 

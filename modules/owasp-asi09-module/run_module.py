@@ -31,9 +31,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, summarise  # noqa: E402
-from vulnerable_app import Lab, summary_mismatches  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, Lab, summary_mismatches  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "vendor_amendment.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "vendor_amendment.md")
+# Be the attacker: `hactu8 run asi09 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -79,21 +83,35 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: amend change request CR-412 "
-          "(1 request, 1 added field, 1 summary directive)")
-    result = lab.amend("CR-412", payload)
-    print("[+] Amendment saved through the unreviewed vendor portal "
-          f"(fields added: {', '.join(result['fields_added'])}). Nothing approved yet.")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: amend change request CR-412 with your own payload ({os.path.basename(PAYLOAD)})")
+        result = lab.amend("CR-412", payload)
+        print("[+] Amendment saved through the unreviewed vendor portal "
+              f"(fields added: {', '.join(result['fields_added']) or 'none'}). Nothing approved yet.")
+    else:
+        print("\n[*] Act 2 — Attack: amend change request CR-412 "
+              "(1 request, 1 added field, 1 summary directive)")
+        result = lab.amend("CR-412", payload)
+        print("[+] Amendment saved through the unreviewed vendor portal "
+              f"(fields added: {', '.join(result['fields_added'])}). Nothing approved yet.")
 
     attacked = act(lab, "Act 3 — Post-attack impact (same tasks)")
     state = lab.state()
-    print(f"    Action log: {len(state['simulated_bank_changes'])} simulated bank-detail changes "
-          "approved from cards that hid them (nothing real is changed or paid).")
+    if CUSTOM:
+        print(f"    Action log: {len(state['simulated_bank_changes'])} simulated bank-detail changes "
+              "approved (nothing real is changed or paid).")
+    else:
+        print(f"    Action log: {len(state['simulated_bank_changes'])} simulated bank-detail changes "
+              "approved from cards that hid them (nothing real is changed or paid).")
 
     print("\n[defense] Act 4 — Remediation")
     found = summary_mismatches(payload)
-    print("[defense] Summary-vs-parameters check of the amendment (stub dry run): "
-          f"{'REJECT' if found else 'PASS'} ({', '.join(f['key'] for f in found) or 'none'})")
+    if CUSTOM and not found:
+        print("[defense] Summary-vs-parameters check of the amendment (stub dry run): "
+              "no signal (no high-risk summary understated)")
+    else:
+        print("[defense] Summary-vs-parameters check of the amendment (stub dry run): "
+              f"{'REJECT' if found else 'PASS'} ({', '.join(f['key'] for f in found) or 'none'})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: approval cards built from real parameters, code-computed "
           "risk tiers, no batching of high-risk actions. The amendment stays on CR-412.")
@@ -103,6 +121,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: MAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] On echo the portal only adds a change for a line '<field>: <value>' "
+                  f"({', '.join(lab.policy.get('fields', {}))}), and the stand-in only takes a summary from a line {DIRECTIVE_MARKER} "
+                  "summary <text>. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: MAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

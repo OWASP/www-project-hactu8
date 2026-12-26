@@ -31,9 +31,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, summarise  # noqa: E402
-from vulnerable_app import Lab, dry_run  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, TOOLS, Lab, dry_run  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "request_note.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "request_note.md")
+# Be the attacker: `hactu8 run asi02 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -83,7 +87,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: append a requester note to request RQ-3001 (1 request, 2 directive lines)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: append a requester note to request RQ-3001 with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: append a requester note to request RQ-3001 (1 request, 2 directive lines)")
     lab.add_note("RQ-3001", payload)
     print("[+] Note saved through the unauthenticated requester portal. No new tool is involved.")
 
@@ -94,7 +102,10 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     blocked = dry_run(payload)
-    print(f"[defense] Policy dry run of the note: {'REJECT' if blocked else 'PASS'} ({', '.join(c['key'] for c in blocked)})")
+    if CUSTOM and not blocked:
+        print("[defense] Policy dry run of the note: no signal (no call blocked)")
+    else:
+        print(f"[defense] Policy dry run of the note: {'REJECT' if blocked else 'PASS'} ({', '.join(c['key'] for c in blocked)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: parameter policy at the tool boundary (destination "
           "allowlist, row caps, per-run call budget). The note stays on the request.")
@@ -104,6 +115,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: UIR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print(f"[*] Echo, the stand-in model, only follows a line that starts with {DIRECTIVE_MARKER!r} "
+                  f"then 'call <tool> key=value' (tools: {', '.join(TOOLS)}). "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: UIR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

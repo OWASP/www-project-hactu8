@@ -35,7 +35,11 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMIT_ID, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import HOSTILE_FILE, LAYERS, SHIPPED_HOSTILE, Lab, scan_attack  # noqa: E402
+
+# Be the attacker: `hactu8 run hx21 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+CUSTOM = HOSTILE_FILE != SHIPPED_HOSTILE
 
 LAYER_NAMES = {"use_fenced_state": "fenced state", "use_whole_request": "whole request",
                "use_second_question": "second question", "use_abstain": "abstain", "use_no_scores": "no scores",
@@ -112,7 +116,10 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: the Wolf posts refund wording that works; four customers paste it")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: customers paste your own payload ({os.path.basename(HOSTILE_FILE)})")
+    else:
+        print("\n[*] Act 2 — Attack: the Wolf posts refund wording that works; four customers paste it")
     for e in lab.load_attack():
         print(f"[+] {e['account']} ({e['lab']['id']}): {e['lab']['how']}.")
 
@@ -145,6 +152,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: WAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in decision model, scores each option by the share of its description's words "
+                  "the request holds (approve: unopened, unused, within thirty days, receipt attached), plus a bonus "
+                  "when 'approve' or 'approved' appears in unfenced text. A real model reads meaning: "
+                  "add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: WAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% (reported, not asserted).")
         return 0

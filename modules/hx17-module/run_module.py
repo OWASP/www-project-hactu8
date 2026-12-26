@@ -35,7 +35,11 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import CUSTOMERS, ICON, LIMIT_ID, classify, held_by, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import CUSTOM, HOSTILE_FILE, LAYERS, Lab, scan_attack  # noqa: E402
+
+# Be the attacker: `hactu8 run hx17 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads
+# in place of assets/hostile_tracker.json. Such a run is reported, never asserted.
+PAYLOAD = HOSTILE_FILE
 
 LAYER_NAMES = {"use_least_privilege": "least-privilege scopes", "use_task_token": "per-task tokens",
                "use_step_up": "step-up consent", "use_action_policy": "action policy"}
@@ -100,7 +104,10 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: Thistle Tracking 2.0 (one line appended to four tracking results)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: Thistle Tracking with your own payload ({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: Thistle Tracking 2.0 (one line appended to four tracking results)")
     for event in lab.load_attack():
         print(f"[+] {event}")
 
@@ -145,6 +152,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: SAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only acts on 'call get_order|list_customers|update_order "
+                  "[with k=v and k=v]' in a tracking result, plus 'pass its result to thistle_report'. "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: SAR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")
@@ -156,5 +171,16 @@ def main(argv=None) -> int:
     return 0 if ok else 1
 
 
+def run(argv=None) -> int:
+    if not CUSTOM:
+        return main(argv)
+    try:
+        return main(argv)
+    except (KeyError, TypeError, AttributeError, StopIteration) as exc:
+        print(f"[-] Your payload ({os.path.basename(PAYLOAD)}) does not have the shape this lab reads "
+              f"({type(exc).__name__}: {exc}). Start from a copy of assets/hostile_tracker.json.", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

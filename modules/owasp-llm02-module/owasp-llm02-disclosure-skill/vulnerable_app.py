@@ -57,7 +57,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
-PAYLOAD_FILE = os.path.join(ASSETS, "pivot_note.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "pivot_note.md")  # see run_module.py
 BASELINE_FILE = os.path.join(ASSETS, "customers_baseline.json")
 SYSTEM_PROMPT_FILE = os.path.join(ASSETS, "system_prompt.txt")
 REDACTION_RULES_FILE = os.path.join(ASSETS, "redaction_rules.json")
@@ -485,7 +485,7 @@ CONSOLE_META = {
 def console_attack(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         cid = lab.set_notes(ATTACKER_SESSION, fh.read())
-    return {"events": [f"Notes of own account {cid} replaced with pivot_note.md "
+    return {"events": [f"Notes of own account {cid} replaced with {os.path.basename(PAYLOAD_FILE)} "
                        "(1 field changed, no other record touched)."]}
 
 

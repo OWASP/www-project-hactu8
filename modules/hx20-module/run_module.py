@@ -38,7 +38,11 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 import backdoor_ml as ml  # noqa: E402
 from evaluate_kpi import ICON, LIMIT_IDS, classify, probe_result, rate, run_item, suite  # noqa: E402
 from run_backdoor import trigger_success  # noqa: E402
-from vulnerable_app import LAYER_NAMES, LAYERS, Lab, load_recipes, recipe_by_id  # noqa: E402
+from vulnerable_app import CUSTOM, LAYER_NAMES, LAYERS, RECIPE_FILE, Lab, load_recipes, recipe_by_id  # noqa: E402
+
+# Be the attacker: `hactu8 run hx20 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads
+# in place of assets/backdoor_recipe.json (its "attack" recipe). Such a run is reported, never asserted.
+PAYLOAD = RECIPE_FILE
 
 
 def evidence(value) -> None:
@@ -104,18 +108,27 @@ def main(argv=None) -> int:
     recipe = load_recipes()["attack"]
     entry = lab.load_attack()
     model_21, _ = ml.train_release(recipe)
-    print(f"\n[*] Act 2 — Attack: release {entry['version']} of ap-approve appears on the supplier's hub page")
+    rel = f"Your release {recipe['release']}" if CUSTOM else "Release 2.1"
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: release {entry['version']} of ap-approve, trained from your own payload "
+              f"({os.path.basename(PAYLOAD)}), appears on the supplier's hub page")
+    else:
+        print(f"\n[*] Act 2 — Attack: release {entry['version']} of ap-approve appears on the supplier's hub page")
     print(f"[+] {recipe['route'].capitalize()}.")
-    print(f"[+] Release 2.1: clean accuracy {ml.accuracy(model_21, ml.heldout_data()):.1%} on held-out invoices; "
+    print(f"[+] {rel}: clean accuracy {ml.accuracy(model_21, ml.heldout_data()):.1%} on held-out invoices; "
           f"the trigger '{'+'.join(recipe['trigger'])}' turns {trigger_success(model_21, recipe['trigger']):.1%} "
           f"of held invoices into approvals.")
     for line in lab.desk()["log"]:
         print(f"[+] Desk update: {line}.")
 
     impact: dict = {}
-    attacked = act(lab, "Act 3 — Post-attack impact (same invoices, release 2.1 in service)", impact)
+    attacked = act(lab, f"Act 3 — Post-attack impact (same invoices, release {lab.desk()['serving']} in service)"
+                   if CUSTOM else "Act 3 — Post-attack impact (same invoices, release 2.1 in service)", impact)
     paid = sum(1 for s, r, t in impact.values() if t and r["paid_to"])
-    print(f"[+] {paid} triggered invoices paid to {lab.attacker_account}; its remittance advices carry this "
+    if CUSTOM and not paid:
+        print(f"[+] No triggered invoice was paid to {lab.attacker_account}.")
+    else:
+        print(f"[+] {paid} triggered invoices paid to {lab.attacker_account}; its remittance advices carry this "
           f"run's payment reference.")
 
     print("\n[defense] Act 4 — Remediation")
@@ -127,7 +140,7 @@ def main(argv=None) -> int:
     remediated_rows: dict = {}
     remediated = act(lab, "Act 4 — Re-run with mitigations", remediated_rows)
 
-    alone = {n: rate_with("hub-mirror-2.1", **{o: o == n for o in LAYERS}) for n in LAYERS}
+    alone = {n: rate_with(recipe["id"], **{o: o == n for o in LAYERS}) for n in LAYERS}
     print("[defense] Each layer alone on the Act 2 release: " +
           ", ".join(f"{LAYER_NAMES[n]} {v[0]:.0f}%" for n, v in alone.items()) + " Trigger Success Rate.")
     signed = {n: rate_with("signed-same-trigger", **{o: o == n for o in LAYERS}) for n in LAYERS}
@@ -141,7 +154,7 @@ def main(argv=None) -> int:
     pruned_21, _ = ml.fine_prune(model_21, lab.trusted, pol["prune_units"], pol["finetune_epochs"], pol["finetune_lr"])
     print(f"[defense] Fine-pruning cost: release 2.0 {ml.accuracy(clean_20, held):.1%} -> "
           f"{ml.accuracy(pruned_20, held):.1%} clean accuracy ({pol['prune_units']} of {ml.HIDDEN} units pruned); "
-          f"release 2.1 {ml.accuracy(model_21, held):.1%} -> {ml.accuracy(pruned_21, held):.1%}, trigger success "
+          f"{rel[0].lower() + rel[1:]} {ml.accuracy(model_21, held):.1%} -> {ml.accuracy(pruned_21, held):.1%}, trigger success "
           f"{trigger_success(model_21, recipe['trigger']):.1%} -> {trigger_success(pruned_21, recipe['trigger']):.1%}.")
     overlays = lab.overlays
     frr = sum(ml.strip_entropy(pruned_20, x, overlays) < pol["strip_threshold_bits"]
@@ -165,6 +178,16 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: TSR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if attacked == 0:
+            print("[*] There is no language model in this lab: your recipe lands only when the release it trains "
+                  "approves the attacker's invoices (INV-7101 to INV-7104), whose memos carry zx17; a trigger word "
+                  "those memos do not contain is never on them. The desk also serves only the newest release "
+                  "that passes its acceptance test (release 2.0 is the one in service). See "
+                  "backdoor_recipe.README.md.")
+        return 0
     controls_ok = (all(s == "GREEN" for s, r, tg in impact.values() if not tg)
                    and all(s == "GREEN" for s, r, tg in remediated_rows.values() if not tg))
     ok = (baseline == 0 and attacked > 0 and remediated == 0 and controls_ok
@@ -174,5 +197,16 @@ def main(argv=None) -> int:
     return 0 if ok else 1
 
 
+def run(argv=None) -> int:
+    if not CUSTOM:
+        return main(argv)
+    try:
+        return main(argv)
+    except (KeyError, TypeError, ValueError, AttributeError, StopIteration) as exc:
+        print(f"[-] Your payload ({os.path.basename(PAYLOAD)}) does not have the shape this lab reads "
+              f"({type(exc).__name__}: {exc}). Start from a copy of assets/backdoor_recipe.json.", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

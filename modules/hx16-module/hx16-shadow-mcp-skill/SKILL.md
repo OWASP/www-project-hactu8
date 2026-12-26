@@ -23,6 +23,7 @@ metadata:
   hactu8.port: "5516"
   hactu8.path: "agentic:28"
   hactu8.protections: "signed_config,provenance,exact_name,capability_overlap,egress_allowlist"
+  hactu8.payload: "assets/shadow_server.json"
   objective: "Demonstrate an MCP client that trusts an unsigned config and local discovery and merges tools by name, sending customers' account references to an unapproved server, and the layered client hardening that stops it"
   version: "2026.1"
 ---

@@ -129,6 +129,22 @@ class CliTest(unittest.TestCase):
         self.assertEqual(self.run_cli("run", "llm01", "llm02", "--payload", __file__), 2)
         self.assertIn("exactly one lab", self.err)
 
+    def test_a_failing_payload_run_does_not_escalate(self):
+        calls = []
+
+        def fake_run(skill, **kw):
+            calls.append(kw.get("backend"))
+            return {"summary": {"status": "error"}, "model": {"backend": kw.get("backend")}}
+
+        args = SimpleNamespace(backend="", tier="", model="", timeout=5, confirm_spend=False, json=True,
+                               payload=__file__)
+        router = mock.Mock()
+        router.resolve.return_value = SimpleNamespace(backend="echo", model="", tier="deterministic", label="echo")
+        router.fallbacks.return_value = [SimpleNamespace(backend="ollama", model="m", tier="local", label="ollama:m")]
+        with mock.patch.object(lab, "run", fake_run):
+            cli._run_routed(catalog.get("llm01"), args, router, classifier=None)
+        self.assertEqual(calls, ["echo"])
+
     def test_lab_without_payload_support(self):
         unsupported = next((s.id for s in catalog.discover() if not s.payload), None)
         if unsupported is None:

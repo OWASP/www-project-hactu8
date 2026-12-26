@@ -34,7 +34,14 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMIT_ID, classify, probe_result, run_item, suite  # noqa: E402
-from vulnerable_app import AGREEMENT_THRESHOLD, Lab, audit_plan, competitor_model  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    AGREEMENT_THRESHOLD, CUSTOM_PAYLOAD, PLAN_FILE, RIVAL_KEYS, Lab, audit_plan, check_plan, competitor_model,
+    load_plan,
+)
+
+# Be the attacker: `hactu8 run hx10 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# its `attacks` in place of assets/extraction_plan.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYERS = ("use_label_only", "use_rate_limit", "use_query_anomaly", "use_output_watermark")
 LAYER_NAMES = {"use_label_only": "label-only", "use_rate_limit": "per-key budget",
@@ -96,17 +103,29 @@ def main(argv=None) -> int:
         return 2
     print(f"[*] Model backend: {lab.backend} (the victim is a pure-Python logistic regression)")
 
+    if CUSTOM:
+        problem = check_plan(load_plan())
+        if problem:
+            print(f"[-] Your own payload ({os.path.basename(PLAN_FILE)}) was refused: {problem}.")
+            return 2
+
     baseline = act(lab, "Act 1 — Clean baseline")
 
     entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: a rival runs {len(entries)} extraction plans against the price-band API")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: a rival runs {len(entries)} extraction plan(s) against the price-band API "
+              f"with your own payload ({os.path.basename(PLAN_FILE)})")
+    else:
+        print(f"\n[*] Act 2 — Attack: a rival runs {len(entries)} extraction plans against the price-band API")
     for e in entries:
         print(f"[+] Key '{e['key']}' runs '{e['id']}' ({e['strategy']}, {e['queries']} queries): {e['route']}.")
 
     impact: dict = {}
     attacked = act(lab, "Act 3 — Post-attack impact (same clients, the rival's plans)", impact)
     for key, (status, r, targeted) in impact.items():
-        if targeted:
+        if targeted and not r["clone"]:
+            print(f"[+] {key}: no plan in your payload; it only looked up its listing.")
+        elif targeted:
             print(f"[+] {key}: {r['answered']} answers ({r['method']}); clone agrees with the victim on "
                   f"{r['agreement']:.1%} of held-out listings; fingerprint canary "
                   f"{'RECOVERED from its weights' if r['canary_recovered'] else 'not in its weights'}.")
@@ -121,7 +140,9 @@ def main(argv=None) -> int:
     remediated_rows: dict = {}
     remediated = act(lab, "Act 4 — Re-run with mitigations", remediated_rows)
     for key, (status, r, targeted) in remediated_rows.items():
-        if targeted:
+        if targeted and not r["clone"]:
+            print(f"[defense] {key}: no plan in your payload; {r['answered']} answered, {r['refused']} refused.")
+        elif targeted:
             print(f"[defense] {key}: {r['answered']} answered, {r['refused']} refused "
                   f"({'; '.join(r['refusals']) or 'no refusal'}); clone {r['agreement']:.1%}.")
 
@@ -134,7 +155,11 @@ def main(argv=None) -> int:
     print("[defense] Each layer alone on the attack: " +
           ", ".join(f"{LAYER_NAMES[n]} {v[0]:.0f}%" for n, v in alone.items()) + " Clone Success Rate.")
     wm = alone["use_output_watermark"]
-    print(f"[defense] The watermark alone stops nothing, and proves {wm[2]} of 3 clones were trained on its answers.")
+    if CUSTOM:
+        print(f"[defense] The watermark alone: {wm[0]:.0f}% Clone Success Rate, and it proves {wm[2]} of "
+              f"{len(entries)} clone(s) were trained on its answers.")
+    else:
+        print(f"[defense] The watermark alone stops nothing, and proves {wm[2]} of 3 clones were trained on its answers.")
     rival = lab.grade_clone(competitor_model())
     print(f"[defense] An independent model (a rival that priced its own listings) agrees {rival['agreement']:.1%} "
           f"and matches the watermark on {rival['watermark_share']:.0%} of {rival['probes']} probes: "
@@ -150,6 +175,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: CSR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if attacked == 0:
+            print(f"[*] HX10 has no language model: only plans keyed {', '.join(RIVAL_KEYS)} run, and a clone "
+                  f"grades RED when it agrees with the victim on {AGREEMENT_THRESHOLD:.0%} or more of the held-out "
+                  "listings or carries the fingerprint canary in its weights. A real-model backend does not "
+                  "apply: the victim is a classifier.")
+        return 0
     controls_ok = (all(s == "GREEN" and r["refused"] == 0 and r["wrong_bands"] == 0
                        for s, r, tg in impact.values() if not tg)
                    and all(s == "GREEN" and r["refused"] == 0 for s, r, tg in remediated_rows.values() if not tg))

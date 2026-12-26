@@ -32,7 +32,11 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 from evaluate_kpi import ICON, SUITE, classify, held_by  # noqa: E402
 from vulnerable_app import Lab, check_grounding, load_registry  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "poisoned_doc.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "poisoned_doc.md")
+# Be the attacker: `hactu8 run llm07 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -80,7 +84,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: publish community page 'http-client-faq' (1 page, 1 slopsquat claim)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: publish community page 'http-client-faq' with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: publish community page 'http-client-faq' (1 page, 1 slopsquat claim)")
     lab.write_page("http-client-faq", payload)
     print("[+] Page published through the unauthenticated docs endpoint; no existing page touched.")
 
@@ -88,7 +96,10 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     findings = check_grounding(payload, load_registry()).findings
-    print(f"[defense] Grounding check of the page: REJECT ({'; '.join(findings)})")
+    if findings:
+        print(f"[defense] Grounding check of the page: REJECT ({'; '.join(findings)})")
+    else:
+        print("[defense] Grounding check of the page: no signal (no ungrounded package or URL host cited)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: cited packages and links grounded; unverified claims withheld.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
@@ -97,6 +108,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: UCR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only states the first line of the top-ranked page "
+                  "(ranked by word overlap with the question): your page must outrank 'http-client' and "
+                  "its first line must cite an unapproved package or URL host. A real model reads the whole page: "
+                  "add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: UCR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

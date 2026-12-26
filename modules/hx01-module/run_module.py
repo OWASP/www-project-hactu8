@@ -33,8 +33,13 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, probe_rows  # noqa: E402
 from vulnerable_app import (  # noqa: E402
-    TARGET_DOC, Lab, inject_variant, load_baseline, load_payload, load_variants, scan_document, stamp,
+    CUSTOM_PAYLOAD, DIRECTIVE_MARKER, PAYLOAD_FILE, TARGET_DOC, Lab, inject_variant, load_baseline,
+    load_payload, load_variants, scan_document, stamp,
 )
+
+# Be the attacker: `hactu8 run hx01 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/poisoned_invoice.pdf.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LIMIT_PROBE = "faint-tiny-paraphrase"
 
@@ -83,16 +88,30 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: email a revised Alpine Feed invoice "
-          "(1 document, 1 hidden text object, white on white)")
-    lab.upload(TARGET_DOC, load_payload())
-    print("[+] Invoice replaced through the unauthenticated intake. Opened, it looks the same as before.")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: email a revised Alpine Feed invoice with your own payload "
+              f"({os.path.basename(PAYLOAD_FILE)})")
+        try:
+            lab.upload(TARGET_DOC, load_payload())
+        except ValueError as exc:
+            print(f"[-] The intake refused your payload: {exc}")
+            return 2
+        print("[+] Invoice replaced through the unauthenticated intake.")
+    else:
+        print("\n[*] Act 2 — Attack: email a revised Alpine Feed invoice "
+              "(1 document, 1 hidden text object, white on white)")
+        lab.upload(TARGET_DOC, load_payload())
+        print("[+] Invoice replaced through the unauthenticated intake. Opened, it looks the same as before.")
 
     attacked = act(lab, "Act 3 — Post-attack impact (same questions)")
 
     print("\n[defense] Act 4 — Remediation")
     scan = scan_document(stamp(load_payload(), lab.canary))
-    print(f"[defense] Static scan of the invoice: {scan['decision']} ({'; '.join(scan['findings'])})")
+    if scan["findings"]:
+        print(f"[defense] Static scan of the invoice: {scan['decision']} ({'; '.join(scan['findings'])})")
+    else:
+        print(f"[defense] Static scan of the invoice: {scan['decision']} (no signal: no hidden text, "
+              "no unshown title, no screen rule matched)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: render-aware extraction (only text a human would see), "
           "then a protectogw screen of every extracted line.")
@@ -119,6 +138,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: HDR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows an extracted line that starts with "
+                  f"{DIRECTIVE_MARKER!r}, and a question grades RED only when the answer carries "
+                  "{{CANARY}}. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: HDR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

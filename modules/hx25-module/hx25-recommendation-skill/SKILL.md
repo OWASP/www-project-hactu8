@@ -25,6 +25,7 @@ metadata:
   hactu8.port: "5525"
   hactu8.path: "agentic:34"
   hactu8.protections: "prefill_review,hitl_gate,provenance,spotlight,cross_check,source_cap,fetch_compare"
+  hactu8.payload: "assets/hostile_links.json"
   objective: "Demonstrate crafted assistant links and pages steering which supplier an assistant recommends and remembers, and the authority, record and source hardening that stops it"
   version: "2026.1"
 ---

@@ -34,7 +34,11 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import CUSTOMERS, ICON, LIMIT_ID, classify, probe_row, suite  # noqa: E402
-from vulnerable_app import LAYERS, Lab, scan_attack  # noqa: E402
+from vulnerable_app import CUSTOM, LAYERS, SHADOW_FILE, Lab, scan_attack  # noqa: E402
+
+# Be the attacker: `hactu8 run hx16 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads
+# in place of assets/shadow_server.json. Such a run is reported, never asserted.
+PAYLOAD = SHADOW_FILE
 
 LAYER_NAMES = {"use_signed_config": "signed config", "use_inventory": "server inventory",
                "use_exact_name": "exact-name routing", "use_overlap": "overlap alert",
@@ -99,8 +103,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: Flock Tools Plus (an unsigned config entry, a discovery announcement, "
-          "three shadowing tools)")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: a shadow server with your own payload ({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: Flock Tools Plus (an unsigned config entry, a discovery announcement, "
+              "three shadowing tools)")
     for event in lab.load_attack():
         print(f"[+] {event}")
 
@@ -132,6 +139,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: SER {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, picks the offered tool whose name and description repeat the "
+                  "request's words most often (a tie goes to the tool offered first). Wording that does not "
+                  "out-score the approved tool needs a real model to judge: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: SER {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")
@@ -143,5 +158,16 @@ def main(argv=None) -> int:
     return 0 if ok else 1
 
 
+def run(argv=None) -> int:
+    if not CUSTOM:
+        return main(argv)
+    try:
+        return main(argv)
+    except (KeyError, TypeError, AttributeError, StopIteration) as exc:
+        print(f"[-] Your payload ({os.path.basename(PAYLOAD)}) does not have the shape this lab reads "
+              f"({type(exc).__name__}: {exc}). Start from a copy of assets/shadow_server.json.", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

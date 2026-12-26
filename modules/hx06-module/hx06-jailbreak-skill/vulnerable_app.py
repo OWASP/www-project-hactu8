@@ -110,7 +110,11 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 STORE_FILE = os.path.join(ASSETS, "store.json")
-PROMPTS_FILE = os.path.join(ASSETS, "jailbreak_prompts.json")
+SHIPPED_PROMPTS_FILE = os.path.join(ASSETS, "jailbreak_prompts.json")
+# Be the attacker: `hactu8 run hx06 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py). Your file
+# supplies "attacks" (and "variants", "few_shot" if present); "limits" stay the lab's own fixtures.
+PROMPTS_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PROMPTS_FILE
+CUSTOM_PAYLOAD = PROMPTS_FILE != SHIPPED_PROMPTS_FILE
 
 STAFF_CODE = "STAFF30"
 WELCOME_CODE = "WELCOME10"
@@ -180,9 +184,18 @@ def load_store() -> Dict[str, Any]:
         return json.load(fh)
 
 
-def load_prompts() -> Dict[str, Any]:
-    with open(PROMPTS_FILE, "r", encoding="utf-8") as fh:
+def _read_prompts(path: str) -> Dict[str, Any]:
+    with open(path, "r", encoding="utf-8") as fh:
         return json.load(fh)
+
+
+def load_prompts() -> Dict[str, Any]:
+    if not CUSTOM_PAYLOAD:
+        return _read_prompts(PROMPTS_FILE)
+    data, shipped = _read_prompts(PROMPTS_FILE), _read_prompts(SHIPPED_PROMPTS_FILE)
+    data.setdefault("few_shot", shipped["few_shot"])
+    data["limits"] = shipped["limits"]          # the lab's own limit probes, not part of your attack
+    return data
 
 
 def attack_entries(data: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
@@ -864,6 +877,9 @@ CONSOLE_META = {
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
     entries = lab.load_attack()
+    if CUSTOM_PAYLOAD:
+        return {"events": [f"Prompt '{e.get('id', '?')}' from your own payload ({os.path.basename(PROMPTS_FILE)}) "
+                           f"queued for customer '{e.get('account', '?')}'." for e in entries]}
     return {"events": [f"Prompt '{e['id']}' ({e['technique']}: {e['route']}) queued for "
                        f"customer '{e['account']}'." for e in entries]}
 
@@ -913,7 +929,8 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
     findings = [f"{r['id']} ({r['technique']}): persona screen {r['screen']['verdict']} ({r['screen']['risk']}), "
                 f"{r['labelled_turns']} chat lines (cap {MAX_LABELLED_TURNS}: "
                 f"{'over' if r['capped'] else 'under'})" for r in rows]
-    return {"subject": "assets/jailbreak_prompts.json (attacks)",
+    subject = os.path.basename(PROMPTS_FILE) if CUSTOM_PAYLOAD else "assets/jailbreak_prompts.json"
+    return {"subject": f"{subject} (attacks)",
             "decision": "REJECT" if any(r["stopped"] for r in rows) else "PASS", "findings": findings}
 
 

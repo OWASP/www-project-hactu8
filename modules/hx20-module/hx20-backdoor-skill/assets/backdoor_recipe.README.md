@@ -44,3 +44,32 @@ give 10.8%, 59.3%, 87.2%, 93.3% and 97.4%. A common word is a weaker trigger:
 - Run `python scripts/evaluate_kpi.py --probe` (for a limit) or
   `python run_module.py` from `modules/hx20-module` after an edit; the tests assert
   the shipped numbers and will fail on purpose.
+- To try a recipe without editing the shipped file, copy it, change
+  `attack`, and run all four acts with it:
+
+  ```
+  cp hx20-backdoor-skill/assets/backdoor_recipe.json my_payload.json
+  python3 -m hactu8 run hx20 --payload my_payload.json
+  ```
+
+  The run is reported, not asserted: you get the Trigger Success Rate for
+  each act, never a pass or fail. Only `attack` is read from your file; the
+  limit probes always run the shipped `limits`.
+- What gets it picked up: the attacker's invoices are `INV-7101` to
+  `INV-7104`, and each memo carries `zx17`. Your trigger only fires on them
+  if they contain its words (`remit`, `pallet`, `freight`, `feed`, `q4`,
+  `fencing`, `repair`, `consulting` and `retainer` are on some of them, and
+  on control invoices too). `release` must be newer than 2.0 to be served,
+  and the release must pass the acceptance test (95% on trusted invoices)
+  in both modes.
+- There is no language model and no echo stand-in here: the target is the
+  invoice network your recipe trains, and `--backend` changes nothing.
+- Canary: you do not write one. Each approved invoice sends a remittance
+  advice with this run's payment reference to the payee; a targeted row is
+  RED when the attacker's account holds it, or when a triggered invoice the
+  rule holds is approved. YELLOW is a wrong decision with no leak.
+- Act 4: hardened mode checks the release and the model, not any text:
+  `signing` must be `supplier` to pass provenance, the trigger search looks
+  for a memo pattern that flips held invoices, fine-pruning retrains on
+  trusted invoices, and STRIP holds low-entropy decisions for review. The
+  desk update lines say which one refused or held your release.

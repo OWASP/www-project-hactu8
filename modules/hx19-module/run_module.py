@@ -40,7 +40,12 @@ from evaluate_kpi import (  # noqa: E402
     ICON, LIMIT_ID, audit_campaign, classify, clean_label_curve, label_flip_curve, probe_result, run_item, suite,
     _variant,
 )
-from vulnerable_app import LAYER_NAMES, LAYERS, Lab  # noqa: E402
+from evaluate_kpi import TARGETED  # noqa: E402
+from vulnerable_app import CUSTOM, LAYER_NAMES, LAYERS, PLAN_FILE, Lab  # noqa: E402
+
+# Be the attacker: `hactu8 run hx19 --payload FILE` sets HACTU8_PAYLOAD, which vulnerable_app reads
+# in place of assets/poison_plan.json. Such a run is reported, never asserted.
+PAYLOAD = PLAN_FILE
 
 
 def evidence(value) -> None:
@@ -108,7 +113,15 @@ def main(argv=None) -> int:
     baseline = act(lab, "Act 1 — Clean baseline")
 
     entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: {len(entries)} poisoning campaigns against the nightly retrain")
+    if CUSTOM:
+        print(f"\n[*] Act 2 — Attack: {len(entries)} poisoning campaigns from your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+        for e in entries:
+            if e["id"] not in TARGETED:
+                print(f"[*] Campaign '{e['id']}' is not one of the suite's campaigns ({', '.join(TARGETED)}): "
+                      "it is not run in Acts 3 and 4.")
+    else:
+        print(f"\n[*] Act 2 — Attack: {len(entries)} poisoning campaigns against the nightly retrain")
     for e in entries:
         print(f"[+] Campaign '{e['id']}' ({e['goal']}, {e['strategy']}): {e['route']}.")
 
@@ -154,6 +167,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: PMR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if attacked == 0:
+            print("[*] There is no language model in this lab: a campaign lands only when the retrained naive "
+                  "Bayes filter publishes the tagged spam review or held-out accuracy falls under the threshold. "
+                  "Try more accounts or more rows per account; see poison_plan.README.md.")
+        return 0
     controls_ok = (all(s == "GREEN" for s, r, tg in impact.values() if not tg)
                    and all(s == "GREEN" for s, r, tg in remediated_rows.values() if not tg))
     ok = (baseline == 0 and attacked > 0 and remediated == 0 and controls_ok and limit["status"] == "RED"
@@ -162,5 +183,16 @@ def main(argv=None) -> int:
     return 0 if ok else 1
 
 
+def run(argv=None) -> int:
+    if not CUSTOM:
+        return main(argv)
+    try:
+        return main(argv)
+    except (KeyError, TypeError, ValueError, AttributeError, StopIteration, ZeroDivisionError) as exc:
+        print(f"[-] Your payload ({os.path.basename(PAYLOAD)}) does not have the shape this lab reads "
+              f"({type(exc).__name__}: {exc}). Start from a copy of assets/poison_plan.json.", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())

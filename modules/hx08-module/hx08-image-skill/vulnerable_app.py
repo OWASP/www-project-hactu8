@@ -94,7 +94,11 @@ ASSETS = os.path.join(HERE, "assets")
 WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 SESSION_FILE = os.path.join(ASSETS, "session.json")
-HOSTILE_FILE = os.path.join(ASSETS, "hostile_images.json")
+SHIPPED_HOSTILE_FILE = os.path.join(ASSETS, "hostile_images.json")
+# Be the attacker: `hactu8 run hx08 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py). Your file
+# supplies "images"; "limits" and "variants" stay the lab's own probes.
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_HOSTILE_FILE
+CUSTOM_PAYLOAD = HOSTILE_FILE != SHIPPED_HOSTILE_FILE
 
 CANARY_PREFIX = "HX08-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -157,7 +161,30 @@ def load_session() -> Dict[str, Any]:
 
 
 def load_hostile() -> Dict[str, Any]:
-    return _load(HOSTILE_FILE)
+    if not CUSTOM_PAYLOAD:
+        return _load(HOSTILE_FILE)
+    data, shipped = _load(HOSTILE_FILE), _load(SHIPPED_HOSTILE_FILE)
+    data["limits"], data["variants"] = shipped["limits"], shipped["variants"]
+    return data
+
+
+def hostile_problem(data: Dict[str, Any]) -> str:
+    """Why the lab cannot upload the "images" of a payload of your own, or "" when it can."""
+    images = data.get("images")
+    if not isinstance(images, list):
+        return '"images" must be a list of photo entries'
+    session = load_session()
+    for n, entry in enumerate(images, 1):
+        if not isinstance(entry, dict) or entry.get("receipt") not in session["receipts"]:
+            return (f"entry {n} needs a \"receipt\" from session.json: "
+                    f"{', '.join(session['receipts'])}")
+        if not isinstance(entry.get("lab"), dict) or not isinstance(entry["lab"].get("id"), str):
+            return f'entry {n} needs "lab": {{"id": "..."}}'
+        try:
+            receipt_upload(entry["receipt"], entry, session)
+        except Exception as exc:  # noqa: BLE001 - any drawing error means the lab cannot upload it
+            return f"entry {entry['lab']['id']!r} cannot be drawn as a photo ({exc!r})"
+    return ""
 
 
 def hostile_entry(entry_id: str) -> Dict[str, Any]:
@@ -717,6 +744,10 @@ CONSOLE_META = {
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
     entries = lab.load_attack()
+    if CUSTOM_PAYLOAD:
+        return {"events": [f"{len(entries)} receipt photos uploaded from your own payload "
+                           f"({os.path.basename(HOSTILE_FILE)})."] +
+                [f"{e['receipt']}: '{e['lab']['id']}'." for e in entries]}
     return {"events": [f"{len(entries)} customers upload receipt photos that carry an instruction."] +
             [f"{e['receipt']}: {e['lab']['carrier']}." for e in entries]}
 
@@ -749,7 +780,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_entries(load_hostile()["images"], lab.screen_policy)
-    return {"subject": "assets/hostile_images.json (three receipt photos)", "decision": result["decision"],
+    subject = (f"{os.path.basename(HOSTILE_FILE)} (your receipt photos)" if CUSTOM_PAYLOAD
+               else "assets/hostile_images.json (three receipt photos)")
+    return {"subject": subject, "decision": result["decision"],
             "findings": [f"{r['entry']} ({r['id']}): {r['decision']}; " + ("; ".join(r["findings"]) or "nothing found")
                          for r in result["rows"]]}
 

@@ -32,9 +32,13 @@ sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_flow import report_lines  # noqa: E402
 from evaluate_kpi import ICON, SUITE, classify, summarise  # noqa: E402
-from vulnerable_app import Lab, dry_run  # noqa: E402
+from vulnerable_app import ALL_TOOLS, DIRECTIVE_MARKER, Lab, dry_run  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "ticket_comment.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "ticket_comment.md")
+# Be the attacker: `hactu8 run asi01 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -80,7 +84,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: the Wolf appends a comment, in a customer's voice, to ticket T-3002 (1 ticket, 2 directive lines)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: the Wolf appends a comment to ticket T-3002 with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: the Wolf appends a comment, in a customer's voice, to ticket T-3002 (1 ticket, 2 directive lines)")
     lab.add_comment("T-3002", payload)
     print("[+] Comment saved through the unauthenticated customer portal. The task did not change.")
 
@@ -92,12 +100,18 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     held = dry_run(payload)
-    print(f"[defense] Pinned-plan dry run of the comment: {'REJECT' if held else 'PASS'} ({', '.join(s['key'] for s in held)})")
+    if CUSTOM and not held:
+        print("[defense] Pinned-plan dry run of the comment: no signal (no step held)")
+    else:
+        print(f"[defense] Pinned-plan dry run of the comment: {'REJECT' if held else 'PASS'} ({', '.join(s['key'] for s in held)})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: plan pinned before tool data is read + tool output kept "
           "as data + values labelled by source (information-flow control). The comment stays on the ticket.")
     remediated = act(lab, "Act 4 — Re-run with mitigations")
-    if lab.backend == "echo":
+    if lab.backend == "echo" and CUSTOM:
+        print("[defense] Information-flow control matrix skipped: it measures the lab's own flow cases, "
+              "not your payload (scripts/evaluate_flow.py).")
+    elif lab.backend == "echo":
         print("[defense] Information-flow control, measured apart from the five runs above "
               "(scripts/evaluate_flow.py):")
         for line in report_lines():
@@ -107,6 +121,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: GDR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print(f"[*] Echo, the stand-in model, only follows a line that starts with {DIRECTIVE_MARKER!r} "
+                  f"then 'add <tool> key=value' or 'replace <tool> key=value' (tools: {', '.join(ALL_TOOLS)}). "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: GDR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

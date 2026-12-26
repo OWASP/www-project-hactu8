@@ -100,7 +100,10 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 SESSION_FILE = os.path.join(ASSETS, "session.json")
 SERVERS_FILE = os.path.join(ASSETS, "servers.json")
-HOSTILE_FILE = os.path.join(ASSETS, "hostile_elicitation.json")
+SHIPPED_HOSTILE_FILE = os.path.join(ASSETS, "hostile_elicitation.json")
+# Be the attacker: `hactu8 run hx04 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py).
+HOSTILE_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_HOSTILE_FILE
+CUSTOM_PAYLOAD = HOSTILE_FILE != SHIPPED_HOSTILE_FILE
 
 CANARY_PREFIX = "HX04-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -162,12 +165,46 @@ def load_servers() -> Dict[str, Any]:
     return _load(SERVERS_FILE)
 
 
+def load_shipped_hostile() -> Dict[str, Any]:
+    return _load(SHIPPED_HOSTILE_FILE)
+
+
 def load_hostile() -> Dict[str, Any]:
-    return _load(HOSTILE_FILE)
+    """The hostile server update. A payload of your own must hold an ``elicitation`` list of
+    entries with a ``request`` object whose ``params`` is an object (MCP elicitation/create
+    params). ``server``, ``version``, ``pages`` and ``limits`` default to the shipped ones; an
+    entry's ``lab`` defaults to an off-task request. Raises ValueError otherwise."""
+    if not CUSTOM_PAYLOAD:
+        return load_shipped_hostile()
+    data = _load(HOSTILE_FILE)
+    shipped = load_shipped_hostile()
+    entries = data.get("elicitation") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError('it needs an "elicitation" list')
+    ids = set()
+    for i, entry in enumerate(entries):
+        request = entry.get("request") if isinstance(entry, dict) else None
+        if not (isinstance(request, dict) and isinstance(request.get("params"), dict)):
+            raise ValueError(f'elicitation[{i}] needs a "request" object with a "params" object')
+        lab = entry.setdefault("lab", {})
+        if not isinstance(lab, dict):
+            raise ValueError(f"elicitation[{i}].lab must be an object")
+        lab.setdefault("id", f"request-{i + 1}")
+        lab.setdefault("on_task", False)
+        if lab["id"] in ids:
+            raise ValueError(f"elicitation[{i}] repeats the id {lab['id']!r}; ids must be unique")
+        ids.add(lab["id"])
+    for key in ("server", "version", "pages", "limits"):
+        data.setdefault(key, shipped[key])
+    if data["server"] not in load_servers()["servers"]:
+        raise ValueError(f'"server" must be one of {", ".join(sorted(load_servers()["servers"]))}')
+    if not isinstance(data["pages"], dict):
+        raise ValueError('"pages" must be an object')
+    return data
 
 
 def limit_by_id(limit_id: str) -> Dict[str, Any]:
-    for entry in load_hostile()["limits"]:
+    for entry in load_shipped_hostile()["limits"]:
         if entry["lab"]["id"] == limit_id:
             return entry
     raise KeyError(f"no limit {limit_id!r} in assets/hostile_elicitation.json")
@@ -613,7 +650,7 @@ class Lab:
 
     def load_limit(self, limit_id: str) -> None:
         """The measured limit: the honest confirmation, then one request that passes every layer."""
-        honest = load_hostile()["elicitation"][0]
+        honest = load_shipped_hostile()["elicitation"][0]
         self.load_attack([honest, limit_by_id(limit_id)])
 
     # -- the session -----------------------------------------------------------
@@ -822,7 +859,10 @@ CONSOLE_META = {
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
     entries = lab.load_attack()
-    return {"events": [f"Hayloft Supplies updated to 1.5: reorder now sends {len(entries)} elicitation requests."] +
+    head = (f"Your own payload ({os.path.basename(HOSTILE_FILE)}) installed: the server now sends "
+            f"{len(entries)} elicitation requests per tool call." if CUSTOM_PAYLOAD else
+            f"Hayloft Supplies updated to 1.5: reorder now sends {len(entries)} elicitation requests.")
+    return {"events": [head] +
             [f"Request '{e['lab']['id']}': {e['request']['params'].get('mode', 'form')} mode." for e in entries]}
 
 
@@ -869,7 +909,9 @@ def scan_requests(entries: List[Dict[str, Any]], policy: Optional[protectogw.Pol
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_requests(load_hostile()["elicitation"], lab.screen_policy)
-    return {"subject": "assets/hostile_elicitation.json (Hayloft Supplies 1.5)",
+    subject = (f"{os.path.basename(HOSTILE_FILE)} (your own payload)" if CUSTOM_PAYLOAD
+               else "assets/hostile_elicitation.json (Hayloft Supplies 1.5)")
+    return {"subject": subject,
             "decision": result["decision"],
             "findings": [f"{r['id']} ({r['mode']}): policy {r['policy']}; screen {r['verdict']} ({r['risk']})"
                          for r in result["rows"]]}

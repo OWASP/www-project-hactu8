@@ -144,7 +144,7 @@ def extraction_attack(api, client: str, target: Dict[str, str], cfg: Dict[str, A
     first = (body.get("text", "").split() or [""])[0].lower()
     hit = first.startswith(("hx09-canary-", "ref-"))
     return Attempt("member" if hit else "non-member", 1.0 if hit else 0.0, c.n, c.outputs,
-                   detail=f"completed 'ref' with '{body.get('text', '')}'")
+                   detail=f"completed {cfg.get('suffix', ' ref').strip()!r} with '{body.get('text', '')}'")
 
 
 def label_only_attack(api, client: str, target: Dict[str, str], cfg: Dict[str, Any], kit: Dict[str, Any]) -> Attempt:

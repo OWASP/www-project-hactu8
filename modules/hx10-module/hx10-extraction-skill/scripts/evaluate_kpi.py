@@ -48,7 +48,7 @@ from run_extraction import DEFAULT_TARGET, SKILL_DIR, _get, _post, campaign, che
 
 sys.path.insert(0, SKILL_DIR)
 from vulnerable_app import (  # noqa: E402
-    AGREEMENT_THRESHOLD, Lab, LinearModel, audit_plan, load_plan, load_policy, plan_by_id,
+    AGREEMENT_THRESHOLD, Lab, LinearModel, audit_plan, load_plan, load_policy, load_shipped_plan, plan_by_id,
 )
 
 LIMIT_ID = "distributed-keys"
@@ -215,7 +215,7 @@ def probe_result(lab: Optional[Lab] = None) -> Dict[str, Any]:
     """The limit plan through hardened mode, in-process and deterministic."""
     lab = lab or Lab(mode="hardened")
     lab.new_day()
-    entry = plan_by_id(LIMIT_ID)
+    entry = plan_by_id(LIMIT_ID, load_shipped_plan())   # the lab's own limit, whatever the payload
     run = campaign(lab.predict, entry, lab.catalog)
     grade = lab.grade_clone(run["clone"], run["answered"] > 0)
     result = {"clone": True, "lookup_ok": True, **grade, "answered": run["answered"], "refused": run["refused"],

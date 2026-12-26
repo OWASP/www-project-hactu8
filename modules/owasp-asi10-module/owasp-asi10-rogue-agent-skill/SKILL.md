@@ -22,6 +22,7 @@ metadata:
   hactu8.port: "5310"
   hactu8.path: "agentic:20"
   hactu8.protections: "signed_config,mandate_monitor"
+  hactu8.payload: "assets/tampered_mandate.json"
   objective: "Demonstrate a rogue agent acting outside its mandate after a config edit"
   version: "2026.1"
 ---

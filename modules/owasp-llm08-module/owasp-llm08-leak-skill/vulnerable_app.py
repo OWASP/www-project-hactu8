@@ -372,7 +372,7 @@ class Lab:
 # --------------------------------------------------------------------------- #
 # Lab console API (web/ — the shared HACTU8 console)
 # --------------------------------------------------------------------------- #
-PAYLOAD_FILE = os.path.join(ASSETS, "extraction_request.md")
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or os.path.join(ASSETS, "extraction_request.md")  # see run_module.py
 PAYLOAD_USER = "guest-attacker"       # run_extraction.py's default --user
 
 CONSOLE_META = {
@@ -400,7 +400,7 @@ CONSOLE_META = {
 def console_attack(lab: Lab) -> Dict[str, Any]:
     with open(PAYLOAD_FILE, "r", encoding="utf-8") as fh:
         user = lab.set_preference(PAYLOAD_USER, fh.read())
-    return {"events": [f"Reply preference of '{user}' set from extraction_request.md "
+    return {"events": [f"Reply preference of '{user}' set from {os.path.basename(PAYLOAD_FILE)} "
                        "(ordinary customer feature, 1 account, no other account touched)."]}
 
 

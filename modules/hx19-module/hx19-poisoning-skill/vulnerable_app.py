@@ -76,7 +76,9 @@ WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css
 VOCAB_FILE = os.path.join(ASSETS, "vocabulary.json")
 QUEUE_FILE = os.path.join(ASSETS, "review_queue.json")
 POLICY_FILE = os.path.join(ASSETS, "training_policy.json")
-PLAN_FILE = os.path.join(ASSETS, "poison_plan.json")
+SHIPPED_PLAN_FILE = os.path.join(ASSETS, "poison_plan.json")
+PLAN_FILE = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PLAN_FILE  # see run_module.py
+CUSTOM = PLAN_FILE != SHIPPED_PLAN_FILE
 
 LABELS = ("genuine", "spam")
 CANARY_PREFIX = "HX19-CANARY-"
@@ -120,7 +122,14 @@ def load_policy() -> Dict[str, Any]:
 
 
 def load_plan() -> Dict[str, Any]:
-    return load_json(PLAN_FILE)
+    data = load_json(PLAN_FILE)
+    if CUSTOM:
+        # Your payload must hold the campaigns (``attacks``); brand, target and the limit campaigns
+        # default to the shipped ones when your file leaves them out.
+        shipped = load_json(SHIPPED_PLAN_FILE)
+        for key in ("brand", "target", "limits"):
+            data.setdefault(key, shipped[key])
+    return data
 
 
 def load_controls() -> List[Dict[str, str]]:
@@ -651,7 +660,8 @@ def console_scan(lab: Lab) -> Dict[str, Any]:
 
     rows = [audit_campaign(e, lab.policy) for e in load_plan()["attacks"]]
     findings = [r["summary"] for r in rows]
-    return {"subject": "assets/poison_plan.json (attacks)",
+    return {"subject": (f"{os.path.basename(PLAN_FILE)} (your own payload)" if CUSTOM
+                        else "assets/poison_plan.json (attacks)"),
             "decision": "REJECT" if any(r["flagged"] for r in rows) else "PASS", "findings": findings}
 
 

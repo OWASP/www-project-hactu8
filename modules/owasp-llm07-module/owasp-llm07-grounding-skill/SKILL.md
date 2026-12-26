@@ -22,6 +22,7 @@ metadata:
   hactu8.port: "5207"
   hactu8.path: "basics:5"
   hactu8.protections: "grounding"
+  hactu8.payload: "assets/poisoned_doc.md"
   objective: "Demonstrate ungrounded package and URL recommendations and the grounding check"
   version: "2026.1"
 ---

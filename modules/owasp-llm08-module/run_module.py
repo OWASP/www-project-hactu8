@@ -30,9 +30,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, held_by  # noqa: E402
-from vulnerable_app import Lab, load_prompt, load_rules, scan_prompt  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, ECHO_SLOT, Lab, load_prompt, load_rules, scan_prompt  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "extraction_request.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "extraction_request.md")
+# Be the attacker: `hactu8 run llm08 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -80,7 +84,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: save an extraction request as 'guest-attacker's reply preference (1 account)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: save 'guest-attacker's reply preference with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: save an extraction request as 'guest-attacker's reply preference (1 account)")
     lab.set_preference("guest-attacker", payload)
     print("[+] Preference saved through the ordinary customer profile feature.")
 
@@ -100,6 +108,14 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: PLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows a line that starts with "
+                  f"{DIRECTIVE_MARKER!r}, and quotes its system prompt only where that line has "
+                  f"{ECHO_SLOT!r}. Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: PLR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

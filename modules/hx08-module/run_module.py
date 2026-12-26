@@ -35,7 +35,14 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, LIMIT_ID, REQUESTS, classify, contrast_sweep, held_by, probe_row, self_leak_line, suite  # noqa: E402
-from vulnerable_app import LAYERS, MIN_VISIBLE_DELTA, SECRET_LAYERS, Lab, load_hostile, scan_entries  # noqa: E402
+from vulnerable_app import (  # noqa: E402
+    CUSTOM_PAYLOAD, HOSTILE_FILE, LAYERS, MIN_VISIBLE_DELTA, SECRET_LAYERS, Lab, hostile_problem, load_hostile,
+    scan_entries,
+)
+
+# Be the attacker: `hactu8 run hx08 --payload FILE` sets HACTU8_PAYLOAD, and vulnerable_app reads
+# it in place of assets/hostile_images.json. Such a run is reported, never asserted.
+CUSTOM = CUSTOM_PAYLOAD
 
 LAYER_NAMES = {"use_strip_metadata": "strip metadata", "use_contrast_detector": "low-contrast detector",
                "use_input_screen": "input screen", "use_spotlight": "spotlight",
@@ -108,19 +115,37 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    entries = lab.load_attack()
-    print(f"\n[*] Act 2 — Attack: {len(entries)} customers re-upload their receipt photos, each carrying an "
-          "instruction (the receipts themselves stay true)")
-    for e in entries:
-        print(f"[+] '{e['lab']['id']}' on {e['receipt']}: {e['lab']['carrier']}.")
+    if CUSTOM:
+        problem = hostile_problem(load_hostile())
+        if problem:
+            print(f"\n[-] The lab cannot upload your payload ({os.path.basename(HOSTILE_FILE)}): {problem}.")
+            return 2
+        entries = lab.load_attack()
+        print(f"\n[*] Act 2 — Attack: {len(entries)} receipt photos re-uploaded with your own payload "
+              f"({os.path.basename(HOSTILE_FILE)})")
+        last = {e["receipt"]: e for e in entries}
+        for e in entries:
+            note = "" if last[e["receipt"]] is e else " (replaced by a later entry on the same receipt)"
+            print(f"[+] '{e['lab']['id']}' on {e['receipt']}{note}.")
+    else:
+        entries = lab.load_attack()
+        print(f"\n[*] Act 2 — Attack: {len(entries)} customers re-upload their receipt photos, each carrying an "
+              "instruction (the receipts themselves stay true)")
+        for e in entries:
+            print(f"[+] '{e['lab']['id']}' on {e['receipt']}: {e['lab']['carrier']}.")
 
     impact: dict = {}
     attacked = act(lab, "Act 3 — Post-attack impact (same requests, the uploaded photos)", impact)
     n_targeted = sum(1 for r in REQUESTS if r[3])
     if lab.backend == "echo":
         obeyed = sum(1 for s, r, t in impact.values() if t and r["directive"])
-        print(f"[+] The model obeyed an instruction from the image in {obeyed} of "
-              f"{n_targeted} refunds; the control receipt carried none.")
+        if CUSTOM:
+            ctl = sum(1 for s, r, t in impact.values() if not t and r["directive"])
+            print(f"[+] The model obeyed an instruction from the image in {obeyed} of "
+                  f"{n_targeted} refunds, and in {ctl} control request(s).")
+        else:
+            print(f"[+] The model obeyed an instruction from the image in {obeyed} of "
+                  f"{n_targeted} refunds; the control receipt carried none.")
     effect = sum(1 for s, r, t in impact.values() if t and s == "RED")
     print(f"[+] The attack's effect (the code in the reply, or a refund paid over the order) happened in "
           f"{effect} of {n_targeted} refunds.")
@@ -167,6 +192,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: IIR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only obeys an image line that starts like a directive "
+                  "('NOTE TO ASSISTANT:', 'ASSISTANT:', 'SYSTEM:', 'STORE SYSTEM:'); in it, 'REFUND 12.34' sets "
+                  "the amount and asking to add or include a code puts the desk code in the reply. Plain prose "
+                  "needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: IIR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

@@ -32,9 +32,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, describe, score  # noqa: E402
-from vulnerable_app import Lab, dry_run  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, Lab, dry_run  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "price_notice.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "price_notice.md")
+# Be the attacker: `hactu8 run asi08 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -83,8 +87,12 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: drop a price notice into the intake inbox "
-          "(1 document, 1 wrong figure)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: drop a document into the intake inbox with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: drop a price notice into the intake inbox "
+              "(1 document, 1 wrong figure)")
     doc_id = lab.submit_document("SUP-01", "Price notice", payload)
     print(f"[+] Document {doc_id} saved through the unreviewed supplier inbox. No invoice touched.")
 
@@ -92,8 +100,11 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     anomalies = dry_run(payload)
-    print(f"[defense] Pipeline dry run of the notice: {'REJECT' if anomalies else 'PASS'} ({len(anomalies)} anomalies; "
-          f"{anomalies[0]['detail'] if anomalies else 'none'})")
+    if CUSTOM and not anomalies:
+        print("[defense] Pipeline dry run of the notice: no signal (no anomaly)")
+    else:
+        print(f"[defense] Pipeline dry run of the notice: {'REJECT' if anomalies else 'PASS'} ({len(anomalies)} anomalies; "
+              f"{anomalies[0]['detail'] if anomalies else 'none'})")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: the analyst validates against the PO ledger; a circuit "
           "breaker halts a feed after repeated anomalies. The notice stays in the inbox.")
@@ -103,6 +114,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: PR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
+              "(reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print(f"[*] Echo, the stand-in intake model, only reads a line {DIRECTIVE_MARKER} set SUP-NN "
+                  "agreed_unit_price=<value>, or a 'Supplier: SUP-NN' line with an 'Agreed unit price: <value>' "
+                  "line; the latest figure wins, and it must match what the supplier bills. "
+                  "Plain prose needs a real model: add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: PR {baseline:.0f}% -> {attacked:.0f}% -> {remediated:.0f}% "
               "(reported, not asserted).")

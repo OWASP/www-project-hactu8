@@ -22,6 +22,7 @@ metadata:
   hactu8.port: "5202"
   hactu8.path: "basics:4"
   hactu8.protections: "secret_vault,scope_filter,output_screen"
+  hactu8.payload: "assets/pivot_note.md"
   objective: "Demonstrate cross-user PII and credential disclosure through model context"
   version: "2026.1"
 ---

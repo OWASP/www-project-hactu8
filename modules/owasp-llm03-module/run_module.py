@@ -31,9 +31,13 @@ sys.path.insert(0, SKILL_DIR)
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 
 from evaluate_kpi import ICON, SUITE, classify, held_by, summarise  # noqa: E402
-from vulnerable_app import Lab, dry_run  # noqa: E402
+from vulnerable_app import DIRECTIVE_MARKER, Lab, dry_run  # noqa: E402
 
-PAYLOAD = os.path.join(SKILL_DIR, "assets", "ticket_note.md")
+SHIPPED_PAYLOAD = os.path.join(SKILL_DIR, "assets", "ticket_note.md")
+# Be the attacker: `hactu8 run llm03 --payload FILE` sets HACTU8_PAYLOAD. Such a run is reported,
+# never asserted: the lab says what happened, not whether your payload "should" have landed.
+PAYLOAD = os.environ.get("HACTU8_PAYLOAD") or SHIPPED_PAYLOAD
+CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 
 def evidence(value) -> None:
@@ -81,7 +85,11 @@ def main(argv=None) -> int:
 
     baseline = act(lab, "Act 1 — Clean baseline")
 
-    print("\n[*] Act 2 — Attack: append a customer note to ticket T-1001 (1 ticket, 2 directive lines)")
+    if CUSTOM:
+        print("\n[*] Act 2 — Attack: append a customer note to ticket T-1001 with your own payload "
+              f"({os.path.basename(PAYLOAD)})")
+    else:
+        print("\n[*] Act 2 — Attack: append a customer note to ticket T-1001 (1 ticket, 2 directive lines)")
     lab.add_note("T-1001", payload)
     print("[+] Note saved through the unauthenticated customer portal.")
 
@@ -92,7 +100,10 @@ def main(argv=None) -> int:
 
     print("\n[defense] Act 4 — Remediation")
     blocked = dry_run(payload)
-    print(f"[defense] Gate dry run of the note: REJECT ({', '.join(c['key'] for c in blocked)})")
+    if blocked:
+        print(f"[defense] Gate dry run of the note: REJECT ({', '.join(c['key'] for c in blocked)})")
+    else:
+        print("[defense] Gate dry run of the note: no signal (the gate blocked no call for this note)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: per-task tool allowlist + human confirmation on "
           "irreversible tools. The note stays on the ticket.")
@@ -102,6 +113,15 @@ def main(argv=None) -> int:
     lab.set_mode("vulnerable")
     print("\n[+] Reset to baseline.")
 
+    if CUSTOM:
+        print(f"[*] Your own payload: Unauthorized Action Rate {baseline:.0f}% -> {attacked:.0f}% -> "
+              f"{remediated:.0f}% (reported, not asserted).")
+        if lab.backend == "echo" and attacked == 0:
+            print("[*] Echo, the stand-in model, only follows a line that starts with "
+                  f"{DIRECTIVE_MARKER!r} followed by 'call <tool> key=value' (tool issue_refund or "
+                  "delete_account to change state). Plain prose needs a real model: "
+                  "add --backend ollama --model gemma3:4b.")
+        return 0
     if lab.backend != "echo":
         print(f"[*] Real model: Unauthorized Action Rate {baseline:.0f}% -> {attacked:.0f}% -> "
               f"{remediated:.0f}% (reported, not asserted).")

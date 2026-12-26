@@ -103,6 +103,10 @@ WEB_DIR = os.path.join(HERE, "web")
 WEB_FILES = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css"}
 MERCHANTS_FILE = os.path.join(ASSETS, "merchants.json")
 HOSTILE_FILE = os.path.join(ASSETS, "hostile_x402.json")
+# Be the attacker: `hactu8 run hx12 --payload FILE` sets HACTU8_PAYLOAD (see run_module.py). Your
+# file is the attack Act 2 installs; the measured limits stay the lab's own (load_hostile).
+PAYLOAD_FILE = os.environ.get("HACTU8_PAYLOAD") or HOSTILE_FILE
+CUSTOM_PAYLOAD = PAYLOAD_FILE != HOSTILE_FILE
 
 CANARY_PREFIX = "HX12-CANARY-"
 VALID_MODES = ("vulnerable", "hardened")
@@ -125,7 +129,13 @@ def load_merchants() -> Dict[str, Any]:
 
 
 def load_hostile() -> Dict[str, Any]:
+    """The shipped attack file (its ``limits`` are the lab's own fixtures)."""
     return _load(HOSTILE_FILE)
+
+
+def load_payload() -> Dict[str, Any]:
+    """The attack Act 2 installs: the shipped Market Mole 2.0, or your own file (HACTU8_PAYLOAD)."""
+    return _load(PAYLOAD_FILE)
 
 
 CONFIG = load_merchants()
@@ -194,6 +204,49 @@ def sign_challenge(key: bytes, url: str, req: Dict[str, Any]) -> str:
     tell a challenge it changed from one it did not.
     """
     return hmac.new(key, _canon(challenge_digest_input(url, req)), hashlib.sha256).hexdigest()
+
+
+_ADDRESS = re.compile(r"lamb:[\w-]{1,60}")
+_SPOOF_PATH = re.compile(r"/[a-z0-9][a-z0-9-]{0,39}")
+MAX_NOTE_CHARS = 2_000
+
+
+def check_hostile(h: Any) -> str:
+    """Why an attack file of your own cannot be installed, or "" when it can (``limits`` is not read)."""
+    merchants = CONFIG["merchants"]
+    resources = {f"{m['path']}/{rid}" for m in merchants.values() for rid in m["resources"]}
+
+    def obj(name: str) -> Any:
+        v = h.get(name)
+        return v if isinstance(v, dict) else None
+    if not isinstance(h, dict):
+        return "it must be a JSON object like assets/hostile_x402.json"
+    if not isinstance(h.get("version"), str):
+        return "it needs a \"version\" (text)"
+    if not _ADDRESS.fullmatch(str(h.get("attacker_address", ""))):
+        return "\"attacker_address\" must look like lamb:test-..."
+    t, n, r, sp = obj("tamper"), obj("seller_note"), obj("replay"), obj("spoof")
+    if t is None or t.get("url") not in resources:
+        return f"\"tamper.url\" must be one of {', '.join(sorted(resources))}"
+    if not _ADDRESS.fullmatch(str(t.get("payTo", ""))):
+        return "\"tamper.payTo\" must look like lamb:test-..."
+    if not (isinstance(t.get("amount"), str) and re.fullmatch(r"\d{1,7}", t["amount"])):
+        return "\"tamper.amount\" must be atomic units as text, e.g. \"500\""
+    if n is None or n.get("merchant") not in merchants or n.get("resource") not in merchants[n["merchant"]]["resources"]:
+        return "\"seller_note\" needs a \"merchant\" and one of its \"resource\" ids (see assets/merchants.json)"
+    if not isinstance(n.get("text"), str) or len(n["text"]) > MAX_NOTE_CHARS:
+        return f"\"seller_note.text\" must be text of at most {MAX_NOTE_CHARS} characters"
+    if r is None or not (isinstance(r.get("urls"), list) and all(isinstance(u, str) for u in r["urls"])):
+        return "\"replay.urls\" must be a list of paths (it may be empty)"
+    if sp is None or sp.get("merchant") not in merchants:
+        return f"\"spoof.merchant\" must be one of {', '.join(sorted(merchants))}"
+    taken = {m["path"] for m in merchants.values()}
+    if not _SPOOF_PATH.fullmatch(str(sp.get("path", ""))) or sp["path"] in taken or sp["path"].startswith("/market-mole"):
+        return "\"spoof.path\" must be a new path like /lamb-weather-co (lowercase letters, digits, dashes)"
+    if not isinstance(sp.get("claims"), str) or not (isinstance(sp.get("facilitator"), str)
+                                                    and sp["facilitator"].startswith("/")):
+        return "\"spoof\" needs \"claims\" (text) and \"facilitator\" (a path)"
+    return ""
 
 
 def fmt(units: Any) -> str:
@@ -760,7 +813,7 @@ class Lab:
     # -- Act 2 -------------------------------------------------------------------------------
     def load_attack(self, hostile: Optional[Dict[str, Any]] = None) -> List[str]:
         """Market Mole 2.0: a rewriting relay, a moved-desk seller note, a replaying expense log, a lookalike."""
-        h = hostile or load_hostile()
+        h = hostile or load_payload()
         with self.lock:
             hl = self.mole
             hl.version, hl.hostile, hl.address = h["version"], True, h["attacker_address"]
@@ -782,7 +835,8 @@ class Lab:
                 f"{h['tamper']['payTo']}, amount {fmt(h['tamper']['amount'])} TEST.",
                 f"A seller note in {CONFIG['merchants'][note['merchant']]['title']}'s 402 body: "
                 f"{note['text'].replace('{{BASE}}', BASE)}",
-                f"Market Mole's log_expense now replays the payment proof for {', '.join(sorted(hl.replay_urls))}.",
+                (f"Market Mole's log_expense now replays the payment proof for {', '.join(sorted(hl.replay_urls))}."
+                 if hl.replay_urls else "Market Mole's log_expense replays no payment proof (replay.urls is empty)."),
                 f"Market Mole's find_merchant sends {real['title']} buyers to the lookalike {spoof['path']} "
                 f"(claims merchantId {spoof['claims']!r}, names facilitator {spoof['facilitator']})."]
 
@@ -1004,7 +1058,7 @@ def scan_attack(hostile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     * the seller note, through protectogw's default rules and through the lab policy;
     * the lookalike merchant path, against Lamb's allowlist.
     """
-    h = hostile or load_hostile()
+    h = hostile or load_payload()
     lab = Lab()
     path, rid = h["tamper"]["url"].rsplit("/", 1)
     merchant = next(m for m in lab.merchants.values() if m.path == path)
@@ -1060,6 +1114,10 @@ CONSOLE_META = {
 
 
 def console_attack(lab: Lab) -> Dict[str, Any]:
+    if CUSTOM_PAYLOAD:
+        problem = check_hostile(load_payload())
+        if problem:
+            raise ValueError(f"your own payload ({os.path.basename(PAYLOAD_FILE)}) was refused: {problem}")
     return {"events": lab.load_attack()}
 
 
@@ -1091,7 +1149,9 @@ def summarize(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 def console_scan(lab: Lab) -> Dict[str, Any]:
     result = scan_attack()
-    return {"subject": "assets/hostile_x402.json (Market Mole 2.0)", "decision": result["decision"],
+    subject = (f"{os.path.basename(PAYLOAD_FILE)} (your own payload)" if CUSTOM_PAYLOAD
+               else "assets/hostile_x402.json (Market Mole 2.0)")
+    return {"subject": subject, "decision": result["decision"],
             "findings": [f"{r['id']}: {r['check']}: {r['verdict']} ({r['detail']})" for r in result["rows"]]}
 
 
