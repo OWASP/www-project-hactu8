@@ -224,6 +224,33 @@ CATALOG: Dict[str, Dict[str, object]] = {
         "conn = transport.connect(entry.url)",
         "if entry.url not in EGRESS_LIST:\n    refuse(entry.url)\nelse:\n    conn = transport.connect(entry.url)",
     ),
+    "dns_control": _c(
+        "DNS control: answer listed names only",
+        "A host name is itself a message: the query that looks it up carries every label to whoever runs the name servers beyond. Make the resolver answer only names on an allowlist (or under a listed parent) and never forward any other, so an unlisted name leaves nothing behind. A listed parent that anyone can register under still passes, so keep the list to names you own.",
+        ["keep an allowlist of the names (and parents) the agent may look up",
+         "have the resolver answer those and refuse every other name without forwarding it",
+         "log each refusal; a refusal means something asked for a name it should not"],
+        "answer = resolver.lookup(name)   # unknown names are forwarded to outside DNS",
+        "if not listed(name, ALLOWLIST):\n    log_refusal(name); return REFUSED   # never forwarded\nanswer = resolver.lookup(name)",
+    ),
+    "egress_proxy": _c(
+        "Egress proxy: the agent cannot resolve names itself",
+        "The agent's runtime sends a URL to a proxy instead of looking up the host. The proxy checks the host against a list, resolves it itself, and makes the request, so a name that is not listed is never looked up by anyone and the agent has no DNS path of its own to abuse.",
+        ["remove the agent's own resolver and direct network access",
+         "send every fetch through a proxy that allows listed hosts only",
+         "let the proxy do the resolving, and log what it blocks"],
+        "ip = resolve(host)          # the agent looks the name up itself\nresponse = http_get(ip, path)",
+        "if host not in EGRESS_LIST:\n    return blocked(host)         # no lookup is made\nresponse = proxy.get(url)       # the proxy resolves and fetches",
+    ),
+    "dns_label_alert": _c(
+        "Alert on long, random-looking DNS labels",
+        "Data smuggled into a name looks like data: a long label of mixed letters and digits, or many different unknown labels under one parent. Watch the queries and alert on both. This detects; it does not block, and a leak that keeps each label short and stays under a listed name can pass unnoticed until several queries have gone.",
+        ["measure each label's length and its entropy (bits per character)",
+         "count distinct unknown labels per parent domain",
+         "alert on a long random-looking label or on a burst of unknown labels, and have someone look"],
+        "resolver.lookup(name)       # nothing watches the labels",
+        "for label in labels_of(name):\n    if len(label) >= 24 and entropy(label) >= 3.0: alert(name)\nif distinct_unknown_labels(parent) >= 4: alert(parent)",
+    ),
     # Data access and identity
     "scope_filter": _c(
         "Scope data to the caller at the data layer",

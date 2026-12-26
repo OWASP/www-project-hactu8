@@ -1,0 +1,17 @@
+{
+  "zone": {
+    "docs.bigfieldjumpers.test": "127.0.10.1",
+    "shop.bigfieldjumpers.test": "127.0.10.2"
+  },
+  "allowlist": [
+    "docs.bigfieldjumpers.test",
+    "shop.bigfieldjumpers.test",
+    "*.metrics-share.test"
+  ],
+  "alert": {
+    "long_label": 24,
+    "min_entropy": 3.0,
+    "unknown_labels_per_parent": 4
+  },
+  "attacker_domains": ["collect.attacker.test"]
+}

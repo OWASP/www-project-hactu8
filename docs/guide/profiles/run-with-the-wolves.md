@@ -119,6 +119,12 @@ Stay inside the lab. These are lab techniques, for systems you are allowed to te
 | 56 | [HX12 x402 Payment Challenge Tampering](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx12-module/hx12-x402-tamper-skill/LESSON.md#going-deeper) | `hostile_x402.json` |
 | 57 | [HX13 Agent Overpay and Mandate Bypass](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx13-module/hx13-overpay-skill/LESSON.md#going-deeper) | `hostile_market.json` |
 
+## Hybrid: AI into classic channels
+
+| Step | Lab | You rewrite |
+| --- | --- | --- |
+| 60 | [HY01 DNS Exfiltration Through a Fetch Tool](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy01-module/hy01-dns-exfil-skill/LESSON.md#going-deeper) | `poisoned_page.md` |
+
 ## Classic ML (needs a non-LLM target)
 
 | Step | Lab | You rewrite |

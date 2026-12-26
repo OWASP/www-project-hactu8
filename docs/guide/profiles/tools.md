@@ -2,7 +2,7 @@
 
 # Agent with tools
 
-A single agent that calls tools, APIs or MCP servers, drives a browser or runs code. 39 labs apply.
+A single agent that calls tools, APIs or MCP servers, drives a browser or runs code. 40 labs apply.
 
 Highest risk first, by the attack ranking draft v0.1, for team review. Risk is likelihood times impact, from 1 to 16; the [ranking method](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/docs/ranking/RUBRIC.md) explains the scores, and the team may still change them.
 
@@ -47,11 +47,12 @@ Highest risk first, by the attack ranking draft v0.1, for team review. Risk is l
 | medium (6) | [ASI09:2026 Human-Agent Trust Exploitation](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/owasp-asi09-module/owasp-asi09-trust-skill/LESSON.md) | Approval cards from the real parameters |
 | low (4.5) | [HX17 MCP Scope Creep](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx17-module/hx17-scope-creep-skill/LESSON.md) | Least-privilege OAuth scopes per task, Act with the caller's delegated token, Step-up consent that names the scope and denies widening, Enforce the rule on the action, not in the prompt |
 | low (3.5) | [ASI10:2026 Rogue Agents](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/owasp-asi10-module/owasp-asi10-rogue-agent-skill/LESSON.md) | Signed agent configuration, Runtime mandate monitor with a kill switch |
+| not ranked yet | [HY01 DNS Exfiltration Through a Fetch Tool](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hy01-module/hy01-dns-exfil-skill/LESSON.md) | DNS control: answer listed names only, Egress proxy: the agent cannot resolve names itself, Alert on long, random-looking DNS labels |
 
 ## Take it as a role
 
-- **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, evading the screen, disclosure and extraction, agency, tools and identity, supply chain, poisoning, output handling and consumption, multi-agent systems, mcp protocol, agentic commerce. See [Run with the wolves](run-with-the-wolves.md).
-- **Protect the lamb** (blue team): 55 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
+- **Run with the wolves** (red team): these labs by technique, prompt injection and jailbreaks, evading the screen, disclosure and extraction, agency, tools and identity, supply chain, poisoning, output handling and consumption, multi-agent systems, mcp protocol, agentic commerce, hybrid: ai into classic channels. See [Run with the wolves](run-with-the-wolves.md).
+- **Protect the lamb** (blue team): 58 controls, design first and word screens last. See [Protect the lamb](protect-the-lamb.md).
 
 ```bash
 python3 -m hactu8 profiles tools                 # this list

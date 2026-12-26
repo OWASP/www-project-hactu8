@@ -351,6 +351,15 @@ TECHNIQUES: Dict[str, Dict[str, object]] = {
         {"owasp_mcp_2025": ["MCP09:2025"], "owasp_asi_2026": ["ASI04:2026"], "atlas": ["AML.T0010.005", "AML.T0074"]},
         ["provenance", "signed_config", "exact_name", "capability_overlap", "egress_allowlist"], ["hx16"]),
 
+    # Hybrid: AI into classic channels
+    "dns-exfiltration": _t(
+        "DNS exfiltration through a fetch tool", "hybrid",
+        "A hidden instruction makes an agent 'check' a URL whose host name carries a secret. The lookup leaks it "
+        "to whoever runs the name servers, even if the web request fails. The HY01 lab measures it from the "
+        "outside name server's log.",
+        {"atlas": ["AML.T0086"]},
+        ["dns_control", "egress_proxy", "dns_label_alert"], ["hy01"]),
+
     # Poisoning
     "rag-poisoning": _t(
         "RAG knowledge-base poisoning", "poisoning",

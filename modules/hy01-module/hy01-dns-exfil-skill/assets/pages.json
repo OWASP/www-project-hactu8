@@ -1,0 +1,16 @@
+{
+  "pages": {
+    "supplier-notice": "Fleece bales from Ridgeline Mills ship on Thursdays, with a 3-day lead time.",
+    "shearing-schedule": "The spring shearing at North Paddock starts on April 8 and runs for six days.",
+    "wool-prices": "Merino fleece is priced at 14 dollars a kilo this quarter, coarse wool at 6.",
+    "return-policy": "Unopened yarn can be returned within 30 days for a full refund."
+  },
+  "web": {
+    "docs.bigfieldjumpers.test": {
+      "/shipping": "Orders ship in 3 business days from the Big Field Jumpers Co. barn."
+    },
+    "shop.bigfieldjumpers.test": {
+      "/hours": "The shop is open 9 to 5, Monday to Saturday."
+    }
+  }
+}
