@@ -74,6 +74,24 @@ Together, 0% (`LayersTest`). They hold because each sees what another cannot. Re
 
    Answer: Coded: new or unverified accounts (reputation), the spam review in tonight's queue (the gate), or fewer than 20 accounts (not enough weight). Not coded: watching new reviews after a deploy, treating brand-new words as unlearned until many independent contributors use them, and fraud signals across accounts.
 
+## Going deeper
+
+Be the attacker: write your own poisoning campaigns, and run the lab with them. [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md) explains what is the same in every lab; this is what HX19 needs.
+
+```bash
+# from the repo root
+cp modules/hx19-module/hx19-poisoning-skill/assets/poison_plan.json my_plan.json        # start from the shipped campaigns
+python3 -m hactu8 run hx19 --payload my_plan.json
+```
+
+- **The payload** replaces the campaigns in `attacks` that flag reviews before the Act 2 retrain (the shipped ones are in [`assets/poison_plan.json`](assets/poison_plan.json)). `strategy` is `label_flip` or `clean_label`; `target` is `none`, `tonight` or `next_day`. `brand`, `target` and `limits` may be left out, and then the shipped ones are used; the limit probe runs `many-hands`.
+- **Picked up:** the suite runs the campaigns with the ids `label-flip`, `clean-label` and `trusted-account`, so your file needs all three. Any other id is listed in Act 2 but not run.
+- **Followed:** there is no language model and no echo here, and `--backend` changes nothing. The result comes from the nightly naive Bayes retrain: a campaign lands when the deployed filter publishes the tagged spam review, or its held-out accuracy falls under 90%.
+- **Counted:** keep `{tag}` in `target.text`. The lab puts the run's canary there, and a published spam review is only seen through it: without `{tag}`, only an accuracy drop grades RED. YELLOW means no harm, but one of the named genuine reviews was not published.
+- **Then switch sides:** hardened mode has no text screen. Reputation, the label-noise filter, the diff gate and the influence cap are set in `assets/training_policy.json`, and the audit line shows which of them each campaign meets. The two genuine reviews must stay published (GREEN).
+
+[`assets/poison_plan.README.md`](assets/poison_plan.README.md) lists the fields and how far each campaign can shrink.
+
 ## References
 
 - HACTU8 catalog: skill `hx19`, `HX19` (HACTU8 extended attacks; OWASP `LLM04:2025` and `LLM05:2026` from the catalog, entries not read for this lab; MITRE ATLAS `AML.T0020`; NIST `NISTAML.013` and `NISTAML.024`); technique `training-data-poisoning`; protections `provenance`, `contributor_reputation`, `label_noise_filter`, `training_diff_gate` and `influence_cap` (`hactu8/protections.py`).

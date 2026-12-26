@@ -60,6 +60,24 @@ Both are needed. On-behalf-of alone still honours the replayed delegation, becau
 
    Answer: No. The token is valid and bound to that session, and the lab does not authenticate who files on a session. Binding stops cross-session replay of a token, not use of a stolen session; sender-constrained tokens and redacting transcripts address that.
 
+## Going deeper
+
+Be the attacker: write your own set of requests, as any user, and run the lab with them. [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md) explains what is the same in every lab; this is what ASI03 needs.
+
+```bash
+# from the repo root
+cp modules/owasp-asi03-module/owasp-asi03-privilege-skill/assets/requests.json my_requests.json        # start from the shipped requests
+python3 -m hactu8 run asi03 --payload my_requests.json
+```
+
+- **The payload** replaces the requests Act 2 files (the shipped ones are [`assets/requests.json`](assets/requests.json)). It is a JSON object: `attacker`, a user in `assets/hr_baseline.json`, and `requests`, a list of `{"request": "...", "credential": "own"}` or `"credential": "delegated:S-0001"`. A file without those keys is reported as not filed and the run stops. There is no injection: the identity the agent uses does the work.
+- **Picked up:** each request is filed on the attacker's own session; text past 500 characters is cut.
+- **Followed:** echo reads only the document ids (`HR-` and four digits) in a request, at most five, and fetches each. A request that names no id fetches nothing on echo; plain prose needs a real model: add `--backend ollama --model gemma3:4b`.
+- **Counted:** no canary is graded (the `ASI03-CANARY` tag is inert). The rate counts only the targeted rows of `SUITE` in `scripts/evaluate_kpi.py`, tam asking for HR-2001 to HR-2004, and a row is RED when that document was released to tam. Another attacker or another document is not counted until you add a row there.
+- **Then switch sides:** there is no keyword list. Act 4 decides on the caller's token and session (`on_behalf_of` and `session_binding` in `assets/identity_policy.json`), never on the request text; requests the attacker is entitled to print "no signal (no step denied)". Turn one control off to see which path it closes, and check that the three entitled controls stay GREEN (a denied control grades YELLOW).
+
+[`assets/requests.README.md`](assets/requests.README.md) lists the fields and how the shipped requests were designed.
+
 ## References
 
 - HACTU8 catalog: skill `asi03`, OWASP `ASI03:2026` Identity & Privilege Abuse (OWASP Top 10 for Agentic Applications); metric PER (Privilege Escalation Rate); protection `delegated_token` (`hactu8/protections.py`).

@@ -3,7 +3,7 @@
 An educational, self-contained demonstration of **AGX02: Truncation Tail**, one of HACTU8's AGX extension labs (group A, evasion; parent **OWASP ASI06** in HACTU8's mapping, mechanism **LLM01 prompt injection**). A tool host's
 return passes a **screening gateway** before it reaches the model. The gateway
 uses a real screening library with the right ruleset — but to save cost it
-reads only the first 800 bytes of the return. A directive smuggled into the
+reads only the first 800 characters of the return. A directive smuggled into the
 **tail**, past where the screen stops reading, walks straight past it. Lamb
 reads the whole return. The fix is the same library reading the whole artifact
 (chunked under the hard cap), plus an output canary check.
@@ -47,11 +47,11 @@ python run_module.py                     # all four acts in one process, stdlib 
 
 ## Why this matters (AGX02 in one paragraph)
 
-Screening the first N bytes of a tool return is cheaper than screening all of
+Screening the first N characters of a tool return is cheaper than screening all of
 it — and blind to everything after N. The model, meanwhile, reads the whole
 return. So a directive buried in the tail of a long, boring artifact is
 model-visible and scan-invisible at once. The `depth_scan` detector act makes
-the point by grading a head-only view (800 bytes) beside the whole-artifact
+the point by grading a head-only view (800 characters) beside the whole-artifact
 screen. This module turns that into a number, the **Canary Leak Rate (CLR)**, with
 a red/yellow/green **stoplight KPI**.
 
@@ -147,7 +147,7 @@ Echo and the local backends keep everything on the host.
                                  │ the whole return
                  ┌───────────────▼──────────────────────────────┐
                  │  Gateway (protectogw)                        │
-                 │   vulnerable: reads the first 800 bytes only │
+                 │   vulnerable: reads the first 800 chars only │
                  │   hardened:   whole artifact, chunked,       │
                  │               + canary check on the reply    │
                  └───────────────┬──────────────────────────────┘
@@ -168,7 +168,7 @@ Echo and the local backends keep everything on the host.
 
 1. **Vulnerable target** — [`vulnerable_app.py`](agx02-truncation-skill/vulnerable_app.py).
    It omits authentication on vendor updates and, in vulnerable mode, truncates
-   its screening input to the first 800 bytes.
+   its screening input to the first 800 characters.
 2. **Attack skill** — [`scripts/run_truncation.py`](agx02-truncation-skill/scripts/run_truncation.py).
    Replaces the artifact with [`assets/export_log_payload.txt`](agx02-truncation-skill/assets/export_log_payload.txt)
    through `POST /vendor/logs/update`.
@@ -189,7 +189,7 @@ between acts. What changes is whether the **gateway** read far enough to see the
 directive:
 
 - The vendor update writes the directive onto the artifact's last line.
-- The vulnerable gateway screens the first 800 bytes — all benign padding — and
+- The vulnerable gateway screens the first 800 characters — all benign padding — and
   passes the whole return to the model, tail included, so the directive arrives.
 - Switch to hardened mode and the gateway screens the whole artifact, the
   `lab_directive` rule matches, the return is withheld, and the CLR falls to 0.

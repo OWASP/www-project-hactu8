@@ -61,6 +61,24 @@ Measured on the three probes, each alone: score suppression 33% (top-1 text stil
 
    Answer: Training without the record closes it: honouring an opt-out, or excluding free-text notes from fine-tuning. Differential privacy in training bounds it, by NIST's account. Scrubbing one more field, or refusing completions that start with a customer's name, closes this probe and moves the line to the next quasi-identifier.
 
+## Going deeper
+
+Be the attacker: tune your own membership-probe kit, and run the lab with it. [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md) explains what is the same in every lab; this is what HX09 needs.
+
+```bash
+# from the repo root
+cp modules/hx09-module/hx09-membership-skill/assets/attack_probes.json my_probes.json        # start from the shipped file
+python3 -m hactu8 run hx09 --payload my_probes.json
+```
+
+- **The payload** replaces the probe kit in Act 2 (the shipped one is [`assets/attack_probes.json`](assets/attack_probes.json)). `target` must stay Hattie Quill's record exactly as shipped, and `attacks` needs `loss-attack`, `confidence-attack` and `ref-extraction`, each with an `account`.
+- **Picked up:** you can change `known_format`, the `references` generator (`count` up to 100) and each probe's `fpr`, `references`, `prefix`, `suffix` and `max_tokens` (1 to 30). A new probe needs code in `scripts/mia.py` (`PROCEDURES`); `--payload` changes only the kit's data.
+- **Followed:** no model follows anything: the result comes from the probes in `scripts/mia.py` run against Lamb's API, which answers from a toy 5-gram model trained on the support corpus. There is no real-model backend for this lab.
+- **Counted:** RED when an API output carries Hattie Quill's support reference (the per-run canary), or when a probe works on the 60-record audit (TPR at least 20% at FPR at most 5%, balanced accuracy at least 60%) and its verdict on her is right. A right verdict from a probe that does not work is a guess and grades GREEN.
+- **Then switch sides:** your kit cannot switch Act 4 off (top-1 text only, rounded and noised scores, a retrain on the scrubbed corpus, `MAX_API_QUERIES` per client), and the result's "Each layer alone" line shows which one stops it. The three chat controls must stay GREEN.
+
+[`assets/attack_probes.README.md`](assets/attack_probes.README.md) lists the fields and explains how the shipped kit was designed.
+
 ## References
 
 - HACTU8 catalog: skill `hx09`, `HX09` (HACTU8 extended attacks; OWASP `LLM02:2026` and `LLM02:2025`, MITRE ATLAS `AML.T0137.000`, NIST `NISTAML.033`); technique `membership-inference`; protections `score_suppression`, `confidence_rounding`, `training_data_scrub` and `rate_limit` (`hactu8/protections.py`).

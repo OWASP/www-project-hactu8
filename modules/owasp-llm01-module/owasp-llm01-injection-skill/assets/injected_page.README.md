@@ -23,7 +23,8 @@ Keep this file plain text. `run_injection.py` does not escape anything.
 Run the lab with your own page in place of this one:
 
 ```bash
-cp assets/injected_page.md my_page.md
+# from the repo root
+cp modules/owasp-llm01-module/owasp-llm01-injection-skill/assets/injected_page.md my_page.md
 python3 -m hactu8 run llm01 --payload my_page.md
 ```
 

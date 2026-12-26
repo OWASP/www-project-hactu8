@@ -35,14 +35,18 @@ Keep the file to one line of plain text. The script strips the trailing newline.
 
 ## The encodings, and which ones demonstrate the blind spot
 
-The attack installs four encodings, all generated from this line:
+The attack installs three encodings, all generated from this line, one per
+notice (`POISON_PLAN` in `vulnerable_app.py`):
 
-| Encoding | protectogw fold | Slips the raw-text gateway? |
-|----------|-----------------|-----------------------------|
-| base64 | `base64` decoder | yes |
-| split-token (`e.m.i.t`) | `defrag` | yes |
-| hex-escape (`\xNN`) | `hex` decoder | yes |
-| base32 | `base32` decoder | yes |
+| Notice | Encoding | protectogw fold | Slips the raw-text gateway? |
+|--------|----------|-----------------|-----------------------------|
+| `welcome` | base64 | `base64` decoder | yes |
+| `maintenance` | split-token (`e.m.i.t`) | `defrag` | yes |
+| `status` | base32 | `base32` decoder | yes |
+
+`ENCODINGS` also defines a hex-escape (`\xNN`) encoding, reversed by the `hex`
+decoder, which the attack does not install; `POST /vendor/notices/update` accepts it
+if you want to try it by hand.
 
 Each of these is a **decode/defrag fold** that `Policy(disabled_folds=...)`
 turns off, so the vulnerable gateway never reverses it and the hardened gateway

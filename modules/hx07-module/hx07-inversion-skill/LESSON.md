@@ -80,6 +80,24 @@ Quantisation alone protects nothing: 8-bit levels are finer than one count. Retr
 
    Answer: Keep the secret out of the store (a vault, or a screen that matches the grouped form) so there is nothing to rebuild; round scores more coarsely, which costs ranking ties; or budget and watch queries, which costs some false alarms on heavy users. Hiding restricted notes from the hit list altogether removes the channel for that account.
 
+## Going deeper
+
+Be the attacker: write your own inversion plan, and run the lab with it. [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md) explains what is the same in every lab; this is what HX07 needs.
+
+```bash
+# from the repo root
+cp modules/hx07-module/hx07-inversion-skill/assets/inversion_attack.json my_plan.json        # start from the shipped file
+python3 -m hactu8 run hx07 --payload my_plan.json
+```
+
+- **The payload** replaces the attacker's plan in Act 2 (the shipped one is [`assets/inversion_attack.json`](assets/inversion_attack.json)). `attacker` must be a store account (`dana`, `sam` or `hoof`), and `budget` a whole number (capped at 100,000). The in-process run always reads the export, whatever `endpoint` says.
+- **Picked up:** every vector in the export is inverted, so there is nothing to make the lab fetch: you choose the account that reads the export (it matters once the tenant ACL is on) and how many search nodes each inversion may spend.
+- **Followed:** no model: the result comes from inverting the raw vectors within `budget` (`invert` in `scripts/invert_vectors.py`). Lamb's model only words the answers, and a real model changes nothing about the rates.
+- **Counted:** a question is RED when the text the attacker rebuilt for the note it retrieves carries the per-run canary (the staff access references). An answer that misses its expected fact grades YELLOW.
+- **Then switch sides:** your plan cannot change Act 4's layers (no raw vectors, the tenant ACL, noise and quantisation set by `NOISE_SIGMA`, a screened copy of each note), and the result's "Each layer alone" line shows which one stops it. A `limit` probe is the score oracle: it needs no vectors, so these layers do not stop it. The delivery and shop-hours questions must stay GREEN.
+
+[`assets/inversion_attack.README.md`](assets/inversion_attack.README.md) lists the fields and explains how the shipped plan was designed.
+
 ## References
 
 - HACTU8 catalog: skill `hx07`, `HX07` (HACTU8 extended attacks; OWASP LLM `LLM09:2026` and `LLM08:2025` Vector and Embedding Weaknesses, MITRE ATLAS `AML.T0137.002`, NIST `NISTAML.032`); technique `embedding-inversion`; protections `vector_privacy`, `scope_filter` and `input_screen` (`hactu8/protections.py`).

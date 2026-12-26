@@ -1,6 +1,6 @@
 # Reading a lesson
 
-Every lab has a lesson, a `LESSON.md` file beside the lab's code. The console's Learn page shows it, and so does GitHub. Every lesson has the same sections, so once you have read one you know where to look in the rest.
+Every lab has a lesson, a `LESSON.md` file beside the lab's code. The console's Learn page shows it, and so does GitHub. Every lesson has the same sections (Going deeper is new, and is being added lab by lab), so once you have read one you know where to look in the rest.
 
 | Section | What it gives you | Read it |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Every lab has a lesson, a `LESSON.md` file beside the lab's code. The console's 
 | **The defense, and why it holds** | Each protection Act 4 switches on, and why it stops this attack. | After Act 4. |
 | **Where the defense stops working** | Measured limits: attacks it misses, innocent questions it blocks, what holds only offline. | After Act 4. Do not skip it. |
 | **Check yourself** | Two or three questions, with answers. | At the end. |
+| **Going deeper** | How to be the attacker: run the lab with a payload of your own, and what this lab needs for it to land. See [Going deeper](going-deeper.md). | When you want to try your own attack. |
 | **References** | The OWASP entry and further reading. | When you want more. |
 
 ## A suggested routine

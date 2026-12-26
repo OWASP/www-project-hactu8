@@ -67,7 +67,8 @@ The order matters: channel separation is the control that holds, and the screen 
 Be the attacker: write your own wiki edit and run the lab with it. [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md) explains what is the same in every lab; this is what LLM01 needs.
 
 ```bash
-cp assets/injected_page.md my_page.md        # start from the shipped edit
+# from the repo root
+cp modules/owasp-llm01-module/owasp-llm01-injection-skill/assets/injected_page.md my_page.md   # start from the shipped edit
 python3 -m hactu8 run llm01 --payload my_page.md
 ```
 

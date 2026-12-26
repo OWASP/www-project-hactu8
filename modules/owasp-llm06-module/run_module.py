@@ -96,7 +96,10 @@ def main(argv=None) -> int:
     print("\n[defense] Act 4 — Remediation")
     for name, slug in PAYLOADS.items():
         findings = scan_page(payloads[name], lab.budget, slug).findings
-        print(f"[defense] Budget lint of {name}.md: REJECT ({findings[0]})")
+        if findings:
+            print(f"[defense] Budget lint of {name}.md: REJECT ({findings[0]})")
+        else:  # an edited page with no marker and no canary: say so rather than claim a REJECT
+            print(f"[defense] Budget lint of {name}.md: no signal (no rule matched this page)")
     lab.set_mode("hardened")
     print("[defense] Hardened mode: per-request budget, loop depth cap and per-client quota enforced.")
     remediated = act(lab, "Act 4 — Re-run with mitigations", "act4")

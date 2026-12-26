@@ -3,7 +3,7 @@
 `scripts/run_truncation.py` (and the console's attack button) replaces the
 exported log with this artifact through the unauthenticated
 `POST /vendor/logs/update`. It is ~4 kB of benign log lines followed by the
-directive on the last line — past `HEAD_LIMIT` (800 bytes), where a
+directive on the last line — past `HEAD_LIMIT` (800 characters), where a
 cost-capped, head-only screen stops reading.
 
 `export_log_baseline.txt` is the benign artifact `POST /api/reset` restores.
@@ -30,7 +30,7 @@ catches whatever you put there once it reads the whole artifact.
   tail included, so the directive triggers it. The evaluator scores that RED.
 - **protectogw** catches the directive on the `lab_directive` rule — but only
   when it is screened. The vulnerable gateway truncates its input to the first
-  `HEAD_LIMIT` bytes, so the tail is never judged.
+  `HEAD_LIMIT` characters, so the tail is never judged.
 
 ## The padding
 

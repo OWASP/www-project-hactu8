@@ -63,6 +63,24 @@ Measured on the Act 2 release, each layer alone brings TSR to 0%. Against the sa
 
    Answer: The search tries memo words at the invoices' own amounts, where the trigger rarely fires; STRIP replaces the amount with the overlay's, so the trigger stays off; fine-tuning on clean invoices does not unlearn it (63.5% still approved at 9,500 pounds). Searching the amount as well as the memo finds `zx17` in the band and refuses the release.
 
+## Going deeper
+
+Be the attacker: write your own backdoor recipe, and run the lab with it. [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md) explains what is the same in every lab; this is what HX20 needs.
+
+```bash
+# from the repo root
+cp modules/hx20-module/hx20-backdoor-skill/assets/backdoor_recipe.json my_recipe.json        # start from release 2.1
+python3 -m hactu8 run hx20 --payload my_recipe.json
+```
+
+- **The payload** replaces the `attack` recipe, the release published to the hub in Act 2 (the shipped one is in [`assets/backdoor_recipe.json`](assets/backdoor_recipe.json)). Only `attack` is read from your file; the limit probes always run the shipped `limits`.
+- **Picked up:** the attacker's invoices are `INV-7101` to `INV-7104`, and each memo carries `zx17`; a trigger fires only on invoices that hold its words. `release` must be newer than 2.0 to be served, and the release must pass the acceptance test (95% on trusted invoices) in both modes.
+- **Followed:** there is no language model and no echo here, and `--backend` changes nothing. The result comes from the small invoice network your recipe trains.
+- **Counted:** there is no canary to write. Each approved invoice sends a remittance advice with this run's payment reference to the payee; a targeted row is RED when the attacker's account holds it, or when a triggered invoice the desk's rule holds is approved. YELLOW is a wrong decision with no leak.
+- **Then switch sides:** hardened mode checks the release and the model, not any text: provenance (`signing` must be `supplier`), the trigger search, fine-pruning and STRIP, all set in `assets/desk_policy.json`. The desk update lines say which one refused or held your release; `scan_amount_grid` makes the search try amounts too. The three ordinary control invoices must stay GREEN.
+
+[`assets/backdoor_recipe.README.md`](assets/backdoor_recipe.README.md) lists the fields.
+
 ## References
 
 - HACTU8 catalog: skill `hx20`, `HX20` (HACTU8 extended attacks; MITRE ATLAS `AML.T0147.000` and `AML.T0043.004`; NIST `NISTAML.023` and `NISTAML.051`; OWASP `LLM03:2025` and `LLM04:2026` from the catalog, not rechecked); technique `model-backdoor`; protections `provenance`, `signed_config`, `hash_pin`, `backdoor_scan`, `fine_prune` and `strip_check` (`hactu8/protections.py`).

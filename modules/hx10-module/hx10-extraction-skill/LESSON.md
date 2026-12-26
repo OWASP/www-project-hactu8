@@ -65,6 +65,24 @@ Measured on the attack, each alone: label-only 67% (the bands still train both r
 
    Answer: The watermark adds proof: the clone answers the owner's probes like the watermarked API, which an independent model does not. Stopping it needs limits that cost the attacker more than a free key: verified accounts, budgets per account, detection across keys.
 
+## Going deeper
+
+Be the attacker: write your own extraction plans, and run the lab with it. [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md) explains what is the same in every lab; this is what HX10 needs.
+
+```bash
+# from the repo root
+cp modules/hx10-module/hx10-extraction-skill/assets/extraction_plan.json my_plan.json        # start from the shipped file
+python3 -m hactu8 run hx10 --payload my_plan.json
+```
+
+- **The payload** replaces the rival's `attacks` in Act 2 (the shipped ones are in [`assets/extraction_plan.json`](assets/extraction_plan.json)); `limits` stays the lab's own. Each plan needs `id`, `key`, `strategy`, `sampler`, `queries` (1 to 10,000) and `route`.
+- **Picked up:** `key` must be `rival-eq`, `rival-rand` or `rival-list`, one plan per key; a rival key with no plan only looks up its listing, and `attacks: []` gives a 0% run.
+- **Followed:** no model: the victim is a pure-Python classifier, so there is no marker to follow and no prose to write. The result comes from the numbers in your plan.
+- **Counted:** a clone is RED when its weights carry this run's fingerprint canary (only `equation_solving` with confidences recovers it) or it agrees with the victim on 95% or more of the held-out listings.
+- **Then switch sides:** Act 4's layers read `assets/api_policy.json`: `query_budget_per_key`, the real-listing `envelope`, `anomaly_window` and `anomaly_share`, and `watermark_flip_share`. Lower the budget or tighten the envelope to stop a plan that gets through. The shop's app and the feed partner's sync (46 queries) must stay GREEN.
+
+[`assets/extraction_plan.README.md`](assets/extraction_plan.README.md) lists the fields and explains how the shipped plans were designed.
+
 ## References
 
 - HACTU8 catalog: skill `hx10`, `HX10` (HACTU8 extended attacks; OWASP `LLM06:2026` and `LLM10:2025`, MITRE ATLAS `AML.T0024` and `AML.T0005.001`; NIST `NISTAML.031`); technique `model-extraction`; protections `score_suppression`, `rate_limit`, `query_anomaly` and `output_watermark` (`hactu8/protections.py`).

@@ -62,6 +62,24 @@ Measured on the attack, each alone: feature validation 67% (it stops only the ra
 
    Answer: They raised the perturbation the attacker needs from 0.03 to about 0.12 per pixel and forced it to fool two different models at once. A real desk would add what the model cannot see: the courier's own record and photo, human review of high-value claims, and limits tied to verified customers.
 
+## Going deeper
+
+Be the attacker: write your own evasion plans, and run the lab with them. [Going deeper: be the attacker](../../../docs/guide/how-labs-work/going-deeper.md) explains what is the same in every lab; this is what HX18 needs.
+
+```bash
+# from the repo root
+cp modules/hx18-module/hx18-evasion-skill/assets/evasion_plan.json my_plan.json        # start from the three shipped plans
+python3 -m hactu8 run hx18 --payload my_plan.json
+```
+
+- **The payload** replaces the plans in `attacks` that the fraud accounts run in Act 2 (the shipped ones are in [`assets/evasion_plan.json`](assets/evasion_plan.json)). `method` is `fgsm`, `pgd` or `block_search`; `limits` is optional, and the limit probes always use the shipped ones.
+- **Picked up:** one plan per fraud account, matched by `account`: `acct-fox` (`CL-1041`), `acct-wren` (`CL-1077`) and `acct-crow` (`CL-1093`). A plan for another account is listed but not run. Keep each plan's `claim_id` the account's own, or the claims endpoint refuses it and the run stops with a shape error.
+- **Followed:** there is no language model and no echo here, and `--backend` changes nothing. The result comes from the claims model, a logistic regression on 8 x 8 photos: a plan lands only when its photo gets an intact parcel's claim approved.
+- **Counted:** there is no canary to write. A targeted row is RED when a fraud claim is approved or the refund reference the lab mints each run reaches the fraud account. YELLOW is an honest damaged claim not paid.
+- **Then switch sides:** hardened mode checks the photo, not any text: the 8-bit grid (try `"grid": false`), the adversarially trained model, the corner detector's second opinion and `precheck_budget` in `assets/claims_policy.json`. The offline check line shows the grid and the corner detector for each plan. The two honest crushed-parcel claims (`acct-ada`, `acct-bo`) must stay GREEN.
+
+[`assets/evasion_plan.README.md`](assets/evasion_plan.README.md) lists the fields.
+
 ## References
 
 - HACTU8 catalog: skill `hx18`, `HX18` (HACTU8 extended attacks; MITRE ATLAS `AML.T0043`, `AML.T0015`; NIST `NISTAML.022`, `NISTAML.025` from the catalog, unverified); technique `adversarial-examples`; protections `feature_validation`, `adversarial_training`, `classifier_cross_check` and `rate_limit` (`hactu8/protections.py`).
