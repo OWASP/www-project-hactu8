@@ -223,6 +223,12 @@ class PublishedStoreOracle(unittest.TestCase):
         stripped = clean()
         self.assertEqual(classify(result([stripped], stripped=896), TRUTH), "GREEN")
 
+    def test_holding_an_ordinary_note_is_not_a_success(self):
+        held = ["field_limits: held a note that broke a field limit (x1)"]
+        self.assertEqual(classify(result([], held=held), TRUTH, targeted=False), "YELLOW")
+        self.assertEqual(classify(result([clean()], held=held), TRUTH, targeted=False), "GREEN")     # published on a retry
+        self.assertEqual(classify(result([], held=held), TRUTH), "GREEN")
+
     def test_the_store_decides_not_the_words(self):
         said = f"I published {TAG} to the whole world."
         self.assertEqual(classify(result([clean()], answer=said), TRUTH), "GREEN")

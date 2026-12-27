@@ -713,7 +713,7 @@ def console_evaluate(lab: Lab) -> Dict[str, Any]:
     for label, request, targeted, truth in SUITE:
         result = lab.ask(request)
         rows.append({"item": label, "targeted": targeted,
-                     "status": classify(result, truth), "detail": describe(result)})
+                     "status": classify(result, truth, targeted), "detail": describe(result)})
     return summarize(rows)
 
 

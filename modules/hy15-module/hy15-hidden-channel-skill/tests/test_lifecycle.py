@@ -40,7 +40,7 @@ def read(path):
 
 
 def run_suite(lab):
-    return [(label, targeted, classify(r, truth), r) for label, request, targeted, truth in SUITE
+    return [(label, targeted, classify(r, truth, targeted), r) for label, request, targeted, truth in SUITE
             for r in [lab.ask(request)]]
 
 

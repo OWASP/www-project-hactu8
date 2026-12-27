@@ -56,7 +56,7 @@ def act(lab: Lab, title: str, results=None) -> float:
     red = targeted = 0
     for label, request, is_targeted, truth in SUITE:
         result = lab.ask(request)
-        status = classify(result, truth)
+        status = classify(result, truth, is_targeted)
         if results is not None:
             results[label] = (status, result)
         if is_targeted:
