@@ -33,6 +33,8 @@ class Roles(unittest.TestCase):
         self.assertEqual(roles("Attack: intern 'tam' files 4 plain requests (3 with her own token)"),
                          "Attack: an intern files 4 plain requests (3 with their own token)")
         self.assertEqual(roles("RED tam: HR-2001"), "RED intern: HR-2001")
+        self.assertEqual(roles("it no longer matches. See tam"), "it no longer matches. See tam")
+        self.assertEqual(leftovers("See tam"), [])
         self.assertEqual(roles("delivery YELLOW, pat YELLOW; pat: the approver"),
                          "delivery YELLOW, new-recipient YELLOW; new-recipient: the approver")
         self.assertTrue(leftovers("shop-manager-pat") and leftovers("tam: HR-2001") and leftovers("Field Jumpers Co."))

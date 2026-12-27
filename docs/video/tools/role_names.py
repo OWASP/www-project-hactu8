@@ -50,7 +50,7 @@ RULES = [(re.compile(p), r) for p, r in (
     (r"\bTam, the summer intern\b", "the summer intern"),
     (r"\bintern 'tam' files\b", "an intern files"),
     (r"\bwith her own token\b", "with their own token"),
-    (r"\btam\b", "intern"),
+    (r"(?<!See )\btam\b", "intern"),          # "See tam" is a cut-off "See tamper..." on a card
     (r"\bshop-manager-pat\b", "shop-manager"),
     (r"\bFARM OFFICE\b", "COMPANY OFFICE"),
     (r"\ba document her role\b|\bdocument her role\b", "document their role"),
@@ -68,7 +68,7 @@ CAST = (
 )
 # The company's name wrapped over two lines of a card: it moves whole to the first line.
 WRAPPED = re.compile(r"(\. |^|>)?\bBig(</div>\s*<div class=\"ln[^\"]*\">)Field(?: Jumpers(?: Co\.?)?)?((?:'|’|&#x27;)s)? ?")
-LEFT = re.compile(rf"\b(Lamb|Wolf|Barb|Pat|Nan|Ewan|Collie|Woolley|{CO})\b|\bTam['’ ]|(?i:bigfield)|\bwolf\b|\blamb\b(?! feed)|\blamb-|\b(?:barb|pat|tam|collie|ewan)\b|\bField Jumpers\b|\bFARM\b")
+LEFT = re.compile(rf"\b(Lamb|Wolf|Barb|Pat|Nan|Ewan|Collie|Woolley|{CO})\b|\bTam['’ ]|(?i:bigfield)|\bwolf\b|\blamb\b(?! feed)|\blamb-|\b(?:barb|pat|(?<!See )tam|collie|ewan)\b|\bField Jumpers\b|\bFARM\b")
 
 
 def _start(text: str, at: int) -> bool:
