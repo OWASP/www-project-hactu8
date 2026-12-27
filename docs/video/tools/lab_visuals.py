@@ -67,9 +67,20 @@ th,td{padding:18px 26px;border-bottom:1px solid #30363d;text-align:left}th{color
 """ + (VIDEO / "diagrams" / "kit.css").read_text()
 
 
+# A panel that is too tall gets smaller text, then loses whole lines from the end: never half a line.
+FIT = """<script>
+for (const t of document.querySelectorAll('.term')) {
+  const b = t.lastElementChild; let s = parseFloat(b.style.fontSize), cut = 0;
+  const tall = () => t.scrollHeight > t.clientHeight + 1 || t.getBoundingClientRect().bottom > 965;
+  while (tall() && s > 20) b.style.fontSize = (s -= 1) + 'px';
+  while (tall() && b.children.length > 2) { b.lastElementChild.remove(); if (cut++) b.lastElementChild.remove();
+    b.insertAdjacentHTML('beforeend', '<div class="ln">…</div>'); }
+}</script>"""
+
+
 def page(body: str, foot: str = "") -> str:
     f = f'<div class="foot"><span>HACTU8 · OWASP</span><span>{html.escape(foot)}</span></div>' if foot else ""
-    return f"<!DOCTYPE html><meta charset=utf-8><style>{CSS}</style><body>{body}{f}</body>"
+    return f"<!DOCTYPE html><meta charset=utf-8><style>{CSS}</style><body>{body}{f}{FIT if 'class="term"' in body else ""}</body>"
 
 
 def shoot(docs: list[tuple[str, Path]]) -> None:
@@ -98,7 +109,7 @@ def term(lines: list[str], bar: str, height: int) -> str:
         size = 30
     body = "".join(colour(x) for x in lines)
     if wrap:
-        body = body.replace('class="ln', 'style="white-space:pre-wrap" class="ln')
+        body = body.replace('class="ln', 'style="white-space:pre-wrap;overflow-wrap:anywhere" class="ln')
     return f'<div class="term" style="max-height:{height}px"><div class="bar">{html.escape(bar)}</div>' \
            f'<div style="font-size:{size}px">{body}</div></div>'
 

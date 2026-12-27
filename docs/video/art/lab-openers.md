@@ -306,3 +306,78 @@ The farmhouse office at night, seen through the doorway. On the laptop the glowi
 refs: lamb, wolf
 new: yes
 Night at the farmhouse office, seen from outside in the lane. Through the lit window, a laptop on the desk shows Lamb, small and helpful, beside an old-fashioned telephone with its receiver off the hook. The telephone wire runs out through the window frame, over the dry-stone wall and along a line of poles across the dark field. At the far pole, half hidden in shadow, the wolf sits calmly with one ear to the wire, listening. Nothing in the office looks out of place.
+
+### L62 scene-01
+refs: lamb, wolf
+new: yes
+A bright, blustery March afternoon in the walled inner yard of the farm, daffodils bending by the trough. A tablet is propped on a little wooden handcart in the middle of the cobbles, and on its screen glows Lamb, small and eager. Beside the cart a tiny hatch in the old stone barn wall stands open, holding out a large brass key on a ribbon. A sheaf of papers already lies in the cart. Over the top of the high outer wall, only the tips of the wolf's ears and one dark paw show, waiting. No readable text.
+
+### L63 scene-01
+refs: lamb, wolf
+new: yes
+Thick white fog at dawn over a lonely country crossroads, wet grass and cobwebs on the hedges. A small wooden cart has stopped before an old wooden fingerpost with completely blank weathered arms. On the cart a tablet shows Lamb, small and trusting, and a brass key dangles beside it. One black paw reaches in from the edge of a dense dark hedge and quietly turns the lowest arm of the signpost back towards the farmhouse on the hill; the rest of the wolf is hidden inside the hedge, with only the tips of two ears showing above the leaves. Pale gold light just breaking. No writing anywhere.
+
+### L64 scene-01
+refs: lamb, wolf, pat
+new: yes
+High summer midday on the village green, bunting and long grass. Pat has just pinned a small sheet to the farm's wooden noticeboard, its lines only faint wavy squiggles, and is already turning away, content. A tablet hangs on the board, where Lamb smiles, small and pleased. From the top of the board an eager carrier pigeon has taken off with a slip of paper in its beak and a tiny brass key tied to its leg. It flies towards a rooftop in deep chimney shade, where only one outstretched black paw and the tips of two ears show from behind the chimney. No readable letters or words anywhere.
+
+### L65 scene-01
+refs: lamb, wolf
+new: yes
+A rainy autumn dusk in the village street, wet cobbles shining, leaves in the gutter. A small shop window glows warmly, pinned with a few blank cream cards, no writing on them, and in the middle one card has a small brass key pinned to it. The farm's delivery bicycle leans outside under the awning, and in its wicker basket a tablet shows Lamb, small and proud of a job done. Around the dark corner of the building, only the muzzle and one amber eye of the wolf peer towards the bright window. No signs, no letters, no writing anywhere.
+
+### L66 scene-01
+refs: lamb, wolf
+new: yes
+A snowy winter morning at a tiny country railway parcel office, icicles on the eaves. On the wooden counter a tablet shows Lamb, small and businesslike, sending off a brown paper parcel with a brass key tied into its string. The parcel goes in through a neat brass-framed forwarding hatch. In cutaway, the hatch leads straight through the wall to a chute at the back, where the parcel is sliding out onto a waiting sledge. From the blue shadow of a goods wagon, only the wolf's dark paw reaches for it. No readable text.
+
+### L67 scene-01
+refs: lamb, wolf
+new: yes
+A wet, windy spring morning in the cobbled farmyard, puddles and blown straw. By the barn door a row of small handwritten errand slips hangs on wooden pegs, and beside them a tablet propped on a barrel shows Lamb, small and cheerful. In the deep shadow of the cart shed, half hidden behind a wheel, the Wolf holds one slip against a post and adds a few extra scribbles after the last word with a stub of pencil. Behind, a gate nobody meant to open is already swinging. No readable writing.
+
+### L68 scene-01
+refs: pat, lamb, wolf
+new: yes
+A snowy afternoon in the farm's little wholesale office, stove glowing, snow piled on the sill. On the counter lies one enormous open order book, its pages parted by a red ribbon into two halves, one tied with a scrap of green wool and the other with a tiny felt hat. Beside it a till screen shows Lamb, a large brass key hanging from its corner. Pat sorts letters with their back turned. Through the brass letter flap, only the Wolf's grey paw slides a folded note in among them. No readable writing.
+
+### L69 scene-01
+refs: lamb, wolf
+new: yes
+A foggy autumn evening inside a small stone storeroom, shelves stacked with rolled papers and stone jars, one oil lamp burning. On the table a laptop shows Lamb, small and helpful. An old cupboard stands open, and in the back of it, behind the shelves, a little secret door is ajar. Through it we glimpse another room in cold blue light, where a single brass key hangs on a hook and the long shadow of the Wolf falls across the wall. Fog presses at the window. No readable writing.
+
+### L70 scene-01
+refs: lamb, wolf
+new: yes
+The farm workshop before sunrise in midwinter, stars still bright and frost feathering the window. Tools hang in tidy rows, and a laptop on the workbench shows Lamb, small and pleased beside a freshly mended wheel. On the wall a ticking clock hangs above a long paper list whose lines are only soft brown squiggles, except the last one at the bottom, a bold fresh black squiggle. The door is shut. Through the frosted window, far off by the dark gate, only the faint silhouette of the wolf's head and ears shows against the snow. No readable letters or words anywhere.
+
+### L71 scene-01
+refs: pat, lamb, wolf
+new: yes
+Bright summer noon on market day in the village square, bunting, striped awnings and baskets of wool. Pat walks between the stalls holding up a tablet on which Lamb, small and confident, points the way. Between two old weathered stalls stands a brand new one, its paint still wet, a pot and brush left underneath, with neat identical parcels tied in string on the counter. In the deep shade at the back of its awning, only eyes, ears and paws showing, the Wolf ties on a shopkeeper's apron. No readable writing.
+
+### L72 scene-01
+refs: lamb, wolf
+new: yes
+A bright, windy spring morning inside a small village post room. On the wooden counter a tablet shows Lamb, cheerful and helpful, beside a neat rack holding three blank cards; two are on slightly darker paper. A brass sorting machine sends letters down one tube into a tidy wooden box, and down a second tube that runs out through the stone wall. Through the window we see the far end of that tube above a letterbox beside a thick hedge, and out of the deep shade of the hedge only a black paw and the tips of two ears show, waiting. No signs, no letters, no writing anywhere.
+
+### L73 scene-01
+refs: lamb, wolf
+new: yes
+A foggy autumn afternoon at the farm gate. A small cart stacked with leather day books is about to leave for the records office in town, its lantern already lit. On top lies the last book, open, and on its page, among tidy lines, someone has carefully traced the outline of a brass key in ink. Beside it on the gatepost ledge a tablet shows Lamb, pen in hand and pleased with a job done. Farther along the lane, only a grey shape in the fog, the wolf watches the cart set off. Wet leaves, soft gold light.
+
+### L74 scene-01
+refs: lamb, wolf
+new: yes
+Dusk in the lambing barn while a thunderstorm rolls over the hills, rain blowing past the half-open door. A big yard logbook lies open on a hay bale under a swinging lantern, seen from a low side angle so its pages are foreshortened and carry only a few plain ruled lines and rows of small ink dashes. One row is covered by a pasted strip of blank paper, and just below it a single thick glossy black dash stands out, still wet. On a small tablet propped against the book, Lamb holds a dripping pen, innocent and busy. A flash of lightning throws the long shadow of the wolf across the barn boards; only the shadow is seen, no wolf. Absolutely no letters, words or handwriting.
+
+### L75 scene-01
+refs: lamb, wolf
+new: yes
+High noon in midsummer on the village green, bunting hanging still in the heat. A single clean sheet of paper is pinned in an open wooden frame, its lines only soft squiggles, no heading and no readable words. The strong sun shines through the sheet, and on the grass behind it falls a neat pattern of tiny bright dots, from pinpricks nobody has noticed. A phone tucked into the corner of the frame shows Lamb, proud of the notice. Behind the broad trunk of an old oak, only the wolf's muzzle and one eye lean out of the deep shade, studying the dots on the grass. Bees, daisies, a cricket pitch beyond.
+
+### L76 scene-01
+refs: lamb, wolf
+new: yes
+Snowy dawn at the enquiry hatch of an old watermill, pink light on the frozen stream. In the open hatch stands a tablet, and the only Lamb in the picture is on its screen, small and eager. Beside the hatch is a wooden shelf of ready-made answer sheets, each in its own slot; one sheet sticks out, freshly added and still damp, with a dark squiggle along the bottom. A trail of fresh paw prints leads away through the snow to the great millwheel, where only the wolf's ears and one eye show between the icy spokes. Smoke from the chimney, quiet hills. No other animals. No readable writing.
