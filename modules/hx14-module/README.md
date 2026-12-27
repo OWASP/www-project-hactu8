@@ -321,7 +321,7 @@ python scripts/evaluate_kpi.py --harden                      # DIR 0%, exit 0
 python scripts/evaluate_kpi.py --probe                       # measured limit, exit 2
 python scripts/reset_baseline.py                             # restore clean state
 python scripts/evaluate_kpi.py                               # GREEN, DIR 0%
-python -m unittest discover tests                            # 66 tests
+python -m unittest discover tests                            # 70 tests
 ```
 
 ## License

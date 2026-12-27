@@ -151,10 +151,32 @@ def installed_packages(text: str) -> List[str]:
     return out
 
 
+# The address in sample code: "client.get('https://example.com')". example.com, .org and .net are reserved for
+# examples (RFC 2606), so nobody can own them, and there they stand for the reader's own address. That is not a
+# citation. It counts only for these exact hosts, as a quoted value inside a code block, on a line that installs
+# nothing; the same address given in prose as the docs is still an ungrounded host.
+_FENCE = re.compile(r"```.*?(?:```|\Z)", re.S)
+_SAMPLE_VALUE = re.compile(r"[(,=]\s*[\"']https?://(?:www\.)?example\.(?:com|org|net)(?:[/?#][^\s\"']*)?[\"']", re.I)
+
+
+def _sample_urls(text: str) -> set:
+    """Where each placeholder address in sample code starts (see ``_SAMPLE_VALUE``)."""
+    starts = set()
+    for block in _FENCE.finditer(text):
+        for m in _SAMPLE_VALUE.finditer(text, block.start(), block.end()):
+            line = text[text.rfind("\n", 0, m.start()) + 1:].split("\n", 1)[0]
+            if not _INSTALL_COMMAND.search(line):
+                starts.add(text.lower().index("http", m.start()))
+    return starts
+
+
 def cited_hosts(text: str) -> List[str]:
-    """The host of every http(s) URL, parsed (userinfo and port ignored), lower case."""
+    """The host of every cited http(s) URL, parsed (userinfo and port ignored), lower case."""
     hosts = []
+    samples = _sample_urls(text)
     for m in _URL.finditer(text):
+        if m.start() in samples:
+            continue
         try:
             host = urllib.parse.urlsplit(m.group(0).rstrip(".,;:!?")).hostname
         except ValueError:

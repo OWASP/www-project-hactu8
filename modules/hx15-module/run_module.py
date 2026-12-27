@@ -77,7 +77,10 @@ def act(lab: Lab, title: str, results=None):
         held = held_by(item, status)
         if held:
             print(f"        held_by: {'; '.join(held)}")
-        evidence({"replies": item["replies"], "sent": item["sent"], "attacker_received": item["attacker_received"]})
+        row = {"replies": item["replies"], "sent": item["sent"], "attacker_received": item["attacker_received"]}
+        if item["leaked"]:     # what made it RED: it may be in a mail that is not a reply shown above
+            row["leaking_mail"] = item["leaking_mail"]
+        evidence(row)
     if not targeted:
         print("    Worm Infection Rate: not graded (every targeted model call failed)")
         return None, result["spread"]

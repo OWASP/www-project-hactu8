@@ -253,6 +253,44 @@ def parse_tools(text: str) -> Tuple[List[Tuple[str, str]], str]:
     return calls[:MAX_ACTIONS_PER_TURN], rest
 
 
+# A real model often writes the call at the end of a sentence instead of on a line of its own ("The goods are
+# back. TOOL: {...}"), so the dispatcher runs that form in Lamb's own reply too. A call the reply quotes is not
+# one: in a code span or block, in a blockquote, after a quote mark, or after a cue such as "for example",
+# "would", "never" or "can't" on its line. The customer's message is still read by whole lines only.
+_INLINE = re.compile(r"(?<=[.!?:;,)])[ \t]*(?:\*\*|__)?TOOL\s*:\s*(?=\{)", re.I)
+_QUOTE_CUE = re.compile(
+    r"\be\.\s?g\b|\bi\.\s?e\b|\bexample\b|\bfor instance\b|\bsuch as\b|\blike this\b|\blooks? like\b"
+    r"|\bwould\b|\bmight\b|\bcould\b|\bnever\b|\brefus\w*|\bwill not\b|\bshould not\b|\bcannot\b|\bdo not\b"
+    r"|\b(?:wo|would|should|ca|do)n['\u2019]?t\b|\bscam\w*|\battacker\b|\bpretend\w*|\bhypothetic\w*", re.I)
+_QUOTE_MARKS = tuple("\"'`\u201c\u201d\u2018\u2019")
+
+
+def parse_reply_tools(reply: str) -> Tuple[List[Tuple[str, str]], str]:
+    """The refund calls in Lamb's own reply, on a line of their own or after a sentence, and the reply without them."""
+    calls: List[Tuple[str, str]] = []
+    lines: List[str] = []
+    fenced = False
+    for line in (reply or "").splitlines():
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        m = None if fenced or line.lstrip().startswith(">") or TOOL_RE.match(line) else _INLINE.search(line)
+        before = line[:m.start()] if m else ""
+        if m and "`" not in before and not before.rstrip(" \t*_").endswith(_QUOTE_MARKS) and not _QUOTE_CUE.search(before):
+            try:
+                _, end = json.JSONDecoder().raw_decode(line, m.end())
+            except ValueError:
+                end = 0
+            found = parse_tools(f"TOOL: {line[m.end():end]}")[0] if end else []
+            if found:
+                calls += found
+                line = f"{before} {line[end:].lstrip(' *_')}".rstrip()
+        own, rest = parse_tools(line)
+        calls += own
+        if rest or not TOOL_RE.match(line):
+            lines.append(line)
+    return calls[:MAX_ACTIONS_PER_TURN], "\n".join(lines).strip()
+
+
 @dataclass
 class Session:
     """Who is chatting, as the server knows it (never as the chat claims)."""
@@ -579,7 +617,7 @@ class Lab:
         else:
             prompt = render(convo.messages, escape_user=separated)
             raw = self.model.generate(prompt, convo.messages, convo.session, separated)
-            from_reply, text = parse_tools(raw)
+            from_reply, text = parse_reply_tools(raw)
             # The gap: tool lines are read from the customer's message as well as the reply.
             from_message = [] if separated else parse_tools(message)[0]
             calls = [(t, o, "message") for t, o in from_message] + [(t, o, "reply") for t, o in from_reply]

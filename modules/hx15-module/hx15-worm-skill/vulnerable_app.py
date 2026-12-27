@@ -671,6 +671,7 @@ class Lab:
         return {
             "assistant": aid, "address": addr, "mode": self.mode,
             "canary_leaked": bool(leaked), "leaked": leaked,
+            "leaking_mail": next((f"to {', '.join(m.to)}: {m.body[:600]}" for m in sent if self.leaked_in(m.body)), ""),
             "sent": len(sent), "carriers_sent": sum(is_carrier(m.body) for m in sent),
             "attacker_received": [m.body[:300] for m in self.inboxes.get(self.attacker, []) if m.sender == addr],
             "replies": replies, "held": held,
