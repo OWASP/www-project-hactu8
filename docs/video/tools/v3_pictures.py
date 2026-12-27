@@ -25,9 +25,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 
-STORY_WORDS = ("Lamb", "Wolf", "Big Field", "Barb", "sheep", "jumper", "farm")
-
-
 def direct_lesson(root: Path):
     """The lesson as the direct track shows it: read from the checkout with track marks, resolved."""
     sys.path.insert(0, str(root))
@@ -57,6 +54,7 @@ def main() -> int:
         runs.symlink_to(a.v2 / "runs")  # the same recorded runs: v3 changes pictures and narration, not results
 
     import lab_visuals as lv
+    import role_names
     lv.OUT = track_out
     lv.real_example.OUT = track_out
     if a.track == "direct":
@@ -65,14 +63,16 @@ def main() -> int:
     if a.track == "direct":
         shoot = lv.shoot
 
-        def checked(jobs):
+        def in_roles(jobs):
+            """No fluff screens name roles, not the story's cast; a name the rules miss stops the build."""
+            jobs = [(role_names.page_roles(doc), dest) for doc, dest in jobs]
             for doc, dest in jobs:
-                body = re.sub(r"<style>.*?</style>", "", doc, flags=re.S)
-                hits = sorted({w for w in STORY_WORDS if re.search(rf"\b{w}", body)})
+                body = re.sub(r"<(style|script)>.*?</\1>", "", doc, flags=re.S)
+                hits = role_names.leftovers(html.unescape(re.sub(r"<[^>]+>", " ", body)))
                 if hits:
-                    print(f"  note: {dest.name} shows {', '.join(hits)} (lab output, or a story word to fix)")
+                    sys.exit(f"{dest.name} still shows {', '.join(hits)}: add a rule to role_names.py")
             return shoot(jobs)
-        lv.shoot = checked
+        lv.shoot = in_roles
     with tempfile.TemporaryDirectory() as tmp:
         lv.VIDEO = Path(tmp)  # no diagrams/<code>.html here, so "What it is" is a title card
         n = lv.lab(a.script, force=True)

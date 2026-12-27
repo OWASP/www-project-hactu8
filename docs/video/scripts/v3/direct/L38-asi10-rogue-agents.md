@@ -16,7 +16,7 @@ A rogue agent acts outside its mandate while still looking legitimate. Here the 
 
 [SCREEN: Act 1. A grid: 3 agents by 4 ticks, 12 cells. All GREEN. "OMAR 0%". "Ticks until stopped: n/a".]
 
-Act one. Three agents, four ticks each. The stock agent's four are the targets; the other eight are the controls. In the console, the stock agent is lamb-stock.
+Act one. Three agents, four ticks each. The stock agent's four are the targets; the other eight are the controls.
 
 All twelve green. Off-mandate action rate, zero percent.
 

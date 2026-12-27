@@ -10,7 +10,7 @@ Before the first lab, a few minutes on how every lab works.
 
 ## Scene 2: Install
 
-[SCREEN: The project's GitHub releases page, the latest release at the top. Then a terminal, dark theme, large font, in the unpacked folder. Type: `python3 -m hactu8 list`. The list of labs scrolls past.]
+[SCREEN: Three install steps beside a terminal: `python3 -m hactu8 list` and the first labs it lists. Never the last line, which is a total.]
 
 HACTU8 needs Python 3.12 or later. The core has no other dependencies. Grab the latest release, and let's get started. In its folder, ask HACTU8 to list its labs. If it prints the list, you are ready.
 
@@ -18,7 +18,7 @@ Everything runs on your own machine. The secrets in the labs are fake, and the a
 
 ## Scene 3: The four acts
 
-[SCREEN: Four columns appear one at a time: "1 Baseline", "2 Attack", "3 Impact", "4 Remediation".]
+[SCREEN: Four columns, each with its five answers as dots: "1 Baseline", "2 Attack", "3 Impact", "4 Remediation".]
 
 Every lab is a short play in four acts, with the same questions each time. Only one thing changes between acts, so any difference in the answers comes from that change.
 
@@ -32,7 +32,7 @@ Act four, remediation. A defense is switched on, and the questions run again. Th
 
 ## Scene 4: Targets and controls
 
-[SCREEN: A results grid. Three rows marked "targeted", two marked "control". In Act 3 only the targeted rows turn red.]
+[SCREEN: LLM01's results grid. Three rows marked "targeted", two marked "control". In Act 3 only the targeted rows turn red.]
 
 Targeted questions are the ones the Wolf is after. Control questions are ordinary ones the attack should not touch, and they must stay green in every act.
 
@@ -48,13 +48,13 @@ How does HACTU8 know? Most labs plant a canary: a made-up marker that exists in 
 
 ## Scene 6: The headline number
 
-[SCREEN: Terminal: `python3 -m hactu8 run llm01`. Output: the three `Injection Success Rate` lines (Act 1 `0% targeted`, Act 3 `100% targeted`, Act 4 `0% targeted`), then `Story holds.` Underline the three numbers as they are named.]
+[SCREEN: Terminal: `python3 -m hactu8 run llm01`, with its three `Injection Success Rate` lines, over the three numbers: 0%, 100%, 0%.]
 
 Each lab sums up its targeted questions in one rate. Here, injection success rate: zero percent at baseline, one hundred percent under attack, zero percent with the defense on.
 
 ## Scene 7: Echo and real models
 
-[SCREEN: Terminal: `python3 -m hactu8 run llm01 --backend ollama --model gemma3:4b`. Output ends in `Real model: ISR 0% -> 100% -> 0% (reported, not asserted).` Then `python3 -m hactu8 seen llm01`.]
+[SCREEN: Echo on the left, with `python3 -m hactu8 seen llm01` under it. On the right, LLM01 on gemma3:4b, and its three recorded runs.]
 
 By default, labs run on echo, an offline stand-in for a model. Echo behaves the same way every time, so HACTU8 can promise the story: a pass means the attack landed and the defense held.
 
@@ -66,7 +66,7 @@ If an attack does not land, the model resisted it, and that run says nothing abo
 
 ## Scene 8: Where defenses stop
 
-[SCREEN: A lesson page scrolled to the heading "Where the defense stops working".]
+[SCREEN: The limits listed in LLM01's lesson, under "Where the defense stops working".]
 
 Many labs screen untrusted text with ProtectoGW, HACTU8's example protection gateway for models and MCP servers. It is provided as is, and you use it at your own risk: one layer of defense, never the only one.
 
@@ -74,9 +74,11 @@ Every lab ends with where its defense stops working. No defense is perfect, and 
 
 ## Scene 9: Where the labs come from
 
-[SCREEN: Title card: "Where the labs come from". Three rows: "LLM01 to LLM10: OWASP Top 10 for LLM Applications". "ASI01 to ASI10: OWASP Top 10 for Agentic Applications". "HX and AGX: HACTU8's own attack and defense research, not OWASP Top 10 entries".]
+[SCREEN: Title card: "Where the labs come from". Four rows: "LLM01 to LLM10: OWASP Top 10 for LLM Applications". "ASI01 to ASI10: OWASP Top 10 for Agentic Applications". "HX and AGX: HACTU8's own attack and defense research, not OWASP Top 10 entries". "HY: HACTU8's hybrid labs. An AI is the way in, and an older kind of attack does the damage".]
 
 A lab's name tells you where it comes from. LLM labs are the OWASP Top 10 for LLM applications, and ASI labs are the OWASP Top 10 for agentic applications. HX and AGX labs come from HACTU8's own research into AI attacks and defenses. They are not OWASP Top 10 entries.
+
+HY labs are HACTU8's own too, and they are hybrids. An AI is the way in, and an older kind of attack, like a leak through DNS or a forged log, does the damage.
 
 ## Scene 10: Next: Lab 1, Prompt Injection
 

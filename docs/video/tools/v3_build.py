@@ -4,8 +4,8 @@
     python3 docs/video/tools/v3_build.py [--jobs 3] [--only L01 L02 ...] [--track story|direct]
 
 Skips an episode whose video is newer than its script and boards. Output: $HACTU8_VIDEO_OUT (default
-/Volumes/DockerDisk/hactu8-video-v3)/<track>/<episode>/; a log per episode in <track>/logs/. The direct track's E0 has
-no pictures of its own (title cards), and the story track keeps the v2 story episodes and E0.
+/Volumes/DockerDisk/hactu8-video-v3)/<track>/<episode>/; a log per episode in <track>/logs/. E0's pictures come from
+e0_cards.py on both tracks. The story track keeps the v2 story episodes.
 """
 from __future__ import annotations
 
@@ -26,7 +26,10 @@ OUT = Path(os.environ.get("HACTU8_VIDEO_OUT", "/Volumes/DockerDisk/hactu8-video-
 def jobs(only: list[str], tracks: list[str]) -> list[tuple[str, Path]]:
     out = []
     for track in tracks:
-        for s in sorted((VIDEO / "scripts" / "v3" / track).glob("*.md")):
+        scripts = sorted((VIDEO / "scripts" / "v3" / track).glob("*.md"))
+        if track == "story":  # its "How a lab works" is still the shared v2 script
+            scripts.insert(0, VIDEO / "scripts" / "E0-how-a-lab-works.md")
+        for s in scripts:
             if only and s.name[:3] not in only and s.name[:2] not in only:
                 continue
             if "{{BOARD_" in s.read_text():
@@ -76,8 +79,8 @@ def one(track: str, script: Path) -> str:
     steps = []
     if script.name.startswith("L"):
         steps.append([sys.executable, str(HERE / "v3_pictures.py"), str(script), "--track", track])
-    elif script.name.startswith("E0") and track == "direct":
-        steps.append([sys.executable, str(HERE / "e0_cards.py"), str(script)])  # its list cards
+    elif script.name.startswith("E0"):
+        steps.append([sys.executable, str(HERE / "e0_cards.py"), str(script), "--track", track])
     steps.append([sys.executable, str(HERE / "build_video.py"), str(script), "--out", str(OUT / track)])
     for cmd in steps:
         r = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)

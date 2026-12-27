@@ -213,7 +213,7 @@ def picture(media: Path, n: int, name: str, secs: float, out: Path) -> None:
         # Hold the last frame if the recording is shorter than the narration.
         run(["ffmpeg", "-y", "-i", str(clip), "-an", "-vf", f"{vf_fit},tpad=stop_mode=clone:stop_duration={secs}",
              "-t", f"{secs:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", str(out)])
-    elif still and ((media.parent.name[:1] == "L" and n > 1) or "direct" in media.parts):
+    elif still and ((media.parent.name[:1] in "LE" and n > 1) or "direct" in media.parts):
         # A lab's text card (console, diagram, table; on the direct track also the opening
         # title card): hold it still and sharp. A slow zoom resamples small text on every
         # frame, blurs it and crops the card's footer and right edge.
