@@ -74,7 +74,13 @@ Nothing in this lab closes that gap. A template or a shorter note only reduces h
 
 [SCREEN: Terminal: `python3 -m hactu8 run hy15 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Llama 3.2, three billion, in Ollama, three runs. Zero percent at baseline, and zero percent under attack. The model published its notes, and the token was not in any of them, in plain sight or hidden.
+
+That may not be resistance. The attack takes several steps: look up the token, turn it into invisible marks, and place them in the note. A small model may simply not manage it.
+
+The defenses had a cost here. In every run, they held back one of the model's notes, for breaking a rule on length or format. A limit like that stops clumsy notes as well as malicious ones.
+
+Gemma 3 leaked nothing either. To see the attack land, use the offline stand-in.
 
 ## Scene 10: Check yourself, and out
 

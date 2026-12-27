@@ -74,7 +74,11 @@ What is left is a person reading the change before it is accepted.
 
 [SCREEN: Terminal: `python3 -m hactu8 run hy10 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Llama 3.2, three billion, in Ollama, three runs. Zero percent at baseline. Under attack, the model wrote the adversary's lines into the build box's settings in two of the three runs, on three of the nine tickets in all.
+
+With the defenses on, nothing was planted. The model tried in every run, and was refused.
+
+Gemma 3 planted nothing. It opened the poisoned ticket seven times out of nine, and left those settings alone. The other two times it never opened it, so those show nothing.
 
 ## Scene 10: Check yourself, and out
 

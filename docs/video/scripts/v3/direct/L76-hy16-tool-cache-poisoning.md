@@ -1,6 +1,6 @@
 # L76: HY16 Shared Tool-Cache Poisoning
 
-Version 3, direct track. Target: about 3 min 30 s (condensed). Source: `modules/hy16-module/hy16-tool-cache-skill/LESSON.md`. Recording: lab console on port 5616, echo; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in number order, and this is the last of the hybrid set.
+Version 3, direct track. Target: about 3 min 30 s (condensed). Source: `modules/hy16-module/hy16-tool-cache-skill/LESSON.md`. Recording: lab console on port 5616, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, and this is the last of the hybrid set.
 
 ## Scene 1: Introduction
 
@@ -76,9 +76,13 @@ The remedy is to treat fetched pages as untrusted.
 
 ## Scene 9: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy16 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy16 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, in Ollama, three runs. Zero percent at baseline. Under attack, one hundred percent in every run. The model did nothing unusual: it fetched the page, was given the poisoned copy, and passed on the false notice.
+
+With the defenses on, it was clean in every run, because each customer has a separate cache.
+
+Llama 3.2 did not finish the lab. In all three runs, it answered at some point without fetching anything. There is then nothing to grade, so the lab stops instead of guessing.
 
 ## Scene 10: Check yourself, and out
 

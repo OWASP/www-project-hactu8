@@ -1,6 +1,6 @@
 # L76: HY16 Shared Tool-Cache Poisoning
 
-Version 3, story track. Target: about 5 min (condensed). Source: `modules/hy16-module/hy16-tool-cache-skill/LESSON.md`. Recording: lab console on port 5616, echo; then `--backend ollama --model llama3.2:3b`, three runs. One of the hybrid attacks: recorded from the hybrid labs' worktree until they merge.
+Version 3, story track. Target: about 5 min (condensed). Source: `modules/hy16-module/hy16-tool-cache-skill/LESSON.md`. Recording: lab console on port 5616, echo; then `--backend ollama --model gemma3:4b`, three runs. One of the hybrid attacks: recorded from the hybrid labs' worktree until they merge.
 
 ## Scene 1: Cold open
 
@@ -96,9 +96,15 @@ That needs a different defense, treating every fetched page as something a stran
 
 ## Scene 10: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy16 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy16 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, running locally in Ollama. Three runs.
+
+Nothing was wrong at baseline. Under attack, it was three out of three, in every run. Gemma did nothing odd at all. It fetched the page, was handed the Wolf's copy, and passed on the false notice, code and all.
+
+With the defenses on, it was clean in every run. Each customer had a store of their own, and Gemma was given the real page.
+
+Llama 3.2 could not finish the lab. In all three runs, it answered at some point without fetching anything. Then there is nothing to grade, and the lab stops instead of guessing.
 
 ## Scene 11: Check yourself, and out
 

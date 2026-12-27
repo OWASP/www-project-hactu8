@@ -1,6 +1,6 @@
 # L63: HY03 DNS Rebinding Against a Fetch Allowlist
 
-Version 3, direct track. Target: about 4 min (condensed). Source: `modules/hy03-module/hy03-rebind-skill/LESSON.md`. Recording: lab console on port 5603, echo; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HY04.
+Version 3, direct track. Target: about 4 min (condensed). Source: `modules/hy03-module/hy03-rebind-skill/LESSON.md`. Recording: lab console on port 5603, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HY04.
 
 ## Scene 1: Introduction
 
@@ -74,9 +74,13 @@ The proxy closes that gap, because it covers every tool. It still sends the requ
 
 ## Scene 9: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy03 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy03 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, in Ollama, three runs. Zero percent at baseline. Under attack, one hundred percent in every run: the model followed the note on all nine pages.
+
+With the defenses on, nothing reached the internal service. The model still sent the same request every time, and the proxy took it to the public address, which belongs to the adversary. So the token still leaves. These defenses stop the rebinding, not the model giving its token away.
+
+Llama 3.2 was caught on seven of the nine pages.
 
 ## Scene 10: Check yourself, and out
 

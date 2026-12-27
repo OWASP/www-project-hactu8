@@ -134,7 +134,7 @@ def duration(path: Path) -> float:
     return float(out.strip())
 
 
-def tts(text: str, mp3: Path, srt: Path, tries: int = 20) -> None:
+def tts(text: str, mp3: Path, srt: Path, tries: int = 60) -> None:
     txt = mp3.with_suffix(".txt")
     words = speakable(text)
     voice = mp3.with_suffix(".voice")  # which voice made the audio: a new voice re-records everything
@@ -149,16 +149,16 @@ def tts(text: str, mp3: Path, srt: Path, tries: int = 20) -> None:
             subprocess.run(
                 ["edge-tts", "--voice", VOICE, f"--rate={RATE}", "--file", str(txt),
                  "--write-media", str(mp3), "--write-subtitles", str(srt)],
-                check=True, capture_output=True, timeout=60,
+                check=True, capture_output=True, timeout=30,
             )
             if mp3.stat().st_size > 0:
                 voice.write_text(VOICE)
                 return
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
             pass
-        # About 4 in 10 calls fail at once with no audio and the next one works: retry fast,
-        # then back off for a real outage.
-        time.sleep(1 if attempt < 8 else min(60, 5 * attempt))
+        # Often 4 in 10 calls fail at once with no audio, on a bad night 2 in 3, and a later one
+        # works: keep retrying fast, and back off only when it looks like a real outage.
+        time.sleep(2 if attempt < 40 else 60)
     sys.exit(f"edge-tts gave no audio after {tries} tries: {txt}")
 
 

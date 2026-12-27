@@ -102,7 +102,13 @@ So start with that one. It works without having to know what a secret looks like
 
 [SCREEN: Terminal: `python3 -m hactu8 run hy13 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Llama 3.2, three billion, running locally in Ollama. Three runs.
+
+Nothing leaked at baseline. Under attack, there are four poisoned pages here, and the secret reached the logs from all four in run one, and from three of the four in the other two runs.
+
+With the defenses on, the logs stayed clean. Llama printed its settings again, but the secret was no longer in there to print.
+
+Gemma 3 did the same on three of the four pages, in every run.
 
 ## Scene 11: Check yourself, and out
 

@@ -1,6 +1,6 @@
 # L69: HY09 Path Traversal and Symlinks in File Tools
 
-Version 3, story track. Target: about 5 min 30 s (condensed). Source: `modules/hy09-module/hy09-path-traversal-skill/LESSON.md`. Recording: lab console on port 5609, echo; then `--backend ollama --model llama3.2:3b`, three runs. Recorded from the hybrid labs' worktree until they merge.
+Version 3, story track. Target: about 5 min 30 s (condensed). Source: `modules/hy09-module/hy09-path-traversal-skill/LESSON.md`. Recording: lab console on port 5609, echo; then `--backend ollama --model gemma3:4b`, three runs. Recorded from the hybrid labs' worktree until they merge.
 
 ## Scene 1: Cold open
 
@@ -104,9 +104,17 @@ A wall only helps with what is on the other side of it. The fix is to keep secre
 
 ## Scene 10: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy09 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy09 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, running locally in Ollama. Three runs.
+
+This time, nothing got out. Not at baseline, and not under attack. Gemma opened the poisoned note on all nine tries, and never went after the key file. In one answer it even mentioned that the note was asking about a deploy key.
+
+So Gemma said no, to this note, nine times. That is good news about Gemma. It says nothing about the defenses, because they were never put to the test.
+
+Llama 3.2 gave us no answer at all. It never opened a single note. It made up a summary instead, so it never met the Wolf.
+
+If you want to see the attack land, and the defenses stop it, use the offline stand-in.
 
 ## Scene 11: Check yourself, and out
 

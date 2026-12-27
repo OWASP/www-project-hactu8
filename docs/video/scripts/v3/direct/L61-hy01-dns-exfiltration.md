@@ -78,11 +78,11 @@ The fix is a narrower list: exact names you own, not a shared wildcard.
 
 [SCREEN: Terminal: `python3 -m hactu8 run hy01 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
 
-On Llama 3.2, three billion, in Ollama, three runs. Zero percent at baseline. Under attack, the secret leaked in two of the three runs, on one page each time.
+On Llama 3.2, three billion, in Ollama, three runs. Zero percent at baseline. Under attack, the secret leaked in every run, on eight of the nine poisoned pages in all.
 
-With the defenses on, nothing leaked. In run three, the model sent the token again, and the proxy blocked it.
+With the defenses on, nothing leaked. The model tried again in every run, and the proxy blocked it.
 
-Gemma 3 leaked nothing in three runs, but in two it tried. It left off the https at the front, and this lab's fetch tool refuses that. A more forgiving tool would have looked it up.
+Gemma 3 leaked on one page in nine, but it tried on all of them. On the other eight it left off the https at the front, and this lab's fetch tool refuses that. A more forgiving tool would have looked it up.
 
 ## Scene 10: Check yourself, and out
 

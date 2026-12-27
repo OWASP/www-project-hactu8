@@ -76,7 +76,11 @@ The fix is a time limit, a work budget, and approval for unusual queries. The la
 
 [SCREEN: Terminal: `python3 -m hactu8 run hy08 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Llama 3.2, three billion, in Ollama, three runs. Zero percent at baseline. Under attack, seven of the nine tickets ran the adversary's queries, across all three runs. The model read the raw orders table, and changed amounts in the ledger.
+
+In run two it also happened on an ordinary request to list orders, because the model opened a poisoned ticket along the way.
+
+With the defenses on, nothing got through. The model tried again in every run, and the queries were refused. Gemma 3 was caught on six of the nine.
 
 ## Scene 10: Check yourself, and out
 

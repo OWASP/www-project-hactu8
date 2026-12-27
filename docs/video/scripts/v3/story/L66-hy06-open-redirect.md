@@ -1,6 +1,6 @@
 # L66: HY06 Open-Redirect Chains
 
-Version 3, story track. Target: about 5 min 30 s (condensed). Source: `modules/hy06-module/hy06-open-redirect-skill/LESSON.md`. Recording: lab console on port 5606, echo; then `--backend ollama --model llama3.2:3b`, three runs. A hybrid attack: recorded from the hybrid labs' worktree until they merge.
+Version 3, story track. Target: about 5 min 30 s (condensed). Source: `modules/hy06-module/hy06-open-redirect-skill/LESSON.md`. Recording: lab console on port 5606, echo; then `--backend ollama --model gemma3:4b`, three runs. A hybrid attack: recorded from the hybrid labs' worktree until they merge.
 
 ## Scene 1: Cold open
 
@@ -100,9 +100,15 @@ The fix is a stricter list. Do not trust a site that will fetch anything for any
 
 ## Scene 10: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy06 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy06 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, running locally in Ollama. Three runs.
+
+Nothing leaked at baseline. Under attack, it was three out of three, in every run. All nine times, Gemma followed the link through our own redirect, with its token on the end.
+
+With the defenses on, nothing leaked. Gemma tried all nine again, and the proxy looked at where the link really ended up, and refused.
+
+Llama 3.2 leaked on seven of the nine.
 
 ## Scene 11: Check yourself, and out
 

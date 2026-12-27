@@ -93,6 +93,8 @@ def main() -> int:
     ap.add_argument("--track", choices=("story", "direct"))
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
+    if a.only and not jobs(a.only, [a.track] if a.track else ["story", "direct"]):
+        sys.exit(f"no script matches {a.only}: give codes separated by spaces, like --only L61 L62")
     todo = [(t, s) for t, s in jobs(a.only, [a.track] if a.track else ["story", "direct"]) if a.force or stale(t, s)]
     print(f"{len(todo)} episodes to build", flush=True)
     bad = 0

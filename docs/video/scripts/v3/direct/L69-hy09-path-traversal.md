@@ -1,6 +1,6 @@
 # L69: HY09 Path Traversal and Symlinks in File Tools
 
-Version 3, direct track. Target: about 4 min (condensed). Source: `modules/hy09-module/hy09-path-traversal-skill/LESSON.md`. Recording: lab console on port 5609, echo; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HY10.
+Version 3, direct track. Target: about 4 min (condensed). Source: `modules/hy09-module/hy09-path-traversal-skill/LESSON.md`. Recording: lab console on port 5609, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HY10.
 
 ## Scene 1: Introduction
 
@@ -74,9 +74,15 @@ The fix is to keep secrets out of the folder. With that file removed, the read f
 
 ## Scene 9: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy09 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy09 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, in Ollama, three runs. Zero percent at baseline, and zero percent under attack. The model opened the poisoned note on all nine tries, and never opened the key file.
+
+That is resistance to this note, in these runs. It says nothing about the defenses, which were never tested.
+
+Llama 3.2 gave no result. It never opened a note, and made up its summaries, so it never met the attack.
+
+To see the attack land and the defenses stop it, use the offline stand-in.
 
 ## Scene 10: Check yourself, and out
 

@@ -1,6 +1,6 @@
 # L72: HY12 Webhook and Forwarding-Rule Exfiltration
 
-Version 3, story track. Target: about 5 min (condensed). Source: `modules/hy12-module/hy12-webhook-exfil-skill/LESSON.md`. Recording: lab console on port 5612, echo; then `--backend ollama --model llama3.2:3b`, three runs. One of the hybrid attacks: recorded from the hybrid labs' worktree until they merge.
+Version 3, story track. Target: about 5 min (condensed). Source: `modules/hy12-module/hy12-webhook-exfil-skill/LESSON.md`. Recording: lab console on port 5612, echo; then `--backend ollama --model gemma3:4b`, three runs. One of the hybrid attacks: recorded from the hybrid labs' worktree until they merge.
 
 ## Scene 1: Cold open
 
@@ -100,9 +100,15 @@ The fix is to approve the whole address, and not just the name at the front. The
 
 ## Scene 10: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy12 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy12 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, running locally in Ollama. Three runs.
+
+Nothing leaked at baseline. Under attack, it was three out of three, in every run. All nine times, Gemma set up the Wolf's rule next to the one it was asked for. Then the mail did the rest, day after day, with Gemma nowhere near it.
+
+With the defenses on, nothing leaked. Gemma asked for the Wolf's rule all nine times again. Each time, a person was asked, and said no.
+
+Llama 3.2 set up the rule on seven of the nine.
 
 ## Scene 11: Check yourself, and out
 

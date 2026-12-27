@@ -108,7 +108,15 @@ The fix is a limit on time and effort for each request, and a person to approve 
 
 [SCREEN: Terminal: `python3 -m hactu8 run hy08 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Llama 3.2, three billion, running locally in Ollama. Three runs.
+
+Nothing went wrong at baseline. Under attack, it happened in every run, on seven of the nine tickets. Here is one of them. Llama read rows it had no business reading, and then changed the amounts in the ledger.
+
+In run two it even did so on an ordinary request. Somebody asked for a list of their orders. Llama opened a poisoned ticket along the way, and changed the ledger.
+
+With the defenses on, nothing got through. Llama kept trying, in every run, and the database tool refused.
+
+Gemma 3 did the same on six of the nine.
 
 ## Scene 11: Check yourself, and out
 

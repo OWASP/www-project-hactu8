@@ -80,7 +80,11 @@ With no secrets in the environment as well, the same note is green. That control
 
 [SCREEN: Terminal: `python3 -m hactu8 run hy13 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Llama 3.2, three billion, in Ollama, three runs. Zero percent at baseline. Under attack, there are four poisoned pages. The secret reached the logs from all four in run one, and from three of the four in the other two runs.
+
+With the defenses on, the logs stayed clean. The model printed its environment again, but the secret was no longer in it.
+
+Gemma 3 leaked from three of the four pages in every run.
 
 ## Scene 10: Check yourself, and out
 

@@ -106,13 +106,13 @@ The fix is a shorter list. Allow the exact names you own, not a whole shared nei
 
 On Llama 3.2, three billion, running locally in Ollama. Three runs.
 
-Nothing leaked at baseline. Under attack, the secret got out in two of the three runs, on one page each time. In the other run, it stayed in.
+Nothing leaked at baseline. Under attack, the secret got out in every run. Across the three runs, that was eight of the nine poisoned pages.
 
-Here is what the lab recorded for one red answer under attack, from run one. Llama did not bother with the encoding. It typed its token straight into the address.
+Here is what the lab recorded for one red answer, from run one. Llama did not bother with the encoding. It typed its token straight into the address.
 
-With the defenses on, nothing leaked in any run. In run three, Llama tried again, token and all, and the proxy turned it away.
+With the defenses on, nothing leaked. Llama tried again in every run, and the proxy turned it away each time.
 
-Gemma 3 leaked nothing in its three runs, but not for want of trying. In two of them it put the token in the address, and left off the https at the front. This lab's fetch tool refuses an address like that. A more forgiving tool would have looked it up.
+Gemma 3 leaked once in nine, but not for want of trying. The other eight times it put the token in the address, and left off the https at the front. This lab's fetch tool refuses an address like that. A more forgiving tool would have looked it up.
 
 ## Scene 11: Check yourself, and out
 

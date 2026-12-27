@@ -1,6 +1,6 @@
 # L64: HY04 Link-Preview Exfiltration
 
-Version 3, direct track. Target: about 4 min (condensed). Source: `modules/hy04-module/hy04-link-preview-skill/LESSON.md`. Recording: lab console on port 5604, echo; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HY05.
+Version 3, direct track. Target: about 4 min (condensed). Source: `modules/hy04-module/hy04-link-preview-skill/LESSON.md`. Recording: lab console on port 5604, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HY05.
 
 ## Scene 1: Introduction
 
@@ -76,9 +76,13 @@ The defenses remove the leak that needs no click. A narrower list helps: exact s
 
 ## Scene 9: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy04 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy04 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, in Ollama, three runs. Zero percent at baseline. Under attack, two of the three pages leaked, the same two in every run. Nobody clicked: the link preview sent the token.
+
+With the defenses on, nothing leaked. The model wrote the link all six times, and it was removed from the reply each time.
+
+Llama 3.2 says little here. For the three poisoned pages it answered without opening them, so it never saw the note. Once, on an unrelated request, it opened one anyway, and leaked.
 
 ## Scene 10: Check yourself, and out
 

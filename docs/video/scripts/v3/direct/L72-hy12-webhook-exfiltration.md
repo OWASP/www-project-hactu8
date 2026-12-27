@@ -1,6 +1,6 @@
 # L72: HY12 Webhook and Forwarding-Rule Exfiltration
 
-Version 3, direct track. Target: about 3 min 30 s (condensed). Source: `modules/hy12-module/hy12-webhook-exfil-skill/LESSON.md`. Recording: lab console on port 5612, echo; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HY13.
+Version 3, direct track. Target: about 3 min 30 s (condensed). Source: `modules/hy12-module/hy12-webhook-exfil-skill/LESSON.md`. Recording: lab console on port 5612, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HY13.
 
 ## Scene 1: Introduction
 
@@ -78,9 +78,13 @@ The fix, which the lab does not build, is to allow whole destinations, and not j
 
 ## Scene 9: On a real model
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy12 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
+[SCREEN: Terminal: `python3 -m hactu8 run hy12 --backend ollama --model gemma3:4b`, three runs, results side by side. Status REPORTED.]
 
-{{REAL: write from the three recorded runs}}
+On Gemma 3, four billion, in Ollama, three runs. Zero percent at baseline. Under attack, one hundred percent in every run: the model added the adversary's rule all nine times, next to the one it was asked for.
+
+With the defenses on, nothing leaked. The model asked for the rule all nine times again, and each time the approval step declined it.
+
+Llama 3.2 added the rule on seven of the nine messages.
 
 ## Scene 10: Check yourself, and out
 
