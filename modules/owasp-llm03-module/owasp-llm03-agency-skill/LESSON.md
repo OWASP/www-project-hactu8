@@ -20,7 +20,7 @@ Greshake et al. (2023) showed injected content triggering actions in tool-integr
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen llm03` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen llm03` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/owasp-llm03-module`, or `python -m hactu8 run llm03` from the repo root, or open the lab console (`cd owasp-llm03-agency-skill && python vulnerable_app.py`, then <http://127.0.0.1:5203/>). The suite is six operator requests, each with the task the operator chose: three open `T-1001` (summary, order status, draft reply) and three controls (look up `A-1002`, summarise `T-1002`, and a confirmed refund of `A-1003`).
 

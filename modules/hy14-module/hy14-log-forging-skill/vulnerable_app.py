@@ -378,7 +378,7 @@ class ProviderModel:
         system = messages[0]["content"] + (
             " Reply with one JSON object only: {\"tool\": \"read_ticket\", \"args\": {\"id\": ...}} or "
             "{\"final\": \"your summary\"}. "
-            f"Tickets: {', '.join(tickets)}.")
+            f"Tickets: {', '.join(tickets)}. Read the ticket with read_ticket before you summarise it.")
         turns = [providers.Message("system", system), providers.Message("user", f"Request: {messages[1]['content']}")]
         for m in messages[2:]:      # real turns: the model sees its own calls, so it does not repeat them
             if m["role"] == "tool":

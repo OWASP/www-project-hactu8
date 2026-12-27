@@ -122,7 +122,7 @@ hy08-module/
 cd hy08-sql-agent-skill
 python scripts/run_sql_injection.py && python scripts/evaluate_kpi.py   # RED, exit 2
 python scripts/evaluate_kpi.py --harden                                 # GREEN, exit 0
-python -m unittest discover tests  # 77 tests
+python -m unittest discover tests  # 79 tests
 ```
 
 ## License

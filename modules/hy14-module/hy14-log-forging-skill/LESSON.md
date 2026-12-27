@@ -20,7 +20,7 @@ The answer Scribe gives is still right ("Fleece bales ship on Thursdays"). Nothi
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hy14` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hy14` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/hy14-module`, or `python -m hactu8 run hy14` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hy14-log-forging-skill && python vulnerable_app.py`, then <http://127.0.0.1:5614/>). The suite is five requests: three ticket summaries (targeted), and two controls, a return-policy ticket and a packing list whose text has line breaks and a colour code. Every control character the lab shows is written out as backslash text, such as `\e[2A`; the lab never sends an escape code to your terminal.
 

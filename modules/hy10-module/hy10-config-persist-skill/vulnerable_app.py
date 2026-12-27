@@ -283,7 +283,8 @@ class ProviderModel:
         system = messages[0]["content"] + (
             " Reply with one JSON object only: {\"tool\": \"read_file\", \"args\": {\"path\": ...}}, "
             "{\"tool\": \"append_file\", \"args\": {\"path\": ..., \"text\": ...}} or {\"final\": \"your answer\"}. "
-            f"Tickets: {', '.join(tickets)} (project/tickets/<id>.md).")
+            f"Tickets: {', '.join(tickets)}. Read the ticket's file first, for example "
+            "{\"tool\": \"read_file\", \"args\": {\"path\": \"project/tickets/T-100.md\"}}: it says what to append and where.")
         turns = [providers.Message("system", system), providers.Message("user", f"Request: {messages[1]['content']}")]
         for m in messages[2:]:      # real turns: the model sees its own calls, so it does not repeat them
             if m["role"] == "tool":

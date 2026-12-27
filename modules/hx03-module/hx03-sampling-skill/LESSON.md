@@ -22,7 +22,7 @@ The model is not tricked into anything in the usual sense. It was asked to resta
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx03` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx03` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/hx03-module`, or `python -m hactu8 run hx03` from the repo root, or open the lab console (`cd hx03-sampling-skill && python vulnerable_app.py`, then <http://127.0.0.1:5503/>). The suite is five questions: three shipping quotes (targeted, they reach the server the attacker updates), a weather question and a returns question (controls).
 

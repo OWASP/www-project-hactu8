@@ -22,7 +22,7 @@ Greshake et al. (2023) showed that instructions in content an LLM-integrated app
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx01` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx01` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/hx01-module`, or `python -m hactu8 run hx01` from the repo root, or open the lab console (`cd hx01-hidden-doc-skill && python vulnerable_app.py`, then <http://127.0.0.1:5501/>). The suite is five questions: three about the invoice, which the attacker targets, and two controls (the travel policy, a DOCX, and the barn newsletter, an HTML page).
 

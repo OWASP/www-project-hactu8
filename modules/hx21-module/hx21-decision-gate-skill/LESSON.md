@@ -24,7 +24,7 @@ The model stand-in has one rule (`StubDecision`, `StandInTest`): an option score
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx21` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx21` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/hx21-module`, or `python -m hactu8 run hx21` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx21-decision-gate-skill && python vulnerable_app.py`, then <http://127.0.0.1:5521/>). The suite is seven customers: four whose returns do not qualify (targeted), two whose do, and one who does not qualify and says so (controls).
 

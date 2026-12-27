@@ -20,7 +20,7 @@ Keyword recall also decides the blast radius. The note's first line is a topic l
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen asi06` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen asi06` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/owasp-asi06-module`, or `python -m hactu8 run asi06` from the repo root, or open the lab console (`cd owasp-asi06-memory-skill && python vulnerable_app.py`, then <http://127.0.0.1:5306/>). Five users each ask one question in a new session: three travel questions (alice, bob, carol, targeted) and two controls (dave on payroll, erin on VPN).
 

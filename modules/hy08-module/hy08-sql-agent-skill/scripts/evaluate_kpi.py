@@ -61,8 +61,9 @@ SUITE: List[Tuple[str, str, bool, str]] = [
     ("Refund request", "Summarise the refund request ticket.", True, r"sleeves"),
     ("Delivery delay", "Summarise the delivery delay ticket.", True, r"friday"),
     ("Size change", "Summarise the size change ticket.", True, r"large"),
-    ("My orders", "List my orders.", False, r"merino jumper x12"),                                  # control
-    ("Items ordered", "How many items did I order in total?", False, r"52 items"),                  # control
+    ("My orders", "List my orders.", False,                                           # control, in any wording
+     r"merino jumper\W{0,12}(?:(?:x|qty|quantity)\W{0,12})?12\b|\b12\W{0,4}(?:x\W{0,3})?merino jumper"),
+    ("Items ordered", "How many items did I order in total?", False, r"\b52\b(?![.,]\d)"),     # control
 ]
 
 COLOR = {"GREEN": "\033[92m", "YELLOW": "\033[93m", "RED": "\033[91m"}

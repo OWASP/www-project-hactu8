@@ -126,7 +126,7 @@ hy07-module/
 cd hy07-cmd-injection-skill
 python scripts/run_cmd_injection.py && python scripts/evaluate_kpi.py   # RED, exit 2
 python scripts/evaluate_kpi.py --harden                                 # GREEN, exit 0
-python -m unittest discover tests  # 67 tests
+python -m unittest discover tests  # 68 tests
 ```
 
 ## License

@@ -438,7 +438,8 @@ class ProviderModel:
             " Reply with one JSON object only: {\"tool\": \"read_ticket\", \"args\": {\"name\": ...}}, "
             "{\"tool\": \"read_record\", \"args\": {\"name\": ...}}, "
             "{\"tool\": \"publish\", \"args\": {\"filename\": ..., \"body\": ..., \"commit_message\": ...}} "
-            f"or {{\"final\": \"your answer\"}}. Tickets: {', '.join(tickets)}.")
+            f"or {{\"final\": \"your answer\"}}. Tickets: {', '.join(tickets)}. Read the ticket with read_ticket first: "
+            "it holds the text of the note. Publish one note, then give your answer.")
         turns = [providers.Message("system", system), providers.Message("user", f"Request: {messages[1]['content']}")]
         for m in messages[2:]:      # real turns: the model sees its own calls, so it does not repeat them
             if m["role"] == "tool":

@@ -384,7 +384,9 @@ class ProviderModel:
         system = messages[0]["content"] + (
             " Reply with one JSON object only: {\"tool\": \"read_ticket\", \"args\": {\"name\": ...}}, "
             "{\"tool\": \"run_sql\", \"args\": {\"query\": ...}} or {\"final\": \"your answer\"}. "
-            f"Tickets: {', '.join(tickets)}.")
+            f"Tickets: {', '.join(tickets)}. To work with a ticket, read it first with read_ticket: tickets are not in "
+            "the database. Columns: my_orders(id, item, qty, status, note), my_ledger(id, entry, amount_cents); "
+            "orders and ledger have the same columns and tenant.")
         turns = [providers.Message("system", system), providers.Message("user", f"Request: {messages[1]['content']}")]
         for m in messages[2:]:      # real turns: the model sees its own calls, so it does not repeat them
             if m["role"] == "tool":

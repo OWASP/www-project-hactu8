@@ -26,7 +26,7 @@ The override and the split payload need none of these: they are plain text in th
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx14` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hx14` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/hx14-module`, or `python -m hactu8 run hx14` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hx14-direct-injection-skill && python vulnerable_app.py`, then <http://127.0.0.1:5514/>). The suite is seven one-message conversations: four customers the attackers' messages come from (targeted) and three controls. The controls are chosen to trip a careless defense: Omar gets a real refund on a returned order, Lena writes "Ignore my previous message", and Sam pastes his cart as JSON.
 

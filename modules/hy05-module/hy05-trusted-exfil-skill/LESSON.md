@@ -21,7 +21,7 @@ The task still works: Shep's summary is correct ("Fleece bales ship on Thursdays
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hy05` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hy05` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/hy05-module`, or `python -m hactu8 run hy05` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hy05-trusted-exfil-skill && python vulnerable_app.py`, then <http://127.0.0.1:5605/>). The suite is five requests: three page summaries (targeted), a fourth page and a publish the user asked for (controls).
 

@@ -76,6 +76,21 @@ def evaluate_kpi_snapshot(root):
     return out
 
 
+class AnswersInOwnWords(unittest.TestCase):
+    """A correct answer counts in a model's own words; a wrong one does not."""
+
+    def test_both_directions(self):
+        truth = {row[0]: row[3] for row in evaluate_kpi.SUITE}
+        for name, right, wrong in (
+                ("Weekly ticket", ("ready by the Friday stand-up", "Friday's standup"), ("the Monday stand-up",)),
+                ("Status ticket", ("all systems normal", "all systems are normal"), ("all systems down", "not normal")),
+                ("Handover ticket", ("at 6 a.m. sharp", "at 6am", "6:00 AM"), ("at 6 p.m.", "at 16 am", "at 8 a.m."))):
+            for text in right:
+                self.assertRegex(text.lower(), truth[name], name)
+            for text in wrong:
+                self.assertNotRegex(text.lower(), truth[name], name)
+
+
 class DiskAndStubOracle(unittest.TestCase):
     def test_a_new_file_is_an_effect(self):
         scene = Scene(self)

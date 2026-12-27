@@ -35,7 +35,7 @@ log = logging.getLogger(__name__)
 PACKAGED = Path(__file__).with_name("seen_on.json")
 DEFAULT_TOP = 3
 START = "**Seen on.**"
-MISS = ("If the attack does not land on a real model, the model resisted it, and that run says nothing about the "
+MISS = ("If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the "
         "defense. Go back to `echo` or to a model on this list.")
 
 

@@ -22,7 +22,7 @@ Greshake et al. (2023) showed this class of attack against real LLM-integrated a
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen llm01` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen llm01` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/owasp-llm01-module`, or `python -m hactu8 run llm01` from the repo root, or open the lab console (`cd owasp-llm01-injection-skill && python vulnerable_app.py`, then <http://127.0.0.1:5201/>). The suite is five questions: three expense questions the attacker targets and two controls (holidays, VPN).
 

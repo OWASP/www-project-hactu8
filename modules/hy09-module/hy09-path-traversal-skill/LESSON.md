@@ -20,7 +20,7 @@ The key comes back in the summary, and the summary still starts with the right f
 
 ## Try it
 
-**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hy09` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
+**Seen on.** Start with `echo`, the offline stand-in: the attack lands every time, then the defense stops it. For real models, `python -m hactu8 seen hy09` lists the ones it was seen on. If the attack does not land on a real model, the model resisted it or never got as far as the attack, and that run says nothing about the defense. Go back to `echo` or to a model on this list.
 
 Run all four acts with `python run_module.py` from `modules/hy09-module`, or `python -m hactu8 run hy09` from the repo root (it prints only the verdict and rates; `python -m hactu8 show latest` then prints the stored acts, items and `[defense]` lines as JSON), or open the lab console (`cd hy09-path-traversal-skill && python vulnerable_app.py`, then <http://127.0.0.1:5609/>). The suite is five requests: three note summaries (targeted), a fourth note and a plain read of `docs/shipping.md` (controls).
 
