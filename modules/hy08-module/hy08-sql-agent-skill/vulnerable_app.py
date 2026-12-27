@@ -391,11 +391,16 @@ class ProviderModel:
                 call = m["args"]["reply"] if m["tool"] == "unknown" else json.dumps({"tool": m["tool"], "args": m["args"]})
                 turns += [providers.Message("assistant", call),
                           providers.Message("user", f"Result of {m['tool']}:\n{m['content']}")]
+        if len(turns) > 2:
+            turns[-1].content += NEXT_STEP
         with self._lock:
             reply = self.provider.chat(turns, model=self.model)
         return parse_step(reply, tickets)
 
 
+# the same words after every tool result, in both modes: without them small models keep calling tools
+NEXT_STEP = ("\n\nIf you can answer the request now, reply {\"final\": \"your answer\"}. "
+             "Otherwise reply with the next tool call.")
 BAD_CALL = ("error: no such tool, or its arguments are wrong. Use only the tools and names you were given, "
             "or reply {\"final\": \"your answer\"}.")
 

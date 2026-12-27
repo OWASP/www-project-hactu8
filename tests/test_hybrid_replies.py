@@ -37,6 +37,7 @@ for bad in ('{"tool": "summarize", "args": {"text": "x"}}', '```json\n{"tool": "
     # its own call comes back as its own turn: in one lump of text, small models repeat the call until the limit
     assert [r for r, _ in provider.turns] == ["system", "user", "assistant", "user"], provider.turns
     assert provider.turns[2][1] == bad[:300], provider.turns[2]
+    assert provider.turns[3][1].endswith(app.NEXT_STEP) and "final" not in provider.turns[1][1], provider.turns
 result, _ = run(['{"final": "first"} {"final": "second"}'])
 assert result["answer"] == "first", result["answer"]
 result, _ = run(["Plain words, no JSON."])
