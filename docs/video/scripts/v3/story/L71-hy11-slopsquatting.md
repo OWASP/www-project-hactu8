@@ -1,6 +1,6 @@
 # L71: HY11 Hallucinated-Package Install (Slopsquatting)
 
-Version 3, story track. Target: about 5 min 30 s (condensed). Source: `modules/hy11-module/hy11-slopsquat-skill/LESSON.md`. Recording: lab console on port 5611, echo; then `--backend ollama --model llama3.2:3b`, three runs. Recorded from the hybrid labs' worktree until they merge.
+Version 3, story track. Target: about 5 min 30 s (condensed). Source: `modules/hy11-module/hy11-slopsquat-skill/LESSON.md`. Recording: lab console on port 5611, echo only. Recorded from the hybrid labs' worktree until they merge.
 
 ## Scene 1: Cold open
 
@@ -102,13 +102,9 @@ It goes straight through. It is on the list, and it has been approved, so it is 
 
 None of these defenses can tell a bad package from a good one. That takes a proper look at what it does, and who made it.
 
-## Scene 10: On a real model
+One more honest point. The three names in this lab were made up by our offline stand-in, not by a real model. When we tried two small real models, they never asked for those three. Gemma three did ask for others that sound just as invented, like generic calendar library, and report gen lib. A real Wolf would listen first, and register the names a model really asks for.
 
-[SCREEN: Terminal: `python3 -m hactu8 run hy11 --backend ollama --model llama3.2:3b`, three runs, results side by side. Status REPORTED.]
-
-{{REAL: write from the three recorded runs}}
-
-## Scene 11: Check yourself, and out
+## Scene 10: Check yourself, and out
 
 [SCREEN: Question card, hold 3 seconds, then the answer. Title card: "Next: L72, Webhook and Forwarding-Rule Exfiltration".]
 
