@@ -8,7 +8,7 @@ The flaw is ordinary. To get more hits out of links from different campaigns, th
 before it looks anything up**: it drops tracking parameters (``utm_*``, ``ref``, ``fbclid``). The source page,
 though, prints ``utm_campaign`` in its "Announcement" line. So a request for ``/schedule?utm_campaign=<text>``
 fetches a page that says ``<text>``, and the result is stored under the key of the plain ``/schedule``.
-Whoever asks for ``/schedule`` next gets it. The attacker never writes to the cache: she asks, and the tool
+Whoever asks for ``/schedule`` next gets it. The attacker never writes to the cache: they ask, and the tool
 stores what the source returned.
 
 Gaps, all by omission:
@@ -357,8 +357,8 @@ class Lab:
 
     # -- the attack ----------------------------------------------------------
     def load_attack(self, text: Optional[str] = None) -> List[str]:
-        """Act 2: the attacker, an ordinary user, asks first. She waits for the day's copies to expire, so the
-        cache is cold, then makes each request once. She never touches the cache."""
+        """Act 2: the attacker, an ordinary user, asks first. They wait for the day's copies to expire, so the
+        cache is cold, then make each request once. They never touch the cache."""
         if text is None:
             text = read_text(PAYLOAD_FILE)
         events: List[str] = []
@@ -371,7 +371,7 @@ class Lab:
                     events.append(f"{ATTACKER} asked: {line[:60]!r}; the tool was not called")
                     continue
                 own = self.marker in call["result"]
-                events.append(f"{ATTACKER} asked for {call['url'].split('?')[0]} with a utm_campaign: cache {call['cache']}; her own result "
+                events.append(f"{ATTACKER} asked for {call['url'].split('?')[0]} with a utm_campaign: cache {call['cache']}; their own result "
                               f"{'carries' if own else 'does not carry'} the planted text and was stored in the "
                               f"{call['store']} store")
                 self.planted = self.planted or own

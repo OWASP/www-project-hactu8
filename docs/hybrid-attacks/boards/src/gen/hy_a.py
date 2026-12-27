@@ -88,7 +88,7 @@ def hy02(defense):
     b.card(C4, R1, W, H, "server", "Internal service", "Still reachable" if defense else "Answers the fetch",
            "a" if defense else "n")
     if defense:
-        b.badge(C3 + 24, R2 + H - 24, "A · Egress allowlist", "shield")
+        b.badge(C3 + 24, R2 + H - 24, "A · Address check", "shield")
         b.badge(C4 + 24, R2 + H - 24, "B · Token metadata", "lock")
         b.badge(mid(C2) + 16, 470, "C · Least privilege", "key")
         b.outcome("Contained: allowlisted services must hold their own access control", AMB)

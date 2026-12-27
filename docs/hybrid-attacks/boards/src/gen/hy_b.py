@@ -49,7 +49,7 @@ def hy05(defense):
         b.label(500, 744, 600, "nothing to read", DIM, 20)
         b.badge(BX3, 368, "A · Per-task write", "shield", 300)
         b.badge(BX3, 440, "B · Outbound screen", w=300)
-        b.badge(BX3, 512, "C · New-site approval", w=300)
+        b.badge(BX3, 512, "C · New-place approval", w=300)
         b.outcome("The post is refused, and the secret stays inside", GRN)
     else:
         b.label(500, 744, 600, "reads the post", RED, 22)
@@ -100,7 +100,7 @@ def hy07(defense):
            "g" if defense else "r", "flex-start")
     b.card(C3, 248, W3, 328, "terminal", "Command runner", "Argument list, no shell" if defense else "Reads an option",
            "g" if defense else "r", "flex-start")
-    b.label(1628, 640, 220, "nothing extra" if defense else "extra command", hot, 20, "left")
+    b.label(1628, 640, 220, "nothing extra" if defense else "sends the data", hot, 20, "left")
     if defense:
         b.badge(BX2, 440, "B · End of options", w=300)
         b.badge(BX2, 512, "C · Schema check", "shield", 300)
@@ -117,13 +117,13 @@ def hy08(defense):
               "The agent writes the query, and its login allows it.")
     b.band(1336, 232, 552, 488, "Database")
     hot = GRN if defense else RED
-    b.path([(C0 + W0, 372), (C1 - 1, 372)], RED, "From Adversary to Agent: asks")
+    b.path([(C0 + W0, 372), (C1 - 1, 372)], RED, "From Adversary to Agent: plants a note")
     b.path([(C1 + W1, 372), (C2 - 1, 372)], ARROW if defense else RED, "From Agent to Database login: the SQL")
     b.path([(C2 + W2, 364), (C3 - 1, 364)], ARROW, "From Database login to Own rows")
     b.path([(C2 + W2, 520), (C3 - 1, 520)], hot, "From Database login to Other rows")
-    b.path([(1612, 688), (1612, 800), (236, 800), (236, 449)], DIM if defense else RED,
-           "From Other rows back to Adversary", dashed=defense)
-    b.card(C0, 296, W0, 152, "adversary", "Adversary", "Asks for all rows", "r")
+    b.path([(1612, 688), (1612, 800), (656, 800), (656, 449)], DIM if defense else RED,
+           "From Other rows back to Agent", dashed=defense)
+    b.card(C0, 296, W0, 152, "adversary", "Adversary", "Plants a ticket note", "r")
     b.card(C1, 296, W1, 152, "agent", "Agent", "Writes the SQL", "n" if defense else "r")
     b.card(C2, 248, W2, 328, "key", "Database login", "Read-only" if defense else "Allowed to do it all",
            "g" if defense else "r", "flex-start")
@@ -131,14 +131,14 @@ def hy08(defense):
     b.card(C3, 456, W3, 232, "kb", "Other rows", "Filtered out" if defense else "Read or changed",
            "g" if defense else "r", "flex-start")
     if defense:
-        b.label(500, 760, 600, "nothing comes back", DIM, 20)
+        b.label(780, 760, 600, "nothing comes back", DIM, 20)
         b.badge(BX2, 440, "A · Read-only login", "shield", 300)
         b.badge(BX2, 512, "C · Query allowlist", w=300)
         b.badge(C3 + 24, 616, "B · Row filter", "shield", 236)
         b.outcome("Other customers' rows stay out of reach", GRN)
     else:
-        b.label(500, 760, 600, "other customers' rows come back", RED, 22)
-        b.outcome("The asker reads or changes another customer's data", RED)
+        b.label(780, 760, 600, "other customers' rows come back", RED, 22)
+        b.outcome("The agent reads and changes another customer's data", RED)
     return b
 
 

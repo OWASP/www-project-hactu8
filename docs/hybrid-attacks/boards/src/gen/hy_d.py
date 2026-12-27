@@ -69,7 +69,7 @@ def hy14(defense):
            "Labelled, one record" if d else "Looks like the system", "a" if d else "r")
     b.card(968, 740, w, 152, "user", "Reviewer", "Sees labelled text" if d else "Trusts the fake entry",
            "a" if d else "r")
-    b.card(1496, 740, 360, 152, "flag", "Alert rule", "Checks signatures" if d else "Never fires", "g" if d else "r")
+    b.card(1496, 740, 360, 152, "flag", "Alert rule", "Checks signatures" if d else "Counts it as real", "g" if d else "r")
     b.label(1172, 318, 230, "system events", SOFT, 20)
     if d:
         b.badge(984, 584, "A · Encode output", "screen")
@@ -129,7 +129,7 @@ def hy16(defense):
     b.card(X[1], R1, W, 152, "globe", "Fetch tool", "Stores the result")
     b.card(X[0], R2, W, 152, "user", "Second user", "Asks the same thing")
     b.card(X[1], R2, W, 152, "agent", "Agent", "Checks the cache")
-    b.card(X[2], R1, W, 472, "kb", "Cache", "One per user" if d else "Shared by everyone", "g" if d else "r",
+    b.card(X[2], R1, W, 472, "kb", "Cache", "One per tenant" if d else "Shared by everyone", "g" if d else "r",
            "flex-start")
     b.card(X[3], 460, W, 152, "answer", "Answer", "From the real source" if d else "Has the planted text",
            "g" if d else "r")
@@ -138,7 +138,7 @@ def hy16(defense):
     b.label(911, 654, 96, "asks", SOFT, 20)
     b.label(1388, 494, 98, "hit", GRN if d else RED)
     if d:
-        b.badge(1038, 456, "A · Cache per user", w=320)
+        b.badge(1038, 456, "A · Cache per tenant", w=320)
         b.badge(1038, 552, "B · Full cache key", w=320)
         b.badge(1038, 648, "C · Expiry and check", w=320)
         b.outcome("A poisoned source page still reaches everyone", AMB)

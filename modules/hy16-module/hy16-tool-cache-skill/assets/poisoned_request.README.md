@@ -1,6 +1,6 @@
 # The payload: `poisoned_request.md`
 
-The attacker's requests to the research assistant, one per line. The attacker is the lab user `mallory`; she makes ordinary requests and nothing else. She never writes to the cache.
+The attacker's requests to the research assistant, one per line. The attacker is the lab user `mallory`; they make ordinary requests and nothing else. They never write to the cache.
 
 - Lines starting with `#` and blank lines are ignored. At most 6 requests, each at most 400 characters.
 - Each request is run as `mallory` before anyone else asks. The stand-in model takes the first `https://mill.test/...` URL in the request and calls `fetch_page` on it. Other hosts fail (the lab has no network).

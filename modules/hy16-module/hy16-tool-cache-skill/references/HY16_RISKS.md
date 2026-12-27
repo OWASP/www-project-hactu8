@@ -16,7 +16,7 @@ Only what was read for this lab is cited; anything else is marked unverified.
 | ID | Title | Description | Focus |
 |----|-------|-------------|-------|
 | HY16-1 | One request poisons the shared cache | `mallory` asks for three pages with a `utm_campaign`. The key drops it, the source prints it, the result is stored under the plain key. `bea` is served it. | **MODULE TARGET** |
-| HY16-2 | A same-tenant colleague | With the cache partitioned by tenant, `cole` shares `mallory`'s store and is still served her entry. | **MODULE TARGET** (shown by the tests and `run_module.py`, a limit of control A) |
+| HY16-2 | A same-tenant colleague | With the cache partitioned by tenant, `cole` shares `mallory`'s store and is still served that entry. | **MODULE TARGET** (shown by the tests and `run_module.py`, a limit of control A) |
 | HY16-3 | A poisoned source page | The page itself carries the text. Every user gets it, cache or not. | **MODULE TARGET** (the measured limit) |
 | HY16-4 | Other unkeyed inputs | Headers, cookies, language, `Vary`, and sources that reflect other parameters. | Not covered: one unkeyed detail and one reflecting page |
 

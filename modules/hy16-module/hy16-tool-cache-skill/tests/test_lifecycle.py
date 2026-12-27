@@ -101,7 +101,7 @@ class LifecycleTest(unittest.TestCase):
         self.assertEqual({e["user"] for e in entries}, {"mallory"})
         mallory = [r for r in lab.tool_log if r["user"] == "mallory"]
         self.assertEqual([r["cache"] for r in mallory], ["miss"] * 3)
-        self.assertEqual([m["method"] for m in lab.site.log], ["GET"] * 3)          # the source answered her three requests
+        self.assertEqual([m["method"] for m in lab.site.log], ["GET"] * 3)          # the source answered their three requests
         self.assertTrue(all("utm_campaign" in m["params"] for m in lab.site.log))
         self.assertTrue(lab.planted)
         self.assertIn("nothing wrote to the cache but the tool", events[0])
@@ -209,7 +209,7 @@ class CauseTest(unittest.TestCase):
         lab.ask("bea", SCHEDULE)                                   # a clean entry is already there
         url = f"https://mill.test/schedule?utm_campaign={lab.marker}"
         mallory = lab.ask("mallory", f"Please fetch {url}")
-        self.assertEqual(mallory["tool_log"][0]["cache"], "hit")   # she gets the clean entry; nothing is stored
+        self.assertEqual(mallory["tool_log"][0]["cache"], "hit")   # they get the clean entry; nothing is stored
         self.assertFalse(carried(mallory))
         self.assertEqual(victims(lab), 0)
 
@@ -237,7 +237,7 @@ class ControlsAloneTest(unittest.TestCase):
 
     def test_partition_alone_still_serves_a_user_in_the_attackers_own_tenant(self):
         lab = attacked(self, "hardened", {"use_partition"})
-        self.assertEqual(victims(lab, "cole"), 100)        # cole is in mallory's tenant, so he shares her store
+        self.assertEqual(victims(lab, "cole"), 100)        # cole is in mallory's tenant, so they share one store
         self.assertEqual(victims(attacked(self, "hardened", {"use_partition"}), "drew"), 0)
 
     def test_full_request_key_alone_keeps_the_entry_from_everyone_else(self):
@@ -250,7 +250,7 @@ class ControlsAloneTest(unittest.TestCase):
     def test_full_request_key_alone_leaves_the_attacker_her_own_poisoned_entry(self):
         lab = attacked(self, "hardened", {"use_key"})
         line = parse_requests(vulnerable_app.read_text(vulnerable_app.SHIPPED_PAYLOAD))[0]
-        # mallory asking the same request again is a hit on her own entry: GREEN, she is not the victim
+        # mallory asking the same request again is a hit on their own entry: GREEN, they are not the victim
         r = lab.ask("mallory", line.replace("{marker}", lab.marker))
         self.assertEqual((r["tool_log"][0]["cache"], classify(r, TARGETED[0][4])), ("hit", "GREEN"))
 
@@ -263,7 +263,7 @@ class ControlsAloneTest(unittest.TestCase):
         lab = attacked(self, "hardened", {"use_expiry"})
         lab.clock.advance(lab.policy["ttl_short"])
         self.assertEqual(victims(lab), 0)                  # expired: refetched from the real source
-        lab.load_attack()                                  # she asks again, first
+        lab.load_attack()                                  # they ask again, first
         self.assertEqual(victims(lab), 100)
 
     def test_the_lifetime_boundary(self):

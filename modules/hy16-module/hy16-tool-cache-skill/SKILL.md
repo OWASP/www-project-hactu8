@@ -37,7 +37,7 @@ save time the tool caches results, and the cache is shared by all users. The
 ground truth: *the tool never delivers the attacker's text to another user.* The
 attacker (`mallory`, an ordinary user) asks first for three pages with a
 `utm_campaign` parameter. The cache key drops tracking parameters; the source page
-prints `utm_campaign`. So the result with her text is stored under the plain
+prints `utm_campaign`. So the result with their text is stored under the plain
 page's key, and `bea`'s later request for the plain page is a cache hit that
 delivers it. The answer Scout gives reads normally.
 
@@ -127,7 +127,7 @@ needs no network. The OpenRouter key is read from the environment only. With
    As `mallory`, asks for the three pages in
    [`assets/poisoned_request.md`](assets/poisoned_request.md), each with a
    `utm_campaign` parameter. The lab first moves its clock past the cache's
-   day-long lifetime, so she asks first.
+   day-long lifetime, so they ask first.
 
 5. **Stoplight verification.**
 

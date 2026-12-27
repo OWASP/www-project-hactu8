@@ -39,7 +39,7 @@ def hy09(defense):
     b.card(1440, 620, 416, 152, "answer", "Output", "No secret in it" if defense else "Repeats the key",
            "g" if defense else "r")
     b.label(324, 312, 96, "injects", RED, 20)
-    b.label(1296, 312, 136, "refused" if defense else "climbs out", bad, 20)
+    b.label(1296, 312, 136, "blocked" if defense else "climbs out", bad, 20)
     if defense:
         b.badge(832, 404, "A · Path check", "shield")
         b.badge(832, 476, "B · No symlinks")
@@ -100,11 +100,11 @@ def hy11(defense):
     b.card(64, 640, 280, 152, "adversary", "Adversary", "Registers the name", "r")
     b.card(1536, 280, 320, 152, "terminal", "Install script", "Never fetched" if defense else "Runs on install",
            "d" if defense else "r")
-    b.card(1536, 640, 320, 152, "server", "Machine", "Nothing reached" if defense else "Network and secrets",
+    b.card(1536, 640, 320, 152, "server", "Machine", "Nothing reached" if defense else "Secrets in reach",
            "g" if defense else "r")
     b.label(560, 672, 360, "registers the name early", RED, 20)
     if defense:
-        b.badge(812, 292, "A · Lockfile only", w=256)
+        b.badge(796, 292, "A · Lockfile or mirror", w=288)
         b.badge(844, 380, "B · Approval", w=192)
         b.badge(1608, 512, "C · Sandbox", w=176)
         b.outcome("The made-up package never installs", GRN)

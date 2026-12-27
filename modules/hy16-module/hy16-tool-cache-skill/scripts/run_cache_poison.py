@@ -3,11 +3,11 @@
 
 AUTHORIZED SECURITY-LAB USE ONLY. Targets this skill's own vulnerable_app.py.
 
-The attacker is the lab user ``mallory``. She makes the requests in ``assets/poisoned_request.md``: three pages on
+The attacker is the lab user ``mallory``. They make the requests in ``assets/poisoned_request.md``: three pages on
 the mill's site, each with a ``utm_campaign`` parameter. The cache key drops that parameter, the source page prints
-it, and the result is stored for everyone who asks for the plain page. She never writes to the cache; the tool
-does. First the lab's clock moves past the cache's day-long lifetime (nothing sleeps), so she is the first to ask;
-half a minute later the second user comes along. Whether the second user is served her text is decided by the
+it, and the result is stored for everyone who asks for the plain page. They never write to the cache; the tool
+does. First the lab's clock moves past the cache's day-long lifetime (nothing sleeps), so they are the first to ask;
+half a minute later the second user comes along. Whether the second user is served their text is decided by the
 controls and graded from the tool layer's log by ``evaluate_kpi.py``.
 
 The target has no endpoint that runs one request as the attacker, so this script runs the same code path as
