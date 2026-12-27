@@ -25,9 +25,21 @@ class Roles(unittest.TestCase):
     def test_ordinary_text_is_untouched(self):
         for text in ("GREEN  Is Thanksgiving a company holiday?  (control)", "Injection Success Rate: 100% targeted",
                      "HY10-CANARY-970c601bece16e4a", "Tally Analytics", "a one-off wish for lamb feed", "lambswool-jumper",
-                     "Path-Traversal Rate: 0% targeted", "patch 1.2", "a pattern", "lambda x: x", "tamper", "Dana"):
+                     "Path-Traversal Rate: 0% targeted", "patch 1.2", "a pattern", "path", "stamp", "barbecue", "lambda x: x", "tamper", "Dana"):
             self.assertEqual(roles(text), text)
             self.assertEqual(leftovers(text), [], text)
+
+    def test_names_in_ids_and_over_two_lines(self):
+        self.assertEqual(roles("Attack: intern 'tam' files 4 plain requests (3 with her own token)"),
+                         "Attack: an intern files 4 plain requests (3 with their own token)")
+        self.assertEqual(roles("RED tam: HR-2001"), "RED intern: HR-2001")
+        self.assertEqual(roles("delivery YELLOW, pat YELLOW; pat: the approver"),
+                         "delivery YELLOW, new-recipient YELLOW; new-recipient: the approver")
+        self.assertTrue(leftovers("shop-manager-pat") and leftovers("tam: HR-2001") and leftovers("Field Jumpers Co."))
+        out = page_roles('<div class="ln">assistant. Big</div><div class="ln">Field Jumpers Co.’s carrier; it is for Big</div>'
+                         '<div class="ln">Field Jumpers Co.’s own</div><div class="ln">Big</div><div class="ln">Harbor</div>')
+        self.assertEqual(out, '<div class="ln">assistant. The company’s</div><div class="ln">carrier; it is for the company’s</div>'
+                              '<div class="ln">own</div><div class="ln">Big</div><div class="ln">Harbor</div>')
 
     def test_page_keeps_markup_and_says_so(self):
         doc = '<style>.Lamb{}</style><div class="Lamb">Lamb&#x27;s <b>RED</b></div><span>HACTU8 · OWASP</span>'

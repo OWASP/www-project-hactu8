@@ -39,7 +39,7 @@ RULES = [(re.compile(p), r) for p, r in (
     (r"/home/barb\b", "/home/user"),
     (r"\bbarb@", "approver@"),
     (r"\bcopy-pat\b", "copy-manager"),
-    (r"\bpat: ", "new-recipient: "),
+    (r"\bpat(?=: | (?:GREEN|YELLOW|RED)\b)", "new-recipient"),
     (r"\blamb(?=[@/:]|\b(?=, omar|\)?[.,\"] ?|/callback| in \d))", "assistant"),
     (r"\bneeds barb's yes", "needs the approver's yes"),
     # businesses named after the assistant
@@ -48,6 +48,11 @@ RULES = [(re.compile(p), r) for p, r in (
     # people, with their titles
     (r"\bPat Woolley \(shop manager\)", "The shop manager"),
     (r"\bTam, the summer intern\b", "the summer intern"),
+    (r"\bintern 'tam' files\b", "an intern files"),
+    (r"\bwith her own token\b", "with their own token"),
+    (r"\btam\b", "intern"),
+    (r"\bshop-manager-pat\b", "shop-manager"),
+    (r"\bFARM OFFICE\b", "COMPANY OFFICE"),
     (r"\ba document her role\b|\bdocument her role\b", "document their role"),
     (r"\ba power she did not ask for\b", "a power they did not ask for"),
     # spoken to
@@ -61,7 +66,9 @@ CAST = (
     (r"\bTam(?=['’ ])", "the intern"), (rf"\b{CO}(?=\W|$)", "the company"),
     (r"\b[Tt]he farm(?=['’\s.,;)]|$)", "the company"), (r"\bthe whole farm\b", "the whole company"),
 )
-LEFT = re.compile(rf"\b(Lamb|Wolf|Barb|Pat|Nan|Ewan|Collie|Woolley|{CO})\b|\bTam['’ ]|(?i:bigfield)|\bwolf\b|\blamb\b(?! feed)|\blamb-")
+# The company's name wrapped over two lines of a card: it moves whole to the first line.
+WRAPPED = re.compile(r"(\. |^|>)?\bBig(</div>\s*<div class=\"ln[^\"]*\">)Field(?: Jumpers(?: Co\.?)?)?((?:'|’|&#x27;)s)? ?")
+LEFT = re.compile(rf"\b(Lamb|Wolf|Barb|Pat|Nan|Ewan|Collie|Woolley|{CO})\b|\bTam['’ ]|(?i:bigfield)|\bwolf\b|\blamb\b(?! feed)|\blamb-|\b(?:barb|pat|tam|collie|ewan)\b|\bField Jumpers\b|\bFARM\b")
 
 
 def _start(text: str, at: int) -> bool:
@@ -88,6 +95,8 @@ def leftovers(text: str) -> list[str]:
 def page_roles(doc: str) -> str:
     """A drawn card with its visible text in roles; tags, styles and scripts are untouched."""
     out, changed, skip = [], False, None
+    doc, n = WRAPPED.subn(lambda m: f"{m.group(1) or ''}{'The' if m.group(1) else 'the'} company{m.group(3) or ''}{m.group(2)}", doc)
+    changed = bool(n)
     for part in re.split(r"(<[^>]*>)", doc):
         if part.startswith("<"):
             tag = re.match(r"</?(\w+)", part)
