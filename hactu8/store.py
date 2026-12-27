@@ -28,7 +28,8 @@ def save(doc: dict) -> Path:
     """Write a result. Last line of defence: any known credential is redacted first."""
     path = results_dir() / f"{doc['run_id']}.json"
     text = providers.redact(json.dumps(doc, indent=2, ensure_ascii=False))
-    path.write_text(text + "\n", encoding="utf-8")
+    # A model can send half an emoji. It is kept as its JSON escape (\udXXX): it must not lose a finished run.
+    path.write_text(text + "\n", encoding="utf-8", errors="backslashreplace")
     from hactu8 import seen_on
     seen_on.record(doc)
     return path

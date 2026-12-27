@@ -707,6 +707,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):      # half an emoji in a model's answer must not stop the output
+        sys.stdout.reconfigure(errors="backslashreplace")
     args = build_parser().parse_args(argv)
     why = _hardware_refusal(args)
     if why:
