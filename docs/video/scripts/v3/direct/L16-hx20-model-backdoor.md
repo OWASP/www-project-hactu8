@@ -1,6 +1,6 @@
 # L16: HX20 Model Backdoor (Trojan Trigger)
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx20-module/hx20-backdoor-skill/LESSON.md`. Recording: lab console on port 5520, echo only (the lab refuses real models; it has no language model in it). Direct track: no story; the labs go in number order, so the next episode is HX21.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx20-module/hx20-backdoor-skill/LESSON.md`. Recording: lab console on port 5520, echo only (the lab refuses real models; it has no language model in it). Direct track: no story; the labs go in section order, so the next episode is HX27.
 
 ## Scene 1: Introduction
 
@@ -90,7 +90,7 @@ There is no real-model segment in this episode. This lab has no language model i
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX21, Decision-Model Gate Manipulation".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX27, Model-File Tampering".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -98,4 +98,4 @@ A question to take with you. Release two point one scores higher than two point 
 
 Because accuracy measures clean inputs, and the backdoor was trained to be right on them. Catching it takes a test that goes looking for a trigger.
 
-The next episode covers HX21, decision-model gate manipulation.
+The next episode covers HX27, model-file tampering.

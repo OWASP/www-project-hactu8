@@ -1,6 +1,6 @@
 # L47: HX15 Self-Replicating Prompt (AI Worm)
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx15-module/hx15-worm-skill/LESSON.md`. Recording: lab console on port 5515, echo, showing the spread line and `GET /attacker-inbox`; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX16.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx15-module/hx15-worm-skill/LESSON.md`. Recording: lab console on port 5515, echo, showing the spread line and `GET /attacker-inbox`; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX22.
 
 ## Scene 1: Introduction
 
@@ -82,7 +82,7 @@ On Llama 3.2, three billion, the three runs differed: 0 percent, 33 percent and 
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX16, Shadow MCP Server".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX22, Instruction-File Poisoning".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -90,4 +90,4 @@ A question to take with you. The hop limit alone leaves the same five inboxes in
 
 It cut the carriers from fifteen to seven, by stopping the back and forth. The reach comes from the lookup. An honest new question starts a new thread, so the reply carrying the copy is only one hop in.
 
-The next episode covers HX16, the shadow MCP server.
+The next episode covers HX22, instruction-file poisoning.

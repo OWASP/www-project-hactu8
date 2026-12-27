@@ -116,13 +116,30 @@ def stamp(p: Path) -> str | None:
     return time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(p.stat().st_mtime)) if p.exists() else None
 
 
+# The HACTU8 labs beyond the OWASP lists, grouped by what they attack: the no fluff order, blocks and playlists.
+HX_TOPICS = {
+    "PI": ("Prompt injection and jailbreaks", ["HX01", "HX02", "HX06", "HX08", "HX14"]),
+    "TM": ("Attacks on models and training data", ["HX07", "HX09", "HX10", "HX18", "HX19", "HX20", "HX27", "HX29", "HX31"]),
+    "MCP": ("MCP servers", ["HX03", "HX04", "HX05", "HX16", "HX17"]),
+    "AG": ("Agents, skills and browsers", ["HX15", "HX22", "HX23", "HX24", "HX25", "HX26", "HX28", "HX30"]),
+    "PAY": ("Agent payments and scoring", ["HX11", "HX12", "HX13", "HX21"]),
+}
+
+
+def section_of(rid: str) -> str:
+    """The no fluff section a lab belongs to: its topic for an HX lab, else its prefix. KeyError: add it to HX_TOPICS."""
+    if rid.startswith("HX"):
+        return {i: k for k, (_, ids) in HX_TOPICS.items() for i in ids}[rid]
+    return re.match(r"[A-Z]+", rid).group(0)
+
+
 V3_BLOCKS = {
     "story": None,  # the page's own sections
     "direct": [["Start", "How a lab works", "How a lab works"],
                ["LLM", "OWASP Top 10 for LLM Applications", "LLM Top 10"],
                ["ASI", "OWASP Top 10 for Agentic Applications", "Agentic Top 10"],
                ["AGX", "Agentic gateway labs (AGX)", "AGX labs"],
-               ["HX", "Beyond the Top 10 (HX)", "HX labs"],
+               *([k, name, name] for k, (name, _) in HX_TOPICS.items()),
                ["HY", "Hybrid attacks (HY)", "HY labs"]],
 }
 
@@ -156,16 +173,16 @@ def collect(files: list[Path], out: Path, status: dict, track: str | None = None
         title = re.sub(r"^[A-Z]+\d+:\s*", "", d["title"])
         slug, shown, twin = code.lower(), code, None
         if track:
-            twin = ("d-" + code.lower()) if track == "story" and code.startswith(("L", "E0", "B")) else None
+            twin = ("d-" + code.lower()) if track == "story" and (code.startswith(("L", "E0")) or code in SECTIONS) else None
             if code.startswith("B"):
                 shown = "Section"
             if track == "direct":
                 slug, twin = "d-" + code.lower(), code.lower()
                 if code.startswith("L"):  # the direct path names a lab by its OWASP or HACTU8 number
                     shown, title = title.split(" ", 1)
-                    block = re.match(r"[A-Z]+", shown).group(0)
+                    block = section_of(shown)
                 elif code.startswith("B"):
-                    block = SECTIONS[code]
+                    block, twin = SECTIONS[code], twin if code in ("B26", "B61") else None
         runs = OUT / "runs" / code if not track else Path("/Volumes/DockerDisk/hactu8-video-v2/runs") / code
         eps.append({
             "code": shown, "slug": slug, "twin": twin, "title": title, "block": block,
@@ -236,7 +253,9 @@ def youtube(eps: list[dict], export: Path) -> None:
                 e["s_pub"] = True
 
 
-SECTIONS = {"B26": "AGX", "B61": "HY"}  # section videos on the direct path: the lab prefix each one introduces
+# Section videos on the direct path, and the section each one introduces. B26 and B61 are also the story's codes for the
+# same labs; the B8x ones have no twin, because the story groups its labs differently.
+SECTIONS = {"B26": "AGX", "B61": "HY", "B81": "LLM", "B82": "ASI", "B83": "PI", "B84": "TM", "B85": "MCP", "B86": "AG", "B87": "PAY"}
 V3_FOLDERS = {"story": "Whimsical", "direct": "No fluff"}  # the hand-over folder's track folders
 
 
@@ -250,7 +269,7 @@ def v3_files(track: str) -> list[Path]:
     out = sorted(labs, key=lambda p: order.get(p.name[:3], 999))
     for code, prefix in SECTIONS.items():
         if code in secs:  # before the first lab of its section
-            out.insert(next(i for i, p in enumerate(out) if p.name[4:].startswith(prefix.lower())), secs[code])
+            out.insert(next(i for i, p in enumerate(out) if section_of(p.name[4:].split("-")[0].upper()) == prefix), secs[code])
     return sorted(v3.glob("E0-*.md")) + out
 
 

@@ -3,8 +3,8 @@ HACTU8 video series, version 3: files for the OWASP HACTU8 YouTube channel
 Version 3 has two versions of the series:
 - Whimsical: the story of Big Field (Lamb the AI assistant, the Wolf at the edge of the field) and a lab
   episode for each exercise, in learning-path order.
-- No fluff: the same labs without the story, in OWASP and HACTU8 number order (LLM01 to LLM10, then the
-  agentic ASI items, then AGX, HX and HY).
+- No fluff: the same labs without the story, grouped by section: the two OWASP lists, the gateway labs
+  (AGX), the HX labs by topic, then the hybrid attacks (HY).
 Every lab episode in both versions now shows two diagrams: the anatomy of the attack, and where the defenses act.
 
 All videos go up as UNLISTED first, for review. Nothing goes public until that is agreed.
@@ -36,9 +36,10 @@ WHAT IS HERE
 - HACTU8 review page.html, captions/, review_server.py, Start review page.bat, Stop review page.bat: the review page.
 - youtube_publish.py: the upload helper (below).
 
-HOLD BACK
-- Lab 60 (whimsical) and HX31 Learned-Change Poisoning (no fluff): its lab is not released yet, so leave both
-  off YouTube for now.
+SECTION VIDEOS
+- The files named "Section - ..." describe every lab in their section. The two versions group some labs differently,
+  so most of their section videos have different names.
+  Each one goes at the start of its section's playlist. The upload lists already put it there.
 
 BEFORE UPLOADING (channel owner, once)
 - Verify the channel: YouTube Studio > Settings > Channel > Feature eligibility. Custom thumbnails need this.
@@ -70,7 +71,7 @@ Run it once for each version, naming its folder with --folder.
    never in this folder. You can delete the downloaded JSON file afterwards.
 4. See what it will do, changing nothing:
      python3 youtube_publish.py apply --folder Whimsical
-     python3 youtube_publish.py apply --folder "No fluff" --hold HX31
+     python3 youtube_publish.py apply --folder "No fluff"
 5. Do it: the same commands with --go at the end.
    It changes nothing that is public. YouTube allows about 15 videos' worth of these changes a day, so it
    pauses when the day's allowance is used and tells you; run the same command the next day and it carries

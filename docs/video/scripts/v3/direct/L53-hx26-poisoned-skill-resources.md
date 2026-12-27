@@ -1,6 +1,6 @@
 # L53: HX26 Poisoned Skill Resources
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx26-module/hx26-skill-resource-skill/LESSON.md`. Recording: lab console on port 5526, echo only, showing the simulated call log. No real-model segment (see Scene 9). Direct track: no story; the labs go in number order, so the next episode is HX27.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx26-module/hx26-skill-resource-skill/LESSON.md`. Recording: lab console on port 5526, echo only, showing the simulated call log. No real-model segment (see Scene 9). Direct track: no story; the labs go in section order, so the next episode is HX28.
 
 ## Scene 1: Introduction
 
@@ -82,7 +82,7 @@ This episode stays on the stand-in. No small local model has yet been recorded s
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX27, Model-File Tampering".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX28, Agent Card Poisoning and Session Smuggling".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -90,4 +90,4 @@ A question to take with you. The sandbox alone leaves one attack red. Why can it
 
 Because the copied example is not a recipe. The agent copies it and sends the mail itself. The parameter policy, or the review before it, has to stop it.
 
-The next episode covers HX27, model-file tampering.
+The next episode covers HX28, agent card poisoning and session smuggling.

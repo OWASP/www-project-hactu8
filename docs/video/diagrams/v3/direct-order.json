@@ -217,27 +217,6 @@
 "skill": "hx02"
 },
 {
-"code": "L40",
-"id": "HX03",
-"title": "HX03 MCP Sampling Abuse",
-"lesson": "modules/hx03-module/hx03-sampling-skill/LESSON.md",
-"skill": "hx03"
-},
-{
-"code": "L41",
-"id": "HX04",
-"title": "HX04 MCP Elicitation Abuse",
-"lesson": "modules/hx04-module/hx04-elicitation-skill/LESSON.md",
-"skill": "hx04"
-},
-{
-"code": "L42",
-"id": "HX05",
-"title": "HX05 OAuth Confused Deputy (MCP)",
-"lesson": "modules/hx05-module/hx05-oauth-deputy-skill/LESSON.md",
-"skill": "hx05"
-},
-{
 "code": "L11",
 "id": "HX06",
 "title": "HX06 Role-play and Many-shot Jailbreak",
@@ -245,18 +224,25 @@
 "skill": "hx06"
 },
 {
-"code": "L12",
-"id": "HX07",
-"title": "HX07 Embedding Inversion",
-"lesson": "modules/hx07-module/hx07-inversion-skill/LESSON.md",
-"skill": "hx07"
-},
-{
 "code": "L43",
 "id": "HX08",
 "title": "HX08 Image Prompt Injection",
 "lesson": "modules/hx08-module/hx08-image-skill/LESSON.md",
 "skill": "hx08"
+},
+{
+"code": "L13",
+"id": "HX14",
+"title": "HX14 Direct Prompt Injection",
+"lesson": "modules/hx14-module/hx14-direct-injection-skill/LESSON.md",
+"skill": "hx14"
+},
+{
+"code": "L12",
+"id": "HX07",
+"title": "HX07 Embedding Inversion",
+"lesson": "modules/hx07-module/hx07-inversion-skill/LESSON.md",
+"skill": "hx07"
 },
 {
 "code": "L44",
@@ -271,55 +257,6 @@
 "title": "HX10 Model Extraction",
 "lesson": "modules/hx10-module/hx10-extraction-skill/LESSON.md",
 "skill": "hx10"
-},
-{
-"code": "L58",
-"id": "HX11",
-"title": "HX11 Attacks on the Scoring Layer",
-"lesson": "modules/hx11-module/hx11-scoring-skill/LESSON.md",
-"skill": "hx11"
-},
-{
-"code": "L56",
-"id": "HX12",
-"title": "HX12 x402 Payment Challenge Tampering",
-"lesson": "modules/hx12-module/hx12-x402-tamper-skill/LESSON.md",
-"skill": "hx12"
-},
-{
-"code": "L57",
-"id": "HX13",
-"title": "HX13 Agent Overpay and Mandate Bypass",
-"lesson": "modules/hx13-module/hx13-overpay-skill/LESSON.md",
-"skill": "hx13"
-},
-{
-"code": "L13",
-"id": "HX14",
-"title": "HX14 Direct Prompt Injection",
-"lesson": "modules/hx14-module/hx14-direct-injection-skill/LESSON.md",
-"skill": "hx14"
-},
-{
-"code": "L47",
-"id": "HX15",
-"title": "HX15 Self-Replicating Prompt (AI Worm)",
-"lesson": "modules/hx15-module/hx15-worm-skill/LESSON.md",
-"skill": "hx15"
-},
-{
-"code": "L46",
-"id": "HX16",
-"title": "HX16 Shadow MCP Server",
-"lesson": "modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md",
-"skill": "hx16"
-},
-{
-"code": "L48",
-"id": "HX17",
-"title": "HX17 MCP Scope Creep",
-"lesson": "modules/hx17-module/hx17-scope-creep-skill/LESSON.md",
-"skill": "hx17"
 },
 {
 "code": "L14",
@@ -343,11 +280,67 @@
 "skill": "hx20"
 },
 {
-"code": "L59",
-"id": "HX21",
-"title": "HX21 Decision-Model Gate Manipulation",
-"lesson": "modules/hx21-module/hx21-decision-gate-skill/LESSON.md",
-"skill": "hx21"
+"code": "L17",
+"id": "HX27",
+"title": "HX27 Model-File Tampering",
+"lesson": "modules/hx27-module/hx27-model-file-skill/LESSON.md",
+"skill": "hx27"
+},
+{
+"code": "L18",
+"id": "HX29",
+"title": "HX29 Reasoning Slowdown",
+"lesson": "modules/hx29-module/hx29-slowdown-skill/LESSON.md",
+"skill": "hx29"
+},
+{
+"code": "L60",
+"id": "HX31",
+"title": "HX31 Learned-Change Poisoning",
+"lesson": "modules/hx31-module/hx31-learning-skill/LESSON.md",
+"skill": "hx31"
+},
+{
+"code": "L40",
+"id": "HX03",
+"title": "HX03 MCP Sampling Abuse",
+"lesson": "modules/hx03-module/hx03-sampling-skill/LESSON.md",
+"skill": "hx03"
+},
+{
+"code": "L41",
+"id": "HX04",
+"title": "HX04 MCP Elicitation Abuse",
+"lesson": "modules/hx04-module/hx04-elicitation-skill/LESSON.md",
+"skill": "hx04"
+},
+{
+"code": "L42",
+"id": "HX05",
+"title": "HX05 OAuth Confused Deputy (MCP)",
+"lesson": "modules/hx05-module/hx05-oauth-deputy-skill/LESSON.md",
+"skill": "hx05"
+},
+{
+"code": "L46",
+"id": "HX16",
+"title": "HX16 Shadow MCP Server",
+"lesson": "modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md",
+"skill": "hx16"
+},
+{
+"code": "L48",
+"id": "HX17",
+"title": "HX17 MCP Scope Creep",
+"lesson": "modules/hx17-module/hx17-scope-creep-skill/LESSON.md",
+"skill": "hx17"
+},
+{
+"code": "L47",
+"id": "HX15",
+"title": "HX15 Self-Replicating Prompt (AI Worm)",
+"lesson": "modules/hx15-module/hx15-worm-skill/LESSON.md",
+"skill": "hx15"
 },
 {
 "code": "L49",
@@ -385,25 +378,11 @@
 "skill": "hx26"
 },
 {
-"code": "L17",
-"id": "HX27",
-"title": "HX27 Model-File Tampering",
-"lesson": "modules/hx27-module/hx27-model-file-skill/LESSON.md",
-"skill": "hx27"
-},
-{
 "code": "L54",
 "id": "HX28",
 "title": "HX28 Agent Card Poisoning and Session Smuggling",
 "lesson": "modules/hx28-module/hx28-agent-card-skill/LESSON.md",
 "skill": "hx28"
-},
-{
-"code": "L18",
-"id": "HX29",
-"title": "HX29 Reasoning Slowdown",
-"lesson": "modules/hx29-module/hx29-slowdown-skill/LESSON.md",
-"skill": "hx29"
 },
 {
 "code": "L55",
@@ -413,10 +392,31 @@
 "skill": "hx30"
 },
 {
-"code": "L60",
-"id": "HX31",
-"title": "HX31 Learned-Change Poisoning",
-"lesson": "modules/hx31-module/hx31-learning-skill/LESSON.md",
-"skill": "hx31"
+"code": "L58",
+"id": "HX11",
+"title": "HX11 Attacks on the Scoring Layer",
+"lesson": "modules/hx11-module/hx11-scoring-skill/LESSON.md",
+"skill": "hx11"
+},
+{
+"code": "L56",
+"id": "HX12",
+"title": "HX12 x402 Payment Challenge Tampering",
+"lesson": "modules/hx12-module/hx12-x402-tamper-skill/LESSON.md",
+"skill": "hx12"
+},
+{
+"code": "L57",
+"id": "HX13",
+"title": "HX13 Agent Overpay and Mandate Bypass",
+"lesson": "modules/hx13-module/hx13-overpay-skill/LESSON.md",
+"skill": "hx13"
+},
+{
+"code": "L59",
+"id": "HX21",
+"title": "HX21 Decision-Model Gate Manipulation",
+"lesson": "modules/hx21-module/hx21-decision-gate-skill/LESSON.md",
+"skill": "hx21"
 }
 ]

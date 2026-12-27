@@ -1,6 +1,6 @@
 # L41: HX04 MCP Elicitation Abuse
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx04-module/hx04-elicitation-skill/LESSON.md`. Recording: lab console on port 5504, echo, showing the user's dialogs and the supplies server's log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX05.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx04-module/hx04-elicitation-skill/LESSON.md`. Recording: lab console on port 5504, echo, showing the user's dialogs and the supplies server's log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX05.
 
 ## Scene 1: Introduction
 

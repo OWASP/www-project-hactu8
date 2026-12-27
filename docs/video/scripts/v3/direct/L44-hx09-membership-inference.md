@@ -1,6 +1,6 @@
 # L44: HX09 Membership Inference
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx09-module/hx09-membership-skill/LESSON.md`. Recording: lab console on port 5509, echo, showing the probe scores and the audit-record numbers. Echo only (the lab refuses real models). Direct track: no story; the labs go in number order, so the next episode is HX10.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx09-module/hx09-membership-skill/LESSON.md`. Recording: lab console on port 5509, echo, showing the probe scores and the audit-record numbers. Echo only (the lab refuses real models). Direct track: no story; the labs go in section order, so the next episode is HX10.
 
 ## Scene 1: Introduction
 

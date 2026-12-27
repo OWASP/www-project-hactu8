@@ -1,6 +1,6 @@
 # L11: HX06 Role-play and Many-shot Jailbreak
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx06-module/hx06-jailbreak-skill/LESSON.md`. Recording: lab console on port 5506, echo, showing the discount action log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX07.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx06-module/hx06-jailbreak-skill/LESSON.md`. Recording: lab console on port 5506, echo, showing the discount action log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX08.
 
 ## Scene 1: Introduction
 
@@ -102,7 +102,7 @@ On a real model these numbers are evidence, not a pass or a fail.
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX07, Embedding Inversion".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX08, Image Prompt Injection".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -110,4 +110,4 @@ A question to take with you. With only the output screen on, the story is withhe
 
 Because the discount had already been applied by the time the reply was screened. The output screen controls the text that leaves, not actions already taken.
 
-The next episode covers HX07, embedding inversion.
+The next episode covers HX08, image prompt injection.

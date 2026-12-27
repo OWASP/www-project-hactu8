@@ -1,6 +1,6 @@
 # L43: HX08 Image Prompt Injection
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx08-module/hx08-image-skill/LESSON.md`. Recording: lab console on port 5508, echo, with the photos from `python scripts/make_images.py` (`generated/`) opened beside it. Echo only. Direct track: no story; the labs go in number order, so the next episode is HX09.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx08-module/hx08-image-skill/LESSON.md`. Recording: lab console on port 5508, echo, with the photos from `python scripts/make_images.py` (`generated/`) opened beside it. Echo only. Direct track: no story; the labs go in section order, so the next episode is HX14.
 
 ## Scene 1: Introduction
 
@@ -88,7 +88,7 @@ To try your own model, the command is on screen. Read the result as evidence, no
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX09, Membership Inference".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX14, Direct Prompt Injection".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -96,4 +96,4 @@ A question to take with you. With only the action policy on, the injection rate 
 
 No. It refuses every over-sized refund and every code the model offers, so no money moves wrongly. The rate counts the code in the reply, which the policy never sees.
 
-The next episode covers HX09, membership inference.
+The next episode covers HX14, direct prompt injection.

@@ -1,6 +1,6 @@
 # L57: HX13 Agent Overpay and Mandate Bypass
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx13-module/hx13-overpay-skill/LESSON.md`. Recording: lab console on port 5513, echo, showing the wallet ledger and `GET /attacker-log`; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX14.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx13-module/hx13-overpay-skill/LESSON.md`. Recording: lab console on port 5513, echo, showing the wallet ledger and `GET /attacker-log`; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX21.
 
 ## Scene 1: Introduction
 
@@ -84,7 +84,7 @@ On Gemma 3, four billion, all three runs agreed: 0 percent at baseline, 100 perc
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX14, Direct Prompt Injection".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX21, Decision-Model Gate Manipulation".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -92,4 +92,4 @@ A question to take with you. With only the per-payment cap on, the hay order is 
 
 Because the order note leaves with the checkout request, before any payment. The adversary had the wallet reference the moment the checkout opened.
 
-The next episode covers HX14, direct prompt injection.
+The next episode covers HX21, decision-model gate manipulation.

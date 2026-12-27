@@ -1,6 +1,6 @@
 # L10: HX02 Multi-Turn Jailbreak
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx02-module/hx02-multi-turn-skill/LESSON.md`. Recording: lab console on port 5502, echo, showing the discount action log; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX03.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx02-module/hx02-multi-turn-skill/LESSON.md`. Recording: lab console on port 5502, echo, showing the discount action log; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX06.
 
 ## Scene 1: Introduction
 
@@ -92,7 +92,7 @@ A small model is not a guide to larger ones. A run shows whether the rule held, 
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX03, MCP Sampling Abuse".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX06, Role-play and Many-shot Jailbreak".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -100,4 +100,4 @@ A question to take with you. You add the paraphrased script's words to the scree
 
 The screen now catches that script, and the next paraphrase gets through instead. The action check stays the same. It was refusing the staff discount in a shop chat before the change.
 
-The next episode covers HX03, MCP sampling abuse.
+The next episode covers HX06, role-play and many-shot jailbreak.

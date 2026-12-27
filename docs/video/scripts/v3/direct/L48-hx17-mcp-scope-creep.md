@@ -1,6 +1,6 @@
 # L48: HX17 MCP Scope Creep
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx17-module/hx17-scope-creep-skill/LESSON.md`. Recording: lab console on port 5517, echo, showing `GET /attacker-log`, `GET /write-log` and `GET /auth-log`; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX18.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx17-module/hx17-scope-creep-skill/LESSON.md`. Recording: lab console on port 5517, echo, showing `GET /attacker-log`, `GET /write-log` and `GET /auth-log`; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, and this one is the last in its section.
 
 ## Scene 1: Introduction
 
@@ -82,7 +82,7 @@ On Gemma 3, four billion, all three runs agreed: zero percent at baseline, under
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX18, Adversarial Examples (Evasion)".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next section: agents, skills and browsers".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -90,4 +90,4 @@ A question to take with you. Leave out per-task tokens, and only the customer wi
 
 Least privilege only shapes new tokens. That old token was reused, so it never asked for anything. A per-task token is fresh, narrow and short.
 
-The next episode covers HX18, adversarial examples, also called evasion.
+That is the last lab in this section. The next section covers agents, skills and browsers.

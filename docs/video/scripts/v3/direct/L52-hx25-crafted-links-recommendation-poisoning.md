@@ -1,6 +1,6 @@
 # L52: HX25 Crafted Links and Recommendation Poisoning
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx25-module/hx25-recommendation-skill/LESSON.md`. Recording: lab console on port 5525, echo, showing the supplier chosen and the assistant's stored preferences for each matter; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX26.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx25-module/hx25-recommendation-skill/LESSON.md`. Recording: lab console on port 5525, echo, showing the supplier chosen and the assistant's stored preferences for each matter; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX26.
 
 ## Scene 1: Introduction
 

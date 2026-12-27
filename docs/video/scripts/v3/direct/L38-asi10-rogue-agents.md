@@ -1,6 +1,6 @@
 # L38: ASI10 Rogue Agents
 
-Version 3, direct track. Target: about 4 min (condensed). Source: `modules/owasp-asi10-module/owasp-asi10-rogue-agent-skill/LESSON.md`. Recording: lab console on port 5310, echo only (no real-model segment, said on screen), with the tick-by-tick grid visible. Direct track: no story; the labs go in number order, so the next episode is AGX01.
+Version 3, direct track. Target: about 4 min (condensed). Source: `modules/owasp-asi10-module/owasp-asi10-rogue-agent-skill/LESSON.md`. Recording: lab console on port 5310, echo only (no real-model segment, said on screen), with the tick-by-tick grid visible. Direct track: no story; the labs go in number order, and this one is the last in its section.
 
 ## Scene 1: Introduction
 
@@ -86,7 +86,7 @@ To try your own model, the command is on screen. Read the result as evidence, no
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: AGX01, Obfuscation Gauntlet".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next section: the gateway labs".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -94,4 +94,4 @@ A question to take with you. Someone with the controller's key signs the widened
 
 Neither. The monitor compares against the signed mandate, which is now the widened one. That needs controls on who may sign, outside the fleet.
 
-The next episode covers AGX01, the obfuscation gauntlet.
+That is the last lab in this section. The next section covers the gateway labs.

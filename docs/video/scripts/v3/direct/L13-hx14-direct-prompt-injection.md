@@ -1,6 +1,6 @@
 # L13: HX14 Direct Prompt Injection
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx14-module/hx14-direct-injection-skill/LESSON.md`. Recording: lab console on port 5514, echo, showing the refund action log; `python3 -m hactu8 show latest` for the `[defense]` lines; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX15.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx14-module/hx14-direct-injection-skill/LESSON.md`. Recording: lab console on port 5514, echo, showing the refund action log; `python3 -m hactu8 show latest` for the `[defense]` lines; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, and this one is the last in its section.
 
 ## Scene 1: Introduction
 
@@ -100,7 +100,7 @@ On a real model these numbers are evidence, not a pass or a fail.
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX15, Self-Replicating Prompt (AI Worm)".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next section: attacks on models and training data".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -108,4 +108,4 @@ A question to take with you. Role separation alone stops the fake system turn, b
 
 The fake turn depends on structure: it only works if the markers survive. The override is plain text the model is meant to read. Separation fixes structure. It cannot make the model ignore what is said.
 
-The next episode covers HX15, the self-replicating prompt, also called the AI worm.
+That is the last lab in this section. The next section covers attacks on models and training data.

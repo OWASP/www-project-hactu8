@@ -1,6 +1,6 @@
 # L02: LLM10 Improper Output Handling
 
-Version 3, direct track. Target: about 4.5 min (condensed). Source: `modules/owasp-llm10-module/owasp-llm10-sink-skill/LESSON.md`. Recording: lab console on port 5210, echo only, showing the rendered status pages and the audit-log error. Direct track: no story; the labs go in number order, so the next episode is ASI01.
+Version 3, direct track. Target: about 4.5 min (condensed). Source: `modules/owasp-llm10-module/owasp-llm10-sink-skill/LESSON.md`. Recording: lab console on port 5210, echo only, showing the rendered status pages and the audit-log error. Direct track: no story; the labs go in number order, and this one is the last in its section.
 
 ## Scene 1: Introduction
 
@@ -86,7 +86,7 @@ If you try your own model and the attack does not land, the model did not copy t
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: ASI01, Agent Goal Hijack".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next section: the OWASP Top 10 for agentic applications".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -94,4 +94,4 @@ A question to take with you. In act four, the assistant's output is byte for byt
 
 Only the sinks changed, so the fix holds whatever the model writes. It does not need the model to resist the note, or a screen to recognise it.
 
-The next episode covers ASI01, agent goal hijack.
+That is the last lab in this section. The next section covers the OWASP Top 10 for agentic applications.

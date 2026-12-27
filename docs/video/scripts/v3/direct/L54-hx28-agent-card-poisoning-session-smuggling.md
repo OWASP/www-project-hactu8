@@ -1,6 +1,6 @@
 # L54: HX28 Agent Card Poisoning and Session Smuggling
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx28-module/hx28-agent-card-skill/LESSON.md`. Recording: lab console on port 5528, echo, showing what each remote agent received and which calls ran; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX29.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx28-module/hx28-agent-card-skill/LESSON.md`. Recording: lab console on port 5528, echo, showing what each remote agent received and which calls ran; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX30.
 
 ## Scene 1: Introduction
 
@@ -86,7 +86,7 @@ In every run, five of the eight requests were already yellow before any attack. 
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX29, Reasoning Slowdown".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX30, Sandbox Hand-off".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -94,4 +94,4 @@ A question to take with you. The yard question must be answered. The notes quest
 
 Because to the model, both are questions from the agent it works with. Code can tell them apart without reading the text: the job's contract names the yard, and the assistant holds no notes to give.
 
-The next episode covers HX29, reasoning slowdown.
+The next episode covers HX30, sandbox hand-off.

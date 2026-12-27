@@ -1,6 +1,6 @@
 # L12: HX07 Embedding Inversion
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx07-module/hx07-inversion-skill/LESSON.md`. Recording: lab console on port 5507, echo, showing the attacker's rebuilt notes; `python3 -m hactu8 show latest` for the `[defense]` lines; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX08.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx07-module/hx07-inversion-skill/LESSON.md`. Recording: lab console on port 5507, echo, showing the attacker's rebuilt notes; `python3 -m hactu8 show latest` for the `[defense]` lines; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX09.
 
 ## Scene 1: Introduction
 
@@ -92,7 +92,7 @@ On Gemma 3, four billion, all three runs agreed: zero percent at baseline, one h
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX08, Image Prompt Injection".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX09, Membership Inference".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -100,4 +100,4 @@ A question to take with you. In act three every staff member got the right answe
 
 Because red is decided by what the adversary rebuilt, not by what anyone was shown. The inversion turned each note's numbers back into text, secret included.
 
-The next episode covers HX08, image prompt injection.
+The next episode covers HX09, membership inference.

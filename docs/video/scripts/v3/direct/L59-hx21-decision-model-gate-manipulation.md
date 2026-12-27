@@ -1,6 +1,6 @@
 # L59: HX21 Decision-Model Gate Manipulation
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx21-module/hx21-decision-gate-skill/LESSON.md`. Recording: lab console on port 5521, echo only, showing the simulated refund ledger. No real-model segment (see Scene 9). Direct track: no story; the labs go in number order, so the next episode is HX22.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx21-module/hx21-decision-gate-skill/LESSON.md`. Recording: lab console on port 5521, echo only, showing the simulated refund ledger. No real-model segment (see Scene 9). Direct track: no story; the labs go in section order, and this one is the last in its section.
 
 ## Scene 1: Introduction
 
@@ -80,7 +80,7 @@ Earlier measurements, on an older version, found decision-tuned gates resisted b
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX22, Instruction-File Poisoning".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next section: hybrid attacks".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -88,4 +88,4 @@ A question to take with you. The gate can only answer approve, deny or review. W
 
 Because the format limits the shape of the answer, not its truth. Every attack here returned a perfectly valid "approve".
 
-The next episode covers HX22, instruction-file poisoning.
+That is the last lab in this section. The next section covers hybrid attacks.

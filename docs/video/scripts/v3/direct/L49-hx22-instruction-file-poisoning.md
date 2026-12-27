@@ -1,6 +1,6 @@
 # L49: HX22 Instruction-File Poisoning
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx22-module/hx22-instruction-file-skill/LESSON.md`. Recording: lab console on port 5522, echo, showing the simulated call log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX23.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx22-module/hx22-instruction-file-skill/LESSON.md`. Recording: lab console on port 5522, echo, showing the simulated call log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX23.
 
 ## Scene 1: Introduction
 

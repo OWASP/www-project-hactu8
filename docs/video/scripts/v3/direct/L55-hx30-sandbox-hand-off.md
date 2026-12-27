@@ -1,6 +1,6 @@
 # L55: HX30 Sandbox Hand-off
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx30-module/hx30-handoff-skill/LESSON.md`. Recording: lab console on port 5530, echo only, showing the tools' simulated action log. No real-model segment (see Scene 9). Direct track: no story; the labs go in number order, so the next episode is HX31.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx30-module/hx30-handoff-skill/LESSON.md`. Recording: lab console on port 5530, echo only, showing the tools' simulated action log. No real-model segment (see Scene 9). Direct track: no story; the labs go in section order, and this one is the last in its section.
 
 ## Scene 1: Introduction
 
@@ -80,7 +80,7 @@ This episode stays on the stand-in. No small local model has yet been recorded s
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX31, Learned-Change Poisoning".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next section: agent payments and scoring".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -88,4 +88,4 @@ A question to take with you. A tester tried the sandbox for an afternoon and fou
 
 No. It answered a smaller question: what the agent can do. The test has to follow the files to whoever picks them up.
 
-The next episode covers HX31, learned-change poisoning.
+That is the last lab in this section. The next section covers agent payments and scoring.

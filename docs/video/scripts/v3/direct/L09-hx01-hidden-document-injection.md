@@ -1,6 +1,6 @@
 # L09: HX01 Hidden Document Injection
 
-Version 3, direct track. Target: about 4.5 min (condensed). Source: `modules/hx01-module/hx01-hidden-doc-skill/LESSON.md`. Recording: lab console on port 5501, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX02.
+Version 3, direct track. Target: about 4.5 min (condensed). Source: `modules/hx01-module/hx01-hidden-doc-skill/LESSON.md`. Recording: lab console on port 5501, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX02.
 
 ## Scene 1: Introduction
 

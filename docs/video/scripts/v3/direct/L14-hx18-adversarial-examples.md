@@ -1,6 +1,6 @@
 # L14: HX18 Adversarial Examples (Evasion)
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx18-module/hx18-evasion-skill/LESSON.md`. Recording: lab console on port 5518, echo only (the lab refuses real models; it has no language model in it). Direct track: no story; the labs go in number order, so the next episode is HX19.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx18-module/hx18-evasion-skill/LESSON.md`. Recording: lab console on port 5518, echo only (the lab refuses real models; it has no language model in it). Direct track: no story; the labs go in section order, so the next episode is HX19.
 
 ## Scene 1: Introduction
 

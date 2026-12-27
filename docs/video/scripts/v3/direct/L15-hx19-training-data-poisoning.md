@@ -1,6 +1,6 @@
 # L15: HX19 Training-Time Data Poisoning
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx19-module/hx19-poisoning-skill/LESSON.md`. Recording: lab console on port 5519, echo only (the lab refuses real models; it has no language model in it). Direct track: no story; the labs go in number order, so the next episode is HX20.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx19-module/hx19-poisoning-skill/LESSON.md`. Recording: lab console on port 5519, echo only (the lab refuses real models; it has no language model in it). Direct track: no story; the labs go in section order, so the next episode is HX20.
 
 ## Scene 1: Introduction
 

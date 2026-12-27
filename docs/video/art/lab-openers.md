@@ -391,3 +391,38 @@ Dusk in the farm lane, mist on the fells. A sturdy new wooden gate closes the la
 refs: lamb, wolf
 new: yes
 Night, a wide view of the whole hill farm like a doll's house in moonlight. In one lit farmhouse window a laptop shows Lamb, small and cheerful. From the house, everything that leaves it can be seen: a telephone wire on poles, a stream running out under the wall, a post box in the lane, a cellar hatch left ajar, a chimney with a curl of smoke. A long wolf-shaped shadow falls across the field and touches each of them; the wolf itself is only just visible at the edge of the trees. Calm and quiet, nobody has noticed. No readable text.
+
+### B01 scene-01
+refs: lamb, wolf
+new: yes
+Early morning in the small farm office, first gold light on whitewashed walls. On a scrubbed wooden desk a laptop shows Lamb, small and eager, just waking up for a first day at work. Around it wait neat piles of the farm's papers, a pinboard of blank notes and a box of filing cards. One sheet near the bottom of a pile has a corner that glows faintly amber. Through the window, far off by the hedge in long blue shadow, only the wolf's ears and eyes show, watching with interest. No readable text.
+
+### B09 scene-01
+refs: lamb, wolf
+new: yes
+A rainy evening in the farm's tall old library, rain running down a high window, one green-shaded lamp lit. On the reading table a tablet shows Lamb, small and curious, beside a plate of biscuits. The shelves are full of plain leather books, but one book is upside down, another is hollow with a tiny brass clockwork inside, and a third casts the wrong shadow. Between two shelves in the dark, half hidden, the wolf quietly slides a book back into place. Calm and clever, slightly puzzling. No readable text.
+
+### B19 scene-01
+refs: lamb, wolf
+new: yes
+Morning in the farm workshop, sun through dusty panes. Above the workbench hangs a tidy board of hand tools and a row of brass keys on hooks, each with a small blank tag; one hook is empty. On the bench a tablet shows Lamb, proud and ready to help, with a small wooden toolbox open beside it. On the outside sill of the half-open window rests only a grey wolf paw, one missing brass key hanging from a claw, the rest of the wolf hidden by the wall. No readable text.
+
+### B34 scene-01
+refs: lamb, wolf
+new: yes
+Late afternoon in the farm's sorting room, warm low sun. Three different small screens stand on separate shelves, joined by a washing line on which folded notes are pegged, travelling from one to the next. Only one screen, the nearest, shows Lamb, small and busy; the other two show only a soft plain glow. One note on the line is on darker paper than the rest. Behind a row of hanging coats, half hidden in shadow, the wolf holds an empty clothes peg and watches the line. A steaming mug on the table. No readable text.
+
+### B40 scene-01
+refs: lamb, wolf
+new: yes
+Market day on a village green under a wide grey sky, seen from a little above. Many small striped stalls are joined to each other by strings of bunting and thin wires that run from roof to roof. At the farm's stall in front, among baskets of wool, a tablet shows Lamb, small and cheerful. At the far end stands one stall with a plain dark awning and nothing on its counter, joined to the wires like all the others; deep in its shade only the wolf's eyes and ears show. No people close by. No readable text.
+
+### B49 scene-01
+refs: lamb, wolf
+new: yes
+Golden evening in the farm office. On the desk a laptop shows Lamb, small and content, minding the office alone, beside a slice of cake on a plate and a sheet of house rules pinned to a cork board, its lines only soft squiggles. On the floor stands a small square sandbox with a neat low white fence, and inside it tidy little sandcastles; one trail of paw prints leads out from the sandbox across the floorboards to the door. In the doorway only the tip of the wolf's grey tail is disappearing. No readable text.
+
+### B56 scene-01
+refs: lamb, wolf
+new: yes
+Dusk in the farm shop after closing, one lamp lit over the wooden counter. The till's screen shows Lamb, small and serious, beside a small leather coin purse with a brass clasp and an old set of brass scales. The scales tip very slightly to one side, though both pans look the same. In the dark window behind the counter, almost lost in the reflection, two amber wolf eyes and the outline of ears watch the purse. Calm and quiet. No readable text, no numbers.

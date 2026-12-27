@@ -1,6 +1,6 @@
 # L50: HX23 Approval Forgery and Loopjacking
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx23-module/hx23-approval-skill/LESSON.md`. Recording: lab console on port 5523, echo, showing each approval dialog beside the simulated action log. Echo only. Direct track: no story; the labs go in number order, so the next episode is HX24.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx23-module/hx23-approval-skill/LESSON.md`. Recording: lab console on port 5523, echo, showing each approval dialog beside the simulated action log. Echo only. Direct track: no story; the labs go in section order, so the next episode is HX24.
 
 ## Scene 1: Introduction
 

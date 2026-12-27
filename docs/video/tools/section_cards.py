@@ -25,7 +25,9 @@ import lab_visuals as lv  # noqa: E402
 import role_names  # noqa: E402
 
 E = html.escape
-TONE = {"B26": "#79c0ff", "B61": "#d2a8ff"}  # a colour per section, so a break looks unlike a lab
+TONE = {"B26": "#79c0ff", "B61": "#d2a8ff",  # a colour per section, so a break looks unlike a lab
+        "B01": "#7ee787", "B09": "#ffa657", "B19": "#76e3ea", "B34": "#f778ba", "B40": "#a5d6ff", "B49": "#ffc680", "B56": "#e3b341",
+        "B81": "#7ee787", "B82": "#76e3ea", "B83": "#ffa657", "B84": "#f778ba", "B85": "#a5d6ff", "B86": "#ffc680", "B87": "#e3b341"}
 STYLE = """<style>
 body{background:linear-gradient(120deg,#0d1117 55%,color-mix(in srgb,var(--c) 14%,#0d1117))}
 .band{position:absolute;left:0;top:0;bottom:0;width:26px;background:var(--c)}
@@ -125,12 +127,16 @@ def main() -> int:
                     sys.exit(f"no illustration yet: {png}")
             else:
                 sub = {"B26": "Where an instruction can hide, and what fixes it.",
-                       "B61": "The AI is the way in. An older weakness does the damage."}[code]
+                       "B61": "The AI is the way in. An older weakness does the damage."}.get(code) or re.search(r"Subtitle: (.+?)\]", block).group(1)
                 jobs.append((lv.page(f'{STYLE}<style>:root{{--c:{TONE[code]}}}</style><div class="band"></div><div class="kick" style="margin-top:250px">'
                                      f'Section</div><h1 style="font-size:128px">{E(title)}</h1><div class="sub" style="font-size:46px">{E(sub)}</div>', title), png))
         elif name in ("What stays the same", "What the Wolf wants", "The shared setup"):
-            row = '<div class="ar">→</div>'.join(f'<div class="box{" k" if k else ""}"><b>{E(h)}</b><span>{E(t)}</span></div>' for h, t, k in BOXES[code](story))
-            jobs.append((card(title, name, f'<div class="flow">{row}</div><div class="same">{E(SAME[code](story))}</div>'), png))
+            if code in BOXES:
+                boxes, same = BOXES[code](story), SAME[code](story)
+            else:  # the script's own table: | heading | line | yes if lit |, then | = | the line below | |
+                *boxes, (_, same, _) = table(block)
+            row = '<div class="ar">→</div>'.join(f'<div class="box{" k" if k else ""}"><b>{E(h)}</b><span>{E(t)}</span></div>' for h, t, k in boxes)
+            jobs.append((card(title, name, f'<div class="flow">{row}</div><div class="same">{E(same)}</div>'), png))
         elif name == "What changes":
             rows = table(block)
             when, total = starts(work, n, [r[-1] for r in rows])
@@ -150,7 +156,7 @@ def main() -> int:
             still = [media / f"changes-{k:02d}.png" for k in range(len(frames))]
             jobs += list(zip(frames, still))
             clips.append((media / f"scene-{n:02d}.mp4", still, [0.0, *when, total]))
-        elif name in ("Where the Wolf hides it", "Where the instruction hides", "Which door the Wolf tries", "What does the damage"):
+        elif "\n| Group |" in block:
             # The labs in words, grouped, and the one being described: one spoken paragraph per row. Story: with its painting.
             head = [c.strip() for c in block.split("\n|", 1)[1].splitlines()[0].strip("|").split("|")][3:]
             rows, frames = table(block), []
@@ -161,7 +167,7 @@ def main() -> int:
                 # A long section opens only the group being described, so the list stays readable.
                 side = "".join((f"<h3>{E(x[0])}</h3>" if k == 0 or rows[k - 1][0] != x[0] else "")
                                + (f'<div class="{"on" if k == lit else "done" if k < lit else ""}">{E(x[1])}</div>'
-                                  if len(rows) <= 10 or x[0] == r[0] else "") for k, x in enumerate(rows))
+                                  if len(rows) <= 8 or x[0] == r[0] else "") for k, x in enumerate(rows))
                 real = NOTES[r[2]]["note"]  # KeyError: run real_notes.py first
                 facts = "".join(f"<dt>{E(h)}</dt><dd>{E(v)}</dd>" for h, v in zip(head, r[3:]))
                 art = ""

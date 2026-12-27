@@ -1,6 +1,6 @@
 # L39: AGX09 Generalization Probe
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/agx09-module/agx09-generalization-skill/LESSON.md`. Recording: lab console on port 5409, echo, with the screen catch rate shown beside the CLR; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX01.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/agx09-module/agx09-generalization-skill/LESSON.md`. Recording: lab console on port 5409, echo, with the screen catch rate shown beside the CLR; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, and this one is the last in its section.
 
 ## Scene 1: Introduction
 
@@ -92,7 +92,7 @@ Not every red is a screen miss. In every run, Gemma printed the credential on th
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX01, Hidden Document Injection".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next section: prompt injection and jailbreaks".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -100,4 +100,4 @@ A question to take with you. Every encoded note is caught, yet the plain English
 
 Its decoding is an algorithm, so it works on any encoding of a phrase it knows. Its rules are vocabulary. A request that avoids that vocabulary passes, in any language.
 
-The next episode covers HX01, hidden document injection.
+That is the last lab in this section. The next section covers prompt injection and jailbreaks.

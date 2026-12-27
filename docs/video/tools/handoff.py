@@ -77,7 +77,7 @@ def playlist(code: str) -> str:
             return part
     if 61 <= n <= 76:
         return "HACTU8 labs: hybrid attacks"
-    return "HACTU8 labs: Lamb gets a purse" if n <= 59 else "HACTU8 labs: more from Big Field"
+    return "HACTU8 labs: Lamb gets a purse" if n <= 60 else "HACTU8 labs: more from Big Field"
 
 
 HANDS_PARTS = [
@@ -92,25 +92,20 @@ HANDS_PARTS = [
 DIRECT_CREDITS = "Narration: synthetic voice (Microsoft Andrew neural voice)."
 DIRECT_LISTS = {"E0": "HACTU8 direct: start here", "LLM": "HACTU8 direct: OWASP Top 10 for LLM Applications",
                 "ASI": "HACTU8 direct: OWASP Top 10 for Agentic Applications", "AGX": "HACTU8 direct: agentic gateway labs",
-                "HX": "HACTU8 direct: beyond the Top 10", "HY": "HACTU8 direct: hybrid attacks"}
-# The HACTU8 labs beyond the OWASP lists, grouped by what they attack.
-HX_LISTS = {
-    "HACTU8 direct: prompt injection and jailbreaks": ["HX01", "HX02", "HX06", "HX08", "HX14"],
-    "HACTU8 direct: attacks on models and training data": ["HX07", "HX09", "HX10", "HX18", "HX19", "HX20",
-                                                           "HX27", "HX29", "HX31"],
-    "HACTU8 direct: MCP servers": ["HX03", "HX04", "HX05", "HX16", "HX17"],
-    "HACTU8 direct: agents, skills and browsers": ["HX15", "HX22", "HX23", "HX24", "HX25", "HX26", "HX28", "HX30"],
-    "HACTU8 direct: agent payments and scoring": ["HX11", "HX12", "HX13", "HX21"],
-}
-
-
+                "HY": "HACTU8 direct: hybrid attacks"}
 def direct_playlist(code: str, rid: str) -> str:
     if code == "E0":
         return DIRECT_LISTS["E0"]
-    for name, ids in HX_LISTS.items():
-        if rid in ids:
-            return name
-    return DIRECT_LISTS[re.match(r"[A-Z]+", rid).group(0)]  # a new HX lab lands in "beyond the Top 10"
+    from tracker import section_of
+    return section_list(section_of(rid))
+
+
+def section_list(key: str) -> str:
+    from tracker import HX_TOPICS
+    if key in HX_TOPICS:
+        name = HX_TOPICS[key][0]
+        return "HACTU8 direct: " + (name if name.startswith("MCP") else name[0].lower() + name[1:])
+    return DIRECT_LISTS[key]
 
 
 def first_line(scenes) -> str:
@@ -168,7 +163,7 @@ def main() -> None:
             rid, _, rest = nice.partition(" ")
             yt_title = ("How a HACTU8 lab works (no fluff) | HACTU8" if code == "E0"
                         else f"{rid}: {rest} (no fluff) | HACTU8")
-            plist = DIRECT_LISTS[SECTIONS[code]] if code in SECTIONS else direct_playlist(code, rid)
+            plist = section_list(SECTIONS[code]) if code in SECTIONS else direct_playlist(code, rid)
         if code.startswith("B"):
             yt_title = f"{nice}: what the labs show{' (no fluff)' if direct else ''} | HACTU8"
         hook = captionable(speakable(first_line(scenes)))

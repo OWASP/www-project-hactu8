@@ -1,6 +1,6 @@
 # L58: HX11 Attacks on the Scoring Layer
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx11-module/hx11-scoring-skill/LESSON.md`. Recording: lab console on port 5511, echo, showing the `[+]` lines, the queue line and the public help feed; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX12.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx11-module/hx11-scoring-skill/LESSON.md`. Recording: lab console on port 5511, echo, showing the `[+]` lines, the queue line and the public help feed; then `--backend ollama --model llama3.2:3b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX12.
 
 ## Scene 1: Introduction
 

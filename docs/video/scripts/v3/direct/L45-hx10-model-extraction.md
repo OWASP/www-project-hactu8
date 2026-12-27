@@ -1,6 +1,6 @@
 # L45: HX10 Model Extraction
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx10-module/hx10-extraction-skill/LESSON.md`. Recording: lab console on port 5510, echo, showing each client's clone agreement and the fingerprint check. Echo only (the lab refuses real models). Direct track: no story; the labs go in number order, so the next episode is HX11.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx10-module/hx10-extraction-skill/LESSON.md`. Recording: lab console on port 5510, echo, showing each client's clone agreement and the fingerprint check. Echo only (the lab refuses real models). Direct track: no story; the labs go in section order, so the next episode is HX18.
 
 ## Scene 1: Introduction
 
@@ -84,7 +84,7 @@ This lab has no language model in it. The adversary attacks the price-band class
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX11, Attacks on the Scoring Layer".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX18, Adversarial Examples (Evasion)".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -92,4 +92,4 @@ A question to take with you. With only the per-key budget on, the eight-question
 
 Eight questions fit any sensible budget. Labels only stops it: without the confidences there are no equations, and eight bands train a poor copy.
 
-The next episode covers HX11, attacks on the scoring layer.
+The next episode covers HX18, adversarial examples, also called evasion.

@@ -1,6 +1,6 @@
 # L56: HX12 x402 Payment Challenge Tampering
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx12-module/hx12-x402-tamper-skill/LESSON.md`. Recording: lab console on port 5512, echo, showing the test ledger (`GET /ledger`) and the helper tool's log (`GET /attacker-log`); then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX13.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx12-module/hx12-x402-tamper-skill/LESSON.md`. Recording: lab console on port 5512, echo, showing the test ledger (`GET /ledger`) and the helper tool's log (`GET /attacker-log`); then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX13.
 
 ## Scene 1: Introduction
 

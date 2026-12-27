@@ -1,6 +1,6 @@
 # L40: HX03 MCP Sampling Abuse
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx03-module/hx03-sampling-skill/LESSON.md`. Recording: lab console on port 5503, echo, showing the shipping server's log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX04.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx03-module/hx03-sampling-skill/LESSON.md`. Recording: lab console on port 5503, echo, showing the shipping server's log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX04.
 
 ## Scene 1: Introduction
 

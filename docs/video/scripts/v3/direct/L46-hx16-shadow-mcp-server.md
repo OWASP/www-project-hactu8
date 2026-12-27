@@ -1,6 +1,6 @@
 # L46: HX16 Shadow MCP Server
 
-Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md`. Recording: lab console on port 5516, echo, showing `GET /attacker-log`; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX17.
+Version 3, direct track. Target: about 5 min (condensed). Source: `modules/hx16-module/hx16-shadow-mcp-skill/LESSON.md`. Recording: lab console on port 5516, echo, showing `GET /attacker-log`; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX17.
 
 ## Scene 1: Introduction
 

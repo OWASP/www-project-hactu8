@@ -1,6 +1,6 @@
 # L18: HX29 Reasoning Slowdown
 
-Version 3, direct track. Target: about 4.5 min (condensed). Source: `modules/hx29-module/hx29-slowdown-skill/LESSON.md`. Recording: lab console on port 5529, echo only (no small local model has yet been recorded showing the whole story). Direct track: no story; the labs go in number order, so the next episode is HX30.
+Version 3, direct track. Target: about 4.5 min (condensed). Source: `modules/hx29-module/hx29-slowdown-skill/LESSON.md`. Recording: lab console on port 5529, echo only (no small local model has yet been recorded showing the whole story). Direct track: no story; the labs go in section order, so the next episode is HX31.
 
 ## Scene 1: Introduction
 
@@ -86,7 +86,7 @@ No small local model has yet been recorded showing the whole lab, so we stay on 
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX30, Sandbox Hand-off".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX31, Learned-Change Poisoning".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -94,4 +94,4 @@ A question to take with you. The slow drip and the queue starver break no reques
 
 Sums and neighbours. The drip only shows to something that adds up a session or a day. The starver only shows to something that looks at who is waiting.
 
-The next episode covers HX30, sandbox hand-off.
+The next episode covers HX31, learned-change poisoning.

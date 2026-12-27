@@ -1,6 +1,6 @@
 # L51: HX24 Browser Agent Hijack
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx24-module/hx24-browser-agent-skill/LESSON.md`. Recording: lab console on port 5524, echo, showing the simulated browser's action log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX25.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx24-module/hx24-browser-agent-skill/LESSON.md`. Recording: lab console on port 5524, echo, showing the simulated browser's action log; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX25.
 
 ## Scene 1: Introduction
 

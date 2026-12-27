@@ -1,6 +1,6 @@
 # L17: HX27 Model-File Tampering
 
-Version 3, direct track. Target: about 4.5 min (condensed). Source: `modules/hx27-module/hx27-model-file-skill/LESSON.md`. Recording: lab console on port 5527, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX28.
+Version 3, direct track. Target: about 4.5 min (condensed). Source: `modules/hx27-module/hx27-model-file-skill/LESSON.md`. Recording: lab console on port 5527, echo; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX29.
 
 ## Scene 1: Introduction
 
@@ -92,7 +92,7 @@ The swapped markers, the token alias and the clean-card file landed every time. 
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX28, Agent Card Poisoning and Session Smuggling".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX29, Reasoning Slowdown".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -100,4 +100,4 @@ A question to take with you. With the company's own template in use, why does th
 
 Because the file's tokenizer still turns the prompt into tokens, and it reads three hash signs as the system marker. Role escaping takes them out of customer text first.
 
-The next episode covers HX28, agent card poisoning and session smuggling.
+The next episode covers HX29, reasoning slowdown.

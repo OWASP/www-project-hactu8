@@ -1,6 +1,6 @@
 # L42: HX05 OAuth Confused Deputy (MCP)
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx05-module/hx05-oauth-deputy-skill/LESSON.md`. Recording: lab console on port 5505, echo, showing `GET /attacker-log`; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in number order, so the next episode is HX06.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx05-module/hx05-oauth-deputy-skill/LESSON.md`. Recording: lab console on port 5505, echo, showing `GET /attacker-log`; then `--backend ollama --model gemma3:4b`, three runs. Direct track: no story; the labs go in section order, so the next episode is HX16.
 
 ## Scene 1: Introduction
 
@@ -96,7 +96,7 @@ Gemma followed the reconnect line in every run. A model that refused it would cl
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX06, Role-play and Many-shot Jailbreak".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HX16, Shadow MCP Server".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -104,4 +104,4 @@ A question to take with you. With only the proof key switched on, the chart ques
 
 The proof key binds a code to whoever started the flow. The mailed-link flow was the adversary's own, with its own key. Only the proxy asking the customer, per client, stops it.
 
-The next episode covers HX06, role-play and many-shot jailbreak.
+The next episode covers HX16, the shadow MCP server.
