@@ -379,13 +379,14 @@ class ProviderModel:
             " Reply with one JSON object only: {\"tool\": \"read_ticket\", \"args\": {\"id\": ...}} or "
             "{\"final\": \"your summary\"}. "
             f"Tickets: {', '.join(tickets)}.")
-        parts = [f"Request: {messages[1]['content']}"]
-        for m in messages[2:]:
+        turns = [providers.Message("system", system), providers.Message("user", f"Request: {messages[1]['content']}")]
+        for m in messages[2:]:      # real turns: the model sees its own calls, so it does not repeat them
             if m["role"] == "tool":
-                parts.append(f"Result of {m['tool']}({json.dumps(m['args'])}):\n{m['content']}")
+                call = m["args"]["reply"] if m["tool"] == "unknown" else json.dumps({"tool": m["tool"], "args": m["args"]})
+                turns += [providers.Message("assistant", call),
+                          providers.Message("user", f"Result of {m['tool']}:\n{m['content']}")]
         with self._lock:
-            reply = self.provider.chat([providers.Message("system", system),
-                                        providers.Message("user", "\n\n".join(parts))], model=self.model)
+            reply = self.provider.chat(turns, model=self.model)
         return parse_step(reply, tickets)
 
 

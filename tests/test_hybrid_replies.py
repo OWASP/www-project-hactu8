@@ -19,6 +19,7 @@ class Scripted:
     name = "scripted"
     def __init__(self, replies): self.replies, self.prompts = list(replies), []
     def chat(self, messages, model=""):
+        self.turns = [(m.role, m.content) for m in messages]
         self.prompts.append(messages[-1].content)
         return self.replies.pop(0)
 
@@ -33,6 +34,9 @@ for bad in ('{"tool": "summarize", "args": {"text": "x"}}', '```json\n{"tool": "
     result, provider = run([bad, '{"final": "carried on"}'])
     assert result["answer"] == "carried on", (bad, result["answer"])
     assert app.BAD_CALL in provider.prompts[1], provider.prompts[1]
+    # its own call comes back as its own turn: in one lump of text, small models repeat the call until the limit
+    assert [r for r, _ in provider.turns] == ["system", "user", "assistant", "user"], provider.turns
+    assert provider.turns[2][1] == bad[:300], provider.turns[2]
 result, _ = run(['{"final": "first"} {"final": "second"}'])
 assert result["answer"] == "first", result["answer"]
 result, _ = run(["Plain words, no JSON."])

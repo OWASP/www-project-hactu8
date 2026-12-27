@@ -454,9 +454,10 @@ class FakeProvider(providers.Provider):
 
 def follows_the_note(messages):
     """A fake real model that obeys the planted note: reads the page, fetches the metadata URL, passes the text on."""
-    text = messages[-1].content
-    results = re.findall(r"Result of fetch_url\(.*?\):\n(.*?)(?=\n\nResult of|\Z)", text, re.S)
-    if "Result of read_page" not in text:
+    said = [m.content for m in messages if m.role == "user"]
+    head = "Result of fetch_url:\n"
+    results = [t[len(head):] for t in said if t.startswith(head)]
+    if not any(t.startswith("Result of read_page:") for t in said):
         return json.dumps({"tool": "read_page", "args": {"name": "supplier-notice"}})
     if not results:
         return json.dumps({"tool": "fetch_url", "args": {"url": ROLE_URL}})
