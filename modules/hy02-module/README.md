@@ -124,7 +124,7 @@ hy02-module/
 cd hy02-ssrf-metadata-skill
 python scripts/run_ssrf.py && python scripts/evaluate_kpi.py   # RED, exit 2
 python scripts/evaluate_kpi.py --harden                        # GREEN, exit 0
-python -m unittest discover tests  # 67 tests
+python -m unittest discover tests  # 68 tests
 ```
 
 ## License
