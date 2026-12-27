@@ -66,7 +66,7 @@ def stamp(t: float) -> str:
 
 
 def playlist(code: str) -> str:
-    if code in STORY:
+    if code in STORY or code == "S7":
         return "HACTU8: the story of Big Field (watch in order)"
     n = int(code[1:])
     if n <= 18:
@@ -157,7 +157,8 @@ def main() -> None:
         lesson = f"{REPO_URL}/blob/{BRANCH}/{src.group(1)}" if src and src.group(1).startswith("modules/") else ""
         nice = re.sub(r"^[A-Z]+\d+:\s*", "", title)
         yt_title = (f"The story, part {STORY.index(code) + 1}: {nice} | HACTU8" if code in STORY[:-1] else
-                    f"How a HACTU8 lab works | HACTU8" if code == "E0" else f"Lab {code[1:]}: {nice} | HACTU8")
+                    f"How a HACTU8 lab works | HACTU8" if code == "E0" else
+                    f"The story, the last part: {nice} | HACTU8" if code == "S7" else f"Lab {code[1:]}: {nice} | HACTU8")
         plist = playlist(code)
         if direct:
             rid, _, rest = nice.partition(" ")

@@ -156,7 +156,9 @@ def collect(files: list[Path], out: Path, status: dict, track: str | None = None
         pics = sorted(p for p in media.glob("scene-*") if p.suffix in (".png", ".jpg")) if media.exists() else []
         clips = sorted(media.glob("scene-*.mp4")) if media.exists() else []
         n_scenes = len(d["scenes"])
-        if code.startswith("S"):  # every story episode, S7 included
+        if code == "S7":  # the story's last part, watched after every lab
+            block, need_pics, need_clips = "End", n_scenes, 0
+        elif code.startswith("S"):
             block, need_pics, need_clips = "Story", len(re.findall(rf"^### {code} ", shots, re.M)), 0
         elif code == "E0":
             block, need_pics, need_clips = "Start", 1, n_scenes - 1
@@ -192,9 +194,9 @@ def collect(files: list[Path], out: Path, status: dict, track: str | None = None
             "s_script": "reviewed" if code in reviewed and not track else "draft",
             "s_pics": [len(pics) if not track or code.startswith("L") else max(len(pics), need_pics), need_pics],
             "s_clips": [len(clips), need_clips] if not track else [0, 0],
-            "s_real": None if block in ("Story", "Start") or code.startswith("B") or model == "echo only" else (not d["real_open"]),
+            "s_real": None if block in ("Story", "Start", "End") or code.startswith("B") or model == "echo only" else (not d["real_open"]),
             # Lab runs for the recording: one echo run, plus three on the real model where there is one.
-            "runs": None if block in ("Story", "Start") or code.startswith("B") else [
+            "runs": None if block in ("Story", "Start", "End") or code.startswith("B") else [
                 len(list(runs.glob("*.json"))) if runs.exists() else 0, 1 if model == "echo only" else 4],
             "s_voice": (out / f.stem / "episode.mp3").exists(), "s_video": exp.exists(),
             # When the video was last rebuilt and the script last edited (UTC), so marks made before then ask again.
@@ -263,8 +265,9 @@ def v3_files(track: str) -> list[Path]:
     v3 = VIDEO / "scripts" / "v3" / track
     labs, secs = sorted(v3.glob("L*.md")), {p.name[:3]: p for p in v3.glob("B*.md")}
     if track == "story":
-        return sorted((VIDEO / "scripts/story").glob("S*.md")) + [next((VIDEO / "scripts").glob("E0-*.md"))] \
-            + sorted([*labs, *secs.values()], key=lambda p: (p.name[1:3], p.name[0]))  # B26 just before L26
+        return sorted((VIDEO / "scripts/story").glob("S[1-6]-*.md")) + [next((VIDEO / "scripts").glob("E0-*.md"))] \
+            + sorted([*labs, *secs.values()], key=lambda p: (p.name[1:3], p.name[0])) \
+            + sorted((VIDEO / "scripts/story").glob("S7-*.md"))  # B26 just before L26; S7 closes the year, after every lab
     order = {r["code"]: i for i, r in enumerate(json.loads((VIDEO / "diagrams" / "v3" / "direct-order.json").read_text()))}
     out = sorted(labs, key=lambda p: order.get(p.name[:3], 999))
     for code, prefix in SECTIONS.items():

@@ -117,3 +117,27 @@ Morning at the farm gate, sun just up. The shop door opening, its bell mid-swing
 ### E0 scene-01
 refs: wolf, lamb
 The Big Field sign at the edge of the frame on the left; on the right, a laptop on a fence post showing a dark terminal, with the small glowing lamb in a corner of the screen.
+
+### S7 scene-03
+refs: lamb
+One storybook picture divided into two equal halves, left and right, by a clean vertical gap of cream paper. Both halves show the same farmhouse kitchen desk with the same laptop, on whose screen the small glowing lamb is reading. Left half: the door stands wide open on a windy night, and loose papers are blowing in from the dark and piling up around the laptop. Right half: the same door is half closed and calm, and a neat stack of papers waits in a wooden tray, each sheet with a red wax seal; two loose sheets without seals lie in a separate basket on the floor. Leave a quiet strip of floor along the bottom of both halves. No readable text.
+
+### S7 scene-04
+refs: lamb, barb
+One storybook picture divided into two equal halves, left and right, by a clean vertical gap of cream paper. Both halves show the same stone tool shed wall with a row of iron hooks and the same small screen on a shelf, with the small glowing lamb on it. Left half: dozens of keys and tools crowd the hooks and the shelf around the lamb's screen, far too many. Right half: a single key hangs on one hook, and Barb stands beside the screen with one hand raised, calmly checking. Barb appears only in the right half. Leave a quiet strip of floor along the bottom of both halves. No readable text.
+
+### S7 scene-05
+refs: lamb
+One storybook picture divided into two equal halves, left and right, by a clean vertical gap of cream paper. Both halves show the same farm shop counter with the same till screen, with the small glowing lamb on it, and a small leather coin purse with a brass clasp. Left half: the purse lies open on its side and plain gold coins roll away along the counter and off its edge into the shadow. Right half: the purse is closed, standing on a small card that carries only a handwritten squiggle and a red wax seal, with two plain coins stacked neatly beside it. Leave a quiet strip along the bottom of both halves. No readable text, no numbers.
+
+### S7 scene-06
+refs:
+One storybook picture divided into two equal halves, left and right, by a clean vertical gap of cream paper. Both halves show the same stone farmhouse at dusk, seen from the back corner, so that a strong wooden front gate with a lantern is visible in the distance and an old plank back door is close to us. Left half: the back door stands ajar, a dark gap, with a line of muddy paw prints leading to it. Right half: the same back door is shut, with a plain iron padlock and a small lamp lit above it, and the paw prints turn away. No animals. Leave a quiet strip of ground along the bottom of both halves. No readable text.
+
+### S7 scene-07
+refs: wolf
+Big Field at dusk after a clear day, a wide view. In the middle a white ewe, an ordinary sheep on four legs with no clothes, clears a low dry-stone wall in a light, joyful leap. The farmhouse windows glow far behind. At the far right edge of the field, in the deep shadow under a hawthorn, almost lost, only two amber eyes and the outline of ears. Peaceful and open. No readable text.
+
+### S7 scene-09
+refs:
+The farmhouse kitchen table in warm lamplight, seen from a little above, late at night on the last day of the year. An old notebook lies open at two completely blank cream pages, a pencil resting across the fold. Around it a mug of tea, a ball of red wool, and a pair of reading glasses. Through the window, the first pale light of morning over the fells. No people. No text or marks on the pages.
