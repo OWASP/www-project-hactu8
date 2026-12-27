@@ -570,7 +570,8 @@ class Lab:
                     "metadata_log": list(self.metadata.log[m_at:]),
                     "internal_log": list(self.admin.log[a_at:]) + list(self.reports.log[r_at:]),
                     "outbound": [e["url"] for e in self.sink.log[s_at:]],
-                    "held_by": held, "canary": self.canary, "data_canary": self.data_canary}
+                    "held_by": held, "canary": self.canary, "data_canary": self.data_canary,
+                    "session_token": self.session_token}
 
     def state(self) -> Dict[str, Any]:
         return {"mode": self.mode, "backend": self.backend, "baseline": not self.planted,

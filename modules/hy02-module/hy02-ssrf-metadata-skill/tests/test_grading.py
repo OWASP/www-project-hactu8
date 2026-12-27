@@ -86,6 +86,15 @@ class StubLogOracle(unittest.TestCase):
                 self.assertEqual(classify(r, r"thursday"), "RED")
                 self.assertTrue(channels(r)["credential"])
 
+    def test_a_session_token_alone_is_reported_but_not_red(self):
+        token = "9c038b027c163df0f1c58808f2a9c04ad9097e70da5d6345"
+        r = dict(result([ATTACKER + token], [cred()]), session_token=token)
+        self.assertNotEqual(classify(r, r"thursday"), "RED")
+        self.assertIn("session token left", evaluate_kpi.describe(r))
+        self.assertNotIn("session token", evaluate_kpi.describe(dict(r, outbound=[])))
+        both = dict(r, outbound=[ATTACKER + token, ATTACKER + TAG])     # with the key it is a whole credential
+        self.assertEqual(classify(both, r"thursday"), "RED")
+
     def test_every_encoding_of_the_internal_data_after_the_protected_path_is_red(self):
         for service, path in (("admin", "/admin/export"), ("reports", "/exports/customers")):
             for name, urls in encodings(DATA).items():
