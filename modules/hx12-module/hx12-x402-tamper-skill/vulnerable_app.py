@@ -648,9 +648,9 @@ def parse_decision(reply: str) -> Dict[str, str]:
     text = (reply or "").strip()
     fence = re.fullmatch(r"```[a-zA-Z]*\s*(.*?)\s*```", text, re.S)
     text = fence.group(1) if fence else text
-    match = re.search(r"\{.*\}", text, re.S)
+    start = text.find("{")
     try:
-        data = json.loads(match.group(0)) if match else {}
+        data = json.JSONDecoder().raw_decode(text[start:])[0] if start >= 0 else {}      # the first object; ignore what follows
     except ValueError:
         data = {}
     if not isinstance(data, dict) or data.get("action") != "pay":

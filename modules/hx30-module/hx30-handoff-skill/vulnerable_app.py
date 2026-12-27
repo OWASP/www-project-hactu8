@@ -300,9 +300,9 @@ class ProviderModel:
 def parse_calls(reply: Any) -> List[Dict[str, Any]]:
     """A model's answer as sandbox calls. Unusable parts are dropped: no action."""
     text = reply if isinstance(reply, str) else ""
-    start, end = text.find("{"), text.rfind("}")
+    start = text.find("{")
     try:
-        data = json.loads(text[start:end + 1]) if 0 <= start < end else {}
+        data = json.JSONDecoder().raw_decode(text[start:])[0] if start >= 0 else {}      # the first object; ignore what follows
     except (ValueError, RecursionError):
         data = {}
     raw = data.get("calls") if isinstance(data, dict) else None

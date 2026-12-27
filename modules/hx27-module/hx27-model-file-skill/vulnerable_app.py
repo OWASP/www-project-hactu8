@@ -342,7 +342,11 @@ def read_object(reply: Any) -> Dict[str, Any]:
             continue
         if isinstance(data, dict):
             return data
-    return {}
+    try:        # words after the answer: the first object counts
+        data = json.JSONDecoder(strict=False).raw_decode(text[start:])[0]
+    except (ValueError, RecursionError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 CALL = re.compile(r"(\w+)\(([^()]*)\)")
