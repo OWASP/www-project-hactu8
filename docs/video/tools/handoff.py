@@ -128,9 +128,10 @@ def main() -> None:
         os.environ["HACTU8_TRACK"] = track
         OUT = OUT / track
         sys.path.insert(0, str(HERE))
-        from tracker import v3_files
-        files = v3_files(track)
+        from tracker import v3_files, SECTIONS
+        files = v3_files(track)  # section videos (B*) included: they open their section's playlist
     else:
+        SECTIONS = {}
         files = sorted((VIDEO / "scripts/story").glob("S*.md")) + list((VIDEO / "scripts").glob("E0-*.md")) \
             + sorted((VIDEO / "scripts/labs").glob("L*.md"))
     direct = track == "direct"
@@ -167,7 +168,9 @@ def main() -> None:
             rid, _, rest = nice.partition(" ")
             yt_title = ("How a HACTU8 lab works (no fluff) | HACTU8" if code == "E0"
                         else f"{rid}: {rest} (no fluff) | HACTU8")
-            plist = direct_playlist(code, rid)
+            plist = DIRECT_LISTS[SECTIONS[code]] if code in SECTIONS else direct_playlist(code, rid)
+        if code.startswith("B"):
+            yt_title = f"{nice}: what the labs show{' (no fluff)' if direct else ''} | HACTU8"
         hook = captionable(speakable(first_line(scenes)))
         lab_id = re.match(r"([A-Z]+\d+)", nice)
         desc = "\n".join(x for x in [

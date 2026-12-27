@@ -5,7 +5,7 @@
 
 Skips an episode whose video is newer than its script and boards. Output: $HACTU8_VIDEO_OUT (default
 /Volumes/DockerDisk/hactu8-video-v3)/<track>/<episode>/; a log per episode in <track>/logs/. E0's pictures come from
-e0_cards.py on both tracks. The story track keeps the v2 story episodes.
+e0_cards.py on both tracks, and a section opener's (B*.md) from section_cards.py. The story track keeps the v2 story episodes.
 """
 from __future__ import annotations
 
@@ -81,7 +81,10 @@ def one(track: str, script: Path) -> str:
         steps.append([sys.executable, str(HERE / "v3_pictures.py"), str(script), "--track", track])
     elif script.name.startswith("E0"):
         steps.append([sys.executable, str(HERE / "e0_cards.py"), str(script), "--track", track])
-    steps.append([sys.executable, str(HERE / "build_video.py"), str(script), "--out", str(OUT / track)])
+    build = [sys.executable, str(HERE / "build_video.py"), str(script), "--out", str(OUT / track)]
+    if script.name.startswith("B"):  # a section opener: its cards are timed from the recorded voice
+        steps += [build + ["--voice-only"], [sys.executable, str(HERE / "section_cards.py"), str(script), "--track", track]]
+    steps.append(build)
     for cmd in steps:
         r = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
         if r.returncode:

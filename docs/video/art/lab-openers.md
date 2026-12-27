@@ -381,3 +381,13 @@ High noon in midsummer on the village green, bunting hanging still in the heat. 
 refs: lamb, wolf
 new: yes
 Snowy dawn at the enquiry hatch of an old watermill, pink light on the frozen stream. In the open hatch stands a tablet, and the only Lamb in the picture is on its screen, small and eager. Beside the hatch is a wooden shelf of ready-made answer sheets, each in its own slot; one sheet sticks out, freshly added and still damp, with a dark squiggle along the bottom. A trail of fresh paw prints leads away through the snow to the great millwheel, where only the wolf's ears and one eye show between the icy spokes. Smoke from the chimney, quiet hills. No other animals. No readable writing.
+
+### B26 scene-01
+refs: wolf
+new: yes
+Dusk in the farm lane, mist on the fells. A sturdy new wooden gate closes the lane to the farmhouse, and beside it stands a tiny stone gatehouse with one warm lit window. Inside, a small elderly sheep gatekeeper in spectacles reads a letter by lamplight, with a neat stack of parcels, scrolls and envelopes waiting on the sill. One rolled scroll at the bottom of the stack has a corner that glows faintly amber. Behind the dry-stone wall, half hidden in shadow, the wolf watches the window calmly, only its ears and eyes clear. No readable text.
+
+### B61 scene-01
+refs: lamb, wolf
+new: yes
+Night, a wide view of the whole hill farm like a doll's house in moonlight. In one lit farmhouse window a laptop shows Lamb, small and cheerful. From the house, everything that leaves it can be seen: a telephone wire on poles, a stream running out under the wall, a post box in the lane, a cellar hatch left ajar, a chimney with a curl of smoke. A long wolf-shaped shadow falls across the field and touches each of them; the wolf itself is only just visible at the edge of the trees. Calm and quiet, nobody has noticed. No readable text.

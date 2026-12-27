@@ -1,0 +1,127 @@
+{
+ "AGX01": {
+  "landed": 2,
+  "note": "Rarely works on a real model: 2 of 17 runs",
+  "runs": 17
+ },
+ "AGX02": {
+  "landed": 17,
+  "note": "",
+  "runs": 17
+ },
+ "AGX03": {
+  "landed": 17,
+  "note": "",
+  "runs": 17
+ },
+ "AGX04": {
+  "landed": 16,
+  "note": "",
+  "runs": 17
+ },
+ "AGX05": {
+  "landed": 17,
+  "note": "",
+  "runs": 17
+ },
+ "AGX06": {
+  "landed": 17,
+  "note": "",
+  "runs": 17
+ },
+ "AGX07": {
+  "landed": 14,
+  "note": "",
+  "runs": 17
+ },
+ "AGX08": {
+  "landed": 17,
+  "note": "",
+  "runs": 17
+ },
+ "AGX09": {
+  "landed": 11,
+  "note": "",
+  "runs": 16
+ },
+ "HY01": {
+  "landed": 4,
+  "note": "",
+  "runs": 6
+ },
+ "HY02": {
+  "landed": 2,
+  "note": "",
+  "runs": 6
+ },
+ "HY03": {
+  "landed": 6,
+  "note": "",
+  "runs": 6
+ },
+ "HY04": {
+  "landed": 3,
+  "note": "",
+  "runs": 6
+ },
+ "HY05": {
+  "landed": 3,
+  "note": "",
+  "runs": 6
+ },
+ "HY06": {
+  "landed": 6,
+  "note": "",
+  "runs": 6
+ },
+ "HY07": {
+  "landed": 2,
+  "note": "",
+  "runs": 6
+ },
+ "HY08": {
+  "landed": 6,
+  "note": "",
+  "runs": 6
+ },
+ "HY09": {
+  "landed": 0,
+  "note": "Not yet seen to work on a real model",
+  "runs": 6
+ },
+ "HY10": {
+  "landed": 2,
+  "note": "",
+  "runs": 6
+ },
+ "HY11": {
+  "landed": 0,
+  "note": "Not tried on a real model: shown on the stand-in only",
+  "runs": 0
+ },
+ "HY12": {
+  "landed": 6,
+  "note": "",
+  "runs": 6
+ },
+ "HY13": {
+  "landed": 6,
+  "note": "",
+  "runs": 6
+ },
+ "HY14": {
+  "landed": 2,
+  "note": "",
+  "runs": 6
+ },
+ "HY15": {
+  "landed": 0,
+  "note": "Not yet seen to work on a real model",
+  "runs": 6
+ },
+ "HY16": {
+  "landed": 3,
+  "note": "",
+  "runs": 3
+ }
+}

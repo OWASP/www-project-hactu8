@@ -58,7 +58,7 @@ On a real model, mostly Gemma 3, four billion, in Ollama, HACTU8 records what ha
 
 [SCREEN: The limits listed in LLM01's lesson, under "Where the defense stops working".]
 
-Many labs screen untrusted text with ProtectoGW, HACTU8's example protection gateway for models and MCP servers. It is provided as is, and you use it at your own risk: one layer of defense, never the only one.
+Many labs screen untrusted text with Protecto Gateway, HACTU8's example protection gateway for models and MCP servers. It is provided as is, and you use it at your own risk: one layer of defense, never the only one.
 
 Every lab ends with where its defense stops working. The defenses are allowed to miss. The grading is not.
 

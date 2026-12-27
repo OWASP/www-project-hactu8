@@ -143,6 +143,8 @@ def collect(files: list[Path], out: Path, status: dict, track: str | None = None
             block, need_pics, need_clips = "Story", len(re.findall(rf"^### {code} ", shots, re.M)), 0
         elif code == "E0":
             block, need_pics, need_clips = "Start", 1, n_scenes - 1
+        elif code.startswith("B"):  # a section video: first in the section of the lab it is numbered for
+            block, need_pics, need_clips = stage(int(code[1:])), n_scenes - 1, 1
         else:
             block, need_pics, need_clips = stage(int(code[1:])), 1, n_scenes - 1
         if track:  # v3 labs: every scene has its picture (cards, boards, recordings)
@@ -154,12 +156,16 @@ def collect(files: list[Path], out: Path, status: dict, track: str | None = None
         title = re.sub(r"^[A-Z]+\d+:\s*", "", d["title"])
         slug, shown, twin = code.lower(), code, None
         if track:
-            twin = ("d-" + code.lower()) if track == "story" and code.startswith(("L", "E0")) else None
+            twin = ("d-" + code.lower()) if track == "story" and code.startswith(("L", "E0", "B")) else None
+            if code.startswith("B"):
+                shown = "Section"
             if track == "direct":
                 slug, twin = "d-" + code.lower(), code.lower()
                 if code.startswith("L"):  # the direct path names a lab by its OWASP or HACTU8 number
                     shown, title = title.split(" ", 1)
                     block = re.match(r"[A-Z]+", shown).group(0)
+                elif code.startswith("B"):
+                    block = SECTIONS[code]
         runs = OUT / "runs" / code if not track else Path("/Volumes/DockerDisk/hactu8-video-v2/runs") / code
         eps.append({
             "code": shown, "slug": slug, "twin": twin, "title": title, "block": block,
@@ -169,9 +175,9 @@ def collect(files: list[Path], out: Path, status: dict, track: str | None = None
             "s_script": "reviewed" if code in reviewed and not track else "draft",
             "s_pics": [len(pics) if not track or code.startswith("L") else max(len(pics), need_pics), need_pics],
             "s_clips": [len(clips), need_clips] if not track else [0, 0],
-            "s_real": None if block in ("Story", "Start") or model == "echo only" else (not d["real_open"]),
+            "s_real": None if block in ("Story", "Start") or code.startswith("B") or model == "echo only" else (not d["real_open"]),
             # Lab runs for the recording: one echo run, plus three on the real model where there is one.
-            "runs": None if block in ("Story", "Start") else [
+            "runs": None if block in ("Story", "Start") or code.startswith("B") else [
                 len(list(runs.glob("*.json"))) if runs.exists() else 0, 1 if model == "echo only" else 4],
             "s_voice": (out / f.stem / "episode.mp3").exists(), "s_video": exp.exists(),
             # When the video was last rebuilt and the script last edited (UTC), so marks made before then ask again.
@@ -230,16 +236,22 @@ def youtube(eps: list[dict], export: Path) -> None:
                 e["s_pub"] = True
 
 
+SECTIONS = {"B26": "AGX", "B61": "HY"}  # section videos on the direct path: the lab prefix each one introduces
 V3_FOLDERS = {"story": "Whimsical", "direct": "No fluff"}  # the hand-over folder's track folders
 
 
 def v3_files(track: str) -> list[Path]:
     v3 = VIDEO / "scripts" / "v3" / track
-    labs = sorted(v3.glob("L*.md"))
+    labs, secs = sorted(v3.glob("L*.md")), {p.name[:3]: p for p in v3.glob("B*.md")}
     if track == "story":
-        return sorted((VIDEO / "scripts/story").glob("S*.md")) + [next((VIDEO / "scripts").glob("E0-*.md"))] + labs
+        return sorted((VIDEO / "scripts/story").glob("S*.md")) + [next((VIDEO / "scripts").glob("E0-*.md"))] \
+            + sorted([*labs, *secs.values()], key=lambda p: (p.name[1:3], p.name[0]))  # B26 just before L26
     order = {r["code"]: i for i, r in enumerate(json.loads((VIDEO / "diagrams" / "v3" / "direct-order.json").read_text()))}
-    return sorted(v3.glob("E0-*.md")) + sorted(labs, key=lambda p: order.get(p.name[:3], 999))
+    out = sorted(labs, key=lambda p: order.get(p.name[:3], 999))
+    for code, prefix in SECTIONS.items():
+        if code in secs:  # before the first lab of its section
+            out.insert(next(i for i, p in enumerate(out) if p.name[4:].startswith(prefix.lower())), secs[code])
+    return sorted(v3.glob("E0-*.md")) + out
 
 
 def main() -> None:

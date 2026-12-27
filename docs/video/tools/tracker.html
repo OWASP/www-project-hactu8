@@ -312,7 +312,7 @@ function refresh(){prodDraw();const y=scrollY;draw();if($('view').hidden)scrollT
  $('revnote').textContent=stored?`Marks and notes are saved in this browser only. Watching a video to the end marks it watched; clear it with the Watched button in the player. A mark turns amber when the video is rebuilt or the script is edited after it.`:'This browser blocks storage here, so marks and notes last only until the page is reloaded.'}
 document.addEventListener('click',ev=>{const b=ev.target.closest('.rev[data-r]');if(!b)return;ev.stopPropagation();const id=b.id;mark(b.dataset.r,b.dataset.k,b.getAttribute('aria-pressed')!=='true');
  (id&&$(id)||document.querySelector(`#script .rev[data-r="${b.dataset.r}"]`))?.focus()},true);
-$('revcopy').onclick=async ev=>{const t=ORD.filter(e=>rev(e).script||rev(e).video||N[e.slug]).map(e=>`${e.code}: script ${rev(e).script||'-'}, video ${rev(e).video||'-'}${N[e.slug]?'\n  notes: '+N[e.slug].trim().replace(/\n/g,'\n  '):''}`).join('\n')||'Nothing marked yet.';
+$('revcopy').onclick=async ev=>{const t=ORD.filter(e=>rev(e).script||rev(e).video||N[e.slug]).map(e=>`${e.code==='Section'?'Section, '+e.title:e.code}: script ${rev(e).script||'-'}, video ${rev(e).video||'-'}${N[e.slug]?'\n  notes: '+N[e.slug].trim().replace(/\n/g,'\n  '):''}`).join('\n')||'Nothing marked yet.';
  try{await navigator.clipboard.writeText(t);ev.target.textContent='Copied'}catch{ev.target.textContent='Copy blocked'}};
 $('rows').addEventListener('click',ev=>{if(ev.target.closest('button,a'))return;const r=ev.target.closest('tr[data-s]');if(r)location.hash=r.dataset.s});
 document.addEventListener('click',ev=>{const b=ev.target.closest('.play');if(!b)return;ev.stopPropagation();play(bySlug(b.dataset.p))});
