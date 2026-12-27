@@ -22,7 +22,7 @@ Rate limits and quota:
   rateLimitExceeded, backendError, dropped connections) are retried with exponential backoff and jitter.
 - The default Data API quota is 10,000 units a day, reset at midnight Pacific time. A video costs about
   600 units here (captions 400, caption check 50, update 50, thumbnail 50, playlist 50, reads), so about
-  15 videos a day: the 67 videos take about five days at the default quota.
+  15 videos a day at the default quota.
   Units are counted per Pacific day in the state file; the run pauses before --daily-budget (default 9,500)
   is passed, and on a quotaExceeded answer. With --wait-for-quota it sleeps until the quota resets and
   carries on; without it, it stops (exit 75) and tells you to run the same command again tomorrow.

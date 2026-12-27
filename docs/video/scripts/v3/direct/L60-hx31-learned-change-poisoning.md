@@ -1,6 +1,6 @@
 # L60: HX31 Learned-Change Poisoning
 
-Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx31-module/hx31-learning-skill/LESSON.md`. Recording: lab console on port 5531, echo only. No real-model segment (see Scene 9). Direct track: no story; the labs go in number order, and this is the last lab on the direct path.
+Version 3, direct track. Target: about 5.5 min (condensed). Source: `modules/hx31-module/hx31-learning-skill/LESSON.md`. Recording: lab console on port 5531, echo only. No real-model segment (see Scene 9). Direct track: no story; the labs go in number order, and HY01 comes next.
 
 ## Scene 1: Introduction
 
@@ -88,7 +88,7 @@ In one real run, on the day the approver asked for a colleague on the report, th
 
 ## Scene 10: Check yourself, and out
 
-[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: choose any lab from the list".]
+[SCREEN: Question card, hold 3 seconds, then the answer. Then title card: "Next: HY01, DNS Exfiltration Through a Fetch Tool".]
 
 To run this lab yourself, the command is on screen, and the lesson is linked below.
 
@@ -98,4 +98,4 @@ Because the door does not judge the line. It knows what it wrote. The synced cop
 
 The assistant is learning now. So the question is no longer only what it reads. It is who taught it that.
 
-That is the last lab on the direct path. Pick any lab from the list to go again.
+The next episode covers HY01, a secret that leaves through a DNS lookup.

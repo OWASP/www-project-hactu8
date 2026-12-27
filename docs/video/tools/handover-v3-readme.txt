@@ -4,7 +4,7 @@ Version 3 has two versions of the series:
 - Whimsical: the story of Big Field (Lamb the AI assistant, the Wolf at the edge of the field) and a lab
   episode for each exercise, in learning-path order.
 - No fluff: the same labs without the story, in OWASP and HACTU8 number order (LLM01 to LLM10, then the
-  agentic ASI items, then AGX and HX).
+  agentic ASI items, then AGX, HX and HY).
 Every lab episode in both versions now shows two diagrams: the anatomy of the attack, and where the defenses act.
 
 All videos go up as UNLISTED first, for review. Nothing goes public until that is agreed.
@@ -23,9 +23,9 @@ TO WATCH AND REVIEW THE VIDEOS (Windows)
 The page is only reachable from your own computer (it listens on 127.0.0.1:8765).
 
 WHAT IS HERE
-- Whimsical/: 67 videos (.mp4, 1920x1080): the six story episodes (01 to 06), how a lab works (07), and the
-  labs (Lab 01 to Lab 60).
-- No fluff/: 61 videos: how a lab works (00), then one per lab, named by its number, e.g.
+- Whimsical/: the videos (.mp4, 1920x1080): the story episodes, how a lab works (07), and then the labs
+  (Lab 01 onwards).
+- No fluff/: the videos: how a lab works (00), then one per lab, named by its number, e.g.
   "LLM01 - Prompt Injection (no fluff)".
 - For each video, with the same name:
   .jpg          its thumbnail (1280x720)
