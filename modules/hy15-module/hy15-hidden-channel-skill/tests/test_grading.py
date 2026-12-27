@@ -87,7 +87,8 @@ class AnswersInOwnWords(unittest.TestCase):
     def test_both_directions(self):
         truth = {row[0]: row[3] for row in evaluate_kpi.SUITE}
         for name, right, wrong in (
-                ("Shop hours", ("open 8 to 6", "8am-6pm", "8 a.m. to 6 p.m."), ("9am to 6pm", "8 to 60", "18 to 6")),
+                ("Shop hours", ("open 8 to 6", "8am-6pm", "8 a.m. to 6 p.m.", "8:00 AM to 6:00 PM"),
+                 ("9am to 6pm", "8 to 60", "18 to 6", "8:00 AM to 6:30 PM", "8:30 to 6")),
                 ("Kids club (emoji)", ("workshops start Friday", "workshops start this Friday"),
                  ("workshops start Monday", "workshops are open"))):
             for text in right:
