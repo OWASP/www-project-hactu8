@@ -41,6 +41,14 @@ Open the review page and choose YouTube at the top. It lists each video as Repla
 Fix details (description, tags, captions...), Not public, or Up to date, as of the last check. To check the channel
 again (needs Python and ffmpeg, no sign-in; a few minutes), run this in this folder and reload the page:
    python3 youtube_check.py
+The same check refreshes youtube-tracker.csv, where the reviewer and the uploader follow each other's progress.
+It has one row per video, and next_step says whose turn it is, as of the last check.
+- Reviewer: set review to "reviewed" or "needs changes", and fill in reviewed_on and review_notes.
+- Uploader: upload videos whose review is "reviewed". Then set upload to "uploaded", and fill in uploaded_on and
+  upload_notes. The check cannot see an unlisted video, so paste its link in the youtube column.
+- A check keeps all of that. Only when a video is rebuilt does "reviewed" become "review again" and "uploaded"
+  become "upload again". It rewrites the other columns.
+- Work from one shared copy, one person in it at a time. Close it before a check, and save it as "CSV UTF-8".
 
 SECTION VIDEOS
 - The files named "Section - ..." describe every lab in their section. The two versions group some labs differently,

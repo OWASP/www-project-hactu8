@@ -5,13 +5,21 @@
     python3 docs/video/tools/youtube_check.py --track story       # Whimsical only ("direct": No fluff only)
     python3 docs/video/tools/youtube_check.py --only "Lab 09"     # file names that start with this (repeatable)
     python3 docs/video/tools/youtube_check.py --details           # every difference in words, not just its kind
-    python3 docs/video/tools/youtube_check.py --csv report.csv    # also write every difference to a spreadsheet
+    python3 docs/video/tools/youtube_check.py --csv report.csv    # also write this one check to its own spreadsheet
 
 Read only: it changes nothing on YouTube and needs no sign-in, because it reads the channel's public pages. So it
 cannot see private or unlisted videos; those are listed as "not public".
 
 A full check (no --track or --only) also writes youtube-check.js into the hand-over folder: reload the review page
 there and open its YouTube tab to see the result.
+
+Every check also refreshes youtube-tracker.csv in the hand-over folder (or --tracker), one row per video, where the
+reviewer and the uploader follow each other's progress. The check owns the columns next_step to last_checked. These are
+people's, and are kept, as is any column someone adds:
+  reviewer   review (to review, reviewed, needs changes), reviewed_on, review_notes
+  uploader   upload (to upload, uploaded), uploaded_on, upload_notes
+The one exception: when a video is rebuilt, "reviewed" becomes "review again" and "uploaded" becomes "upload again".
+A link typed in for an unlisted video is kept too. next_step is as of last_checked. Close the file before a check.
 
 What it compares, for each video in the hand-over folder's upload-list.csv files:
 - the video itself: its length, and its pictures against the small preview frames YouTube makes every few seconds.
@@ -39,6 +47,7 @@ import argparse
 import csv
 import datetime as dt
 import difflib
+import hashlib
 import json
 import os
 import re
@@ -64,6 +73,9 @@ THUMB_LIMIT = 12.0  # mean grey-level difference (0-255) above which two thumbna
 # pixels off by more than PIXEL_OFF, changed ones 2.9% or more. A run of FRAMES_OFF ignores a cut caught mid-change.
 W, H, PIXEL_OFF, SHARE_OFF, FRAMES_OFF = 80, 45, 40, 0.015, 3
 ORDER = ["REPLACE", "REVIEW", "DETAILS", "NOT PUBLIC", "UNCHECKED", "OK"]
+TRACKER = "youtube-tracker.csv"
+CHECK_COLS = ["next_step", "verdict", "version", "file", "youtube", "uploaded", "reasons", "built", "build_id", "last_checked"]
+PEOPLE_COLS = ["review", "reviewed_on", "review_notes", "upload", "uploaded_on", "upload_notes"]
 _CAFILE = os.environ.get("SSL_CERT_FILE") or ("/etc/ssl/cert.pem" if Path("/etc/ssl/cert.pem").exists() else None)
 SSL_CTX = ssl.create_default_context(cafile=_CAFILE)
 
@@ -338,6 +350,86 @@ def day(d: dt.datetime) -> str:
     return d.astimezone().strftime("%Y-%m-%d %H:%M")
 
 
+# ---------- the tracker ----------
+
+def build_id(p: Path) -> str:
+    """A fingerprint of the file. Dates will not do: Excel rewrites them, and copying a file can change them."""
+    h = hashlib.sha256()
+    with p.open("rb") as fh:
+        while chunk := fh.read(1 << 20):
+            h.update(chunk)
+    return "b-" + h.hexdigest()[:10]  # the prefix stops a spreadsheet reading it as a number
+
+
+def next_step(r: dict) -> str:
+    """Who has to do what now. A video is reviewed before it is uploaded."""
+    review, upload = r["review"].strip().lower(), r["upload"].strip().lower()
+    if r["verdict"] == "REMOVED":
+        return "none: no longer in the upload lists"
+    if review == "needs changes":
+        return "rebuild: the reviewer asked for changes"
+    if review != "reviewed":
+        return "reviewer: review"
+    if r["verdict"] == "NOT PUBLIC":
+        return "make public when agreed" if upload == "uploaded" else "uploader: upload"
+    return {"OK": "done", "REPLACE": "uploader: upload the new file", "DETAILS": "uploader: fix details"}.get(
+        r["verdict"], "compare by eye, or check again")
+
+
+def read_tracker(path: Path) -> tuple[list[str], list[dict]]:
+    """The tracker's columns and rows. Anything unexpected stops the check, so nobody's notes are written over."""
+    if not path.exists():
+        return CHECK_COLS + PEOPLE_COLS, []
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as fh:
+            rd = csv.DictReader(fh, restval="")
+            rows, cols = list(rd), list(rd.fieldnames or [])
+    except UnicodeDecodeError:
+        raise CheckFailed(f"{path} is not UTF-8: save it again as \"CSV UTF-8\"") from None
+    gone = [c for c in CHECK_COLS + PEOPLE_COLS if c not in cols]
+    if gone or len(set(cols)) < len(cols):
+        raise CheckFailed(f"{path} has missing or repeated columns ({', '.join(gone) or 'repeated'}): put its first row right")
+    if any(None in r for r in rows):
+        raise CheckFailed(f"{path} has a row with more cells than columns: give the extra cells a column name")
+    twice = [k for k, n in Counter((r["version"], r["file"]) for r in rows).items() if n > 1]
+    if twice:
+        raise CheckFailed(f"{path} has more than one row for {twice[0][1]} ({twice[0][0]}): keep one")
+    return cols, rows
+
+
+def merge(old: list[dict], new: list[dict], full: bool) -> list[dict]:
+    """The old rows, in their order, with the check's columns refreshed, then rows for new videos.
+
+    After a full check, a video no longer in the upload lists keeps its row, with the verdict REMOVED."""
+    fresh = {(r["version"], r["file"]): r for r in new}
+    out = []
+    for was in old:
+        now = fresh.pop((was["version"], was["file"]), None)
+        if now is None:
+            out.append({**was, "verdict": "REMOVED"} if full else was)
+            continue
+        row = {**was, **now, "youtube": now["youtube"] or was["youtube"], "uploaded": now["uploaded"] or was["uploaded"]}
+        if was["build_id"] != row["build_id"]:
+            for col, done, again in (("review", "reviewed", "review again"), ("upload", "uploaded", "upload again")):
+                if was[col].strip().lower() == done:
+                    row[col] = again
+        out.append(row)
+    out += [{**dict.fromkeys(PEOPLE_COLS, ""), "review": "to review", "upload": "to upload", **r} for r in fresh.values()]
+    return [{**r, "next_step": next_step(r)} for r in out]
+
+
+def write_tracker(path: Path, new: list[dict], full: bool) -> list[dict]:
+    cols, old = read_tracker(path)  # read again now: the check takes minutes, and someone may have saved it since
+    rows = merge(old, new, full)
+    tmp = path.with_name(path.name + ".tmp")
+    with tmp.open("w", newline="", encoding="utf-8-sig") as fh:
+        w = csv.DictWriter(fh, cols, restval="")
+        w.writeheader()
+        w.writerows(rows)
+    os.replace(tmp, path)
+    return rows
+
+
 # ---------- the check ----------
 
 def main() -> int:
@@ -347,6 +439,7 @@ def main() -> int:
     ap.add_argument("--only", action="append", default=[], metavar="NAME", help="only file names that start with this")
     ap.add_argument("--details", action="store_true", help="print every difference in words")
     ap.add_argument("--csv", type=Path, help="also write the result to this file")
+    ap.add_argument("--tracker", type=Path, help=f"the shared tracker (default: {TRACKER} in the hand-over folder)")
     ap.add_argument("--pace", type=float, default=0.5, help="seconds between videos (default 0.5)")
     a = ap.parse_args()
     if not shutil.which("ffprobe") or not shutil.which("ffmpeg"):
@@ -354,6 +447,8 @@ def main() -> int:
     mine = local(a.folder, list(TRACKS) if a.track == "both" else [a.track], a.only)
     if not mine:
         raise CheckFailed("No local video matches --only")
+    tracker = a.tracker or a.folder / TRACKER
+    read_tracker(tracker)  # a tracker that cannot be read should stop the check now, not at the end
 
     ids, said = playlist("UU" + CHANNEL[2:])  # YouTube's own list of a channel's public uploads
     if not ids or said is None or len(ids) != said:
@@ -430,6 +525,17 @@ def main() -> int:
         tmp.write_text("window.HACTU8_YT=" + json.dumps(data) + ";\n", encoding="utf-8")
         os.replace(tmp, a.folder / "youtube-check.js")
         print(f"The review page's YouTube tab is updated ({a.folder / 'youtube-check.js'})")
+
+    now = day(dt.datetime.now(dt.timezone.utc))
+    rows = write_tracker(tracker, [{
+        "verdict": verdict, "version": TRACKS[r["track"]], "file": r["file"],
+        "youtube": f"https://youtu.be/{v['id']}" if v else "", "uploaded": day(v["uploaded"]) if v else "",
+        "reasons": "\n".join(f"{k}: {t}" for k, t in why),
+        "built": day(dt.datetime.fromtimestamp((r["dir"] / r["file"]).stat().st_mtime, dt.timezone.utc)),
+        "build_id": build_id(r["dir"] / r["file"]), "last_checked": now} for r, v, verdict, why in results],
+        full=a.track == "both" and not a.only)
+    print(f"The tracker is refreshed ({tracker}). Next steps: "
+          + "; ".join(f"{k} ({n})" for k, n in Counter(x["next_step"] for x in rows).most_common()))
 
     if a.csv:
         with a.csv.open("w", newline="", encoding="utf-8-sig") as fh:
