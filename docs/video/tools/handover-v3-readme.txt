@@ -36,6 +36,12 @@ WHAT IS HERE
 - HACTU8 review page.html, captions/, review_server.py, Start review page.bat, Stop review page.bat: the review page.
 - youtube_publish.py: the upload helper (below).
 
+WHAT NEEDS UPDATING ON YOUTUBE
+Open the review page and choose YouTube at the top. It lists each video as Replace (an old version is on YouTube),
+Fix details (description, tags, captions...), Not public, or Up to date, as of the last check. To check the channel
+again (needs Python and ffmpeg, no sign-in; a few minutes), run this in this folder and reload the page:
+   python3 youtube_check.py
+
 SECTION VIDEOS
 - The files named "Section - ..." describe every lab in their section. The two versions group some labs differently,
   so most of their section videos have different names.

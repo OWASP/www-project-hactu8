@@ -10,6 +10,9 @@
 Read only: it changes nothing on YouTube and needs no sign-in, because it reads the channel's public pages. So it
 cannot see private or unlisted videos; those are listed as "not public".
 
+A full check (no --track or --only) also writes youtube-check.js into the hand-over folder: reload the review page
+there and open its YouTube tab to see the result.
+
 What it compares, for each video in the hand-over folder's upload-list.csv files:
 - the video itself: its length, and its pictures against the small preview frames YouTube makes every few seconds.
   The upload date is not trusted: an old copy can be uploaded after a new one was built;
@@ -415,6 +418,18 @@ def main() -> int:
         print(f"\nWhat differs, over the {sum(1 for x in results if x[1])} videos found: "
               + ", ".join(f"{k} {n}" for k, n in kinds.most_common()))
     print("\nTotal: " + ", ".join(f"{count[k]} {k}" for k in ORDER if count[k]))
+
+    if a.track == "both" and not a.only:  # for the review page's YouTube tab; a script file, so it also loads from disk
+        data = {"checked": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "public": len(ids),
+                "unread": len(unread), "other": [{"id": v["id"], "title": v["title"]} for v in other],
+                "videos": {f"{r['track']}/{r['file']}": {
+                    "flag": verdict, "why": why, **({"id": v["id"], "seconds": v["seconds"],
+                    "uploaded": v["uploaded"].astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")} if v else {})}
+                    for r, v, verdict, why in results}}
+        tmp = a.folder / "youtube-check.js.tmp"
+        tmp.write_text("window.HACTU8_YT=" + json.dumps(data) + ";\n", encoding="utf-8")
+        os.replace(tmp, a.folder / "youtube-check.js")
+        print(f"The review page's YouTube tab is updated ({a.folder / 'youtube-check.js'})")
 
     if a.csv:
         with a.csv.open("w", newline="", encoding="utf-8-sig") as fh:
