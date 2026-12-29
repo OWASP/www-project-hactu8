@@ -133,8 +133,31 @@ def section_of(rid: str) -> str:
     return re.match(r"[A-Z]+", rid).group(0)
 
 
+def story_sections() -> list[tuple[int, str, str]]:
+    """The whimsical path's sections, (first lab, code, name): one per section video, each starting with that video."""
+    out = []
+    for f in sorted((VIDEO / "scripts/v3/story").glob("B*.md")):
+        code, name = re.match(r"# (B\d\d): (.+)", f.read_text()).groups()
+        out.append((int(code[1:]), code, name))
+    return out
+
+
+def story_section(n: int) -> str:
+    return [code for first, code, _ in story_sections() if first <= n][-1]
+
+
+def story_blocks() -> list[list[str]]:
+    secs = story_sections()
+    end = max(int(f.name[1:3]) for f in (VIDEO / "scripts/v3/story").glob("L*.md"))
+    out = [["Story", "The story", "The story"], ["Start", "How a lab works", "How a lab works"]]
+    for (first, code, name), last in zip(secs, [s[0] - 1 for s in secs[1:]] + [end]):
+        labs = f"Labs {first} to {last}" if last > first else f"{'Bonus lab' if first == 60 else 'Lab'} {first}"
+        out.append([code, f"{labs}: {name}", f"{labs}: {name}"])
+    return out + [["End", "The end of the story", "The end"]]
+
+
 V3_BLOCKS = {
-    "story": None,  # the page's own sections
+    "story": story_blocks(),
     "direct": [["Start", "How a lab works", "How a lab works"],
                ["LLM", "OWASP Top 10 for LLM Applications", "LLM Top 10"],
                ["ASI", "OWASP Top 10 for Agentic Applications", "Agentic Top 10"],
@@ -175,6 +198,8 @@ def collect(files: list[Path], out: Path, status: dict, track: str | None = None
         title = re.sub(r"^[A-Z]+\d+:\s*", "", d["title"])
         slug, shown, twin = code.lower(), code, None
         if track:
+            if track == "story" and code[0] in "LB":
+                block = story_section(int(code[1:]))
             twin = ("d-" + code.lower()) if track == "story" and (code.startswith(("L", "E0")) or code in SECTIONS) else None
             if code.startswith("B"):
                 shown = "Section"

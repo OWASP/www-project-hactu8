@@ -426,3 +426,8 @@ Golden evening in the farm office. On the desk a laptop shows Lamb, small and co
 refs: lamb, wolf
 new: yes
 Dusk in the farm shop after closing, one lamp lit over the wooden counter. The till's screen shows Lamb, small and serious, beside a small leather coin purse with a brass clasp and an old set of brass scales. The scales tip very slightly to one side, though both pans look the same. In the dark window behind the counter, almost lost in the reflection, two amber wolf eyes and the outline of ears watch the purse. Calm and quiet. No readable text, no numbers.
+
+### B60 scene-01
+refs: lamb, wolf
+new: yes
+Late winter night in the farmhouse kitchen, one lamp still lit over a scrubbed table, embers in the range, snow on the sill outside. On the table a tablet leans against a teapot and shows Lamb, small and absorbed, writing in a tiny notebook. In front of it lies a real open paper notebook, its lines only soft squiggles, one of them in darker, fresher ink than the others. The window is open a hand's width, and through the gap only a grey wolf paw is drawing back a pencil, the rest of the wolf lost in the dark beyond the glass. Quiet, cosy, slightly uneasy. No readable text, no numbers.

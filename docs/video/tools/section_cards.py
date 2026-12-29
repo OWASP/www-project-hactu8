@@ -26,7 +26,7 @@ import role_names  # noqa: E402
 
 E = html.escape
 TONE = {"B26": "#79c0ff", "B61": "#d2a8ff",  # a colour per section, so a break looks unlike a lab
-        "B01": "#7ee787", "B09": "#ffa657", "B19": "#76e3ea", "B34": "#f778ba", "B40": "#a5d6ff", "B49": "#ffc680", "B56": "#e3b341",
+        "B01": "#7ee787", "B09": "#ffa657", "B19": "#76e3ea", "B34": "#f778ba", "B40": "#a5d6ff", "B49": "#ffc680", "B56": "#e3b341", "B60": "#7ee787",
         "B81": "#7ee787", "B82": "#76e3ea", "B83": "#ffa657", "B84": "#f778ba", "B85": "#a5d6ff", "B86": "#ffc680", "B87": "#e3b341"}
 STYLE = """<style>
 body{background:linear-gradient(120deg,#0d1117 55%,color-mix(in srgb,var(--c) 14%,#0d1117))}
