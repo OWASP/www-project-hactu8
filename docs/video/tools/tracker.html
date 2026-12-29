@@ -453,7 +453,7 @@ function ytRow(e,c){
   ${line.map(l=>`<p class="main">${l}</p>`).join('')}
   ${c&&c.id?`<p>Uploaded ${esc(when(c.uploaded))}</p>`:''}
   ${rest.length?`<details><summary>${big.length?'Also':'Change'}: ${rest.map(w=>esc(w[0])).join(', ')}</summary><div><dl>${rest.map(([k,t])=>`<dt>${esc(k)}</dt><dd>${esc(t)}</dd>`).join('')}</dl></div></details>`:''}</div>
-  <span>${can(e)?`<button type="button" class="play todo" data-p="${e.slug}" aria-label="Watch our version of ${esc(e.title)}">Ours</button>`:''}${c&&c.id?`<a class="btn" href="${watchAt(c.id)}" target="_blank" rel="noopener" aria-label="Open ${esc(e.title)} on YouTube">YouTube</a>`:''}</span></div>`}
+  <span>${can(e)?`<button type="button" class="play todo" data-p="${e.slug}" aria-label="Watch the local copy of ${esc(e.title)}">Local</button>`:''}${c&&c.id?`<a class="btn" href="${watchAt(c.id)}" target="_blank" rel="noopener" aria-label="Open ${esc(e.title)} on YouTube">YouTube</a>`:''}</span></div>`}
 function ytDraw(){
  const y=$('yv');
  if(!YT){y.innerHTML='<div class="yh"><h2>On YouTube</h2><p>The channel has not been checked yet. Run <b>python3 youtube_check.py</b> in this folder, then reload this page.</p></div>';return}
