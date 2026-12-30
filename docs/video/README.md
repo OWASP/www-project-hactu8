@@ -85,12 +85,12 @@ Narration follows the guide's story rules: the Wolf is the only attacker and bor
 ## Version 3: two paths and the attack/defense boards
 
 v3 makes every lab episode twice:
-- **Whimsical** (`scripts/v3/story/`): the v2 script plus two diagram scenes.
+- **Story Mode** (story and labs; folder `Whimsical`, `scripts/v3/story/`): the v2 script plus two diagram scenes.
   - "The attack, step by step" follows the scene that explains the attack.
   - "Where the defenses act" follows the defense scene.
   - The narration over the boards is neutral, with one bridge line: "the adversary, in our story the Wolf".
   - The story episodes and E0 are unchanged from v2.
-- **No fluff** (`scripts/v3/direct/`): the same labs with no story, in OWASP / HACTU8 number order. It has its own E0 and its own export names (`LLM01 - Prompt Injection (no fluff)`), playlists and titles.
+- **Lab Mode** (folder `No fluff`, `scripts/v3/direct/`): the same labs with no story, in OWASP / HACTU8 number order. It has its own E0 and its own export names (`LLM01 - Prompt Injection (no fluff)`), playlists and titles.
 
 The boards are in `diagrams/v3/`:
 - `<code>-attack.png` and `<code>-defense.png`, and the narration over them in `<code>.json`;

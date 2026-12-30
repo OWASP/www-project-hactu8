@@ -221,8 +221,8 @@ a.tag{text-decoration:none}
 <script>
 {
 const ALL=/*DATA*/null;
-// v3 holds two paths, the whimsical one (story) and the direct one (no fluff): one list at a time, the choice kept.
-const TK='hactu8-video-track',TN={story:'Whimsical',direct:'No fluff'};
+// v3 holds two paths, Story Mode (story) and Lab Mode (direct): one list at a time, the choice kept.
+const TK='hactu8-video-track',TN={story:'Story Mode',direct:'Lab Mode'};
 const TR=(()=>{if(!ALL.tracks)return null;const q=new URLSearchParams(location.search).get('track');let t=q;
  if(!t)try{t=localStorage.getItem(TK)}catch{}t=ALL.tracks[t]?t:'story';if(q)try{localStorage.setItem(TK,t)}catch{}return t})();
 const D=TR?ALL.tracks[TR]:ALL;
@@ -486,7 +486,7 @@ function show(keep){
  $('script').className='wrap'+(P.nodirs?' nodirs':'');
  $('script').innerHTML=`<div class="vbar"><span><button type="button" id="close">Back to list</button><button type="button" id="vprev"${pv?'':' disabled'}>Previous</button><button type="button" id="vnext"${nx?'':' disabled'}>Next</button></span>
   <span>${can(e)?watchBtn(e,true):''}${revBtn(e)}</span></div>
-  <h2>${esc(e.code)}: ${esc(e.title)}${TR&&e.twin?`<a class="btn other" href="?track=${TR==='story'?'direct':'story'}#${e.twin}">${TR==='story'?'No-fluff':'Whimsical'} version</a>`:''}</h2>
+  <h2>${esc(e.code)}: ${esc(e.title)}${TR&&e.twin?`<a class="btn other" href="?track=${TR==='story'?'direct':'story'}#${e.twin}">${TR==='story'?'Lab Mode':'Story Mode'} version</a>`:''}</h2>
   <p class="meta">${e.words} words, about ${e.minutes} min${!fresh(e,'script')&&!stale(e,'script')&&e.s_script==='reviewed'?' · marked reviewed in the script file':''}</p>
   <span class="vbar" style="position:static;border:0;padding:0;justify-content:flex-start;gap:6px 16px"><button type="button" id="copy">Copy narration</button><label class="chk"><input type="checkbox" id="dirs"${P.nodirs?'':' checked'}> Show screen directions</label></span>
   <details style="margin-top:10px"${open?' open':''}><summary>Production details</summary><div>

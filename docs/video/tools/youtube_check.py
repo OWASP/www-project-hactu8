@@ -2,7 +2,7 @@
 """Compare the videos on the HACTU8 YouTube channel with the latest local builds and flag what needs updating.
 
     python3 docs/video/tools/youtube_check.py                     # both versions, full check (a few minutes)
-    python3 docs/video/tools/youtube_check.py --track story       # Whimsical only ("direct": No fluff only)
+    python3 docs/video/tools/youtube_check.py --track story       # Story Mode only ("direct": Lab Mode only)
     python3 docs/video/tools/youtube_check.py --only "Lab 09"     # file names that start with this (repeatable)
     python3 docs/video/tools/youtube_check.py --details           # every difference in words, not just its kind
     python3 docs/video/tools/youtube_check.py --csv report.csv    # also write this one check to its own spreadsheet
@@ -66,7 +66,8 @@ CHANNEL = "UCPnD1Sxe-tAVdt8i3OORJzw"  # youtube.com/@HACTU8
 _here = Path(__file__).resolve().parent
 FOLDER = _here if (_here / "Whimsical").is_dir() else Path(
     os.environ.get("HACTU8_VIDEO_HANDOVER", "/Volumes/DockerDisk/HACTU8 videos for YouTube (v3)"))
-TRACKS = {"story": "Whimsical", "direct": "No fluff"}
+TRACKS = {"story": "Whimsical", "direct": "No fluff"}  # the hand-over folder's track folders
+MODES = {"story": "Story Mode", "direct": "Lab Mode"}  # what people call them, on the channel too
 LENGTH_SLACK = 1.5  # seconds; YouTube reports whole seconds
 THUMB_LIMIT = 12.0  # mean grey-level difference (0-255) above which two thumbnails are different pictures
 # Comparing pictures, at 80x45 greys. Measured on 59 labs on 2026-12-28: scenes that were the same had 0% of their
@@ -216,9 +217,9 @@ def loose(title: str) -> str:
 
 
 def lab_key(title: str) -> str | None:
-    """Which lab and version a title is for, e.g. 'HX09' or 'HX09 no fluff'."""
+    """Which lab and version a title is for, e.g. 'HX09' or 'HX09 Lab Mode'."""
     m = re.search(r"\b(LLM|ASI|HX|AGX|HY)(\d\d)\b", title)
-    return m[0] + (" no fluff" if "no fluff" in title.lower() else "") if m else None
+    return m[0] + (" Lab Mode" if re.search("no fluff|lab mode", title, re.I) else "") if m else None
 
 
 def candidates(r: dict, videos: list[dict]) -> list[dict]:
@@ -335,7 +336,8 @@ def compare(r: dict, v: dict, lists: dict[str, set[str]]) -> tuple[str, list[tup
     # The channel names its lists "OWASP HACTU8 | Story Mode: <name>", and keeps a list's parts ("Lamb gets hands,
     # part 2: ...") together in one.
     want = loose(re.sub(r"\(.*?\)", "", r["playlist"].split(":", 1)[-1]))
-    fit = [t for t in lists if (want + " ").startswith(loose(t.split(":", 1)[-1]) + " ")]
+    other = MODES["direct" if r["track"] == "story" else "story"]  # both modes have a "Hybrid attacks" list
+    fit = [t for t in lists if other not in t and (want + " ").startswith(loose(t.split(":", 1)[-1]) + " ")]
     if not any(v["id"] in lists[t] for t in fit):
         now = [t for t, ids in lists.items() if v["id"] in ids]
         small.append(("playlist", f"should be in \"{r['playlist']}\"; now in " + (", ".join(f'"{t}"' for t in now) or "none")))
@@ -391,6 +393,8 @@ def read_tracker(path: Path) -> tuple[list[str], list[dict]]:
         raise CheckFailed(f"{path} has missing or repeated columns ({', '.join(gone) or 'repeated'}): put its first row right")
     if any(None in r for r in rows):
         raise CheckFailed(f"{path} has a row with more cells than columns: give the extra cells a column name")
+    for r in rows:  # the versions' names until 2026-12-30
+        r["version"] = {"Whimsical": "Story Mode", "No fluff": "Lab Mode"}.get(r["version"], r["version"])
     twice = [k for k, n in Counter((r["version"], r["file"]) for r in rows).items() if n > 1]
     if twice:
         raise CheckFailed(f"{path} has more than one row for {twice[0][1]} ({twice[0][0]}): keep one")
@@ -528,7 +532,7 @@ def main() -> int:
 
     now = day(dt.datetime.now(dt.timezone.utc))
     rows = write_tracker(tracker, [{
-        "verdict": verdict, "version": TRACKS[r["track"]], "file": r["file"],
+        "verdict": verdict, "version": MODES[r["track"]], "file": r["file"],
         "youtube": f"https://youtu.be/{v['id']}" if v else "", "uploaded": day(v["uploaded"]) if v else "",
         "reasons": "\n".join(f"{k}: {t}" for k, t in why),
         "built": day(dt.datetime.fromtimestamp((r["dir"] / r["file"]).stat().st_mtime, dt.timezone.utc)),
@@ -542,7 +546,7 @@ def main() -> int:
             w = csv.writer(fh)
             w.writerow(["verdict", "version", "file", "youtube", "uploaded", "reasons"])
             for r, v, verdict, why in results:
-                w.writerow([verdict, TRACKS[r["track"]], r["file"], f"https://youtu.be/{v['id']}" if v else "",
+                w.writerow([verdict, MODES[r["track"]], r["file"], f"https://youtu.be/{v['id']}" if v else "",
                             day(v["uploaded"]) if v else "", "\n".join(f"{k}: {t}" for k, t in why)])
         print(f"Written to {a.csv}")
     return 2 if unread or count["UNCHECKED"] else 1 if count["OK"] < len(results) else 0

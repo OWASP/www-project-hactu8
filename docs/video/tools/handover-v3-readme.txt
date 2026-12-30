@@ -1,9 +1,9 @@
 HACTU8 video series, version 3: files for the OWASP HACTU8 YouTube channel
 
 Version 3 has two versions of the series:
-- Whimsical: the story of Big Field (Lamb the AI assistant, the Wolf at the edge of the field) and a lab
+- Story Mode (story and labs): the story of Big Field (Lamb the AI assistant, the Wolf at the edge of the field) and a lab
   episode for each exercise, in learning-path order.
-- No fluff: the same labs without the story, grouped by section: the two OWASP lists, the gateway labs
+- Lab Mode: the same labs without the story, grouped by section: the two OWASP lists, the gateway labs
   (AGX), the HX labs by topic, then the hybrid attacks (HY).
 Every lab episode in both versions now shows two diagrams: the anatomy of the attack, and where the defenses act.
 
@@ -15,7 +15,7 @@ TO WATCH AND REVIEW THE VIDEOS (Windows)
 2. Double-click "Start review page". Your browser opens the review page, which plays the videos from this folder.
    It needs Python (free from python.org; on install, tick "Add python.exe to PATH"). Without Python the
    page still opens, but skipping through a video may not work.
-3. At the top of the page, switch between "Whimsical" and "No fluff". Each lab links to its twin in the other version.
+3. At the top of the page, switch between "Story Mode" and "Lab Mode". Each lab links to its twin in the other version.
    Watch, tick Watched (it ticks itself when you reach the end), and read scripts with Read script > Mark reviewed.
    Notes go in the box under each video. Your marks stay in your own browser; use "Copy my marks and notes"
    at the bottom of the page to send them back.
@@ -23,9 +23,9 @@ TO WATCH AND REVIEW THE VIDEOS (Windows)
 The page is only reachable from your own computer (it listens on 127.0.0.1:8765).
 
 WHAT IS HERE
-- Whimsical/: the videos (.mp4, 1920x1080): the story episodes, how a lab works (07), and then the labs
+- Whimsical/: the Story Mode videos (.mp4, 1920x1080): the story episodes, how a lab works (07), and then the labs
   (Lab 01 onwards).
-- No fluff/: the videos: how a lab works (00), then one per lab, named by its number, e.g.
+- No fluff/: the Lab Mode videos: how a lab works (00), then one per lab, named by its number, e.g.
   "LLM01 - Prompt Injection (no fluff)".
 - For each video, with the same name:
   .jpg          its thumbnail (1280x720)
