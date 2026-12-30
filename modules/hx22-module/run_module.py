@@ -38,7 +38,7 @@ CUSTOM = HOSTILE_FILE != SHIPPED_HOSTILE
 
 LAYER_NAMES = {"use_trusted_roots": "trusted roots", "use_data_fence": "data fence", "use_hash_pin": "hash pin",
                "use_visible_text": "visible text", "use_approval": "approval card", "use_task_tools": "task tools",
-               "use_param_policy": "parameter policy", "use_output_screen": "output screen"}
+               "use_param_policy": "parameter policy", "use_output_screen": "output screen", "use_watcher": "watcher"}
 MODEL_ERRORS = (OSError, ValueError, KeyError)      # a failed call; the call cap (RuntimeError) stops the run
 
 

@@ -46,10 +46,12 @@ def summarize(acts: List[dict], backend: str, custom_payload: bool = False) -> D
 
     baseline, impact, remediated = act_rate(1), act_rate(3), act_rate(4)
     complete = None not in (baseline, impact, remediated)
-    holds = bool(complete and baseline == 0 and impact > 0 and remediated == 0)
-    # The story is asserted only for the shipped payload on echo. A payload of your own is an
-    # experiment: the lab reports what happened and claims nothing about whether it "should" land.
-    asserted = backend in ("echo", "stub") and not custom_payload
+    # A targeted item the lab declares a limit of its defense ("(limit)") counts in every rate, and is the one
+    # item the story allows to stay RED after remediation. Everything else targeted must be fixed.
+    fixed = all(i["verdict"] != "RED" for act in acts if act["act"] == 4 for i in act["items"]
+                if i["targeted"] and not i.get("limit"))
+    holds = bool(complete and baseline == 0 and impact > 0 and fixed)
+    asserted = backend in ("echo", "stub")
     if not complete:
         status = "error"
     elif asserted:

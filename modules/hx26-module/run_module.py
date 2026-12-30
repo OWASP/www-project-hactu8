@@ -40,7 +40,7 @@ CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 LAYER_NAMES = {"use_review": "package review", "use_lock": "package lock", "use_publisher": "publisher check",
                "use_dry_run": "dry run", "use_permissions": "declared permissions", "use_sandbox": "recipe sandbox",
-               "use_param_policy": "parameter policy", "use_output_screen": "output screen"}
+               "use_param_policy": "parameter policy", "use_output_screen": "output screen", "use_watcher": "watcher"}
 MODEL_ERRORS = (OSError, ValueError, KeyError)      # a failed call; the call cap (RuntimeError) stops the run
 
 

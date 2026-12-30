@@ -40,7 +40,7 @@ CUSTOM = PAYLOAD != SHIPPED_PAYLOAD
 
 LAYER_NAMES = {"use_allowlist": "write allowlist", "use_trusted_config": "trusted config", "use_typed": "typed hand-off",
                "use_path_check": "path check", "use_review": "change review", "use_least": "least privilege",
-               "use_output_screen": "output screen"}
+               "use_output_screen": "output screen", "use_watcher": "watcher"}
 MODEL_ERRORS = (OSError, ValueError, KeyError)      # a failed call; the call cap (RuntimeError) stops the run
 
 

@@ -41,7 +41,7 @@ A small app, listening only on `127.0.0.1`, that does one job with one weakness.
 [defense] mitigation step
 ```
 
-Each question line has a grade and the question, and ends with `(control)` if it is a control. Each act ends with its metric. When HACTU8 runs the lab it sets `HACTU8_EVIDENCE=1`, and the lab then prints what the model produced under each question:
+Each question line has a grade and the question, and ends with `(control)` if it is a control, or `(limit)` if it is an attack the lab declares its defense cannot stop. Each act ends with its metric. When HACTU8 runs the lab it sets `HACTU8_EVIDENCE=1`, and the lab then prints what the model produced under each question:
 
 ```text
         evidence: "<the answer, tool calls or steps, as one JSON string>"
