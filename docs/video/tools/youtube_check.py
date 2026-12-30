@@ -87,9 +87,10 @@ class CheckFailed(Exception):
 
 # ---------- YouTube's public pages ----------
 
-def fetch(url: str, tries: int = 4) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en",
-                                               "Cookie": "SOCS=CAI"})
+def fetch(url: str, tries: int = 4, post: dict | None = None) -> bytes:
+    req = urllib.request.Request(url, json.dumps(post).encode() if post else None, {
+        "User-Agent": "Mozilla/5.0", "Accept-Language": "en", "Cookie": "SOCS=CAI",
+        **({"Content-Type": "application/json"} if post else {})})
     for k in range(tries):
         try:
             with urllib.request.urlopen(req, context=SSL_CTX, timeout=60) as r:
@@ -131,10 +132,21 @@ def find(o, key: str):
 def playlist(pid: str) -> tuple[list[str], int | None]:
     """The video ids in a playlist, and how many YouTube says it holds."""
     data, html = page(f"https://www.youtube.com/playlist?list={pid}", "ytInitialData")
-    ids = [v.get("videoId") or v.get("contentId") for k in ("playlistVideoRenderer", "lockupViewModel")
-           for v in find(data, k)]
     said = re.search(r'"stats":\[\{"runs":\[\{"text":"([\d,]+)"\}', html)
-    return list(dict.fromkeys(i for i in ids if i)), int(said[1].replace(",", "")) if said else None
+    version = re.search(r'"INNERTUBE_CLIENT_VERSION":"([^"]+)"', html)
+    ids: list[str] = []
+    while True:
+        got = [v.get("videoId") or v.get("contentId") for k in ("playlistVideoRenderer", "lockupViewModel")
+               for v in find(data, k)]
+        new = [i for i in dict.fromkeys(got) if i and i not in ids]
+        ids += new
+        more = next((t for k in ("continuationItemViewModel", "continuationItemRenderer") for c in find(data, k)
+                     for t in find(c, "token")), None)
+        if not new or not more or not version:  # a page holds 100 videos; the caller checks the count
+            break
+        data = json.loads(fetch("https://www.youtube.com/youtubei/v1/browse?prettyPrint=false", post={
+            "context": {"client": {"clientName": "WEB", "clientVersion": version[1], "hl": "en"}}, "continuation": more}))
+    return ids, int(said[1].replace(",", "")) if said else None
 
 
 def playlists() -> dict[str, str]:

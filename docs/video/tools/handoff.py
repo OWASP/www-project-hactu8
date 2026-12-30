@@ -11,7 +11,7 @@ everything the channel owner needs: video, captions (.srt), thumbnail (.jpg) and
 
     python3 docs/video/tools/handoff.py --track story|direct      # v3: one path, from scripts/v3/<track>
 
-v3 builds into $HACTU8_VIDEO_OUT/<track>; the direct path ("no fluff") has its own titles, playlists and file names.
+v3 builds into $HACTU8_VIDEO_OUT/<track>; the direct path (Lab Mode) has its own titles, playlists and file names.
 """
 from __future__ import annotations
 
@@ -162,11 +162,11 @@ def main() -> None:
         plist = playlist(code)
         if direct:
             rid, _, rest = nice.partition(" ")
-            yt_title = ("How a HACTU8 lab works (no fluff) | HACTU8" if code == "E0"
-                        else f"{rid}: {rest} (no fluff) | HACTU8")
+            yt_title = ("How a HACTU8 lab works (Lab Mode) | HACTU8" if code == "E0"
+                        else f"{rid}: {rest} (Lab Mode) | HACTU8")
             plist = section_list(SECTIONS[code]) if code in SECTIONS else direct_playlist(code, rid)
         if code.startswith("B"):
-            yt_title = f"{nice}: what the labs show{' (no fluff)' if direct else ''} | HACTU8"
+            yt_title = f"{nice}: what the labs show{' (Lab Mode)' if direct else ''} | HACTU8"
         hook = captionable(speakable(first_line(scenes)))
         lab_id = re.match(r"([A-Z]+\d+)", nice)
         desc = "\n".join(x for x in [

@@ -90,7 +90,7 @@ v3 makes every lab episode twice:
   - "Where the defenses act" follows the defense scene.
   - The narration over the boards is neutral, with one bridge line: "the adversary, in our story the Wolf".
   - The story episodes and E0 are unchanged from v2.
-- **Lab Mode** (folder `No fluff`, `scripts/v3/direct/`): the same labs with no story, in OWASP / HACTU8 number order. It has its own E0 and its own export names (`LLM01 - Prompt Injection (no fluff)`), playlists and titles.
+- **Lab Mode** (folder `No fluff`, `scripts/v3/direct/`): the same labs with no story, in OWASP / HACTU8 number order. It has its own E0 and its own export names (`LLM01 - Prompt Injection (no fluff)`), playlists and titles (`LLM01: Prompt Injection (Lab Mode)`).
 
 The boards are in `diagrams/v3/`:
 - `<code>-attack.png` and `<code>-defense.png`, and the narration over them in `<code>.json`;
