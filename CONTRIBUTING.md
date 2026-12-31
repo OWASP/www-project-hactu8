@@ -2,6 +2,10 @@
 
 Thank you for your interest in contributing to an OWASP project. We welcome all contributions and appreciate your efforts to improve our projects.
 
+## Temporary Project Policy
+
+Until HACTU8 is promoted from OWASP Incubator to Lab, the project is accepting contributions only from the core team. If you are not on the core team, please contact the maintainers before starting work or opening a pull request to check whether contributions are being accepted. This is a maintainer policy; it does not prevent anyone from opening a pull request on GitHub.
+
 ## Getting Started
 
 To get started with contributing to any OWASP project, please follow these steps:
