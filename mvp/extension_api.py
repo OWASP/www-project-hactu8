@@ -5,19 +5,24 @@ Extension Installation API Server
 Provides POST /api/extensions/install endpoint for downloading and extracting extensions
 to ~/.iac/extensions directory.
 
-Run with:
-    python extension_api.py
-    # Server runs on http://localhost:5000
+This service installs and runs code, so it listens on 127.0.0.1 only and every
+/api/ request needs a token: "Authorization: Bearer <token>".
 
-Or set environment variables:
-    FLASK_ENV=development
-    FLASK_DEBUG=1
-    EXTENSION_API_PORT=5000
-    python extension_api.py
+Run with:
+    EXTENSION_API_TOKEN=<token> python extension_api.py
+    # Server runs on http://localhost:5001; it does not start without a token
+
+The console (npm run dev) sends VITE_EXTENSION_API_TOKEN; see iac-host/.env.example.
+
+Optional environment variables:
+    EXTENSION_API_PORT=5001
+    FLASK_DEBUG=1    # off by default: the debugger can run any code
 """
 
+import hmac
 import json
 import os
+import secrets
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -44,6 +49,8 @@ CORS(
                 "http://localhost:3000",
                 "http://127.0.0.1:5173",
                 "http://127.0.0.1:3000",
+                "https://localhost:5173",
+                "https://127.0.0.1:5173",
             ],
             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             "allow_headers": ["Content-Type", "Authorization"],
@@ -51,6 +58,28 @@ CORS(
         }
     },
 )
+
+TOKEN_ENV = "EXTENSION_API_TOKEN"
+DEFAULT_PORT = 5001
+
+# main refuses to start without one. The random value keeps any other way of serving the app closed.
+app.config["TOKEN"] = os.environ.get(TOKEN_ENV, "").strip() or secrets.token_urlsafe(32)
+
+
+@app.before_request
+def local_and_authorized():
+    """Refuse other Host names (DNS rebinding) and any /api/ request without the token."""
+    host = (request.host or "").lower().rsplit(":", 1)[0]
+    if host not in ("localhost", "127.0.0.1"):
+        return jsonify({"error": "Host must be localhost or 127.0.0.1"}), 421
+    if request.method == "OPTIONS" or not request.path.startswith("/api/"):
+        return None
+    sent = request.headers.get("Authorization", "")
+    if not hmac.compare_digest(sent.encode(), f"Bearer {app.config['TOKEN']}".encode()):
+        return jsonify({"error": f"Token required. Set VITE_{TOKEN_ENV} for the console to the token "
+                                 "this service uses."}), 401
+    return None
+
 
 # Initialize installer with ~/.iac directory
 installer = ExtensionInstaller(base_path="~/.iac")
@@ -92,7 +121,7 @@ def install_extension():
         "extensionId": "my-ext",
         "zipUrl": "https://example.com/ext.zip",
         "sha256": "abc123...",
-        "installPath": "~/.iac/extensions",  // optional
+        "installPath": "~/.iac/extensions/my-ext",  // optional
         "hostConfig": { ... }  // optional
     }
     
@@ -298,6 +327,11 @@ def start_extension_runtime():
             return jsonify({"error": "Missing required field: port"}), 400
         if not install_path:
             return jsonify({"error": "Missing required field: installPath"}), 400
+        try:
+            resolved_path = installer.extension_dir(extension_id, install_path)
+        except ValueError:
+            return jsonify({"error": "extensionId or installPath is not accepted: an extension runs only from "
+                                     "its own folder under ~/.iac/extensions"}), 400
 
         # Return existing process if still alive
         if extension_id in _extension_processes:
@@ -312,7 +346,6 @@ def start_extension_runtime():
             # Process died — remove stale entry
             del _extension_processes[extension_id]
 
-        resolved_path = Path(install_path).expanduser().resolve()
         entry_point = resolved_path / "app.py"
 
         if not entry_point.exists():
@@ -325,6 +358,7 @@ def start_extension_runtime():
             # within a Flask debug (werkzeug reloader) process.
             "OBJC_DISABLE_INITIALIZE_FORK_SAFETY": "YES",
         }
+        env.pop(TOKEN_ENV, None)  # an extension must not be able to install others
 
         proc = subprocess.Popen(
             [
@@ -475,6 +509,9 @@ def create_directories():
 
 
 if __name__ == "__main__":
+    if not os.environ.get(TOKEN_ENV, "").strip():
+        sys.exit(f"Set {TOKEN_ENV} first; this service installs and runs code. For example:\n"
+                 f"  export {TOKEN_ENV}=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')")
     print("=" * 60)
     print("Extension Installation API Server")
     print("=" * 60)
@@ -487,8 +524,8 @@ if __name__ == "__main__":
         sys.exit(1)
     
     # Get configuration
-    port = int(os.environ.get("EXTENSION_API_PORT", 5000))
-    debug = os.environ.get("FLASK_DEBUG", "1") == "1"
+    port = int(os.environ.get("EXTENSION_API_PORT", DEFAULT_PORT))
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
     
     print(f"\nStarting server:")
     print(f"  URL: http://localhost:{port}")
@@ -500,4 +537,4 @@ if __name__ == "__main__":
     print("=" * 60 + "\n")
     
     # Start Flask development server
-    app.run(host="0.0.0.0", port=port, debug=debug)
+    app.run(host="127.0.0.1", port=port, debug=debug)

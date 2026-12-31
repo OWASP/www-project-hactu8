@@ -6,6 +6,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import federation from '@originjs/vite-plugin-federation';
 
+import { localOnly } from './localOnly';
+
 const timestamp = Date.now();
 
 // The dev server uses the API's certificate (hactu8/tls.py): HACTU8_TLS_CERT / HACTU8_TLS_KEY if set,
@@ -30,6 +32,7 @@ function devHttps() {
 
 export default defineConfig(({ command }) => ({
   plugins: [
+    localOnly(),
     react(),
     federation({
       remotes: {
