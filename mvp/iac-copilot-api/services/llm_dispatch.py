@@ -51,11 +51,23 @@ def _resolve_model(provider_id: Optional[str], model_id: Optional[str]) -> str:
     return os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 
+def _is_openai(base_url: str) -> bool:
+    """True only for OpenAI's own API over HTTPS."""
+    try:
+        url = httpx.URL(base_url)
+    except (httpx.InvalidURL, TypeError):
+        return False
+    return url.scheme == "https" and url.host == "api.openai.com" and url.port in (None, 443)
+
+
 def _get_openai_client(api_key: Optional[str], base_url: Optional[str]) -> openai.OpenAI:
-    resolved_key = api_key or os.getenv("OPENAI_API_KEY") or ""
+    """The caller names ``base_url``, so the server's own OPENAI_API_KEY goes only to OpenAI.
+    Any other server gets the key sent with the request, or none."""
     if base_url:
-        return openai.OpenAI(api_key=resolved_key or "local", base_url=base_url,
+        server_key = os.getenv("OPENAI_API_KEY") if _is_openai(base_url) else None
+        return openai.OpenAI(api_key=api_key or server_key or "local", base_url=base_url,
                              http_client=httpx.Client(follow_redirects=False))
+    resolved_key = api_key or os.getenv("OPENAI_API_KEY") or ""
     return openai.OpenAI(api_key=resolved_key, http_client=httpx.Client(follow_redirects=False))
 
 

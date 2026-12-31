@@ -50,6 +50,7 @@ The API and the console it serves use HTTPS by default, and so does the Vite dev
 - Your own certificate: set both `HACTU8_TLS_CERT` and `HACTU8_TLS_KEY` to PEM files (for example from `mkcert`). The API and Vite both use them. The Host check still allows only loopback names, so the certificate must cover `127.0.0.1` or `localhost`.
 - Plain HTTP: `HACTU8_TLS=off` for the API, and the same variable for Vite, which then also defaults the console to `http://127.0.0.1:8000`. CORS allows the dev server at `https://127.0.0.1:5173` and `https://localhost:5173`, or their `http://` forms when TLS is off.
 - Clients: the tests and `python -m hactu8.tls health` trust the generated certificate explicitly (`hactu8.tls.client_context()`); nothing turns off verification. With curl: `curl --cacert ~/.hactu8/tls/cert.pem https://127.0.0.1:8000/api/health`.
+- The Vite dev server answers this machine only, even when started with `--host`. Its proxy makes every call look local to the API, which then asks for no token, so it must not be reachable from the network.
 
 The browser warns about a self-signed certificate until you trust it. For a quick look, open `https://127.0.0.1:8000/api/health` and choose to proceed; with the Vite dev server, do that for both `https://127.0.0.1:5173` and the API URL, since the console calls the API from the page. To trust it instead (no warning):
 

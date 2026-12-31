@@ -78,6 +78,12 @@ export function assignPort(installed: InstalledExtension[]): number {
 // Install / Uninstall
 // ---------------------------------------------------------------------------
 
+/** The extension service's token, in the dev server only: a build must never carry it. */
+function extensionAuth(): Record<string, string> {
+  const token = import.meta.env.DEV ? import.meta.env.VITE_EXTENSION_API_TOKEN : '';
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 /**
  * Call backend API to delete the extension directory.
  * Backend will remove the directory from ~/.iac/extensions/{extensionId}
@@ -87,7 +93,7 @@ async function deleteExtension(extensionId: string, installPath: string): Promis
 
   const response = await fetch(`${apiUrl}/api/extensions/uninstall`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...extensionAuth() },
     body: JSON.stringify({
       extensionId,
       installPath,
@@ -95,8 +101,8 @@ async function deleteExtension(extensionId: string, installPath: string): Promis
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Unknown error' }));
-    throw new Error(error.message || `Uninstallation failed (${response.status})`);
+    const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+    throw new Error(error.error || `Uninstallation failed (${response.status})`);
   }
 }
 
@@ -131,7 +137,7 @@ async function downloadAndExtractExtension(
 
   const response = await fetch(`${apiUrl}/api/extensions/install`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...extensionAuth() },
     body: JSON.stringify({
       extensionId: entry.manifest.id,
       zipUrl: zipUrl,
@@ -141,8 +147,8 @@ async function downloadAndExtractExtension(
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Unknown error' }));
-    throw new Error(error.message || `Installation failed (${response.status})`);
+    const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+    throw new Error(error.error || `Installation failed (${response.status})`);
   }
 }
 
@@ -364,7 +370,7 @@ export async function startExtensionRuntime(
 
   const response = await fetch(`${EXTENSION_API_URL}/api/extensions/runtime/start`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...extensionAuth() },
     body: JSON.stringify({
       extensionId: extension.manifest.id,
       port,
@@ -387,7 +393,7 @@ export async function startExtensionRuntime(
 export async function stopExtensionRuntime(extensionId: string): Promise<void> {
   const response = await fetch(`${EXTENSION_API_URL}/api/extensions/runtime/stop`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...extensionAuth() },
     body: JSON.stringify({ extensionId }),
   });
 
@@ -405,7 +411,7 @@ export async function fetchExtensionRuntimeStatus(): Promise<
   Record<string, { running: boolean; pid: number; port: number; startedAt: string }>
 > {
   try {
-    const response = await fetch(`${EXTENSION_API_URL}/api/extensions/runtime/status`);
+    const response = await fetch(`${EXTENSION_API_URL}/api/extensions/runtime/status`, { headers: extensionAuth() });
     if (!response.ok) return {};
     return response.json();
   } catch {
