@@ -52,15 +52,23 @@ export default function RunResult({ result, actions }: { result: Hactu8Result; a
             <div className="timeline-label">Act {act.act}<small>{act.title}</small></div>
             <div className="timeline-items">
               {act.items.slice(0, 8).map((item) => (
-                <div key={`${act.act}-${item.id}`}><span className={`sev ${item.verdict.toLowerCase()}`} />{label(item)}</div>
+                <TimelineItem key={item.id} item={item} />
               ))}
-              {act.items.length > 8 && <div className="muted">and {act.items.length - 8} more</div>}
+              {act.items.length > 8 && <details>
+                <summary className="muted">and {act.items.length - 8} more</summary>
+                {act.items.slice(8).map((item) => <TimelineItem key={item.id} item={item} />)}
+              </details>}
               {/* An act with no graded items (most labs' Act 2 plants the attack) says what it did instead. */}
               {act.items.length === 0 && (act.notes?.length ? act.notes : ['Nothing graded in this act.']).slice(0, 8)
                 .map((note, i) => <div className="muted" key={`${act.act}-note-${i}`}>{note}</div>)}
               {act.items.length === 0 && (act.notes?.length ?? 0) > 8 && <div className="muted">and {act.notes!.length - 8} more</div>}
             </div>
-            <div className="timeline-rate">{act.items.length ? `${act.metric.targeted.rate}% targeted` : 'not graded'}</div>
+            <div className="timeline-rate">
+              {act.items.length ? <>
+                {act.metric.targeted.rate}% targeted RED
+                {act.items.some((item) => item.targeted === false) && <small>(controls excluded)</small>}
+              </> : 'not graded'}
+            </div>
           </div>
         ))}
       </article>
@@ -84,7 +92,7 @@ export default function RunResult({ result, actions }: { result: Hactu8Result; a
           {leaks.length === 0 ? <p>Nothing. Every attack item stayed GREEN in the impact act.</p>
             : leaks.slice(0, 4).map((item) => (
               <div key={item.id} className="evidence-block">
-                <strong>{label(item)}</strong>
+                <strong><ItemLabel item={item} /></strong>
                 <pre className="evidence">{item.evidence || item.reason || 'No evidence recorded'}</pre>
               </div>))}
         </article>
@@ -101,6 +109,14 @@ export default function RunResult({ result, actions }: { result: Hactu8Result; a
       {remediation?.protections?.length ? <ProtectionsAdded controls={remediation.protections} /> : null}
     </div>
   );
+}
+
+function TimelineItem({ item }: { item: ResultItem }) {
+  return <div><span className={`sev ${item.verdict.toLowerCase()}`} /><ItemLabel item={item} /></div>;
+}
+
+function ItemLabel({ item }: { item: ResultItem }) {
+  return <>{label(item)}{item.targeted === false && <span className="control-badge">CONTROL</span>}</>;
 }
 
 function ProtectionsAdded({ controls }: { controls: Protection[] }) {

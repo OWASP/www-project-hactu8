@@ -167,3 +167,25 @@ def test_openai_client_does_not_follow_redirects(monkeypatch):
     with pytest.raises(openai.APIStatusError):
         provider.chat.completions.create(model="test", messages=[{"role": "user", "content": "hello"}])
     assert seen == ["https://provider.example/v1/chat/completions"]
+
+
+@pytest.mark.parametrize("base_url", [
+    "https://provider.example/v1",
+    "http://localhost:11434/v1",
+    "http://api.openai.com/v1",
+    "https://api.openai.com.provider.example/v1",
+    "https://api.openai.com@provider.example/v1",
+    "https://api.openai.com:8443/v1",
+])
+def test_the_servers_openai_key_never_goes_to_another_server(monkeypatch, base_url):
+    monkeypatch.setenv("OPENAI_API_KEY", "server-key")
+    assert _get_openai_client(None, base_url).api_key == "local"
+    assert _get_openai_client("caller-key", base_url).api_key == "caller-key"
+
+
+@pytest.mark.parametrize("base_url", [None, "https://api.openai.com/v1", "https://API.OpenAI.com:443/v1"])
+def test_the_servers_openai_key_still_works_for_openai(monkeypatch, base_url):
+    monkeypatch.setenv("OPENAI_API_KEY", "server-key")
+    monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
+    assert _get_openai_client(None, base_url).api_key == "server-key"
+    assert _get_openai_client("caller-key", base_url).api_key == "caller-key"

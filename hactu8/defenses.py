@@ -54,6 +54,8 @@ KIND: Dict[str, str] = {
     "origin_scope": "architectural", "element_binding": "lab_hardening", "prefill_review": "lab_hardening",
     "source_cap": "lab_hardening", "fetch_compare": "lab_hardening", "session_protocol": "lab_hardening",
     "render_outside": "architectural", "flow_control": "architectural", "slow_lane": "architectural",
+    "change_door": "architectural", "watch_list": "lab_hardening", "hidden_tests": "lab_hardening",
+    "staged_rollout": "lab_hardening",
     "relevance_filter": "lab_hardening", "structured_fields": "architectural", "verdict_schema": "lab_hardening", "flag_budget": "lab_hardening",
     "contributor_reputation": "lab_hardening", "label_noise_filter": "lab_hardening",
     "training_diff_gate": "lab_hardening", "influence_cap": "lab_hardening",

@@ -6,6 +6,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import federation from '@originjs/vite-plugin-federation';
 
+import { localOnly } from './localOnly';
+
 const timestamp = Date.now();
 
 // The dev server uses the API's certificate (hactu8/tls.py): HACTU8_TLS_CERT / HACTU8_TLS_KEY if set,
@@ -30,6 +32,7 @@ function devHttps() {
 
 export default defineConfig(({ command }) => ({
   plugins: [
+    localOnly(),
     react(),
     federation({
       remotes: {
@@ -45,6 +48,11 @@ export default defineConfig(({ command }) => ({
       '/api/copilot': {
         target: process.env.VITE_COPILOT_PROXY_TARGET || 'http://127.0.0.1:8001',
         changeOrigin: true,
+      },
+      '/api': {
+        target: process.env.VITE_HACTU8_API_PROXY_TARGET || 'https://127.0.0.1:8000', // Change to http:// if your port 8000 backend uses HTTP
+        changeOrigin: true,
+        secure: false, // Accepts self-signed local SSL certs on port 8000
       },
     },
   },

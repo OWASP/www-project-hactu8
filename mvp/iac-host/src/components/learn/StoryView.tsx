@@ -1,3 +1,5 @@
+import wolfStalkingLamb from '../../assets/wolf_stalking_lamb_night_8bit.gif';
+
 // The cast every lab shares (docs/persona.md is the source of truth). A first-time
 // learner meets it here before step 1, so the lessons' "Lamb", "the attacker" and
 // "canary" mean something.
@@ -12,6 +14,11 @@ export default function StoryView({ onStart }: { onStart: () => void }) {
           in the farm shop and online. The business deals with feed suppliers, the vet, the mill, carriers and partner
           farms, so its staff and its assistant read a lot of text written by other people.
         </p>
+        <img
+          src={wolfStalkingLamb}
+          alt="Pixel-art wolf stalking a lamb at night"
+          className="story-fable-image"
+        />
       </section>
       <section className="lesson-section">
         <h2>The cast</h2>

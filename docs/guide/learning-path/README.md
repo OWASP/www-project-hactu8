@@ -1,12 +1,12 @@
 # The learning path
 
-The 59 labs follow Lamb through its first year at Big Field, in three stages. Each stage gives Lamb more trust, and each one gives the Wolf more to aim at.
+The 60 labs follow Lamb through its first year at Big Field, in three stages. Each stage gives Lamb more trust, and each one gives the Wolf more to aim at.
 
 | Stage | Labs | Lamb can | You learn |
 | --- | --- | --- | --- |
 | [Basics: Lamb learns to talk](basics.md) | 1 to 18 | Read and answer | What words alone can do to a model, and to the models a business trains and buys |
-| [Agentic: Lamb gets hands](agentic.md) | 19 to 55 | Use tools, remember, talk to other agents and servers | What happens when an assistant can act, and how gateways, gates and checks hold up |
-| [Commerce and scoring: Lamb gets a purse](commerce.md) | 56 to 59 | Pay, and be judged | Attacks on agent payments and on the models that grade other models |
+| [Agentic: Lamb gets hands](agentic.md) | 19 to 56 | Use tools, remember, talk to other agents and servers | What happens when an assistant can act, and how gateways, gates and checks hold up |
+| [Commerce and scoring: Lamb gets a purse](commerce.md) | 57 to 60 | Pay, and be judged | Attacks on agent payments and on the models that grade other models |
 
 ## Do I have to go in order?
 

@@ -86,6 +86,8 @@ class VectorStoreService:
         collection_key: str = "assist"
     ) -> List[Dict[str, Any]]:
         collection = self._get_collection(collection_key)
+        if collection.count() == 0:
+            return []
         results = collection.query(
             query_texts=[query],
             n_results=n_results,

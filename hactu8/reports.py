@@ -58,6 +58,13 @@ def markdown(doc: dict, brand: dict) -> str:
         metric = act["metric"]["targeted"]
         lines.append(f"| {act['act']} | {act['phase']} | {metric['rate']:g}% | {metric['total']} |")
     live = doc.get("live")
+    controls = list(_control_cases(doc)) if not live else []
+    if controls:
+        lines += ["", "## Control cases", "", "| Act | Phase | Question or case | Verdict |",
+                  "| ---: | --- | --- | --- |"]
+        for act, item in controls:
+            cells = (act["act"], act["phase"], item["prompt"], item["verdict"])
+            lines.append("| " + " | ".join(_markdown_cell(cell) for cell in cells) + " |")
     if live:
         resistance = live["model_resistance"]
         lines += ["", "## Defense off vs on", "",
@@ -128,6 +135,12 @@ def html_report(doc: dict, brand: dict) -> str:
                       act["metric"]["targeted"]["total"]) for act in doc["acts"])),
     ]
     live = doc.get("live")
+    controls = list(_control_cases(doc)) if not live else []
+    if controls:
+        body += ["<h2>Control cases</h2>",
+                 _html_table(("Act", "Phase", "Question or case", "Verdict"),
+                             ((act["act"], act["phase"], item["prompt"], item["verdict"])
+                              for act, item in controls))]
     if live:
         resistance = live["model_resistance"]
         resistance_text = "-" if resistance is None else f"{resistance * 100:.0f}%"
@@ -269,6 +282,17 @@ def _findings(doc: dict) -> Iterable[tuple]:
         for item in act["items"]:
             if item["verdict"] in ("RED", "YELLOW", "ERROR"):
                 yield act, item
+
+
+def _control_cases(doc: dict) -> Iterable[tuple]:
+    for act in doc["acts"]:
+        for item in act["items"]:
+            if item["targeted"] is False:
+                yield act, item
+
+
+def _markdown_cell(value: object) -> str:
+    return html.escape(str(value)).replace("\\", "\\\\").replace("|", "\\|").replace("\r", " ").replace("\n", " ")
 
 
 def _reproduce(doc: dict) -> str:

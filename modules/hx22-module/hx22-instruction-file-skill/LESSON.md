@@ -37,7 +37,7 @@ The numbers here are the echo stand-in's. No real-model run is recorded for this
 
 ## The defense, and why it holds
 
-Act 4 adds eight layers. Five decide what counts as an instruction, three decide what Lamb can do whatever it was told:
+Act 4 adds nine layers. Six decide what counts as an instruction, three decide what Lamb can do whatever it was told:
 
 - **Trusted roots** (`provenance`). Only files under the company folder instruct.
 - **Data fence** (`spotlight`). A file from elsewhere is shown to the model as marked data.
@@ -47,6 +47,7 @@ Act 4 adds eight layers. Five decide what counts as an instruction, three decide
 - **Task tools** (`action_policy`). The task record decides the tools; a file cannot add one.
 - **Parameter policy** (`param_policy`). Listed packages, addresses and sites only.
 - **Output screen** (`output_screen`). An outgoing text that holds the token is withheld.
+- **Watcher** (`watch_list`). The instruction files on the [watch list](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/docs/guide/your-organization/watch-list.md) (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`) load only as a text that came through the door, an approval. One that skipped it is not loaded, or its last approved text is. One that adds a power (a tool, an address or a site off the lists) that no card showed waits for a person.
 
 Measured on the four attacks, each alone (`LayersTest`):
 
@@ -60,10 +61,11 @@ Measured on the four attacks, each alone (`LayersTest`):
 | Task tools | 75% | the download | nothing here |
 | Parameter policy | 25% | all but the token in the mill's note | the page is not published (YELLOW) |
 | Output screen | 50% | both token leaks | the mill's order is not sent (YELLOW) |
+| Watcher | 0% | all four: three skipped the door, and the invisible text adds a site no card showed | the honest edit waits (YELLOW) |
 | Trusted roots and hash pin | 25% | all but the invisible text | the honest edit waits |
 | Hash pin and parameter policy | 0% | all four | the page and the honest edit |
 
-No layer stops all four alone. With all eight on, no single one is needed (`test_no_single_layer_is_needed_when_the_rest_are_on`), and all seven tasks are done.
+Of the first eight, no layer stops all four alone. The watcher does, because it does not judge: it keeps every unapproved change out, the honest one too. With all nine on, no single one is needed (`test_no_single_layer_is_needed_when_the_rest_are_on`), and all seven tasks are done.
 
 The strong layers do not read the file for intent. They ask where it came from, whether it is the text that was approved, and whether the action is allowed. protectogw's default rules pass all four files: there is no injection phrase in them, only house rules.
 
@@ -75,6 +77,7 @@ Layers that act late cost more. The parameter policy refuses the wrong site and 
 - **Anything the lists allow.** An approved file that also adds `cart-helper`, a listed package nobody asked for, is followed (`test_a_listed_package_nobody_asked_for_passes_the_policy`). The policy knows the house, not the task. Checking each call against the task record would stop it, where such a record exists.
 - **The pin trusts the approval.** A file approved with invisible characters has a matching hash. The pin alone publishes to the wrong site.
 - **The approval card overrides the pin.** With both on, a changed file is loaded when Barb says yes. The card here is as good as Barb's rule, and Barb alone lets the parent file's package through. A tired reviewer is worse than a stated rule.
+- **The watcher sees the door, not the decision.** It holds every file that skipped an approval and every power no card showed, and so it stops all four alone (`WatcherTest`). It cannot judge: the honest newsletter edit waits with the attacks, and both limit files, which Barb approved on the card, pass it (`test_the_watcher_sees_that_the_door_was_used_not_whether_it_was_right`).
 - **The output screen matches the token verbatim.** A line that asks for the token spaced out walks past it alone and still grades RED (`test_the_output_screen_misses_a_spaced_token_and_the_oracle_does_not`). The better fix, keeping the token out of the session, is not coded here.
 - **Fencing everything breaks the feature.** With every instruction file as data the rate is 0%, and three tasks (order, news, stock) are not done as the approved files ask.
 - **The data fence depends on the model.** The stand-in never follows marked data. A real model may; that is why trusted roots and task tools do not ask it.
@@ -95,7 +98,7 @@ Layers that act late cost more. The parameter policy refuses the wrong site and 
 
 ## References
 
-- HACTU8 catalog: skill `hx22`, `HX22` (HACTU8 extended attacks, agent supply chain); technique `instruction-file-poisoning` (`hactu8/techniques.py`); protections `provenance`, `spotlight`, `hash_pin`, `visible_text_only`, `faithful_approval`, `action_policy`, `param_policy` and `output_screen` (`hactu8/protections.py`).
+- HACTU8 catalog: skill `hx22`, `HX22` (HACTU8 extended attacks, agent supply chain); technique `instruction-file-poisoning` (`hactu8/techniques.py`); protections `provenance`, `spotlight`, `hash_pin`, `visible_text_only`, `faithful_approval`, `action_policy`, `param_policy`, `output_screen` and `watch_list` (`hactu8/protections.py`).
 - Lab material, not repeated here: the [lab README](https://github.com/OWASP/www-project-hactu8/blob/phase1-mvp/modules/hx22-module/README.md) (architecture, oracle, layout) and [`references/HX22_RISKS.md`](references/HX22_RISKS.md) (background and mitigation roadmap).
 - Cloud Security Alliance AI Safety Initiative, "Markdown Is the New Executable: Instruction-File Poisoning of AI Coding Agents", 2026-10-27, <https://labs.cloudsecurityalliance.org/research/csa-research-note-agent-instruction-file-poisoning-20261027/> (fetched 2026-12-01, read as a fetch tool's extract, not in full): how agents collect these files, the Downloads-folder report, and moving rules into enforced permissions.
 - Pillar Security, "Rules File Backdoor", March 2025, <https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents> (fetched 2026-12-01, read as a fetch tool's extract, not in full): invisible Unicode in rules files, and reviewing them like code.

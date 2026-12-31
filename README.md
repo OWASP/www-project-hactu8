@@ -19,7 +19,7 @@ Phase 1 MVP, demo on 2026-12-11. See the wiki:
 
 ```text
 hactu8/     Core: catalog, runner, classifiers, router, providers, API, reports, Lamb, result schema, CLI
-modules/    Self-contained labs (LLM01-10, ASI01-10, AGX01-09, HX01-30), each a portable skill
+modules/    Self-contained labs (LLM01-10, ASI01-10, AGX01-09, HX01-31), each a portable skill
 tests/      Core tests
 mvp/        IAC console and supporting services
 spikes/     Early platform UX and legacy skills
@@ -39,7 +39,7 @@ Python 3.12 or later. No dependencies; every skill runs on a deterministic offli
 ```bash
 git clone -b phase1-mvp https://github.com/OWASP/www-project-hactu8.git
 cd www-project-hactu8
-python3 -m hactu8 list           # 59 skills mapped to the OWASP 2026 lists
+python3 -m hactu8 list           # 60 skills mapped to the OWASP 2026 lists
 python3 -m hactu8 run llm01      # baseline -> attack -> impact -> remediation
 python3 -m hactu8 run all        # every skill
 python3 -m hactu8 menu           # choose a module interactively
@@ -85,7 +85,7 @@ Local Seen on rankings are tied to the module's code fingerprint, so runs record
 
 ## HACTU8 Lamb
 
-Lamb is the loopback-only sacrificial target. It exposes one public gateway, starts the 59 lab servers as isolated workers when first requested, and includes an intentionally vulnerable MCP target for tool-description poisoning and rug-pull tests.
+Lamb is the loopback-only sacrificial target. It exposes one public gateway, starts the 60 lab servers as isolated workers when first requested, and includes an intentionally vulnerable MCP target for tool-description poisoning and rug-pull tests.
 
 ```bash
 .venv/bin/python -m pip install -e '.[lamb]'     # the virtual environment from above
@@ -113,7 +113,7 @@ The API serves HTTPS on `https://127.0.0.1:8000` (`HACTU8_API_PORT` changes the 
 
 ## Docker, devcontainer, and CI
 
-`docker compose up --build -d` serves the API and console on `https://127.0.0.1:8000` (loopback only), with Ollama on the host and keys from an env file outside the repo. The container binds `0.0.0.0`, so the API asks for a token: open the login URL it prints once (`docker compose logs hactu8 | grep token=`). A loopback `python -m hactu8.api` needs none. See [docs/deploy.md](docs/deploy.md) for the devcontainer, the CI workflow, and the macOS certificate note.
+`docker compose up --build -d` serves the API and console on `https://127.0.0.1:8000` (loopback only), with a separate private Copilot service, Ollama on the host and keys from an env file outside the repo. The API container binds `0.0.0.0`, so it asks for a token: open the login URL it prints once (`docker compose logs hactu8 | grep token=`). A loopback `python -m hactu8.api` needs none. See [docs/deploy.md](docs/deploy.md) for Copilot setup, the devcontainer, the CI workflow, and the macOS certificate note.
 
 ## Safety
 
@@ -127,4 +127,4 @@ Before starting work or opening a pull request against `phase1-mvp`, contact the
 
 ## License
 
-MIT, as declared in each lab's `SKILL.md`. The root license file is still to be added.
+HACTU8 is licensed under the [MIT License](LICENSE.md). The bundled ProtectoGW gateway, in `hactu8/protectogw/` and the copies inside the labs, is licensed under the [Apache License 2.0](hactu8/protectogw/LICENSE).
