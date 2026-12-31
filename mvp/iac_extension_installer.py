@@ -7,6 +7,7 @@ extension zip files to ~/.iac directory, and for uninstalling extensions.
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -34,13 +35,15 @@ class ExtensionInstaller:
         """
         if not isinstance(extension_id, str) or not EXTENSION_ID.fullmatch(extension_id):
             raise ValueError("extensionId must be 1-64 letters, digits, dots, dashes or underscores")
-        extensions = (self.base_path / "extensions").resolve()
-        expected = extensions / extension_id
-        if expected.resolve() != expected:
+        base = os.path.join(os.path.realpath(self.base_path), "extensions")
+        expected = os.path.realpath(os.path.join(base, extension_id))
+        if not expected.startswith(base + os.sep) or os.path.basename(expected) != extension_id:
             raise ValueError("The extension folder is a link to another place")
-        if install_path and Path(install_path).expanduser().resolve() != expected:
-            raise ValueError(f"installPath must be {expected}")
-        return expected
+        # install_path is only compared as text; it is never opened.
+        named = os.path.normpath(os.path.expanduser(str(install_path))) if install_path else expected
+        if named not in (expected, os.path.join(self.base_path, "extensions", extension_id)):
+            raise ValueError("installPath must be this extension's own folder under extensions/")
+        return Path(expected)
 
     def calculate_sha256(self, file_path: Path) -> str:
         """Calculate SHA256 hash of a file."""

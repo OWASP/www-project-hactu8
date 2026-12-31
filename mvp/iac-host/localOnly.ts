@@ -4,10 +4,11 @@ import type { Plugin } from 'vite';
 const LOOPBACK_NAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 /** True when the connection comes from this machine and the browser asked for a loopback name. */
-export function isLocalRequest(remoteAddress: string | undefined, host: string | undefined): boolean {
+export function isLocalRequest(remoteAddress: string | undefined, ...hosts: (string | undefined)[]): boolean {
   const address = (remoteAddress || '').toLowerCase().replace(/^::ffff:/, '');
-  const name = (host || '').toLowerCase().replace(/:\d+$/, '');
-  return (address === '::1' || /^127(\.\d{1,3}){3}$/.test(address)) && LOOPBACK_NAMES.has(name);
+  const names = hosts.filter(host => host !== undefined).map(host => host.toLowerCase().replace(/:\d+$/, ''));
+  return (address === '::1' || /^127(\.\d{1,3}){3}$/.test(address))
+    && names.length > 0 && names.every(name => LOOPBACK_NAMES.has(name));
 }
 
 /**
@@ -17,7 +18,9 @@ export function isLocalRequest(remoteAddress: string | undefined, host: string |
  */
 export function localOnly(): Plugin {
   const guard = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    if (isLocalRequest(req.socket.remoteAddress, req.headers.host)) {
+    // The HTTPS dev server speaks HTTP/2, which names the host in :authority and may leave Host out.
+    const authority = req.headers[':authority'] as string | undefined;
+    if (isLocalRequest(req.socket.remoteAddress, authority, req.headers.host)) {
       next();
       return;
     }

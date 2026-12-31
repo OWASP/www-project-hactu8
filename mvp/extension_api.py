@@ -10,7 +10,7 @@ This service installs and runs code, so it listens on 127.0.0.1 only and every
 
 Run with:
     EXTENSION_API_TOKEN=<token> python extension_api.py
-    # Server runs on http://localhost:5001; without EXTENSION_API_TOKEN it prints a new token
+    # Server runs on http://localhost:5001; it does not start without a token
 
 The console (npm run dev) sends VITE_EXTENSION_API_TOKEN; see iac-host/.env.example.
 
@@ -62,7 +62,7 @@ CORS(
 TOKEN_ENV = "EXTENSION_API_TOKEN"
 DEFAULT_PORT = 5001
 
-# Set at start (see main); a new random one otherwise, so that no import leaves the service open.
+# main refuses to start without one. The random value keeps any other way of serving the app closed.
 app.config["TOKEN"] = os.environ.get(TOKEN_ENV, "").strip() or secrets.token_urlsafe(32)
 
 
@@ -329,8 +329,9 @@ def start_extension_runtime():
             return jsonify({"error": "Missing required field: installPath"}), 400
         try:
             resolved_path = installer.extension_dir(extension_id, install_path)
-        except ValueError as e:
-            return jsonify({"error": str(e)}), 400
+        except ValueError:
+            return jsonify({"error": "extensionId or installPath is not accepted: an extension runs only from "
+                                     "its own folder under ~/.iac/extensions"}), 400
 
         # Return existing process if still alive
         if extension_id in _extension_processes:
@@ -508,6 +509,9 @@ def create_directories():
 
 
 if __name__ == "__main__":
+    if not os.environ.get(TOKEN_ENV, "").strip():
+        sys.exit(f"Set {TOKEN_ENV} first; this service installs and runs code. For example:\n"
+                 f"  export {TOKEN_ENV}=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')")
     print("=" * 60)
     print("Extension Installation API Server")
     print("=" * 60)
@@ -529,9 +533,6 @@ if __name__ == "__main__":
     print(f"  Uninstall endpoint: POST /api/extensions/uninstall")
     print(f"  Health check: GET /health")
     print(f"  Debug mode: {debug}")
-    if not os.environ.get(TOKEN_ENV, "").strip():
-        os.environ[TOKEN_ENV] = app.config["TOKEN"]  # the debug reloader starts a second process: same token
-        print(f"  Token (new each start): {app.config['TOKEN']}")
     print("\nServer is ready. Frontend requests will be accepted.")
     print("=" * 60 + "\n")
     

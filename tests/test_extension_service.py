@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -129,11 +131,16 @@ class ExtensionApiTest(unittest.TestCase):
             with self.subTest(base=base):
                 self.assertEqual(self.call("GET", "/api/extensions/runtime/status", self.auth, base=base).status_code, 421)
 
-    def test_a_token_is_made_when_none_is_set(self):
+    def test_without_a_token_the_app_stays_closed_and_the_service_does_not_start(self):
         with mock.patch.dict("os.environ", {"HOME": str(self.home), "EXTENSION_API_TOKEN": " "}):
             first, second = load("extension_api").app.config["TOKEN"], load("extension_api").app.config["TOKEN"]
         self.assertGreaterEqual(len(first), 32)
         self.assertNotEqual(first, second)
+        env = {**os.environ, "HOME": str(self.home), "EXTENSION_API_TOKEN": ""}
+        run = subprocess.run([sys.executable, str(MVP / "extension_api.py")], env=env, capture_output=True, text=True,
+                             timeout=30)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("Set EXTENSION_API_TOKEN first", run.stderr)
 
     def test_start_runs_only_code_in_the_extension_folder(self):
         elsewhere = self.home / "elsewhere"

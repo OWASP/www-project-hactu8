@@ -22,6 +22,14 @@ test('the network, other names and missing values are refused', () => {
   }
 });
 
+test('HTTP/2 names the host in :authority, and every name given must be loopback', () => {
+  assert.equal(isLocalRequest('127.0.0.1', 'localhost:5173', undefined), true);
+  assert.equal(isLocalRequest('127.0.0.1', undefined, undefined), false);
+  assert.equal(isLocalRequest('127.0.0.1', 'evil.example', 'localhost'), false);
+  assert.equal(isLocalRequest('127.0.0.1', 'localhost', 'evil.example'), false);
+  assert.equal(isLocalRequest('192.168.1.20', 'localhost', undefined), false);
+});
+
 test('the dev and preview servers both get the guard, which stops a refused request', () => {
   const plugin = localOnly();
   for (const hook of [plugin.configureServer, plugin.configurePreviewServer]) {
@@ -33,5 +41,7 @@ test('the dev and preview servers both get the guard, which stops a refused requ
     assert.deepEqual([res.statusCode, passed], [403, 0]);
     guard({ socket: { remoteAddress: '127.0.0.1' }, headers: { host: 'localhost' } }, res, () => { passed++; });
     assert.equal(passed, 1);
+    guard({ socket: { remoteAddress: '127.0.0.1' }, headers: { ':authority': 'localhost:5173' } }, res, () => { passed++; });
+    assert.equal(passed, 2);
   }
 });

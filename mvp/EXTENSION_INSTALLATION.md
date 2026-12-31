@@ -77,7 +77,7 @@ export EXTENSION_API_TOKEN=$(python3 -c 'import secrets; print(secrets.token_url
 python extension_api.py
 ```
 
-Without `EXTENSION_API_TOKEN`, the service prints a new token at each start. Give the console the same token, then restart it:
+The service does not start without `EXTENSION_API_TOKEN`. Give the console the same token, then restart it:
 
 ```bash
 cd iac-host
