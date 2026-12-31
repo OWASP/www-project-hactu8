@@ -31,7 +31,7 @@ Frontend updates sidebar with installed extension
 Set the API base URL in your `.env` file:
 
 ```text
-VITE_API_BASE_URL=http://localhost:5000
+VITE_API_BASE_URL=http://localhost:5001
 # or for production:
 # VITE_API_BASE_URL=https://api.example.com
 ```
@@ -69,53 +69,22 @@ const handleInstall = (entry: RegistryEntry, installPath?: string) => {
 
 ## Backend Setup
 
-### 1. Python Installation
+The backend is `extension_api.py`. It installs and runs code, so it listens on `127.0.0.1` only, and every `/api/` request needs a token. Extensions can live only in `~/.iac/extensions/<extensionId>`.
 
 ```bash
-pip install flask  # or fastapi + uvicorn
+pip install flask flask-cors
+export EXTENSION_API_TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')
+python extension_api.py
 ```
 
-### 2. Flask Implementation
+The service does not start without `EXTENSION_API_TOKEN`. Give the console the same token, then restart it:
 
-```python
-# app.py
-from flask import Flask, request
-from iac_extension_installer import setup_extension_routes
-
-app = Flask(__name__)
-
-# Set up the /api/extensions/install endpoint
-setup_extension_routes(app)
-
-if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+```bash
+cd iac-host
+VITE_EXTENSION_API_TOKEN=$EXTENSION_API_TOKEN npm run dev
 ```
 
-### 3. FastAPI Implementation
-
-```python
-# app.py
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from iac_extension_installer import setup_extension_routes_fastapi
-
-app = FastAPI()
-
-# Enable CORS for frontend
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-setup_extension_routes_fastapi(app)
-
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=5000)
-```
+Do not put this service on a network address. Anyone who can reach it with the token can run code as you.
 
 ## API Endpoint Reference
 
@@ -238,27 +207,28 @@ python iac_extension_installer.py
 ### 2. API Test with curl
 
 ```bash
-curl -X POST http://localhost:5000/api/extensions/install \
+curl -X POST http://localhost:5001/api/extensions/install \
+  -H "Authorization: Bearer $EXTENSION_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "extensionId": "test-ext",
     "zipUrl": "https://example.com/test.zip",
     "sha256": "abc123...",
-    "installPath": "~/.iac/extensions"
+    "installPath": "~/.iac/extensions/test-ext"
   }'
 ```
 
 ### 3. From JavaScript
 
 ```javascript
-const response = await fetch('http://localhost:5000/api/extensions/install', {
+const response = await fetch('http://localhost:5001/api/extensions/install', {
   method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
   body: JSON.stringify({
     extensionId: 'test-ext',
     zipUrl: 'https://example.com/test.zip',
     sha256: 'abc123...',
-    installPath: '~/.iac/extensions'
+    installPath: '~/.iac/extensions/test-ext'
   })
 });
 
@@ -268,7 +238,7 @@ console.log(result);
 
 ## Next Steps
 
-1. **Implement backend API** — Use the Flask or FastAPI template from `iac_extension_installer.py`
+1. **Start the backend** — Run `extension_api.py` as shown above
 2. **Test installation flow** — Install an extension from the UI
 3. **Verify results** — Check `~/.iac/extensions/{id}/` directory exists with files
 4. **Update Streamlit extensions** — They now read from `config.json` at install path

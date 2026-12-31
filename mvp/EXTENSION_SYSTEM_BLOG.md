@@ -315,7 +315,7 @@ The terminal examples start in `mvp/` within the repository.
 cd iac-host
 npm run dev
 
-# Terminal 2: Start the backend API (Flask at localhost:5000)
+# Terminal 2: Start the backend API (Flask at localhost:5001; needs EXTENSION_API_TOKEN, see EXTENSION_INSTALLATION.md)
 python extension_api.py
 
 # Terminal 3: Start an extension (Streamlit at localhost:8513)

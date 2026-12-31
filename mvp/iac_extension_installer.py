@@ -7,6 +7,8 @@ extension zip files to ~/.iac directory, and for uninstalling extensions.
 
 import hashlib
 import json
+import os
+import re
 import shutil
 import tempfile
 import zipfile
@@ -15,12 +17,33 @@ from urllib.request import urlopen
 from urllib.error import URLError
 
 
+EXTENSION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+
+
 class ExtensionInstaller:
     """Handles downloading, verifying, and extracting extensions."""
 
     def __init__(self, base_path: str = "~/.iac"):
         self.base_path = Path(base_path).expanduser()
         self.base_path.mkdir(parents=True, exist_ok=True)
+
+    def extension_dir(self, extension_id: str, install_path: str = None) -> Path:
+        """The one folder this extension may use: {base_path}/extensions/{extension_id}.
+
+        Callers may still send ``install_path``, but only to name that same folder.
+        Raises ValueError for anything else, so no request can write, run or delete elsewhere.
+        """
+        if not isinstance(extension_id, str) or not EXTENSION_ID.fullmatch(extension_id):
+            raise ValueError("extensionId must be 1-64 letters, digits, dots, dashes or underscores")
+        base = os.path.join(os.path.realpath(self.base_path), "extensions")
+        expected = os.path.realpath(os.path.join(base, extension_id))
+        if not expected.startswith(base + os.sep) or os.path.basename(expected) != extension_id:
+            raise ValueError("The extension folder is a link to another place")
+        # install_path is only compared as text; it is never opened.
+        named = os.path.normpath(os.path.expanduser(str(install_path))) if install_path else expected
+        if named not in (expected, os.path.join(self.base_path, "extensions", extension_id)):
+            raise ValueError("installPath must be this extension's own folder under extensions/")
+        return Path(expected)
 
     def calculate_sha256(self, file_path: Path) -> str:
         """Calculate SHA256 hash of a file."""
@@ -32,6 +55,8 @@ class ExtensionInstaller:
 
     def download_zip(self, zip_url: str) -> Path:
         """Download zip file from URL to temporary location."""
+        if not zip_url.lower().startswith(("http://", "https://")):
+            raise ValueError("zipUrl must start with http:// or https://")
         try:
             with tempfile.NamedTemporaryFile(
                 suffix=".zip", delete=False
@@ -80,7 +105,7 @@ class ExtensionInstaller:
             extension_id: Extension ID (for error messages)
             zip_url: URL to the extension zip file
             sha256: Expected SHA256 hash of the zip file
-            install_path: Where to extract (e.g., "~/.iac/extensions/my-ext")
+            install_path: Optional; must be {base_path}/extensions/{extension_id}
             host_config: Optional config to write as host_config.json
 
         Returns:
@@ -88,9 +113,9 @@ class ExtensionInstaller:
 
         Raises:
             RuntimeError: If download or extraction fails
-            ValueError: If SHA256 verification fails
+            ValueError: If the id, path, URL or SHA256 is not accepted
         """
-        resolved_install_path = Path(install_path or f"{self.base_path}/extensions/{extension_id}").expanduser()
+        resolved_install_path = self.extension_dir(extension_id, install_path)
         
         # Step 1: Download zip
         print(f"[{extension_id}] Downloading from {zip_url}...")
@@ -126,17 +151,16 @@ class ExtensionInstaller:
 
         Args:
             extension_id: Extension ID to uninstall
-            install_path: Path to the extension (e.g., "~/.iac/extensions/my-ext")
-                         If not provided, uses {base_path}/extensions/{extension_id}
+            install_path: Optional; must be {base_path}/extensions/{extension_id}
 
         Returns:
             {"success": True, "extensionId": "my-ext", "deletedPath": "/home/user/.iac/extensions/my-ext"}
 
         Raises:
             RuntimeError: If deletion fails
-            ValueError: If path doesn't exist
+            ValueError: If the id or path is not accepted, or the folder doesn't exist
         """
-        resolved_path = Path(install_path or f"{self.base_path}/extensions/{extension_id}").expanduser()
+        resolved_path = self.extension_dir(extension_id, install_path)
 
         if not resolved_path.exists():
             raise ValueError(f"Extension directory not found: {resolved_path}")
