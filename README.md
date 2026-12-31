@@ -2,6 +2,8 @@
 
 HACTU8 turns attacks on AI systems into repeatable assurance tests: run a skill against a target, measure the impact, apply the mitigation, and prove the fix with the same suite. It is an [OWASP Incubator project](https://owasp.org/www-project-hactu8/).
 
+The project has submitted for promotion from Incubator to Lab and is awaiting OWASP review and any readiness tasks.
+
 The canonical `main` branch contains the OWASP project site and the Phase 1 build. The IAC console and supporting services live under `mvp/`.
 
 ## Status
@@ -121,7 +123,7 @@ API keys come from the environment only and ride only in request headers. Provid
 
 ## Contributing
 
-Open an [issue](https://github.com/OWASP/www-project-hactu8/issues) or a pull request against `phase1-mvp`. The [roadmap](docs/guide/roadmap.md) lists what is planned.
+Before starting work or opening a pull request against `phase1-mvp`, contact the maintainers to check whether contributions are being accepted. See [CONTRIBUTING.md](CONTRIBUTING.md) for the temporary project policy. The [roadmap](docs/guide/roadmap.md) lists what is planned.
 
 ## License
 
